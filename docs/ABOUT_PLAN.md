@@ -51,7 +51,7 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 |---|---|---|---|
 | **Research** | Audit 20+ real About pages (competitors, startups, mega-corporations) | Done (`docs/research/ABOUT_REFERENCES.md`) | Reference throughout |
 | **Part 1** | Sync `main`, create `feat/about-page`, verify baseline tests, lock section architecture & satire approach | Done | Complete |
-| **Part 2** | Pure bilingual data model (`src/js/data/about.js`) + TDD unit tests (`tests/about.test.js`) | **Planning, waiting for owner approval:** copy revised after Claude's review (decision log above). | Owner approves the copy -> tests first -> implement -> Antigravity review -> Commit 1 |
+| **Part 2** | Pure bilingual data model (`src/js/data/about.js`) + TDD unit tests (`tests/about.test.js`) | **Execution done, in review:** tests written first (red), module implemented, 19/19 green. Waiting for Antigravity's review. | Antigravity review -> fixes -> owner sign-off -> Part 3 |
 | **Part 3** | Interactive HTML prototype artifact -> `src/js/ui/views/about.js`, Atlas-token CSS in `src/css/app.css` -> Commit 2 | Pending | Starts after Part 2 Review |
 | **Part 4** | Lazy route `#/about` (`hebrew: true`) in `src/js/main.js`, footer links (`src/js/ui/footer.js`, `privacy.html`), command palette (`src/js/ui/palette.js`) -> Commit 3 | Pending | Starts after Part 3 Review |
 | **Part 5** | Playwright e2e in `e2e/smoke.mjs` (EN + HE RTL, Dark + Light, 1440 px + 390 px, reduced motion, judge animation + satire toggle + `<details>`, zero console errors) + screenshot QA -> Commit 4 | Pending | Starts after Part 4 Review |
@@ -61,14 +61,16 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 
 ## Architecture blueprint (Parts 2-4)
 
-- **Pure data module (`src/js/data/about.js`):**
-  - `ABOUT_COPY`: one frozen tree of `{ en, he }` leaves. Placeholders are `{problems}`, `{topics}`, `{companies}`, `{path}`; highlighted phrases are `**...**`.
-  - `aboutContent(lang, counts)`: the tree resolved for one language, placeholders filled, `**...**` split into `{ text, em }` segments for `h()` (zero `innerHTML`). Throws on a missing count, so a number can never render as `{problems}`.
-  - `buildAboutMetrics(counts, mode, lang)`: the 6 Fast Facts for `plain` or `corporate`, as `{ value, label }`.
-  - `heroProgressLine(solved, lang)`: the 0 / 1 / many line under the judge widget.
-  - Zero DOM access, `lang = 'en'` default, counts passed in (`problems`, `topics`, `companies`, `path`), so numbers never go stale.
-  - Reuses `AUTHOR_NAME`, `AUTHOR_LINKS`, `EXTERNAL_LINK`, `creditLinkName` from `src/js/data/credit.js`.
-- **Tests (`tests/about.test.js`, written first):** every leaf has `en` and `he`; both carry the same placeholders and the same number of `**` spans; no U+2014; no `!`; balanced `**`; 6 metrics per mode and language; progress line for 0, 1 and many; every count filled; a missing count throws; an unknown language falls back to English; the builder name equals `AUTHOR_NAME`.
+- **Pure data module (`src/js/data/about.js`, shipped in Part 2):**
+  - `ABOUT_SECTIONS`: the 7 section ids in order (`hero`, `facts`, `story`, `principles`, `backing`, `history`, `builder`); they double as anchors and e2e hooks.
+  - `ABOUT_COPY`: one deep-frozen tree of `{ en, he }` leaves. Placeholders are `{problems}`, `{topics}`, `{companies}`, `{path}` (and `{solved}` in the progress line); highlighted phrases are `**...**`. Hrefs, product names and `AUTHOR_NAME` are plain values.
+  - `aboutContent(lang, counts)`: the tree resolved for one language with counts filled; throws on a missing or invalid count. It keeps `**...**` in the story paragraphs and leaves out `hero.progress`, which depends on the visitor.
+  - `emSegments(text)`: splits a paragraph into `{ text, em }` segments for `h()` (zero `innerHTML`); throws on an unbalanced marker.
+  - `buildAboutMetrics(counts, mode, lang)`: the 6 Fast Facts for `plain` or `corporate` (an unknown mode reads as plain).
+  - `heroProgressLine(solved, lang)`: the 0 / 1 / many line; a missing or broken count reads as 0.
+  - Zero DOM access, `lang = 'en'` default (anything but `'he'` reads as English). The view imports `AUTHOR_LINKS`, `EXTERNAL_LINK` and `creditLinkName` from `src/js/data/credit.js` directly.
+  - Strings added during implementation (not in the approved table, flagged for review): comparison column labels `The usual grind` / `התרגול הרגיל` and `Leet-For-Berger` / `ב-Leet-For-Berger`, and Hebrew versions of the 4 "Under the hood" tags.
+- **Tests (`tests/about.test.js`, 19 tests, written first):** every leaf has `en` and `he`; Hebrew has Hebrew letters (except the verdict and the theme name); same placeholders and highlights in both languages; no U+2014; no `!`; deep-frozen; 7 sections in order; item counts per list; counts filled in both languages; language fallback; missing or invalid counts throw; builder name equals `AUTHOR_NAME`; closing hrefs; 6 metrics per mode and language with live values; progress line for 0, 1, many and broken input; `emSegments` cases; every story paragraph has a highlight.
 - **View (`src/js/ui/views/about.js`):** `renderAbout(root, { store })` returning `cleanup()` (cancels the animation timers and `countUp` frames, `alive = false` for the async company count). 7 sections:
   1. Asymmetric hero + 15-hex judge animation (`burst()` on `Accepted · 15 / 15`) + the visitor's solved count from `store`.
   2. Fast Facts strip, switching with the satire toggle.
