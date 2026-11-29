@@ -25,6 +25,12 @@ import { AUTHOR_NAME } from './credit.js';
 /** One line of copy in both languages. */
 const t = (en, he) => ({ en, he });
 
+/**
+ * A self-hosted logo under src/brand/, as an absolute URL (the same way company-loader.js
+ * resolves company logos), so the page never asks a third party for an image.
+ */
+const mark = (file) => new URL(`../../brand/${file}`, import.meta.url).href;
+
 /** Freezes a tree all the way down, so a view cannot edit the shared copy by accident. */
 function deepFreeze(node) {
   if (node && typeof node === 'object' && !Object.isFrozen(node)) {
@@ -252,15 +258,21 @@ export const ABOUT_COPY = deepFreeze({
         `0 venture funds, 0 board seats, 0 dilution, and 100% free-tier infrastructure pulling overtime.`,
         `0 קרנות הון סיכון, 0 מושבים בדירקטוריון, 0 דילול, ו-100% תשתית חינמית שסוחבת הכל על הגב.`,
       ),
-      // Names only, never logos: the wall parodies a startup page without borrowing anyone's brand
+      // Logos at the owner's request (2026-11-29), drawn as the site draws company marks: the brand's
+      // own colours on the warm logo plate. Sources and licences: src/brand/marks/README.md
       tiles: [
-        { name: 'GitHub Pages', note: t(`Static hosting · $0/mo`, `אחסון האתר · $0 לחודש`) },
-        { name: 'Oracle Always Free', note: t(`5-language runner (no acquisition required)`, `שרת הרצה ל-5 שפות (בלי צורך ברכישה)`) },
-        { name: 'Cloudflare Workers', note: t(`Edge gate & rate limiting · 100,000 req/day`, `אבטחה, ניתוב ועד 100,000 בקשות ביום`) },
-        { name: 'Supabase Free Tier', note: t(`Auth, cloud sync, and Web Push`, `התחברות, סנכרון התקדמות ותזכורות Web Push`) },
-        { name: 'Web Workers & WASM', note: t(`JS, TS, Python, and SQL right inside your tab`, `הרצת JS, TS, Python ו-SQL ישירות בדפדפן`) },
-        { name: 'Claude Code & Antigravity', note: t(`Engineering & code review · sponsored by personal AI subscriptions`, `צוות הפיתוח וה-Code Review · בחסות מנויי ה-AI הפרטיים`) },
+        { name: 'GitHub Pages', marks: [mark('marks/github.svg')], note: t(`Static hosting · $0/mo`, `אחסון האתר · $0 לחודש`) },
+        { name: 'Oracle Always Free', marks: [mark('companies/oracle.webp')], note: t(`5-language runner (no acquisition required)`, `שרת הרצה ל-5 שפות (בלי צורך ברכישה)`) },
+        { name: 'Cloudflare Workers', marks: [mark('marks/cloudflare-workers.svg')], note: t(`Edge gate & rate limiting · 100,000 req/day`, `אבטחה, ניתוב ועד 100,000 בקשות ביום`) },
+        { name: 'Supabase Free Tier', marks: [mark('marks/supabase.svg')], note: t(`Auth, cloud sync, and Web Push`, `התחברות, סנכרון התקדמות ותזכורות Web Push`) },
+        { name: 'Web Workers & WASM', marks: [mark('marks/webassembly.svg')], note: t(`JS, TS, Python, and SQL right inside your tab`, `הרצת JS, TS, Python ו-SQL ישירות בדפדפן`) },
+        { name: 'Claude Code & Antigravity', marks: [mark('marks/claude.svg'), mark('marks/antigravity.svg')], note: t(`Engineering & code review · sponsored by personal AI subscriptions`, `צוות הפיתוח וה-Code Review · בחסות מנויי ה-AI הפרטיים`) },
       ],
+      // Worded like the companies page's note (ui/views/companies.js); the view passes it to siteFooter({ note })
+      trademark: t(
+        `Names and logos are trademarks of their owners, used here only to name the free services this site runs on. No affiliation or endorsement.`,
+        `השמות והלוגואים הם סימנים מסחריים של בעליהם, ומופיעים כאן רק כדי לציין את השירותים החינמיים שהאתר רץ עליהם. אין כאן קשר או המלצה מצד החברות.`,
+      ),
     },
     hood: {
       eyebrow: t(`Architecture`, `ארכיטקטורה`),

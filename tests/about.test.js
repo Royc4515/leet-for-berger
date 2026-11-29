@@ -9,6 +9,8 @@ import {
   heroProgressLine,
 } from '../src/js/data/about.js';
 import { AUTHOR_NAME } from '../src/js/data/credit.js';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 const COUNTS = Object.freeze({ problems: 230, topics: 26, companies: 193, path: 131 });
 const KNOWN_PLACEHOLDERS = new Set(['problems', 'topics', 'companies', 'path', 'solved']);
@@ -204,6 +206,26 @@ test('buildAboutMetrics refuses a missing or invalid count for the plain facts',
 
 test('the corporate facts need no counts', () => {
   assert.equal(buildAboutMetrics(undefined, 'corporate', 'en').length, 6);
+});
+
+test('every investor tile names its logo, and every logo file ships in src/brand', () => {
+  const tiles = aboutContent('en', COUNTS).backing.investors.tiles;
+  for (const tile of tiles) {
+    assert.ok(Array.isArray(tile.marks) && tile.marks.length >= 1, `${tile.name}: no logo`);
+    for (const src of tile.marks) {
+      assert.match(src, /\/src\/brand\/(marks|companies)\/[a-z-]+\.(svg|webp)$/, `${tile.name}: ${src}`);
+      assert.ok(existsSync(fileURLToPath(src)), `${tile.name}: missing file ${src}`);
+    }
+  }
+  // two products on one tile, two logos
+  assert.equal(tiles.find((t) => t.name.startsWith('Claude Code')).marks.length, 2);
+});
+
+test('the logos carry a trademark note, worded like the companies page', () => {
+  const { trademark } = aboutContent('en', COUNTS).backing.investors;
+  assert.match(trademark, /trademarks of their owners/);
+  assert.match(trademark, /No affiliation or endorsement\./);
+  assert.match(aboutContent('he', COUNTS).backing.investors.trademark, /סימנים מסחריים של בעליהם/);
 });
 
 test('heroProgressLine has a line for 0, 1 and many hexes', () => {
