@@ -65,7 +65,7 @@ Difficulty moved off the status colours so the two never read alike: `--easy` te
 | `--font` | Inter | Interface and reading text |
 | `--mono` | JetBrains Mono | Code, counts, eyebrow labels, key hints |
 
-Scale (px): `--fs-xs` 12 (floor), `--fs-sm` 13, `--fs-md` 14 (15 on touch), `--fs-lg` 16, `--fs-xl` 20, `--fs-2xl` 26, `--fs-3xl` 34, `--fs-display` 48. Line heights: `--lh-tight` 1.1 (display), `--lh-snug` 1.3, `--lh-body` 1.6. Display tracking -1.5% to -3%, only at 20 px and up. Eyebrows: mono, 12 px, uppercase, `--track-label`.
+Scale (px): `--fs-xs` 12 (floor), `--fs-sm` 13, `--fs-md` 14 (15 on touch), `--fs-lg` 16, `--fs-xl` 20, `--fs-2xl` 26, `--fs-3xl` 34, `--fs-display` 48. Marketing display tokens (fluid): `--fs-mega` `clamp(44px, 6.4vw, 92px)` (section headings and mega metrics), `--fs-hero` `clamp(42px, 5.6vw, 86px)` (editorial hero headline and display motifs). Line heights: `--lh-tight` 1.1 (display), `--lh-snug` 1.3, `--lh-body` 1.6. Display tracking -1.5% to -3%, only at 20 px and up. Eyebrows: mono, 12 px, uppercase, `--track-label`.
 
 ### Space, radius, elevation, size
 
@@ -215,7 +215,7 @@ Short, direct, from the user's side ("Opens after Two Pointers", not "prerequisi
 
 ## Screen consistency rules
 
-1. Every browse page opens the same way: an eyebrow with a fact, the title, one line of context, at most one row of controls on the right.
+1. Every browse page opens the same way: an eyebrow with a fact, the title, one line of context, at most one row of controls on the right. The About page (`#/about`) is a marketing page exempt from this opening rule (decision in `docs/ABOUT_PLAN.md`).
 2. One primary button per screen.
 3. Status is green (solved), coral (tried), grey (not started), with a word. Amber means the next thing to do, the primary action or the current position, never a status.
 4. Filters are chips, exclusive scopes are segmented, long option lists use the shared picker; a native `<select>` only in dense toolbars (language, company lens).

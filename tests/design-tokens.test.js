@@ -165,7 +165,7 @@ test('the token layers are all there and the dark theme defines every Atlas toke
     '--easy', '--medium', '--hard',
     '--hex-new', '--hex-locked', '--hex-solved', '--hex-assisted', '--road', '--road-lit',
     '--display', '--font', '--mono',
-    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display',
+    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display', '--fs-mega', '--fs-hero',
     '--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8',
     '--r-tag', '--r-sm', '--r-md', '--r-lg', '--r-pill',
     '--shadow-1', '--shadow-2', '--shadow-lamp',
@@ -262,11 +262,22 @@ for (const t of CODE_THEMES) {
 
 test('type scale tokens stay >= 12px on the defined scale and all CSS rules use --fs-* tokens', () => {
   const allowedBaseSizes = new Set([12, 13, 14, 16, 20, 26, 34, 48]);
+  // Fluid display tokens for marketing surfaces (docs/DESIGN.md "Type"): clamp(minPx, preferred, maxPx).
+  const fluidDisplayTokens = new Set(['--fs-mega', '--fs-hero']);
   const fsTokens = new Set();
 
   for (const [name, val] of baseRoot) {
     if (!name.startsWith('--fs-')) continue;
     fsTokens.add(name);
+    if (fluidDisplayTokens.has(name)) {
+      const f = val.match(/^clamp\(\s*(\d+(?:\.\d+)?)px\s*,\s*\d+(?:\.\d+)?(?:vw|vi|cqi)\s*,\s*(\d+(?:\.\d+)?)px\s*\)$/);
+      assert.ok(f, `${name} must be a px-bounded clamp(), got "${val}"`);
+      const minPx = Number(f[1]);
+      const maxPx = Number(f[2]);
+      assert.ok(minPx >= 12, `${name} minimum (${minPx}px) violates 12px floor`);
+      assert.ok(maxPx >= minPx, `${name} max (${maxPx}px) must be >= min (${minPx}px)`);
+      continue;
+    }
     const m = val.match(/^(\d+(?:\.\d+)?)px$/);
     assert.ok(m, `${name} must be in px, got "${val}"`);
     const px = Number(m[1]);
