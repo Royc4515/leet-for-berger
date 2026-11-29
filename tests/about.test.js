@@ -257,6 +257,14 @@ test('emSegments splits highlighted phrases into text segments', () => {
   for (const bad of [null, undefined, 42]) assert.throws(() => emSegments(bad), TypeError, String(bad));
 });
 
+test('the hero title splits into a lead line and a quieter second line', () => {
+  for (const lang of ['en', 'he']) {
+    const segs = emSegments(aboutContent(lang, COUNTS).hero.title);
+    assert.deepEqual(segs.map((s) => s.em), [false, true], lang);
+    assert.ok(segs[0].text.trim() && segs[1].text.trim(), lang);
+  }
+});
+
 test('every story paragraph has at least one highlight and splits cleanly', () => {
   for (const lang of ['en', 'he']) {
     const { origin, vision } = aboutContent(lang, COUNTS).story;

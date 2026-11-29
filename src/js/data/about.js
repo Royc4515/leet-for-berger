@@ -54,9 +54,11 @@ export const ABOUT_SECTIONS = Object.freeze(['hero', 'facts', 'story', 'principl
 export const ABOUT_COPY = deepFreeze({
   hero: {
     eyebrow: t(`About Leet-For-Berger`, `אודות Leet-For-Berger`),
+    // Owner's pick (copy pass, variant A as "what started as..."). The ** part is the headline's second,
+    // quieter line in the two-tone hero; draw it with emSegments() and strip the markers for aria-label
     title: t(
-      `Started as an inside joke for a friend. Now a free, open map for coding interviews.`,
-      `התחיל כבדיחה פנימית לחבר. היום זו מפה פתוחה וחינמית לראיונות קוד.`,
+      `What started as an inside joke for a friend **is now a free, open map for coding interviews.**`,
+      `מה שהתחיל כבדיחה פנימית לחבר **הפך למפה פתוחה וחינמית לראיונות קוד.**`,
     ),
     lead: t(
       `Interview prep the way it should be: 1 continuous map, a 15-case judge you can trust, 8 languages, Israeli and global hiring data, and 0 paywalls.`,
