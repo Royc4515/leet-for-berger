@@ -157,7 +157,7 @@ function place(group, activeSelector) {
 
 /* ---------- Spotlight: a soft light follows the mouse over cards ---------- */
 
-const SPOT = '.today-card, .mode-card, .company-card, .map-tile, .stat-cell, .daily-fact, .company-fact, .path-topic, .setup-card';
+const SPOT = '.today-card, .mode-card, .company-card, .map-tile, .stat-cell, .daily-fact, .company-fact, .path-topic, .setup-card, .about-card';
 let spotInstalled = false;
 
 /**

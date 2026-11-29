@@ -67,6 +67,7 @@ const routes = [
   [/^#\/quiz\/daily$/, async () => { const m = await import('./ui/views/quiz.js'); return (root) => m.renderDailyQuiz(root); }, 'modes', () => tr('Daily quiz', 'החידון היומי'), true],
   [/^#\/battle$/, async () => { const m = await import('./ui/views/modes.js'); return (root) => m.renderBattle(root, { store }); }, 'modes', () => tr('1v1 Battle', 'קרב 1 על 1'), true],
   [/^#\/me$/, async () => { const m = await import('./ui/views/profile.js'); return (root) => m.renderProfile(root, { store }); }, null, () => tr('Profile', 'פרופיל'), true],
+  [/^#\/about$/, async () => { const m = await import('./ui/views/about.js'); return (root) => m.renderAbout(root, { store }); }, null, () => tr('About', 'אודות'), true],
 ];
 
 /** The workspace view and the problem module load in parallel (ADR 0008). */
