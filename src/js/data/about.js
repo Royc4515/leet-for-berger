@@ -49,12 +49,12 @@ export const ABOUT_COPY = deepFreeze({
   hero: {
     eyebrow: t(`About Leet-For-Berger`, `אודות Leet-For-Berger`),
     title: t(
-      `Started as an inside joke for a friend. Now an open map for coding interviews.`,
+      `Started as an inside joke for a friend. Now a free, open map for coding interviews.`,
       `התחיל כבדיחה פנימית לחבר. היום זו מפה פתוחה וחינמית לראיונות קוד.`,
     ),
     lead: t(
       `Interview prep the way it should be: 1 continuous map, a 15-case judge you can trust, 8 languages, Israeli and global hiring data, and 0 paywalls.`,
-      `הכנה לראיונות קוד כמו שהיא צריכה להיות: מפה רציפה אחת, שופט של 15 בדיקות שאפשר לסמוך עליו, 8 שפות, נתוני גיוס מישראל ומהעולם, ואפס חומות תשלום.`,
+      `הכנה לראיונות קוד כמו שהיא צריכה להיות: מפה רציפה אחת, שופט של 15 בדיקות שאפשר לסמוך עליו, 8 שפות, נתוני גיוס מישראל ומהעולם, ו-0 חומות תשלום.`,
     ),
     primary: { label: t(`Explore the map`, `לפתוח את המפה`), href: '#/map' },
     secondary: { label: t(`Browse problems`, `לעבור לבעיות`), href: '#/' },
@@ -90,7 +90,7 @@ export const ABOUT_COPY = deepFreeze({
       { value: '$0', label: t(`Subscription and infra cost`, `עלות מנוי ותשתית`) },
     ],
     corporate: [
-      { value: '1', label: t(`Full-time headcount across 1 country (plus your browser tab)`, `איש צוות 1 במשרה מלאה, במדינה אחת (ועוד הלשונית שפתוחה עכשיו)`) },
+      { value: '1', label: t(`Full-time headcount across 1 country (plus your browser tab)`, `כוח אדם במשרה מלאה, במדינה 1 (ועוד הלשונית שפתוחה עכשיו)`) },
       { value: '$0', label: t(`Total M&A spend since founding`, `תקציב מיזוגים ורכישות (M&A) מאז היום הראשון`) },
       { value: '0', label: t(`Alignment syncs scheduled per quarter`, `ישיבות סטטוס ו"בואו ניישר קו" ברבעון`) },
       { value: '360°', label: t(`Synergistic value for algorithmic stakeholders`, `ערך סינרגטי מונחה-דאטה לכל בעלי העניין האלגוריתמיים`) },
@@ -124,8 +124,8 @@ export const ABOUT_COPY = deepFreeze({
       heading: t(`Where this is headed`, `לאן זה הולך`),
       paragraphs: [
         t(
-          `Today Leet-For-Berger ships **{problems} problems in 8 languages**, a **continuous 6-tier map**, a **daily quiz with a live leaderboard**, an interview simulator, and company sets with an Israel hiring filter.`,
-          `היום יש ב-Leet-For-Berger **{problems} בעיות ב-8 שפות**, **מפה רציפה ב-6 שלבים**, **חידון יומי עם טבלת מובילים**, סימולטור ראיונות ותרגול לפי חברות, כולל סינון למגייסות בישראל.`,
+          `Today Leet-For-Berger ships **{problems} problems in 8 languages and SQL**, a **continuous 6-tier map**, a **daily quiz with a live leaderboard**, an interview simulator, and company sets with an Israel hiring filter.`,
+          `היום יש ב-Leet-For-Berger **{problems} בעיות ב-8 שפות וב-SQL**, **מפה רציפה ב-6 שלבים**, **חידון יומי עם טבלת מובילים**, סימולציית ראיון ותרגול לפי חברות, כולל סינון למגייסות בישראל.`,
         ),
         t(
           `This is the start. The goal is **the open standard for technical interview prep**: a **live Socratic AI mentor** that nudges without spoiling, **real-time battles** against friends, deeper coverage of every hiring team that matters, and a workspace that stays **fast, honest, and free for everyone**.`,
@@ -149,14 +149,14 @@ export const ABOUT_COPY = deepFreeze({
         caption: t(`Optimized for stakeholders, board decks, and strategy consultants.`, `מותאם לבעלי עניין, ישיבות דירקטוריון ויועצי אסטרטגיה.`),
       },
     },
-    // Each fact has one home on the page: the rest day lives in belief 4 and comparison row 3
+    // Each fact has one home on the page: the rest day lives in belief 4 and comparison row 3 only
     beliefs: [
       {
         plain: {
           title: t(`A map beats an endless list.`, `מפה מנצחת רשימה אינסופית.`),
           body: t(
             `{topics} topics wired by prerequisites, so you always know what to learn next, not just what to grind.`,
-            `{topics} נושאים עם קשרי קדם ברורים, כדי שתמיד יהיה ברור מה השלב הבא ולמה לומדים אותו.`,
+            `{topics} נושאים עם קשרי קדם ברורים, כדי שתמיד יהיה ברור מה השלב הבא, ולא רק לפתור באקראי.`,
           ),
         },
         corporate: {
@@ -171,15 +171,15 @@ export const ABOUT_COPY = deepFreeze({
         plain: {
           title: t(`A judge that cannot lie.`, `שופט שלא משקר.`),
           body: t(
-            `15 cases per run (5 visible, 10 hidden), every solution verified in CI across 8 languages, 0 fake verdicts.`,
-            `15 בדיקות בכל הרצה (5 גלויות, 10 מוסתרות), כל פתרון מאומת ב-CI בכל 8 השפות, ואפס תוצאות מזויפות.`,
+            `15 cases per run, every solution verified in CI (8 languages, plus SQL), 0 fake verdicts.`,
+            `15 בדיקות בכל הרצה, כל פתרון מאומת ב-CI (8 שפות, ועוד SQL), ו-0 תוצאות מזויפות.`,
           ),
         },
         corporate: {
-          title: t(`Holistic compiler synergy at scale.`, `סינרגיית קומפיילר מונחית-דאטה מקצה לקצה.`),
+          title: t(`Holistic compiler synergy at scale.`, `סינרגיית קומפיילר הוליסטית בקנה מידה.`),
           body: t(
             `Delivering outcome-driven, Client-Zero execution excellence across 8 mission-critical runtime verticals.`,
-            `מערך בקרת איכות רב-שכבתי במודל Zero-Trust, עם עמידות תפעולית של 15 נקודות מגע (5 גלויות לבעלי עניין, 10 בארכיון האסטרטגי).`,
+            `מצוינות ביצועית מוכוונת תוצאות בגישת Client-Zero, על פני 8 ורטיקלים קריטיים של זמני ריצה.`,
           ),
         },
       },
@@ -207,29 +207,29 @@ export const ABOUT_COPY = deepFreeze({
         corporate: {
           title: t(`Multicultural work-life-balance orchestration.`, `מערך Work-Life-Balance רב-תרבותי בר-קיימא.`),
           body: t(
-            `Operationalizing sustainable developer velocity across the entire value chain with turnkey rest-day governance.`,
+            `Operationalizing sustainable developer velocity across the entire value chain with turnkey rest-day (Saturday) governance.`,
             `שילוב פרואקטיבי של חלון השבתה שבועי (שבת) לחיזוק שימור המשתמשים לאורך כל שרשרת הערך.`,
           ),
         },
       },
     ],
     comparison: {
-      heading: t(`Us vs. the usual grind`, `אנחנו מול התרגול הרגיל`),
+      heading: t(`Leet-For-Berger vs. the usual grind`, `Leet-For-Berger מול התרגול הרגיל`),
       usualLabel: t(`The usual grind`, `התרגול הרגיל`),
       oursLabel: t(`Leet-For-Berger`, `ב-Leet-For-Berger`),
       rows: [
         {
-          usual: t(`3,000 unsorted problems and a vague feeling of dread.`, `רשימה של 3,000 בעיות בלי סדר ובלי הקשר.`),
-          ours: t(`1 continuous {topics}-topic map and a {path}-problem core path.`, `מפה רציפה של {topics} נושאים ומסלול ליבה של {path} בעיות, מהקל לקשה.`),
+          usual: t(`An endless list of unsorted problems and a vague feeling of dread.`, `רשימה אינסופית של בעיות, בלי סדר ובלי הקשר.`),
+          ours: t(`1 continuous {topics}-topic map and a {path}-problem core path, easy to hard.`, `מפה רציפה של {topics} נושאים ומסלול ליבה של {path} בעיות, מהקל לקשה.`),
         },
         {
           // No competitor price: it goes stale and the repository cannot prove it (decision log)
-          usual: t(`Pay a monthly subscription just to see which companies ask what.`, `מנוי פרימיום יקר רק כדי לראות אילו בעיות שואלים בכל חברה.`),
-          ours: t(`{companies} companies unlocked for $0, with an Israel hiring filter built in.`, `{companies} חברות ופילטר "מגייסות בישראל" פתוחים לכולם בחינם.`),
+          usual: t(`Pay a monthly subscription just to see which companies ask what.`, `לשלם על מנוי חודשי רק כדי לראות אילו בעיות שואלים בכל חברה.`),
+          ours: t(`{companies} companies unlocked for $0, with an Israel hiring filter built in.`, `{companies} חברות וסינון "מגייסות בישראל" פתוחים לכולם ב-$0.`),
         },
         {
-          usual: t(`Keep Shabbat or take a Saturday off? Back to a 0-day streak.`, `שומרים שבת? הרצף מתאפס במוצאי שבת.`),
-          ours: t(`A built-in rest day (Saturday by default) that protects your streak.`, `יום מנוחה מוגדר מראש (שבת כברירת מחדל) ששומר על הרצף בלי תירוצים.`),
+          usual: t(`Keep Shabbat or take a Saturday off? Back to a 0-day streak.`, `שומרים שבת או לוקחים חופש בשבת? הרצף חוזר ל-0.`),
+          ours: t(`A built-in rest day (Saturday by default) that protects your streak.`, `יום מנוחה מובנה (שבת כברירת מחדל) ששומר על הרצף.`),
         },
         {
           usual: t(`Prep material in English only, written for someone else's job market.`, `חומרי הכנה רק באנגלית, שנכתבו לשוק עבודה אחר.`),
@@ -248,12 +248,12 @@ export const ABOUT_COPY = deepFreeze({
       heading: t(`Backed by incredible investors (Series $0)`, `מגובה במשקיעים מובילים (Series $0)`),
       subhead: t(
         `0 venture funds, 0 board seats, 0 dilution, and 100% free-tier infrastructure pulling overtime.`,
-        `אפס קרנות הון סיכון, אפס מושבים בדירקטוריון, אפס דילול, ו-100% תשתית חינמית שסוחבת הכל על הגב.`,
+        `0 קרנות הון סיכון, 0 מושבים בדירקטוריון, 0 דילול, ו-100% תשתית חינמית שסוחבת הכל על הגב.`,
       ),
       // Names only, never logos: the wall parodies a startup page without borrowing anyone's brand
       tiles: [
         { name: 'GitHub Pages', note: t(`Static hosting · $0/mo`, `אחסון האתר · $0 לחודש`) },
-        { name: 'Oracle Always Free', note: t(`5-language runner (no acquisition required)`, `שרת הרצה ל-5 שפות (בלי לקנות את החברה)`) },
+        { name: 'Oracle Always Free', note: t(`5-language runner (no acquisition required)`, `שרת הרצה ל-5 שפות (בלי צורך ברכישה)`) },
         { name: 'Cloudflare Workers', note: t(`Edge gate & rate limiting · 100,000 req/day`, `אבטחה, ניתוב ועד 100,000 בקשות ביום`) },
         { name: 'Supabase Free Tier', note: t(`Auth, cloud sync, and Web Push`, `התחברות, סנכרון התקדמות ותזכורות Web Push`) },
         { name: 'Web Workers & WASM', note: t(`JS, TS, Python, and SQL right inside your tab`, `הרצת JS, TS, Python ו-SQL ישירות בדפדפן`) },
@@ -263,14 +263,14 @@ export const ABOUT_COPY = deepFreeze({
     hood: {
       eyebrow: t(`Architecture`, `ארכיטקטורה`),
       heading: t(`Under the hood`, `מתחת למכסה המנוע`),
-      subhead: t(`4 engineering decisions that keep it fast, honest, and $0.`, `4 החלטות הנדסיות שמחזיקות את הכל מהיר, אמין וב-$0 תשתית.`),
+      subhead: t(`4 engineering decisions that keep it fast, honest, and $0.`, `4 החלטות הנדסיות שמחזיקות את הכל מהיר, כנה וב-$0.`),
       rows: [
         {
           summary: t(`15-case judge`, `שופט 15 בדיקות`),
           tag: t(`5 visible · 10 hidden · deterministic`, `5 גלויות · 10 מוסתרות · דטרמיניסטי`),
           body: t(
-            `Your code runs inside an isolated Web Worker with a per-case watchdog that stops infinite loops cold. Expected outputs never leave the page, so user code has nothing to peek at. Every hidden case is deterministic and redacted before it ever touches the UI.`,
-            `הקוד רץ בתוך Web Worker מבודד עם watchdog לכל בדיקה, שעוצר לולאות אינסופיות. התשובות הצפויות לא נכנסות אל ה-Worker, אז גם אם הקוד ינסה להציץ, אין לו מה לקרוא. כל בדיקה מוסתרת נוצרת באופן דטרמיניסטי, והנתונים שלה לא מגיעים לממשק בכלל.`,
+            `Browser languages run inside an isolated Web Worker with a per-case watchdog that stops infinite loops cold, and Java, C++, C, C#, and Go run in a sandboxed VM. Expected outputs never leave the page, so user code has nothing to peek at. Every hidden case is deterministic and redacted before it ever touches the UI.`,
+            `שפות הדפדפן רצות בתוך Web Worker מבודד עם watchdog לכל בדיקה שעוצר לולאות אינסופיות, ו-Java, C++, C, C# ו-Go רצות ב-VM מבודד. התשובות הצפויות לא יוצאות מהדף, אז גם אם הקוד ינסה להציץ, אין לו מה לקרוא. כל בדיקה מוסתרת נוצרת באופן דטרמיניסטי, והנתונים שלה לא מגיעים לממשק בכלל.`,
           ),
         },
         {
@@ -285,8 +285,8 @@ export const ABOUT_COPY = deepFreeze({
           summary: t(`8 languages + SQL`, `8 שפות + SQL`),
           tag: t(`Local WASM + Piston runner · ADR 0005`, `WASM מקומי + שרת Piston · ADR 0005`),
           body: t(
-            `JavaScript, TypeScript, Python (Pyodide), and SQL (SQLite WASM) run locally in your browser. Java, C++, C, C#, and Go run on a Piston VM behind a Cloudflare Worker. Every shipped solution must pass all 15 tests in every language before it merges.`,
-            `JavaScript, TypeScript, Python ו-SQL רצות מקומית בדפדפן. Java, C++, C, C# ו-Go רצות על שרת Piston מאחורי Cloudflare Worker. כל פתרון באתר עובר את כל 15 הבדיקות בכל 8 השפות ב-CI לפני שהוא עולה לאוויר.`,
+            `JavaScript, TypeScript, Python (Pyodide), and SQL (SQLite WASM) run locally in your browser. Java, C++, C, C#, and Go run on a Piston VM behind a Cloudflare Worker. Every algorithm solution must pass all 15 tests in all 8 languages, and every SQL solution in SQLite, before it merges.`,
+            `JavaScript, TypeScript, Python (Pyodide) ו-SQL (SQLite WASM) רצות מקומית בדפדפן. Java, C++, C, C# ו-Go רצות על שרת Piston מאחורי Cloudflare Worker. כל פתרון אלגוריתמי עובר את כל 15 הבדיקות בכל 8 השפות, וכל פתרון SQL ב-SQLite, ב-CI לפני שהוא נכנס לקוד.`,
           ),
         },
         {
@@ -304,13 +304,13 @@ export const ABOUT_COPY = deepFreeze({
   history: {
     timeline: {
       eyebrow: t(`Milestones`, `אבני דרך`),
-      heading: t(`How the joke got out of hand`, `ציר הזמן: מבדיחה פנימית לפלטפורמה`),
+      heading: t(`How the joke got out of hand`, `איך הבדיחה יצאה משליטה`),
       stops: [
         {
           label: t(`01 · The Berger mini-site`, `תחנה 1 · הבדיחה של ברגר`),
           body: t(
             `A playful AI-powered mini-site built as an inside joke for a friend before his interview, in vanilla JS with 0 build step (ADR 0001).`,
-            `מיני-אתר מבוסס AI שנבנה כבדיחה פנימית לחבר לפני ראיון, על טהרת Vanilla JS בלי שלב Build (ADR 0001).`,
+            `מיני-אתר מבוסס AI שנבנה כבדיחה פנימית לחבר לפני ראיון, על טהרת Vanilla JS בלי שלב בנייה (ADR 0001).`,
           ),
         },
         {
@@ -318,7 +318,7 @@ export const ABOUT_COPY = deepFreeze({
           // Growth checks run after an Accepted Submit, not live while typing (ADR 0004)
           body: t(
             `Added the strict 15-test harness, seeded complexity growth checks (ADR 0004), and a free remote runner for Java, C++, C, C#, and Go (ADR 0005).`,
-            `שופט של 15 בדיקות בכל הרצה, בדיקת קצב גידול עם קלטים זרועים (ADR 0004) ושרת הרצה חינמי ל-Java, C++, C, C# ו-Go (ADR 0005).`,
+            `שופט של 15 בדיקות בכל הרצה, בדיקת קצב גידול על קלטים קבועים (ADR 0004) ושרת הרצה חינמי ל-Java, C++, C, C# ו-Go (ADR 0005).`,
           ),
         },
         {
@@ -331,15 +331,15 @@ export const ABOUT_COPY = deepFreeze({
         {
           label: t(`04 · Israeli hiring data and the daily quiz`, `תחנה 4 · השוק הישראלי והחידון היומי`),
           body: t(
-            `Mapped {companies} companies with an Israel hiring filter, shipped a bilingual concept quiz with a live leaderboard, and built rest days into every streak.`,
-            `{companies} חברות עם פילטר משרות בישראל, חידון מושגים דו-לשוני עם טבלת מובילים ויום מנוחה מובנה לרצפים.`,
+            `Mapped {companies} companies with an Israel hiring filter and shipped a bilingual concept quiz with a live leaderboard.`,
+            `{companies} חברות עם סינון למגייסות בישראל, וחידון מושגים דו-לשוני עם טבלת מובילים.`,
           ),
         },
         {
-          label: t(`05 · Full Hebrew and Web Push`, `תחנה 5 · עברית מלאה והתראות Push`),
+          label: t(`05 · Hebrew and Web Push`, `תחנה 5 · עברית והתראות Push`),
           body: t(
-            `Launched native right-to-left Hebrew across the site, guided tours, an installable phone app, and a day/night reminder clock (ADR 0011).`,
-            `תמיכה מלאה מימין לשמאל, הדרכות אינטראקטיביות, אפליקציה שאפשר להתקין בנייד ושעון תזכורות של יום ולילה (ADR 0011).`,
+            `Launched right-to-left Hebrew across every browse page and guided tour, an installable phone app, and a day/night reminder clock (ADR 0011).`,
+            `עברית מלאה מימין לשמאל בכל עמודי הגלישה וההדרכות, אפליקציה שאפשר להתקין בנייד ושעון תזכורות של יום ולילה (ADR 0011).`,
           ),
         },
       ],
@@ -361,12 +361,12 @@ export const ABOUT_COPY = deepFreeze({
           title: t(`Dark Berger and Light mode roasts`, `Dark Berger וההומור על Light mode`),
           body: t(
             `Switch to Light mode and the site asks who hurt you, then hands you an escape hatch back to dark. Pick Dark Berger and you get the house special: well done, the only way to serve it.`,
-            `כשעוברים ל-Light mode, האתר שואל "מי פגע בך?" ומציע כפתור חירום חזרה ל-Dark. וכשבוחרים ב-Dark Berger? מנת הבית, עשוי היטב.`,
+            `כשעוברים ל-Light mode, האתר שואל "מי פגע בך?" ומציע כפתור חירום חזרה ל-Dark mode. וכשבוחרים ב-Dark Berger? מנת הבית: עשוי היטב, הדרך היחידה להגיש אותו.`,
           ),
         },
         {
           // The one home of "no tracking" besides the corporate Fast Fact; true while the site ships no analytics
-          title: t(`0 cookie banners`, `אפס באנרים של עוגיות`),
+          title: t(`0 cookie banners`, `0 באנרים של עוגיות`),
           body: t(
             `If you are wondering where the giant cookie banner went: there is none, because nothing here tracks you. No analytics, no ad scripts, no "manage your preferences."`,
             `אם תהיתם לאן נעלם באנר העוגיות הענק: אין כזה, כי שום דבר כאן לא עוקב אחריכם. אין אנליטיקס, אין סקריפטים של פרסום ואין "ניהול העדפות".`,
