@@ -8,12 +8,15 @@ import { tourForRoute } from '../data/tour-routes.js';
 import { AUTHOR_NAME, AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName } from '../data/credit.js';
 
 /**
- * Shared footer for browse pages: the main destinations, a replay of this page's guide, and the
- * privacy policy.
+ * Shared footer for browse pages: the main destinations, the About page, a replay of this page's
+ * guide, and the privacy policy.
  * @param {{ note?: string }} [opts] note: one extra line (company pages carry the trademark note)
  * @returns {HTMLElement}
  */
 export function siteFooter({ note = '' } = {}) {
+  // The link to the page you are on says so to screen readers (and is styled as the current page)
+  const here = globalThis.location?.hash ?? '';
+  const current = (href) => (here === href ? 'page' : null);
   return h(
     'footer.site-links',
     {},
@@ -21,9 +24,11 @@ export function siteFooter({ note = '' } = {}) {
     h(
       'nav.site-links-nav',
       { 'aria-label': tp('Footer', 'קישורים בתחתית העמוד') },
-      h('a', { href: '#/map' }, tp('Map', 'מפה')),
-      h('a', { href: '#/daily' }, tp('Daily', 'האתגר היומי')),
-      h('a', { href: '#/path' }, tp('Path', 'מסלול')),
+      h('a', { href: '#/map', 'aria-current': current('#/map') }, tp('Map', 'מפה')),
+      h('a', { href: '#/daily', 'aria-current': current('#/daily') }, tp('Daily', 'האתגר היומי')),
+      h('a', { href: '#/path', 'aria-current': current('#/path') }, tp('Path', 'מסלול')),
+      // The About page lives here and in the palette, not in the 5-item header (docs/ABOUT_PLAN.md)
+      h('a', { href: '#/about', 'aria-current': current('#/about') }, tp('About', 'אודות')),
       // main.js owns tours (they outlive a view); the footer only asks for one, and only on a page
       // that has one (the profile, the daily quiz and its leaderboard do not: the button did nothing).
       tourForRoute(globalThis.location?.hash ?? '')

@@ -10,7 +10,7 @@ import {
   heroProgressLine,
 } from '../src/js/data/about.js';
 import { AUTHOR_NAME } from '../src/js/data/credit.js';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const COUNTS = Object.freeze({ problems: 230, topics: 26, companies: 193, path: 131 });
@@ -288,4 +288,12 @@ test('every story paragraph has at least one highlight and splits cleanly', () =
       assert.equal(segs.map((s) => s.text).join(''), p.replace(/\*\*/g, ''));
     }
   }
+});
+
+test('the About page is reachable: its route, the shared footer, the privacy footer and the palette', () => {
+  const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
+  assert.match(read('src/js/main.js'), /\[\/\^#\\\/about\$\/, async \(\) => \{ const m = await import\('\.\/ui\/views\/about\.js'\)/, 'lazy #/about route');
+  assert.match(read('src/js/ui/footer.js'), /h\('a', \{ href: '#\/about'[^}]*\}, tp\('About', 'אודות'\)\)/, 'shared footer link');
+  assert.match(read('privacy.html'), /<nav class="site-links-nav"[^>]*>[\s\S]*?<a href="\.\/#\/about">About<\/a>[\s\S]*?<\/nav>/, 'privacy footer link');
+  assert.match(read('src/js/ui/palette.js'), /\{ kind: 'page', id: 'about', label: tr\('About', 'אודות'\), href: '#\/about'/, 'palette entry');
 });

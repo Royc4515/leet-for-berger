@@ -1022,6 +1022,13 @@ body.lockdown .app-header {
   color: var(--text);
 }
 
+/* The page you are on: a step brighter, and said by the underline as well as the colour */
+.site-links-nav a[aria-current='page'] {
+  color: var(--text-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .site-links-tour {
   padding: 0;
   border: 0;
