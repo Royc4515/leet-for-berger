@@ -1,0 +1,686 @@
+<title>About Page Prototype</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap">
+<style>
+/* Layout: Atlas tokens (src/css/app.css), dark-first. Editorial scale: an oversized kinetic hero over a live hex field,
+   a mega-number band, a bento of beliefs, counter-scrolling investor bands, a scroll-filled timeline, huge exit rows.
+   Two new type tokens are proposed for DESIGN.md: --fs-hero and --fs-mega. */
+:root {
+  --bg: #100f0d; --panel: #171512; --panel-2: #1e1c18; --panel-3: #27241f; --panel-hover: #312d27;
+  --border: #2c2823; --border-strong: #3d3831; --border-control: #6f675b;
+  --text: #f2ece2; --text-2: #cbc2b5; --muted: #a1988a;
+  --accent: #f3a93c; --accent-hover: #ffbc58; --accent-ink: #1d1203; --accent-dim: #8f6a33; --accent-text: #f3a93c;
+  --focus: #ffc874; --ok: #5fc98f; --hex-new: #2d2a24; --glow: rgba(243,169,60,.18);
+  --shadow-2: 0 2px 0 rgba(0,0,0,.35), 0 24px 60px -18px rgba(0,0,0,.85);
+  --display: 'Bricolage Grotesque', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 26px; --fs-3xl: 34px; --fs-display: 48px;
+  --fs-mega: clamp(44px, 6.4vw, 92px); --fs-hero: clamp(46px, 8.6vw, 132px);
+  --track-label: .12em;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 112px;
+  --r-tag: 4px; --r-sm: 8px; --r-md: 12px; --r-lg: 18px; --r-xl: 28px;
+  --t-fast: 140ms; --t-base: 220ms; --t-slow: 360ms; --t-stage: 600ms;
+  --ease: cubic-bezier(.2,.8,.2,1); --ease-spring: cubic-bezier(.34,1.4,.64,1); --ease-out: cubic-bezier(.16,1,.3,1);
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
+  --bg: #e8e2d6; --panel: #f1ece2; --panel-2: #e5ded1; --panel-3: #dbd2c3; --panel-hover: #d1c7b6;
+  --border: #d6cdbe; --border-strong: #c3b7a3; --border-control: #7f7462;
+  --text: #201b14; --text-2: #433b30; --muted: #5c5244;
+  --accent: #b56d00; --accent-hover: #c97e10; --accent-ink: #1d1203; --accent-dim: #e0b36a; --accent-text: #7f4b00;
+  --focus: #9a5a00; --ok: #17683c; --hex-new: #d8cfbf; --glow: rgba(181,109,0,.14);
+  --shadow-2: 0 2px 0 rgba(60,44,24,.08), 0 24px 60px -18px rgba(60,44,24,.4); color-scheme: light; } }
+:root[data-theme="light"] {
+  --bg: #e8e2d6; --panel: #f1ece2; --panel-2: #e5ded1; --panel-3: #dbd2c3; --panel-hover: #d1c7b6;
+  --border: #d6cdbe; --border-strong: #c3b7a3; --border-control: #7f7462;
+  --text: #201b14; --text-2: #433b30; --muted: #5c5244;
+  --accent: #b56d00; --accent-hover: #c97e10; --accent-ink: #1d1203; --accent-dim: #e0b36a; --accent-text: #7f4b00;
+  --focus: #9a5a00; --ok: #17683c; --hex-new: #d8cfbf; --glow: rgba(181,109,0,.14);
+  --shadow-2: 0 2px 0 rgba(60,44,24,.08), 0 24px 60px -18px rgba(60,44,24,.4); color-scheme: light; }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); font-size: var(--fs-md); line-height: 1.6; overflow-x: clip; }
+a { color: inherit; } button { font: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: var(--r-tag); }
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+/* prototype bar */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--panel-2); }
+.proto { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 50; background: color-mix(in srgb, var(--panel-2) 88%, transparent); backdrop-filter: blur(10px); border-bottom: 1px dashed var(--border-strong); }
+.proto-in { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding-block: var(--s-2);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); font-size: var(--fs-sm); color: var(--muted); }
+.proto b { color: var(--accent-text); font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: var(--track-label); text-transform: uppercase; }
+.proto .grp { display: flex; align-items: center; gap: var(--s-2); }
+
+.wrap { max-width: 1240px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+section { position: relative; scroll-margin-top: 64px; }
+.band { padding-block: var(--s-9); }
+.eyebrow { font-family: var(--mono); font-size: var(--fs-xs); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent-text); font-weight: 700; display: inline-flex; align-items: center; gap: var(--s-2); }
+.eyebrow::before { content: ""; width: 10px; height: 11px; clip-path: var(--hex); background: var(--accent); }
+[lang="he"] .eyebrow { font-family: var(--font); letter-spacing: 0; text-transform: none; font-size: var(--fs-sm); }
+h1, h2, h3 { margin: 0; font-family: var(--display); text-wrap: balance; }
+h2 { font-size: var(--fs-mega); line-height: .98; letter-spacing: -0.035em; font-weight: 800; }
+h3 { font-size: var(--fs-xl); line-height: 1.2; font-weight: 700; letter-spacing: -0.015em; }
+[lang="he"] h1, [lang="he"] h2, [lang="he"] h3 { letter-spacing: -0.01em; }
+p { margin: 0; }
+.sub { color: var(--muted); max-width: 58ch; font-size: var(--fs-lg); }
+.head { display: grid; gap: var(--s-4); }
+
+/* reveals: visible at rest; the animation starts only when the element enters the viewport (IntersectionObserver adds .reveal),
+   so a thumbnail, a full-page capture or a browser without JS always shows the whole page */
+.rv.reveal { animation: rise 900ms var(--ease-out) both; animation-delay: calc(var(--d, 0) * 90ms); }
+@keyframes rise { from { opacity: .001; transform: translateY(48px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+
+/* buttons */
+.btn { position: relative; display: inline-flex; align-items: center; gap: var(--s-2); min-height: 52px; padding: 0 var(--s-6); border-radius: var(--r-pill); border: 1px solid var(--border-control);
+  text-decoration: none; font-weight: 700; font-size: var(--fs-lg); color: var(--text); background: transparent; cursor: pointer; transition: background var(--t-fast) var(--ease), transform var(--t-base) var(--ease-out); will-change: transform; }
+.btn:hover { background: var(--panel-hover); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: 0 10px 40px -10px var(--accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.sm { min-height: 40px; padding: 0 var(--s-4); font-size: var(--fs-sm); }
+.arrow { display: inline-block; transition: transform var(--t-base) var(--ease-out); }
+[dir="rtl"] .arrow { transform: scaleX(-1); }
+.btn:hover .arrow { transform: translateX(4px); }
+[dir="rtl"] .btn:hover .arrow { transform: scaleX(-1) translateX(4px); }
+
+/* segmented */
+.seg { display: inline-flex; background: var(--panel-2); border: 1px solid var(--border-control); border-radius: var(--r-pill); padding: 3px; gap: 2px; }
+.seg button { border: 0; background: transparent; color: var(--text-2); min-height: 36px; padding: 0 var(--s-4); border-radius: var(--r-pill); cursor: pointer; font-weight: 700; font-size: var(--fs-sm); white-space: nowrap; transition: background var(--t-base) var(--ease), color var(--t-base); }
+.seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+.seg.sm button { min-height: 30px; padding: 0 var(--s-3); font-size: var(--fs-xs); }
+.corp-on .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* 1 hero */
+.hero { min-height: min(100svh, 980px); display: grid; align-content: center; padding-block: var(--s-8) var(--s-8); overflow: hidden; isolation: isolate; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(120% 80% at 50% 0%, transparent 30%, var(--bg) 78%), linear-gradient(to bottom, transparent 70%, var(--bg)); }
+.hero-in { display: grid; gap: var(--s-6); }
+h1 { font-size: var(--fs-hero); line-height: .92; letter-spacing: -0.045em; font-weight: 800; max-width: 13ch; }
+[lang="he"] h1 { max-width: 12ch; line-height: 1; }
+h1 .l2 { color: var(--muted); display: block; }
+h1 .l2 .hi { color: var(--accent-text); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .08em; margin-bottom: -.08em; }
+.w > span { display: inline-block; animation: wordUp 900ms var(--ease-out) both; animation-delay: calc(var(--i) * 55ms + 120ms); }
+@keyframes wordUp { from { transform: translateY(105%) rotate(4deg); } to { transform: none; } }
+.hero-low { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: var(--s-7); align-items: end; }
+.lead { color: var(--text-2); font-size: clamp(var(--fs-lg), 1.6vw, var(--fs-xl)); max-width: 50ch; animation: fadeIn 900ms var(--ease-out) 700ms both; }
+.ctas { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); animation: fadeIn 900ms var(--ease-out) 850ms both; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.scroll-cue { position: absolute; inset-inline-start: 50%; bottom: var(--s-5); transform: translateX(-50%); font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); letter-spacing: var(--track-label); text-transform: uppercase; display: grid; justify-items: center; gap: var(--s-2); }
+[dir="rtl"] .scroll-cue { transform: translateX(50%); }
+.scroll-cue i { width: 1px; height: 36px; background: linear-gradient(var(--accent), transparent); animation: drip 1.8s var(--ease) infinite; transform-origin: top; }
+@keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+/* judge card: floating, tilts with the pointer */
+.judge { position: relative; background: color-mix(in srgb, var(--panel) 82%, transparent); backdrop-filter: blur(14px); border: 1px solid var(--border-strong); border-radius: var(--r-xl); padding: var(--s-5); display: grid; gap: var(--s-4);
+  box-shadow: var(--shadow-2); transform-style: preserve-3d; transition: transform var(--t-slow) var(--ease-out); animation: floatIn 1100ms var(--ease-out) 500ms both; }
+@keyframes floatIn { from { opacity: 0; transform: translateY(40px) rotateX(12deg); } to { opacity: 1; transform: none; } }
+.judge::before { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--ang, 0deg), transparent 0 70%, var(--accent) 80%, transparent 90%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity: 0; transition: opacity var(--t-slow); }
+.judge.running::before { opacity: 1; animation: spin 1.2s linear infinite; }
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --ang: 360deg; } }
+.judge-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
+.judge-top .t { font-family: var(--mono); font-size: var(--fs-xs); color: var(--text-2); font-weight: 700; }
+[lang="he"] .judge-top .t { font-family: var(--font); font-size: var(--fs-sm); }
+.judge-top .s { font-size: var(--fs-xs); color: var(--muted); }
+.hexes { display: grid; gap: var(--s-2); direction: ltr; }
+.row { display: flex; gap: 6px; flex-wrap: wrap; }
+.hx { width: 40px; height: 45px; clip-path: var(--hex); background: var(--hex-new); display: grid; place-items: center; font-family: var(--mono); font-size: var(--fs-xs); font-weight: 700; color: var(--muted);
+  transition: background var(--t-base) var(--ease), transform var(--t-base) var(--ease-spring), color var(--t-base); }
+.row.hidden .hx { width: 26px; height: 29px; }
+.hx.run { background: var(--accent); color: var(--accent-ink); transform: scale(1.18) translateY(-3px); }
+.hx.pass { background: var(--ok); color: var(--accent-ink); }
+.verdict { position: relative; min-height: 34px; font-family: var(--mono); font-weight: 700; font-size: var(--fs-xl); color: var(--muted); direction: ltr; display: flex; align-items: center; }
+[dir="rtl"] .verdict { justify-content: flex-end; }
+.verdict.ok { color: var(--ok); text-shadow: 0 0 24px color-mix(in srgb, var(--ok) 60%, transparent); }
+.judge-cap { font-size: var(--fs-xs); color: var(--muted); }
+.judge-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: var(--s-4); }
+.progress { display: flex; align-items: center; gap: var(--s-2); color: var(--text-2); font-size: var(--fs-sm); }
+.progress .hx { width: 16px; height: 18px; background: var(--accent); animation: pulse 2.4s var(--ease) infinite; }
+.progress.zero .hx { background: var(--hex-new); animation: none; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 0 transparent; filter: brightness(1.4); } }
+.spark { position: absolute; width: 8px; height: 9px; clip-path: var(--hex); pointer-events: none; animation: spark 900ms var(--ease-out) forwards; }
+@keyframes spark { from { opacity: 1; transform: translate(0,0) rotate(0) scale(1); } to { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(.3); } }
+
+/* 2 mega facts */
+.facts-band { border-block: 1px solid var(--border); background: linear-gradient(180deg, transparent, var(--panel) 140%); }
+.facts-top { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); padding-block: var(--s-4); flex-wrap: wrap; border-bottom: 1px solid var(--border); }
+.facts-top .cue { font-size: var(--fs-sm); color: var(--muted); }
+.corp-on .facts-top .cue { color: var(--accent-text); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fact:nth-child(3n) { border-inline-end: 0; }
+.fact:nth-child(-n+3) { border-bottom: 1px solid var(--border); }
+.fact { padding: var(--s-7) var(--s-5); display: grid; gap: var(--s-3); align-content: start; min-width: 0; border-inline-end: 1px solid var(--border); perspective: 600px; }
+.fact .v { font-family: var(--display); font-size: var(--fs-mega); font-weight: 800; line-height: .9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; direction: ltr; text-align: start; display: block; }
+[dir="rtl"] .fact .v { text-align: right; }
+.fact .l { color: var(--muted); font-size: var(--fs-sm); line-height: 1.35; }
+.corp-on .fact .v { color: var(--accent-text); }
+.fact.flip .v, .fact.flip .l { animation: flipIn 600ms var(--ease-out) both; animation-delay: calc(var(--i) * 60ms); }
+@keyframes flipIn { from { transform: rotateX(-90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* 3 story */
+.story-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: start; }
+.sticky { position: sticky; top: 96px; display: grid; gap: var(--s-4); }
+.big-quote { font-family: var(--display); font-size: var(--fs-3xl); line-height: 1.15; letter-spacing: -0.02em; color: var(--muted); font-weight: 500; }
+.prose { display: grid; gap: var(--s-5); font-size: clamp(var(--fs-lg), 1.5vw, var(--fs-xl)); line-height: 1.55; color: var(--muted); }
+.prose em { font-style: normal; color: var(--text); font-weight: 600; background: linear-gradient(transparent 62%, var(--glow) 62%); }
+.vision { margin-top: var(--s-9); position: relative; border-radius: var(--r-xl); padding: clamp(24px, 5vw, 72px); background: var(--panel); border: 1px solid var(--border); overflow: hidden; display: grid; gap: var(--s-6); }
+.vision::before { content: ""; position: absolute; width: 640px; height: 640px; inset-inline-end: -200px; top: -260px; border-radius: 50%; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; animation: drift 14s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(-120px, 80px) scale(1.2); } }
+.vision .prose { max-width: 64ch; position: relative; }
+
+/* 4 principles bento */
+.p-head { display: flex; justify-content: space-between; align-items: end; gap: var(--s-5); flex-wrap: wrap; margin-bottom: var(--s-7); }
+.p-ctl { display: grid; gap: var(--s-2); justify-items: end; }
+[dir="rtl"] .p-ctl { justify-items: start; }
+.p-ctl .cap { font-size: var(--fs-xs); color: var(--muted); max-width: 34ch; text-align: end; }
+.bento { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(200px, auto); gap: var(--s-4); }
+.card { position: relative; background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-6); display: grid; gap: var(--s-3); align-content: end; overflow: hidden; isolation: isolate; transition: border-color var(--t-base), transform var(--t-slow) var(--ease-out); }
+.card:hover { border-color: var(--border-strong); transform: translateY(-4px); }
+.card::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity var(--t-base); background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 60%); }
+.card:hover::after { opacity: 1; }
+.card.big { grid-row: span 2; grid-column: span 2; }
+.card.big h3 { font-size: var(--fs-3xl); line-height: 1.05; }
+.card.wide { grid-column: span 3; }
+.card p { color: var(--muted); max-width: 52ch; }
+.card.big p { font-size: var(--fs-lg); }
+.card .mk { position: absolute; inset-block-start: var(--s-6); inset-inline-start: var(--s-6); width: 30px; height: 34px; clip-path: var(--hex); background: var(--accent); }
+.card.big .art { position: absolute; inset-inline-end: -40px; top: -40px; width: 340px; height: 340px; z-index: -1; opacity: .5; }
+.corp-on .card .mk { background: var(--accent-dim); animation: spinY 1.6s var(--ease-out); }
+@keyframes spinY { from { transform: rotateY(360deg); } }
+.scramble { font-variant-ligatures: none; }
+
+.compare { margin-top: var(--s-4); border-radius: var(--r-lg); border: 1px solid var(--border); overflow: hidden; }
+.compare-h { display: grid; grid-template-columns: 1fr 1fr; background: var(--panel-2); border-bottom: 1px solid var(--border); }
+.compare-h > * { padding: var(--s-4) var(--s-6); }
+.compare-h h3 { grid-column: 1 / -1; font-size: var(--fs-2xl); border-bottom: 1px solid var(--border); }
+.compare-h span { font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); letter-spacing: var(--track-label); text-transform: uppercase; }
+[lang="he"] .compare-h span { font-family: var(--font); letter-spacing: 0; text-transform: none; }
+.c-row { display: grid; grid-template-columns: 1fr 1fr; }
+.c-row + .c-row { border-top: 1px solid var(--border); }
+.c-row > div { padding: var(--s-5) var(--s-6); display: flex; gap: var(--s-3); align-items: flex-start; font-size: var(--fs-lg); }
+.c-row .usual { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 45%, transparent); }
+.c-row .ours { background: var(--panel); border-inline-start: 1px solid var(--border); font-weight: 500; }
+.c-row .ic { flex: none; width: 14px; height: 16px; clip-path: var(--hex); margin-top: 6px; }
+.c-row .usual .ic { background: var(--hex-new); }
+.c-row .ours .ic { background: var(--ok); }
+
+/* 5 investors marquee + hood */
+.series { font-family: var(--display); font-weight: 800; font-size: var(--fs-hero); line-height: .85; letter-spacing: -0.05em; color: transparent; -webkit-text-stroke: 1.5px var(--border-strong); white-space: nowrap; }
+.series span { color: var(--accent); -webkit-text-stroke: 0; }
+.marquee { overflow: hidden; border-block: 1px solid var(--border); margin-top: var(--s-7); -webkit-mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); direction: ltr; }
+.track { display: flex; width: max-content; animation: slide 38s linear infinite; }
+.marquee.rev .track { animation-direction: reverse; animation-duration: 46s; }
+.marquee:hover .track { animation-play-state: paused; }
+@keyframes slide { to { transform: translateX(-50%); } }
+.chipx { display: grid; gap: 2px; padding: var(--s-5) var(--s-7); border-inline-end: 1px solid var(--border); min-width: 280px; }
+.chipx .n { font-family: var(--display); font-weight: 700; font-size: var(--fs-2xl); letter-spacing: -0.02em; color: var(--text-2); white-space: nowrap; }
+.chipx .d { color: var(--muted); font-size: var(--fs-sm); white-space: nowrap; }
+.marquee + .marquee { border-top: 0; margin-top: 0; }
+.hood { margin-top: var(--s-9); }
+.hood-list { margin-top: var(--s-6); border-top: 1px solid var(--border); }
+details { border-bottom: 1px solid var(--border); transition: background var(--t-base); }
+details[open] { background: linear-gradient(90deg, var(--glow), transparent 60%); }
+[dir="rtl"] details[open] { background: linear-gradient(270deg, var(--glow), transparent 60%); }
+summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--s-5); align-items: center; padding: var(--s-5) var(--s-3); min-height: 80px; }
+summary::-webkit-details-marker { display: none; }
+summary .no { font-family: var(--mono); font-size: var(--fs-sm); color: var(--accent-text); font-weight: 700; }
+summary .sn { font-family: var(--display); font-weight: 700; font-size: var(--fs-3xl); letter-spacing: -0.02em; line-height: 1.1; transition: transform var(--t-base) var(--ease-out); }
+summary:hover .sn { transform: translateX(8px); }
+[dir="rtl"] summary:hover .sn { transform: translateX(-8px); }
+summary .tg { font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); }
+[lang="he"] summary .tg { font-family: var(--font); }
+summary .pl { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border-control); display: grid; place-items: center; font-size: var(--fs-xl); color: var(--text-2); transition: transform var(--t-slow) var(--ease-spring), background var(--t-base), color var(--t-base); }
+details[open] summary .pl { transform: rotate(135deg); background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+details .body { padding: 0 var(--s-3) var(--s-6); padding-inline-start: calc(var(--s-3) + 3ch + var(--s-5)); color: var(--muted); max-width: 80ch; font-size: var(--fs-lg); animation: fadeIn 500ms var(--ease-out); }
+
+/* 6 timeline */
+.tl { list-style: none; padding: 0; margin: var(--s-7) 0 0; position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-5); }
+.tl::before, .tl::after { content: ""; position: absolute; top: 74px; inset-inline: 0; height: 2px; background: var(--border-strong); }
+.tl::after { background: linear-gradient(90deg, var(--accent-dim), var(--accent)); transform-origin: left; transform: scaleX(1); }
+[dir="rtl"] .tl::after { transform-origin: right; background: linear-gradient(270deg, var(--accent-dim), var(--accent)); }
+.tl.reveal::after { animation: fill 1800ms var(--ease-out) both; }
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stop { display: grid; gap: var(--s-3); align-content: start; position: relative; }
+.stop .num { font-family: var(--display); font-weight: 800; font-size: var(--fs-display); line-height: 1; letter-spacing: -0.04em; color: transparent; -webkit-text-stroke: 1px var(--border-control); direction: ltr; text-align: start; }
+.stop:last-child .num { color: var(--accent); -webkit-text-stroke: 0; }
+.stop .node { width: 20px; height: 22px; clip-path: var(--hex); background: var(--accent); position: relative; z-index: 1; margin-block: var(--s-1); box-shadow: 0 0 0 6px var(--bg); }
+.stop h3 { font-size: var(--fs-lg); }
+.stop p { color: var(--muted); font-size: var(--fs-sm); }
+.eggs { margin-top: var(--s-9); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.egg { position: relative; border-radius: var(--r-lg); border: 1px solid var(--border); background: var(--panel); overflow: hidden; display: grid; grid-template-rows: auto 1fr; transition: transform var(--t-slow) var(--ease-out); }
+.egg:hover { transform: translateY(-6px) rotate(-.6deg); }
+.egg .cover { height: 132px; position: relative; overflow: hidden; display: grid; place-items: center; }
+.egg .cover .hexrow { display: flex; gap: 8px; }
+.egg .cover .hexrow i { width: 34px; height: 38px; clip-path: var(--hex); display: block; transition: transform var(--t-slow) var(--ease-spring); }
+.egg:hover .cover .hexrow i { transform: translateY(-8px); }
+.egg:hover .cover .hexrow i:nth-child(2) { transition-delay: 60ms; } .egg:hover .cover .hexrow i:nth-child(3) { transition-delay: 120ms; }
+.egg .in { padding: var(--s-5); display: grid; gap: var(--s-2); align-content: start; }
+.egg p { color: var(--muted); }
+.cover.pink { background: #fff3f8; } .cover.berger { background: var(--panel-3); } .cover.cookie { background: var(--panel-2); }
+.cover.cookie .crumb { font-family: var(--mono); font-size: var(--fs-sm); color: var(--muted); border: 1px dashed var(--border-control); border-radius: var(--r-sm); padding: var(--s-2) var(--s-4); text-decoration: line-through; }
+
+/* 7 builder */
+.builder { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s-8); align-items: center; }
+.mosaic { position: relative; aspect-ratio: 1; max-width: 100%; display: grid; place-items: center; }
+.mosaic canvas { width: 100%; height: 100%; }
+.mosaic .rc { position: absolute; font-family: var(--display); font-weight: 800; font-size: var(--fs-mega); color: var(--accent-ink); letter-spacing: -0.04em; pointer-events: none; }
+.b-name { font-family: var(--display); font-size: var(--fs-mega); line-height: .95; letter-spacing: -0.045em; font-weight: 800; text-decoration: none; display: inline-block; }
+.b-name:hover { color: var(--accent-text); }
+.badge { display: inline-flex; align-items: center; gap: var(--s-2); font-family: var(--mono); font-size: var(--fs-xs); border: 1px solid var(--accent-dim); color: var(--accent-text); border-radius: var(--r-pill); padding: var(--s-1) var(--s-3); font-weight: 700; }
+[lang="he"] .badge { font-family: var(--font); }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 25%, transparent); animation: blink 2s infinite; }
+@keyframes blink { 50% { opacity: .35; } }
+.b-aff { color: var(--text-2); font-size: var(--fs-lg); }
+.b-bio { color: var(--muted); max-width: 56ch; font-size: var(--fs-lg); }
+.b-links { display: flex; gap: var(--s-3); flex-wrap: wrap; margin-top: var(--s-3); }
+
+/* closing rows */
+.closing { margin-top: var(--s-9); border-top: 1px solid var(--border); }
+.close-row { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s-4); align-items: center; padding: var(--s-6) var(--s-3); border-bottom: 1px solid var(--border); text-decoration: none; overflow: hidden; isolation: isolate; }
+.close-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--accent); transform: scaleY(0); transform-origin: bottom; transition: transform var(--t-slow) var(--ease-out); }
+.close-row:hover::before, .close-row:focus-visible::before { transform: scaleY(1); }
+.close-row .q { font-family: var(--display); font-size: clamp(var(--fs-2xl), 3.6vw, var(--fs-display)); font-weight: 700; letter-spacing: -0.03em; line-height: 1.05; transition: color var(--t-base), transform var(--t-slow) var(--ease-out); }
+.close-row .a { display: inline-flex; gap: var(--s-3); align-items: center; font-weight: 700; color: var(--accent-text); transition: color var(--t-base); white-space: nowrap; }
+.close-row .a .circ { width: 52px; height: 52px; border-radius: 50%; border: 1px solid currentColor; display: grid; place-items: center; transition: transform var(--t-slow) var(--ease-spring); }
+.close-row:hover .q, .close-row:hover .a, .close-row:focus-visible .q, .close-row:focus-visible .a { color: var(--accent-ink); }
+.close-row:hover .q { transform: translateX(12px); }
+[dir="rtl"] .close-row:hover .q { transform: translateX(-12px); }
+.close-row:hover .circ { transform: rotate(-45deg) scale(1.08); }
+[dir="rtl"] .close-row:hover .circ { transform: rotate(45deg) scale(1.08); }
+.foot { color: var(--muted); font-size: var(--fs-sm); border-top: 1px solid var(--border); padding-block: var(--s-6); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-8); }
+
+/* responsive */
+@media (max-width: 980px) {
+  .hero-low, .story-grid, .builder { grid-template-columns: 1fr; gap: var(--s-6); }
+  .sticky { position: static; }
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .card.big { grid-column: span 2; grid-row: span 1; }
+  .card.wide { grid-column: span 2; }
+  .tl { grid-template-columns: 1fr; gap: var(--s-5); padding-inline-start: 34px; }
+  .tl::before, .tl::after { top: 0; bottom: 0; height: auto; width: 2px; inset-inline-start: 9px; inset-inline-end: auto; }
+  .tl::after { transform-origin: top; background: linear-gradient(var(--accent-dim), var(--accent)); }
+  [dir="rtl"] .tl::after { transform-origin: top; background: linear-gradient(var(--accent-dim), var(--accent)); }
+  @keyframes fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+  .stop .node { position: absolute; inset-inline-start: -34px; top: 10px; }
+  .stop .num { font-size: var(--fs-3xl); }
+  .eggs { grid-template-columns: 1fr; }
+  .mosaic { max-width: 320px; }
+}
+@media (max-width: 620px) {
+  .band { padding-block: var(--s-8); }
+  .hero { min-height: auto; padding-block: var(--s-7); }
+  .scroll-cue { display: none; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact { border-inline-end: 1px solid var(--border) !important; border-bottom: 1px solid var(--border); padding: var(--s-5) var(--s-3); }
+  .fact:nth-child(2n) { border-inline-end: 0 !important; }
+  .bento { grid-template-columns: 1fr; }
+  .card.big, .card.wide { grid-column: span 1; }
+  .card { min-height: 0; padding: var(--s-5); padding-top: calc(var(--s-5) + 50px); }
+  .card .mk { inset-block-start: var(--s-5); inset-inline-start: var(--s-5); }
+  .compare-h { grid-template-columns: 1fr; } .compare-h span { display: none; }
+  .c-row { grid-template-columns: 1fr; } .c-row .ours { border-inline-start: 0; border-top: 1px dashed var(--border); }
+  .p-ctl, [dir="rtl"] .p-ctl { justify-items: start; } .p-ctl .cap { text-align: start; }
+  summary { grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); }
+  summary .tg { grid-column: 2; grid-row: 2; }
+  summary .pl { grid-column: 3; grid-row: 1 / span 2; }
+  summary .sn { font-size: var(--fs-2xl); }
+  details .body { padding-inline-start: var(--s-3); }
+  .chipx { min-width: 220px; padding: var(--s-4) var(--s-5); }
+  .close-row .a span.lbl { display: none; }
+  .close-row .a .circ { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  .track { flex-wrap: wrap; width: auto; } .track > [aria-hidden="true"] { display: none; }
+}
+</style>
+
+<div class="proto" role="region" aria-label="Prototype controls">
+  <div class="proto-in">
+    <b>Prototype v2 · Part 3</b>
+    <span class="grp">Language <span class="seg sm" id="p-lang"><button type="button" id="pl-en" data-v="en" aria-pressed="true">EN</button><button type="button" id="pl-he" data-v="he" aria-pressed="false">עברית</button></span></span>
+    <span class="grp">Theme <span class="seg sm" id="p-theme"><button type="button" id="pt-dark" data-v="dark" aria-pressed="true">Dark</button><button type="button" id="pt-light" data-v="light" aria-pressed="false">Light</button></span></span>
+    <span class="grp">Visitor solved <span class="seg sm" id="p-solved"><button type="button" id="ps-0" data-v="0" aria-pressed="false">0</button><button type="button" id="ps-1" data-v="1" aria-pressed="false">1</button><button type="button" id="ps-12" data-v="12" aria-pressed="true">12</button></span></span>
+  </div>
+</div>
+<main id="page"></main>
+
+<script>
+const DATA = {"en":{"c":{"hero":{"eyebrow":"About Leet-For-Berger","title":"Started as an inside joke for a friend. Now a free, open map for coding interviews.","lead":"Interview prep the way it should be: 1 continuous map, a 15-case judge you can trust, 8 languages, Israeli and global hiring data, and 0 paywalls.","primary":{"label":"Explore the map","href":"#/map"},"secondary":{"label":"Browse problems","href":"#/"},"widget":{"header":"Judge preview · 15 cases","split":"5 visible · 10 hidden","caption":"An animation of a Submit. On a problem, the real judge runs your code.","idle":"Play the verdict","running":"Running 15 cases...","replay":"Play again","verdict":"Accepted · 15 / 15"}},"story":{"origin":{"eyebrow":"The origin","heading":"It started with Berger","paragraphs":["A close friend named **Berger** was preparing for a big-tech coding interview and asked me how to actually practice. Instead of sending him a long chat full of links, I built him **a playful AI-powered mini-site as an inside joke**, so he could drill problems without losing his mind.","He liked it far more than either of us expected. What started as **a weekend joke for 1 friend** turned into a real engineering project: **a continuous topic map, a strict 15-case judge, and timed exam rooms** that feel like the actual interview.","Along the way I kept seeing **students and junior engineers** struggle to find structured prep while the best tools sit behind pricey subscriptions. So the rule was set early: **100% free and open**, tailored to **Israeli and global hiring**, in full Hebrew as well as English, with no corners cut on craft."]},"vision":{"eyebrow":"The vision","heading":"Where this is headed","paragraphs":["Today Leet-For-Berger ships **225 problems in 8 languages and SQL**, a **continuous 6-tier map**, a **daily quiz with a live leaderboard**, an interview simulator, and company sets with an Israel hiring filter.","This is the start. The goal is **the open standard for technical interview prep**: a **live Socratic AI mentor** that nudges without spoiling, **real-time battles** against friends, deeper coverage of every hiring team that matters, and a workspace that stays **fast, honest, and free for everyone**."]}},"principles":{"eyebrow":"Principles","heading":"What this is built on","subhead":"Same platform. 2 very different slide decks.","toggleLabel":"Copy tone","modes":{"plain":{"label":"Plain talk","caption":"Direct developer talk, zero slide-deck fluff."},"corporate":{"label":"Enterprise 360°","caption":"Optimized for stakeholders, board decks, and strategy consultants."}},"beliefs":[{"plain":{"title":"A map beats an endless list.","body":"26 topics wired by prerequisites, so you always know what to learn next, not just what to grind."},"corporate":{"title":"360° agile knowledge topologies.","body":"Empowering cross-functional algorithmic human capital through next-gen prerequisite alignment in a hybrid paradigm."}},{"plain":{"title":"A judge that cannot lie.","body":"15 cases per run, every solution verified in CI (8 languages, plus SQL), 0 fake verdicts."},"corporate":{"title":"Holistic compiler synergy at scale.","body":"Delivering outcome-driven, Client-Zero execution excellence across 8 mission-critical runtime verticals."}},{"plain":{"title":"Actually free, not \"free until click 3.\"","body":"Runs on $0 infrastructure with 0 paywalls and 0 ads."},"corporate":{"title":"Zero-burn-rate capital efficiency.","body":"Maximizing long-term stakeholder value through disruptive $0 cloud unit economics (because no VC gave us a corporate card)."}},{"plain":{"title":"Built for humans, not streak-addicted robots.","body":"A rest day (Saturday by default) that protects your streak, native Hebrew right to left, and a site that does not take itself too seriously."},"corporate":{"title":"Multicultural work-life-balance orchestration.","body":"Operationalizing sustainable developer velocity across the entire value chain with turnkey rest-day (Saturday) governance."}}],"comparison":{"heading":"Leet-For-Berger vs. the usual grind","usualLabel":"The usual grind","oursLabel":"Leet-For-Berger","rows":[{"usual":"An endless list of unsorted problems and a vague feeling of dread.","ours":"1 continuous 26-topic map and a 131-problem core path, easy to hard."},{"usual":"Pay a monthly subscription just to see which companies ask what.","ours":"193 companies unlocked for $0, with an Israel hiring filter built in."},{"usual":"Keep Shabbat or take a Saturday off? Back to a 0-day streak.","ours":"A built-in rest day (Saturday by default) that protects your streak."},{"usual":"Prep material in English only, written for someone else's job market.","ours":"Full Hebrew, right to left, while problems and code stay in English as in the real interview."}]}},"backing":{"investors":{"eyebrow":"Investor relations","heading":"Backed by incredible investors (Series $0)","subhead":"0 venture funds, 0 board seats, 0 dilution, and 100% free-tier infrastructure pulling overtime.","tiles":[{"name":"GitHub Pages","note":"Static hosting · $0/mo"},{"name":"Oracle Always Free","note":"5-language runner (no acquisition required)"},{"name":"Cloudflare Workers","note":"Edge gate & rate limiting · 100,000 req/day"},{"name":"Supabase Free Tier","note":"Auth, cloud sync, and Web Push"},{"name":"Web Workers & WASM","note":"JS, TS, Python, and SQL right inside your tab"},{"name":"Claude Code & Antigravity","note":"Engineering & code review · sponsored by personal AI subscriptions"}]},"hood":{"eyebrow":"Architecture","heading":"Under the hood","subhead":"4 engineering decisions that keep it fast, honest, and $0.","rows":[{"summary":"15-case judge","tag":"5 visible · 10 hidden · deterministic","body":"Browser languages run inside an isolated Web Worker with a per-case watchdog that stops infinite loops cold, and Java, C++, C, C#, and Go run in a sandboxed VM. Expected outputs never leave the page, so user code has nothing to peek at. Every hidden case is deterministic and redacted before it ever touches the UI."},{"summary":"Zero bundler","tag":"Vanilla ES modules · ADR 0001 & 0008","body":"The entire app ships as plain ES modules straight from disk. No framework runtime, no bundler pipeline, and no megabytes of hydrated boilerplate. Each problem loads lazily on open, so the landing view stays instant."},{"summary":"8 languages + SQL","tag":"Local WASM + Piston runner · ADR 0005","body":"JavaScript, TypeScript, Python (Pyodide), and SQL (SQLite WASM) run locally in your browser. Java, C++, C, C#, and Go run on a Piston VM behind a Cloudflare Worker. Every algorithm solution must pass all 15 tests in all 8 languages, and every SQL solution in SQLite, before it merges."},{"summary":"Atlas map","tag":"van Wijk & Nuij camera · WCAG tested","body":"The curriculum lives on a single SVG canvas with smooth zoom-and-pan flight instead of nested menus. Labels appear only when they fit without overlapping, and automated tests verify contrast across Dark, Light, and every code theme."}]}},"history":{"timeline":{"eyebrow":"Milestones","heading":"How the joke got out of hand","stops":[{"label":"01 · The Berger mini-site","body":"A playful AI-powered mini-site built as an inside joke for a friend before his interview, in vanilla JS with no build step (ADR 0001)."},{"label":"02 · The 15-case judge and 8 languages","body":"Added the strict 15-test harness, seeded complexity growth checks (ADR 0004), and a free remote runner for Java, C++, C, C#, and Go (ADR 0005)."},{"label":"03 · Atlas design system and continuous map","body":"Studied 63 sites, moved to the Atlas hex language, and rebuilt the curriculum as 1 continuous 26-topic map (ADR 0010)."},{"label":"04 · Israeli hiring data and the daily quiz","body":"Mapped 193 companies with an Israel hiring filter and shipped a bilingual concept quiz with a live leaderboard."},{"label":"05 · Hebrew and Web Push","body":"Launched right-to-left Hebrew across every browse page and guided tour, an installable phone app, and a day/night reminder clock (ADR 0011)."}]},"eggs":{"eyebrow":"House rules & Easter eggs","heading":"Small details I refused to cut","cards":[{"title":"Shuvat Light Pink","body":"A classmate named Shuvat said she wanted a \"girls' IDE.\" So she got her own contrast-checked pink code theme, and every time you switch to it, a toast honors Grace Hopper, Margaret Hamilton, or Ada Lovelace."},{"title":"Dark Berger and Light mode roasts","body":"Switch to Light mode and the site asks who hurt you, then hands you an escape hatch back to dark. Pick Dark Berger and you get the house special: well done, the only way to serve it."},{"title":"0 cookie banners","body":"If you are wondering where the giant cookie banner went: there is none, because nothing here tracks you. No analytics, no ad scripts, no \"manage your preferences.\""}]}},"builder":{"eyebrow":"Who built this","badge":"Board of 1","name":"Roy Carmelli","affiliation":"Computer Science & Brain Sciences, Bar-Ilan University","bio":"Built solo alongside Claude Code and Antigravity, sponsored by personal AI subscriptions. Currently CEO, CTO, designer, DevOps, QA, and support desk.","newTab":"opens in a new tab","closing":[{"prompt":"Not sure where to start?","label":"Explore the map","href":"#/map"},{"prompt":"Interviewing at a specific company soon?","label":"Practice by company","href":"#/companies"},{"prompt":"Got 5 minutes for a quick warm-up?","label":"Try the daily challenge","href":"#/daily"},{"prompt":"Want to read the code or drop a star?","label":"View on GitHub","href":"https://github.com/Royc4515/leet-for-berger","external":true}]}},"m":{"plain":[{"value":"225","label":"CI-verified problems"},{"value":"8","label":"Languages + SQL"},{"value":"15","label":"Tests per run (5 visible, 10 hidden)"},{"value":"26","label":"Topics on 1 continuous map"},{"value":"193","label":"Companies (Israel hiring filter included)"},{"value":"$0","label":"Subscription and infra cost"}],"corporate":[{"value":"1","label":"Full-time headcount across 1 country (plus your browser tab)"},{"value":"$0","label":"Total M&A spend since founding"},{"value":"0","label":"Alignment syncs scheduled per quarter"},{"value":"360°","label":"Synergistic value for algorithmic stakeholders"},{"value":"100%","label":"Strategic leverage of the internet's Free Tier"},{"value":"0","label":"Consent modals blocking your screen"}]},"p":{"0":"Solve a problem to light your first hex.","1":"You have already lit 1 hex on the map.","12":"You have already lit 12 hexes on the map."},"links":[{"label":"Portfolio","href":"https://roy-carmelli-portfolio.vercel.app/","name":"Roy Carmelli's portfolio (opens in a new tab)"},{"label":"LinkedIn","href":"https://www.linkedin.com/in/roy-carmelli","name":"Roy Carmelli on LinkedIn (opens in a new tab)"},{"label":"GitHub","href":"https://github.com/Royc4515","name":"Roy Carmelli on GitHub (opens in a new tab)"}]},"he":{"c":{"hero":{"eyebrow":"אודות Leet-For-Berger","title":"התחיל כבדיחה פנימית לחבר. היום זו מפה פתוחה וחינמית לראיונות קוד.","lead":"הכנה לראיונות קוד כמו שהיא צריכה להיות: מפה רציפה אחת, שופט של 15 בדיקות שאפשר לסמוך עליו, 8 שפות, נתוני גיוס מישראל ומהעולם, ו-0 חומות תשלום.","primary":{"label":"לפתוח את המפה","href":"#/map"},"secondary":{"label":"לעבור לבעיות","href":"#/"},"widget":{"header":"תצוגת השופט · 15 בדיקות","split":"5 גלויות · 10 מוסתרות","caption":"הדמיה של הגשה. בבעיה עצמה, השופט האמיתי מריץ את הקוד שלך.","idle":"להפעיל את ההדמיה","running":"מריץ 15 בדיקות…","replay":"להפעיל שוב","verdict":"Accepted · 15 / 15"}},"story":{"origin":{"eyebrow":"איך הכל התחיל","heading":"הכל התחיל מברגר","paragraphs":["חבר קרוב בשם **ברגר** התכונן לראיון קוד בחברה גדולה ושאל אותי איך מתאמנים נכון. במקום לשלוח לו עוד הודעת וואטסאפ ארוכה עם קישורים, בניתי לו **מיני-אתר מבוסס AI כבדיחה פנימית**, כדי שהתרגול יהיה קצת יותר משחק ופחות סיוט.","ברגר התלהב הרבה יותר ממה שמישהו מאיתנו ציפה. מה שהתחיל כ**בדיחה של סוף שבוע לחבר אחד** הפך לפרויקט הנדסי אמיתי: **מפת נושאים רציפה, שופט קפדני של 15 בדיקות וחדרי מבחן עם שעון** שמרגישים כמו הראיון עצמו.","בדרך ראיתי שוב ושוב כמה קשה ל**סטודנטים וג'וניורים** למצוא הכנה מסודרת, כשהכלים הטובים נעולים מאחורי מנויים יקרים. אז הכלל נקבע מוקדם: **הכל חינמי ופתוח**, מותאם ל**גיוס בישראל ובעולם**, בעברית מלאה ובאנגלית, בלי לוותר על איכות."]},"vision":{"eyebrow":"החזון","heading":"לאן זה הולך","paragraphs":["היום יש ב-Leet-For-Berger **225 בעיות ב-8 שפות וב-SQL**, **מפה רציפה ב-6 שלבים**, **חידון יומי עם טבלת מובילים**, סימולציית ראיון ותרגול לפי חברות, כולל סינון למגייסות בישראל.","וזו רק ההתחלה. המטרה: **הסטנדרט הפתוח להכנה לראיונות טכניים**. **מנטור AI סוקרטי** שמכוון בזמן אמת בלי לגלות את הפתרון, **קרבות קוד חיים** מול חברים, כיסוי עמוק של כל צוות גיוס שחשוב, וסביבת תרגול **מהירה, כנה וחינמית לכולם**."]}},"principles":{"eyebrow":"עקרונות","heading":"על מה זה בנוי","subhead":"אותה פלטפורמה. 2 מצגות שונות לגמרי.","toggleLabel":"סגנון הניסוח","modes":{"plain":{"label":"תכל'ס","caption":"עברית ישירה של מפתחים, בלי ז'רגון של מצגות."},"corporate":{"label":"תאגיד 360°","caption":"מותאם לבעלי עניין, ישיבות דירקטוריון ויועצי אסטרטגיה."}},"beliefs":[{"plain":{"title":"מפה מנצחת רשימה אינסופית.","body":"26 נושאים עם קשרי קדם ברורים, כדי שתמיד יהיה ברור מה השלב הבא, ולא רק לפתור באקראי."},"corporate":{"title":"מינוף טופולוגיות ידע אג'יליות 360°.","body":"יצירת מסע משתמש הוליסטי הממקסם הון אנושי אלגוריתמי בסביבה היברידית ודינמית."}},{"plain":{"title":"שופט שלא משקר.","body":"15 בדיקות בכל הרצה, כל פתרון מאומת ב-CI (8 שפות, ועוד SQL), ו-0 תוצאות מזויפות."},"corporate":{"title":"סינרגיית קומפיילר הוליסטית בקנה מידה.","body":"מצוינות ביצועית מוכוונת תוצאות בגישת Client-Zero, על פני 8 ורטיקלים קריטיים של זמני ריצה."}},{"plain":{"title":"חינם באמת, לא \"חינם עד הקליק השלישי\".","body":"רץ על תשתית של $0, בלי חומת תשלום ובלי פרסומות."},"corporate":{"title":"אסטרטגיית Burn-Rate אפסית ויעילות הונית פורצת דרך.","body":"מודל תמחור משבש שוק ב-$0, הנתמך בהיעדר מוחלט של כרטיס אשראי של משקיעים."}},{"plain":{"title":"תרגול שבנוי לבני אדם, לא לרובוטים שמכורים לרצף.","body":"יום מנוחה (שבת כברירת מחדל) ששומר על הרצף, עברית מלאה מימין לשמאל, והומור שלא לוקח את עצמו ברצינות."},"corporate":{"title":"מערך Work-Life-Balance רב-תרבותי בר-קיימא.","body":"שילוב פרואקטיבי של חלון השבתה שבועי (שבת) לחיזוק שימור המשתמשים לאורך כל שרשרת הערך."}}],"comparison":{"heading":"Leet-For-Berger מול התרגול הרגיל","usualLabel":"התרגול הרגיל","oursLabel":"Leet-For-Berger","rows":[{"usual":"רשימה אינסופית של בעיות, בלי סדר ובלי הקשר.","ours":"מפה רציפה של 26 נושאים ומסלול ליבה של 131 בעיות, מהקל לקשה."},{"usual":"לשלם על מנוי חודשי רק כדי לראות אילו בעיות שואלים בכל חברה.","ours":"193 חברות וסינון \"מגייסות בישראל\" פתוחים לכולם ב-$0."},{"usual":"שומרים שבת או לוקחים חופש בשבת? הרצף חוזר ל-0.","ours":"יום מנוחה מובנה (שבת כברירת מחדל) ששומר על הרצף."},{"usual":"חומרי הכנה רק באנגלית, שנכתבו לשוק עבודה אחר.","ours":"עברית מלאה מימין לשמאל, כשהבעיות והקוד נשארים באנגלית, כמו בראיון האמיתי."}]}},"backing":{"investors":{"eyebrow":"קשרי משקיעים","heading":"מגובה במשקיעים מובילים (Series $0)","subhead":"0 קרנות הון סיכון, 0 מושבים בדירקטוריון, 0 דילול, ו-100% תשתית חינמית שסוחבת הכל על הגב.","tiles":[{"name":"GitHub Pages","note":"אחסון האתר · $0 לחודש"},{"name":"Oracle Always Free","note":"שרת הרצה ל-5 שפות (בלי צורך ברכישה)"},{"name":"Cloudflare Workers","note":"אבטחה, ניתוב ועד 100,000 בקשות ביום"},{"name":"Supabase Free Tier","note":"התחברות, סנכרון התקדמות ותזכורות Web Push"},{"name":"Web Workers & WASM","note":"הרצת JS, TS, Python ו-SQL ישירות בדפדפן"},{"name":"Claude Code & Antigravity","note":"צוות הפיתוח וה-Code Review · בחסות מנויי ה-AI הפרטיים"}]},"hood":{"eyebrow":"ארכיטקטורה","heading":"מתחת למכסה המנוע","subhead":"4 החלטות הנדסיות שמחזיקות את הכל מהיר, שקוף וב-$0.","rows":[{"summary":"שופט 15 בדיקות","tag":"5 גלויות · 10 מוסתרות · דטרמיניסטי","body":"שפות הדפדפן רצות בתוך Web Worker מבודד עם watchdog לכל בדיקה שעוצר לולאות אינסופיות, ו-Java, C++, C, C# ו-Go רצות ב-VM מבודד. התשובות הצפויות לא יוצאות מהדף, אז גם אם הקוד ינסה להציץ, אין לו מה לקרוא. כל בדיקה מוסתרת נוצרת באופן דטרמיניסטי, והנתונים שלה לא מגיעים לממשק בכלל."},{"summary":"אפס Bundler","tag":"מודולים נקיים · ADR 0001, ADR 0008","body":"Vanilla ES Modules נקיים שמוגשים ישירות לדפדפן, בלי framework ובלי שלב בנייה. כל בעיה נטענת רק ברגע שפותחים אותה (ADR 0008), כדי שהאתר יעלה בשבריר שנייה."},{"summary":"8 שפות + SQL","tag":"WASM מקומי + שרת Piston · ADR 0005","body":"JavaScript, TypeScript, Python (Pyodide) ו-SQL (SQLite WASM) רצות מקומית בדפדפן. Java, C++, C, C# ו-Go רצות על שרת Piston מאחורי Cloudflare Worker. כל פתרון אלגוריתמי עובר את כל 15 הבדיקות בכל 8 השפות, וכל פתרון SQL ב-SQLite, ב-CI לפני שהוא נכנס לקוד."},{"summary":"מפת Atlas","tag":"מצלמת van Wijk & Nuij · נבדק לפי WCAG","body":"כל תוכנית הלימודים על משטח SVG אחד עם מצלמת זום חלקה (van Wijk & Nuij) במקום תפריטים מקוננים. תוויות מופיעות רק כשהן נכנסות בלי לחפוף, ובדיקות אוטומטיות מאמתות ניגודיות ב-Dark, ב-Light ובכל צבעי הקוד."}]}},"history":{"timeline":{"eyebrow":"אבני דרך","heading":"איך הבדיחה יצאה משליטה","stops":[{"label":"תחנה 1 · הבדיחה של ברגר","body":"מיני-אתר מבוסס AI שנבנה כבדיחה פנימית לחבר לפני ראיון, על טהרת Vanilla JS בלי שלב בנייה (ADR 0001)."},{"label":"תחנה 2 · השופט ו-8 השפות","body":"שופט של 15 בדיקות בכל הרצה, בדיקת קצב גידול על קלטים קבועים (ADR 0004) ושרת הרצה חינמי ל-Java, C++, C, C# ו-Go (ADR 0005)."},{"label":"תחנה 3 · שפת Atlas והמפה הרציפה","body":"מחקר של 63 אתרים, מעבר לשפת המשושים ובניית מפה רציפה אחת של 26 נושאים (ADR 0010)."},{"label":"תחנה 4 · השוק הישראלי והחידון היומי","body":"193 חברות עם סינון למגייסות בישראל, וחידון מושגים דו-לשוני עם טבלת מובילים."},{"label":"תחנה 5 · עברית והתראות Push","body":"עברית מלאה מימין לשמאל בכל עמודי הגלישה וההדרכות, אפליקציה שאפשר להתקין בנייד ושעון תזכורות של יום ולילה (ADR 0011)."}]},"eggs":{"eyebrow":"מאחורי הקלעים","heading":"הפרטים הקטנים שלא ויתרתי עליהם","cards":[{"title":"Shuvat Light Pink","body":"שובת, חברה מהלימודים, אמרה שהיא רוצה \"IDE של בנות\". אז היא קיבלה צבעי קוד ורודים משלה שעוברים בדיקות ניגודיות, וכל מעבר אליהם מזכיר את גרייס הופר, מרגרט המילטון או עדה לאבלייס."},{"title":"Dark Berger וההומור על Light mode","body":"כשעוברים ל-Light mode, האתר שואל \"מי פגע בך?\" ומציע כפתור חירום חזרה ל-Dark mode. וכשבוחרים ב-Dark Berger? מנת הבית: עשוי היטב, הדרך היחידה להגיש אותו."},{"title":"0 באנרים של עוגיות","body":"אם תהיתם לאן נעלם באנר העוגיות הענק: אין כזה, כי שום דבר כאן לא עוקב אחריכם. אין אנליטיקס, אין סקריפטים של פרסום ואין \"ניהול העדפות\"."}]}},"builder":{"eyebrow":"מי מאחורי זה","badge":"דירקטוריון של אדם אחד","name":"Roy Carmelli","affiliation":"מדעי המחשב ומדעי המוח, אוניברסיטת בר-אילן","bio":"נבנה לבד, יחד עם Claude Code ו-Antigravity, בחסות מנויי ה-AI הפרטיים: מנכ\"ל, CTO, מעצב, DevOps, QA ומוקד תמיכה באדם אחד.","newTab":"נפתח בכרטיסייה חדשה","closing":[{"prompt":"לא בטוחים מאיפה להתחיל?","label":"לפתוח את המפה","href":"#/map"},{"prompt":"מתכוננים לראיון בחברה מסוימת?","label":"לתרגל לפי חברות","href":"#/companies"},{"prompt":"מחפשים אתגר קצר של 5 דקות?","label":"לעבור לאתגר היומי","href":"#/daily"},{"prompt":"סקרנים להציץ בקוד או להשאיר כוכב?","label":"לצפות במאגר ב-GitHub","href":"https://github.com/Royc4515/leet-for-berger","external":true}]}},"m":{"plain":[{"value":"225","label":"בעיות מאומתות ב-CI"},{"value":"8","label":"שפות תכנות + SQL"},{"value":"15","label":"בדיקות בכל הרצה (5 גלויות, 10 מוסתרות)"},{"value":"26","label":"נושאים על מפה רציפה אחת"},{"value":"193","label":"חברות (כולל מגייסות בישראל)"},{"value":"$0","label":"עלות מנוי ותשתית"}],"corporate":[{"value":"1","label":"כוח אדם במשרה מלאה, במדינה 1 (ועוד הלשונית שפתוחה עכשיו)"},{"value":"$0","label":"תקציב מיזוגים ורכישות (M&A) מאז היום הראשון"},{"value":"0","label":"ישיבות סטטוס ו\"בואו ניישר קו\" ברבעון"},{"value":"360°","label":"ערך סינרגטי מונחה-דאטה לכל בעלי העניין האלגוריתמיים"},{"value":"100%","label":"מינוף אסטרטגי של ה-Free Tier הגלובלי"},{"value":"0","label":"פופאפים של עוגיות שדורשים \"העדפות פרטיות\""}]},"p":{"0":"פתרון ראשון ידליק את המשושה הראשון על המפה.","1":"משושה 1 כבר דולק על המפה שלך.","12":"12 משושים כבר דולקים על המפה שלך."},"links":[{"label":"Portfolio","href":"https://roy-carmelli-portfolio.vercel.app/","name":"תיק העבודות של Roy Carmelli (נפתח בכרטיסייה חדשה)"},{"label":"LinkedIn","href":"https://www.linkedin.com/in/roy-carmelli","name":"Roy Carmelli ב-LinkedIn (נפתח בכרטיסייה חדשה)"},{"label":"GitHub","href":"https://github.com/Royc4515","name":"Roy Carmelli ב-GitHub (נפתח בכרטיסייה חדשה)"}]}};
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const state = { lang: 'en', theme: 'dark', solved: 12, mode: 'plain', timers: [], cleanups: [] };
+try { const t = localStorage.getItem('about-proto-theme'); if (t) state.theme = t; } catch (e) {}
+
+function el(tag, attrs, ...kids) {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') n.className = v; else if (k === 'style') n.setAttribute('style', v); else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v === true ? '' : v);
+  }
+  for (const k of kids.flat()) if (k != null && k !== false) n.append(k.nodeType ? k : document.createTextNode(String(k)));
+  return n;
+}
+const rich = (text) => text.split('**').map((p, i) => (i % 2 ? el('em', null, p) : p)).filter((p) => p !== '');
+const arrow = () => el('span', { class: 'arrow', 'aria-hidden': 'true' }, '→');
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+function seg(options, value, onChange, label, small) {
+  const g = el('span', { class: 'seg' + (small ? ' sm' : ''), role: 'group', 'aria-label': label });
+  for (const o of options) g.append(el('button', { type: 'button', 'aria-pressed': String(o.v === value), onclick: () => onChange(o.v) }, o.label));
+  return g;
+}
+/** Splits a title into word spans that slide up one after another. */
+function kinetic(text, start = 0) {
+  return text.split(' ').map((word, i) => [el('span', { class: 'w' }, el('span', { style: `--i:${start + i}` }, word)), ' ']).flat();
+}
+
+/* ---------- live hex field: the territory lights up under the pointer ---------- */
+function hexField(canvas, host, opts = {}) {
+  const ctx = canvas.getContext('2d');
+  let w = 0, h = 0, dpr = 1, cells = [], raf = 0, visible = true, px = -9999, py = -9999, t0 = performance.now();
+  const R = opts.r || 22, GAP = 3;
+  function layout() {
+    dpr = Math.min(2, devicePixelRatio || 1); w = host.clientWidth; h = host.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cells = []; const hw = Math.sqrt(3) * R, vh = 1.5 * R;
+    for (let r = -1, y = 0; y < h + R * 2; r++, y = r * vh) for (let c = -1, x = 0; x < w + hw; c++, x = c * hw + (r % 2 ? hw / 2 : 0)) {
+      // deterministic, sparse "solved" hexes so the field reads as a map, not noise
+      const seed = Math.sin(r * 12.9898 + c * 78.233) * 43758.5453; const s = seed - Math.floor(seed);
+      cells.push({ x, y, base: s > .93 ? 1 : s > .86 ? .55 : 0, heat: 0, ok: s > .975 });
+    }
+  }
+  function hexPath(x, y, r) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
+  function draw(now) {
+    raf = 0; if (!visible) return;
+    const accent = css('--accent'), ok = css('--ok'), idle = css('--hex-new');
+    ctx.clearRect(0, 0, w, h);
+    const t = (now - t0) / 1000; let active = false;
+    for (const c of cells) {
+      const d = Math.hypot(c.x - px, c.y - py);
+      const target = d < 150 ? 1 - d / 150 : 0;
+      c.heat += (target - c.heat) * (target > c.heat ? .35 : .04);
+      if (c.heat > .01) active = true;
+      const wave = opts.still ? 0 : (Math.sin(t * 1.4 + c.x * .012 + c.y * .018) + 1) / 2;
+      const lit = Math.max(c.heat, c.base * (.35 + .65 * wave));
+      hexPath(c.x, c.y, R - GAP);
+      ctx.globalAlpha = .55; ctx.fillStyle = idle; ctx.fill();
+      if (lit > .02) { ctx.globalAlpha = Math.min(1, lit) * (c.ok && !c.heat ? .8 : .95); ctx.fillStyle = c.ok ? ok : accent; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    if (!opts.still && (active || true)) raf = requestAnimationFrame(draw);
+  }
+  const onMove = (e) => { const b = host.getBoundingClientRect(); px = e.clientX - b.left; py = e.clientY - b.top; if (!raf) raf = requestAnimationFrame(draw); };
+  const onLeave = () => { px = py = -9999; };
+  const ro = new ResizeObserver(() => { layout(); if (!raf) raf = requestAnimationFrame(draw); });
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible && !raf) raf = requestAnimationFrame(draw); });
+  ro.observe(host); io.observe(host); host.addEventListener('pointermove', onMove); host.addEventListener('pointerleave', onLeave);
+  layout(); raf = requestAnimationFrame(draw);
+  return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); host.removeEventListener('pointermove', onMove); host.removeEventListener('pointerleave', onLeave); };
+}
+
+/* ---------- builder portrait: hexes fly in and assemble ---------- */
+function mosaic(canvas, host) {
+  const ctx = canvas.getContext('2d'); let raf = 0, start = 0, cells = [], size = 0, dpr = 1, played = false;
+  function layout() {
+    dpr = Math.min(2, devicePixelRatio || 1); size = host.clientWidth; canvas.width = canvas.height = size * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cells = []; const R = size / 22, hw = Math.sqrt(3) * R, vh = 1.5 * R, cx = size / 2, cy = size / 2;
+    for (let r = -8; r <= 8; r++) for (let c = -8; c <= 8; c++) {
+      const x = cx + c * hw + (r & 1 ? hw / 2 : 0), y = cy + r * vh; const d = Math.hypot(x - cx, y - cy);
+      if (d > size * .44) continue;
+      const a = Math.atan2(y - cy, x - cx); cells.push({ x, y, d, a, R: R - 2, delay: d / size * 900 + ((r * 7 + c * 13) % 9) * 25 });
+    }
+  }
+  function hexPath(x, y, r) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = Math.PI / 3 * i + Math.PI / 6; ctx.lineTo(x + r * Math.cos(a), y + r * Math.sin(a)); } ctx.closePath(); }
+  function draw(now) {
+    if (!start) start = now; const t = now - start; ctx.clearRect(0, 0, size, size);
+    const accent = css('--accent'), dim = css('--accent-dim'); let done = true;
+    for (const c of cells) {
+      let p = Math.min(1, Math.max(0, (t - c.delay) / 700)); if (p < 1) done = false;
+      const e = 1 - Math.pow(1 - p, 4); const fly = (1 - e) * size * .6;
+      const x = c.x + Math.cos(c.a) * fly, y = c.y + Math.sin(c.a) * fly;
+      ctx.globalAlpha = e; ctx.fillStyle = c.d < size * .3 ? accent : dim; hexPath(x, y, c.R * (.4 + .6 * e)); ctx.fill();
+    }
+    ctx.globalAlpha = 1; raf = done ? 0 : requestAnimationFrame(draw);
+  }
+  layout();
+  const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !played) { played = true; start = 0; raf = requestAnimationFrame(draw); } }, { threshold: .35 });
+  if (RM.matches) { start = -1e6; draw(0); } else { draw(0.0001); start = 0; ctx.clearRect(0, 0, size, size); io.observe(host); }
+  // at rest (no observer fired yet) the portrait must still be complete: draw the final frame if the play never starts
+  const fallback = setTimeout(() => { if (!played) { start = -1e6; draw(0); } }, 4000);
+  return () => { cancelAnimationFrame(raf); io.disconnect(); clearTimeout(fallback); };
+}
+
+/* ---------- text decode for the satire toggle ---------- */
+const GLYPHS = { en: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789%$#', he: 'אבגדהוזחטיכלמנסעפצקרשת0123456789%$#' };
+function decode(node, text, lang, ms = 520) {
+  if (RM.matches) { node.textContent = text; return; }
+  const set = GLYPHS[lang]; const start = performance.now();
+  (function step(now) {
+    const p = Math.min(1, (now - start) / ms); const n = Math.floor(text.length * p);
+    let out = text.slice(0, n);
+    for (let i = n; i < text.length; i++) out += text[i] === ' ' ? ' ' : set[(Math.random() * set.length) | 0];
+    node.textContent = out; if (p < 1) requestAnimationFrame(step);
+  })(start);
+}
+
+/* ---------- count up ---------- */
+function countUp(node) {
+  const final = node.dataset.final; const m = final.match(/^(\D*)(\d+)(\D*)$/);
+  if (!m || RM.matches) return;
+  const to = Number(m[2]); const start = performance.now(), dur = 1400;
+  (function step(now) { const p = Math.min(1, (now - start) / dur); const e = 1 - Math.pow(1 - p, 3); node.textContent = m[1] + Math.round(to * e) + m[3]; if (p < 1) requestAnimationFrame(step); })(start);
+}
+
+/* ---------- render ---------- */
+function render() {
+  for (const t of state.timers) clearTimeout(t); state.timers = [];
+  for (const c of state.cleanups) c(); state.cleanups = [];
+  const d = DATA[state.lang], c = d.c, L = state.lang;
+  const page = document.getElementById('page');
+  page.setAttribute('lang', L); page.setAttribute('dir', L === 'he' ? 'rtl' : 'ltr');
+  page.classList.toggle('corp-on', state.mode === 'corporate');
+  page.replaceChildren();
+  const modeSeg = (small) => seg([{ v: 'plain', label: c.principles.modes.plain.label }, { v: 'corporate', label: c.principles.modes.corporate.label }], state.mode, setMode, c.principles.toggleLabel, small);
+
+  // 1 hero
+  const [s1, ...rest] = c.hero.title.split(/(?<=\.)\s+/);
+  const s2 = rest.join(' ');
+  const w = c.hero.widget;
+  const vis = el('div', { class: 'row' }), hid = el('div', { class: 'row hidden' }); const cells = [];
+  for (let i = 0; i < 15; i++) { const hx = el('span', { class: 'hx' }, i < 5 ? String(i + 1) : ''); cells.push(hx); (i < 5 ? vis : hid).append(hx); }
+  const verdict = el('div', { class: 'verdict', 'aria-live': 'polite' });
+  const play = el('button', { type: 'button', class: 'btn sm' }, w.idle);
+  const judge = el('div', { class: 'judge' },
+    el('div', { class: 'judge-top' }, el('span', { class: 't' }, w.header), el('span', { class: 's' }, w.split)),
+    el('div', { class: 'hexes', 'aria-hidden': 'true' }, vis, hid), verdict, el('p', { class: 'judge-cap' }, w.caption),
+    el('div', { class: 'judge-foot' }, el('span', { class: 'progress' + (state.solved ? '' : ' zero') }, el('span', { class: 'hx', 'aria-hidden': 'true' }), d.p[state.solved]), play));
+  play.addEventListener('click', () => runJudge(cells, verdict, play, w, judge));
+  const canvas = el('canvas', { 'aria-hidden': 'true' });
+  const words1 = s1.split(' ').length;
+  const hero = el('section', { id: 'hero', class: 'hero', 'aria-labelledby': 'h-hero' }, canvas,
+    el('div', { class: 'wrap hero-in' },
+      el('div', { class: 'eyebrow' }, c.hero.eyebrow),
+      el('h1', { id: 'h-hero', 'aria-label': c.hero.title }, el('span', { 'aria-hidden': 'true' }, kinetic(s1), el('span', { class: 'l2' }, kinetic(s2, words1)))),
+      el('div', { class: 'hero-low' },
+        el('div', null, el('p', { class: 'lead' }, c.hero.lead),
+          el('div', { class: 'ctas' }, el('a', { class: 'btn primary magnet', href: c.hero.primary.href }, c.hero.primary.label, arrow()), el('a', { class: 'btn', href: c.hero.secondary.href }, c.hero.secondary.label))),
+        judge)),
+    el('div', { class: 'scroll-cue', 'aria-hidden': 'true' }, L === 'he' ? 'גלילה' : 'Scroll', el('i')));
+  page.append(hero);
+  state.cleanups.push(hexField(canvas, hero, { still: RM.matches }));
+  tilt(judge);
+
+  // 2 facts
+  const facts = el('div', { class: 'facts', id: 'facts-grid' }, d.m[state.mode].map((f, i) => el('div', { class: 'fact', style: `--i:${i}` },
+    el('span', { class: 'v', 'data-final': f.value }, f.value), el('span', { class: 'l' }, f.label))));
+  page.append(el('section', { id: 'facts', class: 'facts-band', 'aria-label': c.principles.toggleLabel },
+    el('div', { class: 'wrap' }, el('div', { class: 'facts-top' }, el('span', { class: 'cue' }, c.principles.modes[state.mode].caption), modeSeg(true)), facts)));
+  const fio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { facts.querySelectorAll('.v').forEach(countUp); fio.disconnect(); } }), { threshold: .4 });
+  fio.observe(facts); state.cleanups.push(() => fio.disconnect());
+
+  // 3 story
+  const o = c.story.origin, v = c.story.vision;
+  page.append(el('section', { id: 'story', class: 'band' }, el('div', { class: 'wrap' },
+    el('div', { class: 'story-grid' },
+      el('div', { class: 'sticky rv' }, el('div', { class: 'eyebrow' }, o.eyebrow), el('h2', null, o.heading)),
+      el('div', { class: 'prose' }, o.paragraphs.map((p) => el('p', { class: 'rv' }, rich(p))))),
+    el('div', { class: 'vision rv' }, el('div', { class: 'head' }, el('div', { class: 'eyebrow' }, v.eyebrow), el('h2', null, v.heading)),
+      el('div', { class: 'prose' }, v.paragraphs.map((p) => el('p', null, rich(p))))))));
+
+  // 4 principles bento
+  const pr = c.principles; const mode = state.mode;
+  const kinds = ['big', '', '', 'wide'];
+  const bento = el('div', { class: 'bento' }, pr.beliefs.map((b, i) => {
+    const card = el('article', { class: `card rv ${kinds[i]}`, style: `--d:${i}` }, el('span', { class: 'mk', 'aria-hidden': 'true' }),
+      i === 0 ? artSvg() : null, el('h3', { class: 'scramble' }, b[mode].title), el('p', { class: 'scramble' }, b[mode].body));
+    card.addEventListener('pointermove', (e) => { const r = card.getBoundingClientRect(); card.style.setProperty('--mx', `${e.clientX - r.left}px`); card.style.setProperty('--my', `${e.clientY - r.top}px`); });
+    return card;
+  }));
+  page.append(el('section', { id: 'principles', class: 'band', 'aria-labelledby': 'h-pr' }, el('div', { class: 'wrap' },
+    el('div', { class: 'p-head' },
+      el('div', { class: 'head' }, el('div', { class: 'eyebrow' }, pr.eyebrow), el('h2', { id: 'h-pr' }, pr.heading), el('p', { class: 'sub' }, pr.subhead)),
+      el('div', { class: 'p-ctl' }, modeSeg(false), el('span', { class: 'cap' }, pr.modes[mode].caption))),
+    bento,
+    el('div', { class: 'compare rv' },
+      el('div', { class: 'compare-h' }, el('h3', null, pr.comparison.heading), el('span', null, pr.comparison.usualLabel), el('span', null, pr.comparison.oursLabel)),
+      pr.comparison.rows.map((r) => el('div', { class: 'c-row' }, el('div', { class: 'usual' }, el('span', { class: 'ic', 'aria-hidden': 'true' }), r.usual), el('div', { class: 'ours' }, el('span', { class: 'ic', 'aria-hidden': 'true' }), r.ours)))))));
+
+  // 5 investors + hood
+  const inv = c.backing.investors, hood = c.backing.hood;
+  const chips = (list, hidden) => list.map((t) => el('div', { class: 'chipx', 'aria-hidden': hidden ? 'true' : null }, el('span', { class: 'n', lang: 'en' }, t.name), el('span', { class: 'd', lang: L }, t.note)));
+  const half = Math.ceil(inv.tiles.length / 2);
+  const band = (list, rev) => el('div', { class: 'marquee' + (rev ? ' rev' : '') }, el('div', { class: 'track' }, chips(list, false), chips(list, true), chips(list, true), chips(list, true)));
+  page.append(el('section', { id: 'backing', class: 'band', 'aria-labelledby': 'h-inv' },
+    el('div', { class: 'wrap head rv' }, el('div', { class: 'eyebrow' }, inv.eyebrow), el('h2', { id: 'h-inv' }, inv.heading), el('p', { class: 'sub' }, inv.subhead)),
+    el('div', { class: 'wrap', 'aria-hidden': 'true', style: 'margin-top:48px; overflow:hidden' }, el('div', { class: 'series', dir: 'ltr' }, 'Series ', el('span', null, '$0'))),
+    band(inv.tiles.slice(0, half), false), band(inv.tiles.slice(half), true),
+    el('div', { class: 'wrap hood' },
+      el('div', { class: 'head rv' }, el('div', { class: 'eyebrow' }, hood.eyebrow), el('h2', null, hood.heading), el('p', { class: 'sub' }, hood.subhead)),
+      el('div', { class: 'hood-list' }, hood.rows.map((r, i) => el('details', i === 0 ? { open: true } : {},
+        el('summary', null, el('span', { class: 'no', 'aria-hidden': 'true' }, `0${i + 1}`), el('span', { class: 'sn' }, r.summary), el('span', { class: 'tg' }, r.tag), el('span', { class: 'pl', 'aria-hidden': 'true' }, '+')),
+        el('p', { class: 'body' }, r.body)))))));
+
+  // 6 history
+  const tl = c.history.timeline, eg = c.history.eggs;
+  const covers = [
+    ['pink', el('div', { class: 'hexrow' }, ['#ffd1e6', '#c2185b', '#23735f'].map((col) => { const i = el('i'); i.style.background = col; return i; }))],
+    ['berger', el('div', { class: 'hexrow' }, ['var(--hex-new)', 'var(--accent)', 'var(--ok)'].map((col) => { const i = el('i'); i.style.background = col; return i; }))],
+    ['cookie', el('span', { class: 'crumb', lang: 'en' }, 'Accept all cookies')],
+  ];
+  page.append(el('section', { id: 'history', class: 'band' }, el('div', { class: 'wrap' },
+    el('div', { class: 'head rv' }, el('div', { class: 'eyebrow' }, tl.eyebrow), el('h2', null, tl.heading)),
+    el('ol', { class: 'tl rvl' }, tl.stops.map((s, i) => {
+      const [num, ...label] = s.label.split(' · ');
+      return el('li', { class: 'stop rv', style: `--d:${i}` }, el('span', { class: 'num', 'aria-hidden': 'true' }, `0${i + 1}`), el('span', { class: 'node', 'aria-hidden': 'true' }),
+        el('h3', null, s.label), el('p', null, s.body));
+    })),
+    el('div', { class: 'head rv', style: 'margin-top:112px' }, el('div', { class: 'eyebrow' }, eg.eyebrow), el('h2', null, eg.heading)),
+    el('div', { class: 'eggs', style: 'margin-top:48px' }, eg.cards.map((e, i) => el('article', { class: 'egg rv', style: `--d:${i}` },
+      el('div', { class: 'cover ' + covers[i][0], 'aria-hidden': 'true' }, covers[i][1]),
+      el('div', { class: 'in' }, el('h3', null, e.title), el('p', null, e.body))))))));
+
+  // 7 builder + closing
+  const b = c.builder; const mc = el('canvas', { 'aria-hidden': 'true' });
+  const mhost = el('div', { class: 'mosaic' }, mc, el('span', { class: 'rc', 'aria-hidden': 'true' }, 'RC'));
+  page.append(el('section', { id: 'builder', class: 'band', 'aria-labelledby': 'h-b' }, el('div', { class: 'wrap' },
+    el('div', { class: 'builder' }, mhost,
+      el('div', { class: 'head' }, el('div', { class: 'eyebrow', id: 'h-b' }, b.eyebrow),
+        el('a', { class: 'b-name', href: d.links[0].href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': d.links[0].name, lang: 'en', dir: 'ltr' }, b.name),
+        el('div', null, el('span', { class: 'badge' }, b.badge)),
+        el('div', { class: 'b-aff' }, b.affiliation), el('p', { class: 'b-bio' }, b.bio),
+        el('div', { class: 'b-links' }, d.links.map((l) => el('a', { class: 'btn sm', href: l.href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': l.name }, l.label, arrow()))))),
+    el('div', { class: 'closing' }, b.closing.map((r) => el('a', Object.assign({ class: 'close-row', href: r.href }, r.external ? { target: '_blank', rel: 'noopener noreferrer', 'aria-label': `${r.label} (${b.newTab})` } : {}),
+      el('span', { class: 'q' }, r.prompt), el('span', { class: 'a' }, el('span', { class: 'lbl' }, r.label), el('span', { class: 'circ' }, arrow()))))),
+    el('footer', { class: 'foot' }, el('span', null, 'Leet-For-Berger'), el('span', null, L === 'he' ? 'פוטר האתר (siteFooter) יופיע כאן' : 'The shared site footer (siteFooter) goes here')))));
+  requestAnimationFrame(() => state.cleanups.push(mosaic(mc, mhost)));
+  state.cleanups.push(reveals(page));
+  page.querySelectorAll('.magnet').forEach(magnet);
+}
+
+/** Adds .reveal as each element enters the viewport; until then it rests fully visible. */
+function reveals(root) {
+  if (RM.matches) return () => {};
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('reveal'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  // elements already on screen at load stay as they are; only what scrolls in animates
+  root.querySelectorAll('.rv, .rvl').forEach((n) => { const r = n.getBoundingClientRect(); if (r.top > innerHeight) io.observe(n); });
+  return () => io.disconnect();
+}
+
+function setMode(v) {
+  if (v === state.mode) return;
+  const prev = state.mode; state.mode = v;
+  const page = document.getElementById('page'); const d = DATA[state.lang], c = d.c;
+  page.classList.toggle('corp-on', v === 'corporate');
+  page.querySelectorAll('.seg[role="group"]').forEach((g) => g.querySelectorAll('button').forEach((btn, i) => btn.setAttribute('aria-pressed', String((i === 1) === (v === 'corporate')))));
+  page.querySelector('.facts-top .cue').textContent = c.principles.modes[v].caption;
+  page.querySelector('.p-ctl .cap').textContent = c.principles.modes[v].caption;
+  // Fast Facts flip like a departures board; beliefs decode into the other deck
+  page.querySelectorAll('#facts-grid .fact').forEach((f, i) => {
+    const m = d.m[v][i]; f.classList.remove('flip'); void f.offsetWidth; f.classList.add('flip');
+    const vv = f.querySelector('.v'); vv.textContent = m.value; vv.dataset.final = m.value; f.querySelector('.l').textContent = m.label;
+  });
+  page.querySelectorAll('.bento .card').forEach((card, i) => {
+    const b = c.principles.beliefs[i][v];
+    decode(card.querySelector('h3'), b.title, state.lang); decode(card.querySelector('p'), b.body, state.lang, 700);
+    const mk = card.querySelector('.mk'); mk.style.animation = 'none'; void mk.offsetWidth; mk.style.animation = '';
+  });
+}
+
+function runJudge(cells, verdict, play, w, judge) {
+  play.disabled = true; play.textContent = w.running; judge.classList.add('running');
+  verdict.textContent = ''; verdict.classList.remove('ok'); cells.forEach((c) => (c.className = 'hx'));
+  const finish = () => {
+    cells.forEach((c) => (c.className = 'hx pass')); judge.classList.remove('running');
+    verdict.textContent = w.verdict; verdict.classList.add('ok'); play.disabled = false; play.textContent = w.replay;
+    if (!RM.matches) burst(verdict);
+  };
+  if (RM.matches) return finish();
+  cells.forEach((c, i) => { state.timers.push(setTimeout(() => (c.className = 'hx run'), 85 * i)); state.timers.push(setTimeout(() => (c.className = 'hx pass'), 85 * i + 170)); });
+  state.timers.push(setTimeout(finish, 85 * 15 + 260));
+}
+function burst(host) {
+  const cols = [css('--ok'), css('--accent'), css('--text')];
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span'); s.className = 'spark'; const a = Math.random() * Math.PI * 2, dist = 50 + Math.random() * 110;
+    s.style.setProperty('--dx', `${Math.cos(a) * dist}px`); s.style.setProperty('--dy', `${Math.sin(a) * dist * .6 - 20}px`); s.style.setProperty('--r', `${(Math.random() - .5) * 540}deg`);
+    s.style.background = cols[i % 3]; s.style.left = '70px'; s.style.top = '12px'; host.append(s); setTimeout(() => s.remove(), 1000);
+  }
+}
+function tilt(card) {
+  if (RM.matches || matchMedia('(hover: none)').matches) return;
+  const move = (e) => { const r = card.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    card.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateZ(0)`; };
+  const leave = () => { card.style.transform = ''; };
+  card.addEventListener('pointermove', move); card.addEventListener('pointerleave', leave);
+}
+function magnet(btn) {
+  if (RM.matches || matchMedia('(hover: none)').matches) return;
+  btn.addEventListener('pointermove', (e) => { const r = btn.getBoundingClientRect(); btn.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .25}px, ${(e.clientY - r.top - r.height / 2) * .35}px)`; });
+  btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+}
+function artSvg() {
+  // a small prerequisite graph: hexes joined by roads, the map's own language
+  const ns = 'http://www.w3.org/2000/svg'; const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', '0 0 340 340'); svg.setAttribute('class', 'art'); svg.setAttribute('aria-hidden', 'true');
+  const pts = [[60, 80], [170, 50], [280, 90], [110, 190], [230, 200], [170, 300]], roads = [[0, 3], [1, 3], [1, 4], [2, 4], [3, 5], [4, 5]];
+  for (const [a, b] of roads) { const l = document.createElementNS(ns, 'line'); l.setAttribute('x1', pts[a][0]); l.setAttribute('y1', pts[a][1]); l.setAttribute('x2', pts[b][0]); l.setAttribute('y2', pts[b][1]); l.setAttribute('stroke', 'var(--border-control)'); l.setAttribute('stroke-width', '2'); l.setAttribute('stroke-dasharray', '4 6'); svg.append(l); }
+  pts.forEach(([x, y], i) => { const p = document.createElementNS(ns, 'polygon'); const r = 26; p.setAttribute('points', Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return `${x + r * Math.cos(a)},${y + r * Math.sin(a)}`; }).join(' ')); p.setAttribute('fill', i < 3 ? 'var(--accent)' : i === 5 ? 'var(--hex-new)' : 'var(--accent-dim)'); svg.append(p); });
+  return svg;
+}
+function bindProto(id, apply) {
+  const g = document.getElementById(id);
+  g.querySelectorAll('button').forEach((btn) => btn.addEventListener('click', () => { g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === btn))); apply(btn.dataset.v); }));
+}
+function syncProto() { for (const [id, val] of [['p-lang', state.lang], ['p-theme', state.theme], ['p-solved', String(state.solved)]]) document.querySelectorAll(`#${id} button`).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === val))); }
+function applyTheme() { document.documentElement.setAttribute('data-theme', state.theme); try { localStorage.setItem('about-proto-theme', state.theme); } catch (e) {} }
+bindProto('p-lang', (v) => { state.lang = v; render(); });
+bindProto('p-theme', (v) => { state.theme = v; applyTheme(); });
+bindProto('p-solved', (v) => { state.solved = Number(v); render(); });
+applyTheme(); syncProto(); render();
+</script>
