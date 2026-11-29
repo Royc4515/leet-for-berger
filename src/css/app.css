@@ -9966,11 +9966,11 @@ body.resizing-y * {
   line-height: 0.94;
   letter-spacing: -0.04em;
   font-weight: 800;
-  max-width: 18ch;
+  max-width: 19ch;
 }
 
 [lang='he'] .about-h1 {
-  max-width: 16ch;
+  max-width: 17ch;
   line-height: 1.04;
 }
 
@@ -10767,10 +10767,43 @@ body.resizing-y * {
 
 .about-investor-tile {
   display: grid;
-  gap: var(--s-half);
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--s-4);
+  row-gap: var(--s-half);
+  align-items: center;
   padding: var(--s-5) var(--s-7);
   border-inline-end: 1px solid var(--border);
-  min-width: 280px;
+  min-width: 320px;
+}
+
+.about-investor-plates {
+  grid-row: span 2;
+  display: flex;
+  gap: var(--s-1-5);
+}
+
+.about-investor-plate {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-md);
+  background: var(--logo-plate);
+  border: 1px solid var(--logo-edge);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: none;
+}
+
+.about-investor-plate img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+.about-investor-plate.is-fill img {
+  width: 100%;
+  height: 100%;
 }
 
 .about-investor-name {

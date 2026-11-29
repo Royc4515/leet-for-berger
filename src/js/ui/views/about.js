@@ -609,8 +609,15 @@ export function renderAbout(root, { store }) {
     };
 
     /* ---------- 1. Hero ---------- */
-    const [sentence1, ...restSentences] = c.hero.title.split(/(?<=\.)\s+/);
-    const sentence2 = restSentences.join(' ');
+    const heroParts = emSegments(c.hero.title);
+    const plainHeroTitle = heroParts.map((s) => s.text).join('');
+    let wordOffset = 0;
+    const heroHeadingChildren = heroParts.map((part) => {
+      const text = part.text.trim();
+      const words = kineticWords(text, wordOffset);
+      wordOffset += text.split(/\s+/).filter(Boolean).length;
+      return part.em ? h('span.about-h1-sub', {}, words) : words;
+    });
     const w = c.hero.widget;
     const visRow = h('div.about-judge-row');
     const hidRow = h('div.about-judge-row.is-hidden');
@@ -670,7 +677,6 @@ export function renderAbout(root, { store }) {
     playBtn.addEventListener('click', runJudge);
 
     const heroCanvas = h('canvas.about-hero-canvas', { 'aria-hidden': 'true' });
-    const firstWordCount = sentence1.split(/\s+/).filter(Boolean).length;
     const primaryCta = h('a.btn.btn-primary.btn-lg.about-cta-primary', { href: c.hero.primary.href }, c.hero.primary.label, arrowIcon());
     const secondaryCta = h('a.btn.btn-secondary.btn-lg.about-cta-secondary', { href: c.hero.secondary.href }, c.hero.secondary.label);
 
@@ -682,16 +688,7 @@ export function renderAbout(root, { store }) {
         'div.about-wrap.about-hero-in',
         {},
         h('div.about-eyebrow', {}, c.hero.eyebrow),
-        h(
-          'h1#about-hero-title.about-h1',
-          { 'aria-label': c.hero.title },
-          h(
-            'span',
-            { 'aria-hidden': 'true' },
-            kineticWords(sentence1, 0),
-            sentence2 ? h('span.about-h1-sub', {}, kineticWords(sentence2, firstWordCount)) : null,
-          ),
-        ),
+        h('h1#about-hero-title.about-h1', { 'aria-label': plainHeroTitle }, h('span', { 'aria-hidden': 'true' }, heroHeadingChildren)),
         h(
           'div.about-hero-low',
           {},
@@ -879,6 +876,17 @@ export function renderAbout(root, { store }) {
         h(
           'div.about-investor-tile',
           { 'aria-hidden': hidden ? 'true' : null },
+          h(
+            'span.about-investor-plates',
+            { 'aria-hidden': 'true' },
+            tile.marks.map((src) =>
+              h(
+                `span.about-investor-plate${src.endsWith('.webp') ? '.is-fill' : ''}`,
+                {},
+                h('img', { src, alt: '', decoding: 'async', draggable: 'false' }),
+              ),
+            ),
+          ),
           h('span.about-investor-name', { lang: 'en', dir: 'ltr' }, tile.name),
           h('span.about-investor-note', {}, tile.note),
         ),
@@ -1078,7 +1086,7 @@ export function renderAbout(root, { store }) {
             ),
           ),
         ),
-        siteFooter(),
+        siteFooter({ note: investors.trademark }),
       ),
     );
 
