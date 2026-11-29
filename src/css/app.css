@@ -9963,6 +9963,8 @@ body.resizing-y * {
 }
 
 .about-hero-in {
+  position: relative;
+  z-index: 1;
   width: 100%;
   display: grid;
   gap: var(--s-5);
@@ -9990,8 +9992,8 @@ body.resizing-y * {
   display: inline-block;
   overflow: hidden;
   vertical-align: top;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
 }
 
 .about-word > span {
