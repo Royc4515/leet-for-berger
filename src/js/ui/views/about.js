@@ -104,6 +104,9 @@ function mountHexField(canvas, host) {
   let lastPaint = 0;
   let warm = false;
   const t0 = performance.now();
+  // The headline's word reveal and the judge card's entrance own the first second; the field shows
+  // its first frame at once but starts its idle wave after them, so the three do not compete
+  const settleAt = t0 + 900;
   // The idle grid never changes between frames: drawn once per layout or theme into this layer,
   // then copied in one call per frame (measured faster than stacking two full-size canvases)
   const base = document.createElement('canvas');
@@ -160,6 +163,8 @@ function mountHexField(canvas, host) {
       }
     }
     paintBase();
+    // A resize cleared the canvas: the next frame must paint, whatever the idle gate says
+    lastPaint = 0;
   }
 
   function schedule() {
@@ -171,7 +176,7 @@ function mountHexField(canvas, host) {
     if (!visible || document.hidden || !w || !hPx) return;
     // With no pointer heat, only the slow ambient wave moves (one cycle in ~4.5 s): 30 fps is smooth
     // for it and halves the drawing; under the pointer the field paints every frame
-    if (!still && !warm && px < -9000 && now - lastPaint < 30) {
+    if (!still && !warm && px < -9000 && lastPaint && (now < settleAt || now - lastPaint < 30)) {
       schedule();
       return;
     }
@@ -184,9 +189,12 @@ function mountHexField(canvas, host) {
     // One path per colour and alpha step: about 2 x LEVELS fills a frame instead of one per lit hex
     const buckets = new Map();
     warm = false;
+    const pointerOn = !still && px > -9000;
     for (const c of cells) {
-      const d = Math.hypot(c.x - px, c.y - py);
-      const target = !still && d < 150 ? 1 - d / 150 : 0;
+      // Only hexes inside the pointer's box need a distance; the rest just cool down
+      const near = pointerOn && Math.abs(c.x - px) < 150 && Math.abs(c.y - py) < 150;
+      const d = near ? Math.hypot(c.x - px, c.y - py) : Infinity;
+      const target = d < 150 ? 1 - d / 150 : 0;
       c.heat += (target - c.heat) * (target > c.heat ? 0.35 : 0.04);
       if (c.heat < 0.005) c.heat = 0;
       else warm = true;
@@ -247,6 +255,8 @@ function mountHexField(canvas, host) {
   const mo = new MutationObserver(() => {
     colors = readColors();
     paintBase();
+    // Repaint in the new palette on the very next frame, past the idle gate
+    lastPaint = 0;
     schedule();
   });
 
@@ -263,7 +273,9 @@ function mountHexField(canvas, host) {
 
   return () => {
     cancelAnimationFrame(raf);
-    base.remove();
+    // The layer is never attached to the page: release its bitmap explicitly
+    base.width = 0;
+    base.height = 0;
     ro.disconnect();
     io.disconnect();
     mo.disconnect();
@@ -321,10 +333,9 @@ function mountMosaic(canvas, host) {
 
   let flyColors = null;
 
-  function drawFinal() {
+  /** The finished portrait, without ending the fly-in: resizes and theme switches use this. */
+  function paintFinal() {
     if (!size) return;
-    settled = true;
-    played = true;
     const accent = readToken('--accent');
     const dim = readToken('--accent-dim');
     ctx.clearRect(0, 0, size, size);
@@ -334,6 +345,13 @@ function mountMosaic(canvas, host) {
       traceHex(ctx, c.x, c.y, c.R);
       ctx.fill();
     }
+  }
+
+  /** The finished portrait, and the fly-in is over (reduced motion, or it never got to run). */
+  function drawFinal() {
+    settled = true;
+    played = true;
+    paintFinal();
   }
 
   function draw(now) {
@@ -365,9 +383,7 @@ function mountMosaic(canvas, host) {
 
   layout();
   // Always draw the complete portrait first so it is visible at rest in captures or static loads.
-  drawFinal();
-  played = false;
-  settled = false;
+  paintFinal();
 
   const io = new IntersectionObserver(
     ([entry]) => {
@@ -382,7 +398,9 @@ function mountMosaic(canvas, host) {
         io.disconnect();
       }
     },
-    { threshold: 0.25 },
+    // don't touch / start while the portrait is still below the fold: the fly-in begins from an
+    // empty canvas, and starting it on screen made the finished portrait vanish, then rebuild
+    { rootMargin: '0px 0px 20% 0px' },
   );
 
   if (reducedMotion()) {
@@ -391,19 +409,23 @@ function mountMosaic(canvas, host) {
     io.observe(host);
   }
 
+  // don't touch / paintFinal, not drawFinal: ResizeObserver fires once on mount, and marking the
+  // fly-in as played there used to swallow it on every normal load
   const ro = new ResizeObserver(() => {
     layout();
-    if (settled || !played || reducedMotion()) drawFinal();
+    if (settled || !played || reducedMotion()) paintFinal();
   });
   const mo = new MutationObserver(() => {
-    if (settled || !played || reducedMotion()) drawFinal();
+    // A fly-in in progress re-reads the palette on its next frame
+    flyColors = null;
+    if (settled || !played || reducedMotion()) paintFinal();
   });
   ro.observe(host);
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
   // Safety net: if the observer never triggers, keep the complete frame visible.
   const fallback = setTimeout(() => {
-    if (!played) drawFinal();
+    if (!played) paintFinal();
   }, 4000);
 
   return () => {
@@ -721,6 +743,9 @@ export function renderAbout(root, { store }) {
     const judgeCard = h(
       'div.about-judge',
       {},
+      // A masked frame with a rotating sweep inside: turning a transform runs on the compositor,
+      // where the old animated conic-gradient angle repainted the whole card every frame
+      h('span.about-judge-ring', { 'aria-hidden': 'true' }),
       h('div.about-judge-top', {}, h('span.about-judge-title', {}, w.header), h('span.about-judge-split', {}, w.split)),
       h('div.about-hexes', { 'aria-hidden': 'true' }, visRow, hidRow),
       verdictEl,
@@ -1192,11 +1217,16 @@ export function renderAbout(root, { store }) {
       factsIo.disconnect();
       cancelCountUps();
       const metrics = buildAboutMetrics(counts, mode, lang);
+      // Remove every replay class first and force a single reflow, then restart them all: one
+      // layout per click instead of one per fact and per card
+      for (const f of factItems) f.cell.classList.remove('is-flip');
+      for (const card of beliefCards) {
+        card.mark.classList.remove('is-spin');
+        card.bodyEl.classList.remove('is-swap');
+      }
+      void page.offsetWidth;
       factItems.forEach((f, i) => {
         const m = metrics[i];
-        f.cell.classList.remove('is-flip');
-        // Force reflow so rapid switches replay the flip cleanly.
-        void f.cell.offsetWidth;
         f.cell.classList.add('is-flip');
         f.valEl.textContent = m.value;
         f.valEl.dataset.final = m.value;
@@ -1204,12 +1234,14 @@ export function renderAbout(root, { store }) {
       });
 
       cancelDecodes();
-      activeDecodes = beliefCards.flatMap((card, i) => {
+      activeDecodes = beliefCards.map((card, i) => {
         const copy = c.principles.beliefs[i][mode];
-        card.mark.classList.remove('is-spin');
-        void card.mark.offsetWidth;
         if (corporate) card.mark.classList.add('is-spin');
-        return [decodeText(card.titleEl, copy.title, 480), decodeText(card.bodyEl, copy.body, 660)];
+        // Scrambling a whole paragraph re-flowed its lines every frame; the body cross-fades instead
+        // and only the short title decodes
+        card.bodyEl.textContent = copy.body;
+        card.bodyEl.classList.add('is-swap');
+        return decodeText(card.titleEl, copy.title, 480);
       });
     }
 
@@ -1225,7 +1257,9 @@ export function renderAbout(root, { store }) {
     });
     rafs.add(mosaicRaf);
 
-    // Scroll reveals: content rests fully visible; only elements below the fold animate on entry.
+    // Scroll reveals: content rests fully visible; only elements below the fold animate. The
+    // observer fires while an element is still up to 20% of a screen below the fold, so its fade
+    // starts out of sight: firing inside the viewport made visible cards blink out, then back in.
     if (!reducedMotion()) {
       const revealIo = new IntersectionObserver(
         (entries) => {
@@ -1236,13 +1270,22 @@ export function renderAbout(root, { store }) {
             }
           }
         },
-        { rootMargin: '0px 0px -8% 0px' },
+        // don't touch / a positive bottom margin is what keeps the start of the fade off screen
+        { rootMargin: '0px 0px 20% 0px' },
       );
       page.querySelectorAll('.about-rv, .about-rvl').forEach((el) => {
         if (el.getBoundingClientRect().top > window.innerHeight) revealIo.observe(el);
       });
       cleanups.push(() => revealIo.disconnect());
     }
+
+    // Looping decorations (scroll cue, progress pulse, vision glow, badge blink) pause while their
+    // section is off screen, so scrolling the rest of the page does not keep them compositing
+    const offscreenIo = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('is-offscreen', !entry.isIntersecting);
+    });
+    page.querySelectorAll('section').forEach((sec) => offscreenIo.observe(sec));
+    cleanups.push(() => offscreenIo.disconnect());
 
     cleanups.push(() => {
       clearJudgeTimers();
