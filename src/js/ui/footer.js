@@ -11,7 +11,7 @@ import { services } from '../auth/services.js';
 /**
  * Shared footer for browse pages: the main destinations, the About page, a replay of this page's
  * guide, feedback, and the privacy policy.
- * @param {{ note?: string }} [opts] note: one extra line (company pages carry the trademark note)
+ * @param {{ note?: string }} [opts] note: one extra line (company pages and the About page carry the trademark note)
  * @returns {HTMLElement}
  */
 export function siteFooter({ note = '' } = {}) {
@@ -32,7 +32,8 @@ export function siteFooter({ note = '' } = {}) {
       // The About page lives here and in the palette, not in the 5-item header (docs/archive/ABOUT_PLAN.md)
       h('a', { href: '#/about', 'aria-current': current('#/about') }, tp('About', 'אודות')),
       // main.js owns tours (they outlive a view); the footer only asks for one, and only on a page
-      // that has one (the profile, the daily quiz and its leaderboard do not: the button did nothing).
+      // that has one (the profile, the About page, the daily quiz and its leaderboard do not: the button
+      // did nothing).
       tourForRoute(globalThis.location?.hash ?? '')
         ? h('button.site-links-tour', { type: 'button', 'aria-haspopup': 'dialog', onClick: () => dispatchEvent(new CustomEvent('tour:open', { detail: 'page' })) }, tp('Guide for this page', 'הדרכה לעמוד הזה'))
         : null,

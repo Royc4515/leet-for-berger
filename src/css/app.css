@@ -9823,7 +9823,7 @@ body.resizing-y * {
   }
 }
 
-/* ---------- About (#/about, docs/ABOUT_PLAN.md) ----------
+/* ---------- About (#/about, docs/archive/ABOUT_PLAN.md) ----------
    Marketing/editorial surface exempt from screen-consistency rule 1 (docs/DESIGN.md). Every value
    stays on Atlas tokens: fluid display types (--fs-hero, --fs-mega), colour-mix tints, spacing
    tokens and --t-* motion tokens. All selectors are scoped under .about-* so nothing leaks. */
