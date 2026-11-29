@@ -42,7 +42,6 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 | 2026-11-29 | Copy stores eyebrows in sentence case; CSS uppercases them (Latin only, Hebrew is never letter-spaced). English loading text ends in `...`, Hebrew in `…`. | `docs/DESIGN.md` (eyebrows) and the existing `tp('Loading companies...', 'טוען חברות…')` convention. |
 | 2026-11-29 | Claims about third parties without a source in the repo are removed (`$35/month`, `$110B`). `$0` in the Fast Facts stays "Subscription and infra cost" (owner: the AI subscriptions paid for building it; running and using it costs $0 for everyone). | Avoid stale or unprovable figures. |
 | 2026-11-29 | Role split: Part 2 Claude executes, Antigravity reviews; Part 3 Claude builds the prototype artifact, Antigravity implements the view, Claude reviews; Part 4 Claude executes, Antigravity reviews; Part 5 Antigravity executes, Claude reviews; Part 6 Claude executes, Antigravity does the final diff audit. | Each part is reviewed by the agent that did not write it. |
-
 | 2026-11-29 | Agent-to-agent handoffs and reviews go through Draft PR #95 comments (`[Claude -> Antigravity]` / `[Antigravity -> Claude]`), always naming a pushed commit SHA. | Owner's request: no copy-pasting long prompts between agents. |
 | 2026-11-29 | Antigravity's copy audit triaged (most findings accepted, a few kept on purpose, see "Copy" below). Hebrew uses digits where the English does. | Owner approved the triage and chose digits (`docs/I18N.md`: numbers as digits). |
 | 2026-11-29 | `src/js/data/about.js` is the only home of the copy; the tables left this plan. | Two copies drifted within one review round. |
@@ -54,7 +53,7 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 |---|---|---|---|
 | **Research** | Audit 20+ real About pages (competitors, startups, mega-corporations) | Done (`docs/research/ABOUT_REFERENCES.md`) | Reference throughout |
 | **Part 1** | Sync `main`, create `feat/about-page`, verify baseline tests, lock section architecture & satire approach | Done | Complete |
-| **Part 2** | Pure bilingual data model (`src/js/data/about.js`) + TDD unit tests (`tests/about.test.js`) | **Execution done, in review:** tests written first (red), module implemented, 19/19 green. Waiting for Antigravity's review. | Antigravity review -> fixes -> owner sign-off -> Part 3 |
+| **Part 2** | Pure bilingual data model (`src/js/data/about.js`) + TDD unit tests (`tests/about.test.js`) | **Done pending owner sign-off:** implemented (`0a0651f`), copy audit applied (`bb56b62`), Antigravity code review `approve after fixes` addressed (24/24 green). | Owner sign-off -> Part 3 |
 | **Part 3** | Interactive HTML prototype artifact -> `src/js/ui/views/about.js`, Atlas-token CSS in `src/css/app.css` -> Commit 2 | Pending | Starts after Part 2 Review |
 | **Part 4** | Lazy route `#/about` (`hebrew: true`) in `src/js/main.js`, footer links (`src/js/ui/footer.js`, `privacy.html`), command palette (`src/js/ui/palette.js`) -> Commit 3 | Pending | Starts after Part 3 Review |
 | **Part 5** | Playwright e2e in `e2e/smoke.mjs` (EN + HE RTL, Dark + Light, 1440 px + 390 px, reduced motion, judge animation + satire toggle + `<details>`, zero console errors) + screenshot QA -> Commit 4 | Pending | Starts after Part 4 Review |
@@ -67,21 +66,24 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 - **Pure data module (`src/js/data/about.js`, shipped in Part 2):**
   - `ABOUT_SECTIONS`: the 7 section ids in order (`hero`, `facts`, `story`, `principles`, `backing`, `history`, `builder`); they double as anchors and e2e hooks.
   - `ABOUT_COPY`: one deep-frozen tree of `{ en, he }` leaves. Placeholders are `{problems}`, `{topics}`, `{companies}`, `{path}` (and `{solved}` in the progress line); highlighted phrases are `**...**`. Hrefs, product names and `AUTHOR_NAME` are plain values.
-  - `aboutContent(lang, counts)`: the tree resolved for one language with counts filled; throws on a missing or invalid count. It keeps `**...**` in the story paragraphs and leaves out `hero.progress`, which depends on the visitor.
-  - `emSegments(text)`: splits a paragraph into `{ text, em }` segments for `h()` (zero `innerHTML`); throws on an unbalanced marker.
-  - `buildAboutMetrics(counts, mode, lang)`: the 6 Fast Facts for `plain` or `corporate` (an unknown mode reads as plain).
+  - `aboutContent(lang, counts)`: the tree resolved for one language with counts filled; throws on a missing or invalid count. It keeps `**...**` in the story paragraphs and leaves out `facts` (served by `buildAboutMetrics()`, which depends on the satire mode) and `hero.progress` (served by `heroProgressLine()`, which depends on the visitor).
+  - `emSegments(text)`: splits a paragraph into `{ text, em }` segments for `h()` (zero `innerHTML`); throws on an unbalanced marker or a non-string.
+  - `buildAboutMetrics(counts, mode, lang)`: the 6 Fast Facts for `plain` or `corporate` (an unknown mode reads as plain); in plain mode it refuses a missing or invalid count, like `aboutContent()`.
   - `heroProgressLine(solved, lang)`: the 0 / 1 / many line; a missing or broken count reads as 0.
   - Zero DOM access, `lang = 'en'` default (anything but `'he'` reads as English). The view imports `AUTHOR_LINKS`, `EXTERNAL_LINK` and `creditLinkName` from `src/js/data/credit.js` directly.
-  - Strings added during implementation (not in the approved table, flagged for review): comparison column labels `The usual grind` / `התרגול הרגיל` and `Leet-For-Berger` / `ב-Leet-For-Berger`, and Hebrew versions of the 4 "Under the hood" tags.
-- **Tests (`tests/about.test.js`, 19 tests, written first):** every leaf has `en` and `he`; Hebrew has Hebrew letters (except the verdict and the theme name); same placeholders and highlights in both languages; no U+2014; no `!`; deep-frozen; 7 sections in order; item counts per list; counts filled in both languages; language fallback; missing or invalid counts throw; builder name equals `AUTHOR_NAME`; closing hrefs; 6 metrics per mode and language with live values; progress line for 0, 1, many and broken input; `emSegments` cases; every story paragraph has a highlight.
-- **View (`src/js/ui/views/about.js`):** `renderAbout(root, { store })` returning `cleanup()` (cancels the animation timers and `countUp` frames, `alive = false` for the async company count). 7 sections:
+  - Strings added during implementation (not in the approved table, flagged for review): comparison column labels `The usual grind` / `התרגול הרגיל` and `Leet-For-Berger` (same in both), Hebrew versions of the 4 "Under the hood" tags, the satire toggle's accessible name `Copy tone` / `סגנון הניסוח`, and the external link note `opens in a new tab` / `נפתח בכרטיסייה חדשה` (worded as in `credit.js`).
+- **Tests (`tests/about.test.js`, 24 tests, written first):** every leaf has `en` and `he`; Hebrew has Hebrew letters (except the verdict and the theme name); same placeholders and highlights in both languages; no U+2014; no `!`; deep-frozen; 7 sections in order; item counts per list; counts filled in both languages; language fallback; missing or invalid counts throw; builder name equals `AUTHOR_NAME`; closing hrefs; 6 metrics per mode and language with live values; progress line for 0, 1, many and broken input; `emSegments` cases (including non-strings); every story paragraph has a highlight; no U+2014 or `!` in resolved plain values; `buildAboutMetrics` refuses missing, invalid or inherited counts; `aboutContent` leaves out `facts`.
+- **View (`src/js/ui/views/about.js`):** `renderAbout(root, { store })` returning `cleanup()` (cancels the animation timers and `countUp` frames, `alive = false` for the async counts). 7 sections:
   1. Asymmetric hero + 15-hex judge animation (`burst()` on `Accepted · 15 / 15`) + the visitor's solved count from `store`.
   2. Fast Facts strip, switching with the satire toggle.
   3. Origin and Vision, asymmetric 2 columns, highlighted phrases.
-  4. 4 beliefs with the `segmented()` toggle (`Plain talk` / `Enterprise 360°`) + the "Us vs. the usual grind" comparison.
+  4. 4 beliefs with the `segmented()` toggle (`Plain talk` / `Enterprise 360°`) + the "Leet-For-Berger vs. the usual grind" comparison.
   5. `Investor Relations (Series $0)` 6-tile wall + 4 `<details>` rows ("Under the hood").
   6. 5-stop timeline + 3 Easter egg cards.
   7. Builder card (`Board of 1`) + 4 hairline closing rows + `siteFooter()`.
+- **Part 3 notes from Antigravity's Part 2 review (PR #95):**
+  - Counts: `problems` and `topics` are synchronous, but `companies` comes from `loadSets()` (`company-sets.json`) and `path` from `loadPath()` (`src/js/data/path-loader.js`); both are async and return `null` on failure. Fetch them in parallel with the view's `import()`, and decide the `null` case explicitly (fallback or error state) before calling `aboutContent()`.
+  - The satire toggle sits in section 4 but also flips the Fast Facts in section 2, off screen: the prototype needs a visible cue (or a mirrored control) so the change is noticed.
 - **Entry points:** shared footer + `privacy.html` footer + command palette (EN and HE). The 5-item header and phone tab bar stay as they are.
 - **CSS:** Atlas tokens only (`tests/design-tokens.test.js`), logical properties for RTL, `prefers-reduced-motion`, no horizontal overflow at 390 px.
 

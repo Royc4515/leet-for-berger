@@ -13,8 +13,8 @@ import { AUTHOR_NAME } from '../src/js/data/credit.js';
 const COUNTS = Object.freeze({ problems: 230, topics: 26, companies: 193, path: 131 });
 const KNOWN_PLACEHOLDERS = new Set(['problems', 'topics', 'companies', 'path', 'solved']);
 // The verdict reads as it does in the exam room, which stays English on the Hebrew site (docs/I18N.md),
-// and a code theme's name is a product name, the same in both languages.
-const SAME_IN_BOTH = new Set(['hero.widget.verdict', 'history.eggs.cards.0.title']);
+// and product names (a code theme, the site itself) are the same in both languages.
+const SAME_IN_BOTH = new Set(['hero.widget.verdict', 'history.eggs.cards.0.title', 'principles.comparison.oursLabel']);
 
 /** Every `{ en, he }` leaf of the copy tree, with its dotted path. */
 function leaves(node, path = '') {
@@ -82,6 +82,13 @@ test('no em dashes and no exclamation marks anywhere in the copy', () => {
   }
 });
 
+test('no em dashes or exclamation marks in plain values either (names, fact values, hrefs)', () => {
+  for (const lang of ['en', 'he']) {
+    const all = [...strings(aboutContent(lang, COUNTS)), ...['plain', 'corporate'].flatMap((m) => buildAboutMetrics(COUNTS, m, lang).flatMap((f) => [f.value, f.label]))];
+    for (const text of all) assert.doesNotMatch(text, /[\u2014!]/, `${lang}: "${text.slice(0, 40)}"`);
+  }
+});
+
 test('the copy tree and the section list are frozen', () => {
   assert.ok(isDeepFrozen(ABOUT_COPY));
   assert.ok(Object.isFrozen(ABOUT_SECTIONS));
@@ -106,6 +113,18 @@ test('each list holds the number of items the design has room for', () => {
   assert.equal(c.history.timeline.stops.length, 5);
   assert.equal(c.history.eggs.cards.length, 3);
   assert.equal(c.builder.closing.length, 4);
+  assert.ok(c.principles.toggleLabel, 'the satire toggle needs an accessible name');
+  assert.ok(c.builder.newTab, 'the external closing link says it opens a new tab');
+});
+
+test('aboutContent leaves the Fast Facts to buildAboutMetrics, so the view has one way to draw them', () => {
+  assert.equal(aboutContent('en', COUNTS).facts, undefined);
+  assert.equal(aboutContent('en', COUNTS).hero.progress, undefined);
+});
+
+test('the external-link note matches the one the footer credit uses', () => {
+  assert.equal(aboutContent('en', COUNTS).builder.newTab, 'opens in a new tab');
+  assert.equal(aboutContent('he', COUNTS).builder.newTab, 'נפתח בכרטיסייה חדשה');
 });
 
 test('aboutContent fills every count in both languages', () => {
@@ -157,7 +176,7 @@ test('buildAboutMetrics gives 6 facts per mode and language', () => {
       const facts = buildAboutMetrics(COUNTS, mode, lang);
       assert.equal(facts.length, 6, `${lang} ${mode}`);
       for (const f of facts) assert.ok(typeof f.value === 'string' && f.value && f.label, `${lang} ${mode}`);
-      assert.ok(Object.isFrozen(facts));
+      assert.ok(Object.isFrozen(facts) && facts.every(Object.isFrozen));
     }
   }
 });
@@ -170,6 +189,21 @@ test('the plain facts carry the live counts; the corporate ones the satire', () 
   assert.deepEqual(corporate.map((f) => f.value), ['1', '$0', '0', '360°', '100%', '0']);
   assert.deepEqual(buildAboutMetrics(COUNTS, 'synergy', 'en'), plain, 'an unknown mode reads as plain');
   assert.equal(buildAboutMetrics(COUNTS, 'plain', 'he')[5].label, 'עלות מנוי ותשתית');
+});
+
+test('buildAboutMetrics refuses a missing or invalid count for the plain facts', () => {
+  for (const key of ['problems', 'topics', 'companies']) {
+    for (const bad of [undefined, null, -1, Number.NaN, 2.5, '193']) {
+      assert.throws(() => buildAboutMetrics({ ...COUNTS, [key]: bad }, 'plain', 'en'), new RegExp(key), `${key} = ${String(bad)}`);
+    }
+  }
+  assert.throws(() => buildAboutMetrics(undefined, 'plain', 'en'), /problems/);
+  // Inherited names are not counts: a prototype key must not pass as a value
+  assert.throws(() => buildAboutMetrics(Object.create({ problems: 1, topics: 1, companies: 1 }), 'plain', 'en'), /problems/);
+});
+
+test('the corporate facts need no counts', () => {
+  assert.equal(buildAboutMetrics(undefined, 'corporate', 'en').length, 6);
 });
 
 test('heroProgressLine has a line for 0, 1 and many hexes', () => {
@@ -198,6 +232,7 @@ test('emSegments splits highlighted phrases into text segments', () => {
   assert.deepEqual(emSegments('plain'), [{ text: 'plain', em: false }]);
   assert.deepEqual(emSegments(''), []);
   assert.throws(() => emSegments('a **b c'), /unbalanced/);
+  for (const bad of [null, undefined, 42]) assert.throws(() => emSegments(bad), TypeError, String(bad));
 });
 
 test('every story paragraph has at least one highlight and splits cleanly', () => {

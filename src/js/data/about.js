@@ -139,6 +139,8 @@ export const ABOUT_COPY = deepFreeze({
     eyebrow: t(`Principles`, `עקרונות`),
     heading: t(`What this is built on`, `על מה זה בנוי`),
     subhead: t(`Same platform. 2 very different slide decks.`, `אותה פלטפורמה. 2 מצגות שונות לגמרי.`),
+    // The accessible name of the satire toggle (segmented() needs one); it also flips the Fast Facts
+    toggleLabel: t(`Copy tone`, `סגנון הניסוח`),
     modes: {
       plain: {
         label: t(`Plain talk`, `תכל'ס`),
@@ -198,7 +200,7 @@ export const ABOUT_COPY = deepFreeze({
       },
       {
         plain: {
-          title: t(`Built for humans, not streak-addicted robots.`, `תרגול שבנוי לבני אדם.`),
+          title: t(`Built for humans, not streak-addicted robots.`, `תרגול שבנוי לבני אדם, לא לרובוטים שמכורים לרצף.`),
           body: t(
             `A rest day (Saturday by default) that protects your streak, native Hebrew right to left, and a site that does not take itself too seriously.`,
             `יום מנוחה (שבת כברירת מחדל) ששומר על הרצף, עברית מלאה מימין לשמאל, והומור שלא לוקח את עצמו ברצינות.`,
@@ -216,7 +218,7 @@ export const ABOUT_COPY = deepFreeze({
     comparison: {
       heading: t(`Leet-For-Berger vs. the usual grind`, `Leet-For-Berger מול התרגול הרגיל`),
       usualLabel: t(`The usual grind`, `התרגול הרגיל`),
-      oursLabel: t(`Leet-For-Berger`, `ב-Leet-For-Berger`),
+      oursLabel: t(`Leet-For-Berger`, `Leet-For-Berger`),
       rows: [
         {
           usual: t(`An endless list of unsorted problems and a vague feeling of dread.`, `רשימה אינסופית של בעיות, בלי סדר ובלי הקשר.`),
@@ -263,7 +265,7 @@ export const ABOUT_COPY = deepFreeze({
     hood: {
       eyebrow: t(`Architecture`, `ארכיטקטורה`),
       heading: t(`Under the hood`, `מתחת למכסה המנוע`),
-      subhead: t(`4 engineering decisions that keep it fast, honest, and $0.`, `4 החלטות הנדסיות שמחזיקות את הכל מהיר, כנה וב-$0.`),
+      subhead: t(`4 engineering decisions that keep it fast, honest, and $0.`, `4 החלטות הנדסיות שמחזיקות את הכל מהיר, שקוף וב-$0.`),
       rows: [
         {
           summary: t(`15-case judge`, `שופט 15 בדיקות`),
@@ -275,7 +277,7 @@ export const ABOUT_COPY = deepFreeze({
         },
         {
           summary: t(`Zero bundler`, `אפס Bundler`),
-          tag: t(`Vanilla ES modules · ADR 0001 & 0008`, `Vanilla ES modules · ADR 0001 ו-0008`),
+          tag: t(`Vanilla ES modules · ADR 0001 & 0008`, `מודולים נקיים · ADR 0001, ADR 0008`),
           body: t(
             `The entire app ships as plain ES modules straight from disk. No framework runtime, no bundler pipeline, and no megabytes of hydrated boilerplate. Each problem loads lazily on open, so the landing view stays instant.`,
             `Vanilla ES Modules נקיים שמוגשים ישירות לדפדפן, בלי framework ובלי שלב בנייה. כל בעיה נטענת רק ברגע שפותחים אותה (ADR 0008), כדי שהאתר יעלה בשבריר שנייה.`,
@@ -309,7 +311,7 @@ export const ABOUT_COPY = deepFreeze({
         {
           label: t(`01 · The Berger mini-site`, `תחנה 1 · הבדיחה של ברגר`),
           body: t(
-            `A playful AI-powered mini-site built as an inside joke for a friend before his interview, in vanilla JS with 0 build step (ADR 0001).`,
+            `A playful AI-powered mini-site built as an inside joke for a friend before his interview, in vanilla JS with no build step (ADR 0001).`,
             `מיני-אתר מבוסס AI שנבנה כבדיחה פנימית לחבר לפני ראיון, על טהרת Vanilla JS בלי שלב בנייה (ADR 0001).`,
           ),
         },
@@ -386,6 +388,8 @@ export const ABOUT_COPY = deepFreeze({
       `Built solo alongside Claude Code and Antigravity, sponsored by personal AI subscriptions. Currently CEO, CTO, designer, DevOps, QA, and support desk.`,
       `נבנה לבד, יחד עם Claude Code ו-Antigravity, בחסות מנויי ה-AI הפרטיים: מנכ"ל, CTO, מעצב, DevOps, QA ומוקד תמיכה באדם אחד.`,
     ),
+    // Said in the external link's accessible name, worded as the footer credit says it (credit.js)
+    newTab: t(`opens in a new tab`, `נפתח בכרטיסייה חדשה`),
     closing: [
       { prompt: t(`Not sure where to start?`, `לא בטוחים מאיפה להתחיל?`), label: t(`Explore the map`, `לפתוח את המפה`), href: '#/map' },
       { prompt: t(`Interviewing at a specific company soon?`, `מתכוננים לראיון בחברה מסוימת?`), label: t(`Practice by company`, `לתרגל לפי חברות`), href: '#/companies' },
@@ -408,14 +412,19 @@ const pickLang = (lang) => (lang === 'he' ? 'he' : 'en');
 /** A count the copy can show: a whole number, zero or more. */
 const isCount = (n) => Number.isInteger(n) && n >= 0;
 
+/** The counts the plain Fast Facts show (the corporate ones are fixed jokes). */
+const PLAIN_FACT_KEYS = Object.freeze(['problems', 'topics', 'companies']);
+
 /**
  * Checks every count the copy needs before anything is filled, so a page never half-renders.
  * @param {Partial<AboutCounts>|undefined} counts
+ * @param {ReadonlyArray<string>} [keys] the counts to require
  * @returns {AboutCounts}
  */
-function checkCounts(counts) {
-  for (const key of COUNT_KEYS) {
-    if (!isCount(counts?.[key])) throw new TypeError(`about: count "${key}" must be a whole number >= 0, got ${String(counts?.[key])}`);
+function checkCounts(counts, keys = COUNT_KEYS) {
+  for (const key of keys) {
+    const value = counts && Object.hasOwn(counts, key) ? counts[key] : undefined;
+    if (!isCount(value)) throw new TypeError(`about: count "${key}" must be a whole number >= 0, got ${String(value)}`);
   }
   return /** @type {AboutCounts} */ (counts);
 }
@@ -423,7 +432,8 @@ function checkCounts(counts) {
 /** Replaces each `{name}` with its value; an unknown name throws rather than showing braces. */
 function fill(text, values) {
   return text.replace(/\{(\w+)\}/g, (_, name) => {
-    if (!(name in values)) throw new TypeError(`about: no value for {${name}}`);
+    // Own keys only: a name inherited from a prototype is not a count
+    if (!Object.hasOwn(values, name)) throw new TypeError(`about: no value for {${name}}`);
     return String(values[name]);
   });
 }
@@ -444,31 +454,38 @@ function resolve(node, lang, values) {
 
 /**
  * The whole page's copy in one language, with live counts filled in. Highlighted phrases keep
- * their `**...**` markers; pass a paragraph to `emSegments()` to draw it.
+ * their `**...**` markers; pass a paragraph to `emSegments()` to draw it. Leaves out the Fast
+ * Facts (`buildAboutMetrics()`) and the progress line (`heroProgressLine()`).
  * @param {Lang|string} [lang] 'he' for Hebrew, anything else for English
  * @param {AboutCounts} counts live numbers: shipped problems, map topics, companies, core path length
- * @returns {object} the resolved tree, shaped like ABOUT_COPY with strings for leaves
+ * @returns {object} the resolved tree, shaped like ABOUT_COPY (minus `facts` and `hero.progress`) with strings for leaves
  * @throws {TypeError} when a count is missing or not a whole number >= 0
  */
 export function aboutContent(lang = 'en', counts) {
   const values = checkCounts(counts);
-  // The progress line depends on the visitor, not the catalog: heroProgressLine() serves it
+  // The progress line depends on the visitor, not the catalog: heroProgressLine() serves it.
+  // The Fast Facts depend on the satire mode: buildAboutMetrics() serves them, so the view has one way to draw them
   const { progress: _perVisitor, ...hero } = ABOUT_COPY.hero;
+  const { facts: _perMode, ...rest } = ABOUT_COPY;
   // Hrefs and names hold no braces, so filling plain strings too is safe and keeps one code path
-  return deepFreeze(resolve({ ...ABOUT_COPY, hero }, pickLang(lang), values));
+  return deepFreeze(resolve({ ...rest, hero }, pickLang(lang), values));
 }
 
 /**
  * The 6 Fast Facts under the hero, for the satire toggle's current mode.
- * @param {Partial<AboutCounts>} counts only the counts the plain facts show are needed
+ * @param {Partial<AboutCounts>|undefined} counts problems, topics and companies for the plain facts; none for corporate
  * @param {AboutMode|string} [mode] 'corporate' for Enterprise 360°, anything else for plain talk
  * @param {Lang|string} [lang]
  * @returns {ReadonlyArray<{ value: string, label: string }>}
+ * @throws {TypeError} in plain mode, when a count it shows is missing or not a whole number >= 0
  */
 export function buildAboutMetrics(counts, mode = 'plain', lang = 'en') {
-  const facts = ABOUT_COPY.facts[mode === 'corporate' ? 'corporate' : 'plain'];
+  const corporate = mode === 'corporate';
+  // Same rule as aboutContent: while a fetch is still settling the view must wait, not show "undefined"
+  const values = corporate ? {} : checkCounts(counts, PLAIN_FACT_KEYS);
+  const facts = ABOUT_COPY.facts[corporate ? 'corporate' : 'plain'];
   const l = pickLang(lang);
-  return Object.freeze(facts.map((f) => Object.freeze({ value: fill(f.value, counts ?? {}), label: fill(f.label[l], {}) })));
+  return Object.freeze(facts.map((f) => Object.freeze({ value: fill(f.value, values), label: fill(f.label[l], {}) })));
 }
 
 /**
@@ -491,10 +508,12 @@ export function heroProgressLine(solved, lang = 'en') {
  * highlighted ones in a brighter span (Resend-style scanning, docs/research/ABOUT_REFERENCES.md).
  * @param {string} text
  * @returns {EmSegment[]} empty pieces are dropped
+ * @throws {TypeError} when text is not a string (a missing paragraph must not render as "undefined")
  * @throws {Error} when a marker has no partner
  */
 export function emSegments(text) {
-  const parts = String(text).split('**');
+  if (typeof text !== 'string') throw new TypeError(`about: emSegments needs a string, got ${typeof text}`);
+  const parts = text.split('**');
   // An even number of markers splits into an odd number of parts
   if (parts.length % 2 === 0) throw new Error(`about: unbalanced ** in "${text}"`);
   return parts.map((part, i) => ({ text: part, em: i % 2 === 1 })).filter((s) => s.text !== '');
