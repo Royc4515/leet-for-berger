@@ -1,5 +1,5 @@
 /**
- * About page (#/about, docs/ABOUT_PLAN.md): tells the Berger origin story, the forward vision,
+ * About page (#/about, docs/archive/ABOUT_PLAN.md): tells the Berger origin story, the forward vision,
  * and the $0 engineering behind the site, with a self-aware corporate satire toggle
  * (`Plain talk` / `Enterprise 360°`).
  *

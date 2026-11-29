@@ -1,6 +1,6 @@
 /**
  * The About page (`#/about`): every line of its copy in English and Hebrew, and the small rules
- * that turn it into one language with live numbers (owner's request, docs/ABOUT_PLAN.md).
+ * that turn it into one language with live numbers (owner's request, docs/archive/ABOUT_PLAN.md).
  *
  * The page sells what ships today and where it is headed, with a self-aware corporate satire mode
  * (`Enterprise 360°`). Its copy was approved line by line by the owner, so a change to a line here

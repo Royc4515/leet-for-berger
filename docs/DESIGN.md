@@ -215,7 +215,7 @@ Short, direct, from the user's side ("Opens after Two Pointers", not "prerequisi
 
 ## Screen consistency rules
 
-1. Every browse page opens the same way: an eyebrow with a fact, the title, one line of context, at most one row of controls on the right. The About page (`#/about`) is a marketing page exempt from this opening rule (decision in `docs/ABOUT_PLAN.md`).
+1. Every browse page opens the same way: an eyebrow with a fact, the title, one line of context, at most one row of controls on the right. The About page (`#/about`) is a marketing page exempt from this opening rule (decision in `docs/archive/ABOUT_PLAN.md`).
 2. One primary button per screen.
 3. Status is green (solved), coral (tried), grey (not started), with a word. Amber means the next thing to do, the primary action or the current position, never a status.
 4. Filters are chips, exclusive scopes are segmented, long option lists use the shared picker; a native `<select>` only in dense toolbars (language, company lens).

@@ -1,6 +1,6 @@
 # About Page Plan (`#/about`)
 
-Living plan for building Leet-For-Berger's About page (`feat/about-page`). When all 6 parts are shipped and merged, move this file to `docs/archive/ABOUT_PLAN.md` and update `docs/archive/README.md` (`CLAUDE.md` Workflow rule 6).
+Plan for building Leet-For-Berger's About page (`feat/about-page`, PR #95). **Finished and archived (2026-11-29):** all 6 parts shipped; kept for history. The page's copy lives in `src/js/data/about.js`.
 
 - **Branch:** `feat/about-page` (branched from `origin/main` at `fd956a9`)
 - **Research report:** `docs/research/ABOUT_REFERENCES.md` (20+ sites audited across competitors, top startups, and mega-corporations)
@@ -60,7 +60,7 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 | **Part 3** | Prototype v2 (`docs/research/about-prototype-v2.html`) -> `src/js/ui/views/about.js`, Atlas-token CSS in `src/css/app.css` | **Done pending owner sign-off:** implemented by Antigravity (`45814c0`..`be1a431`), Claude review fixed (`ec8cda2`, `d43e1c6`; data `d7b2d18`). h1 > h2 at every width, e2e 69/69. | Owner sign-off |
 | **Part 4** | Lazy route `#/about` (`hebrew: true`, added in Part 3), footer link (`src/js/ui/footer.js` + `privacy.html`), command palette (`src/js/ui/palette.js`). The share preview page is out of scope. | **Done pending owner sign-off** (`925f562`): About in the shared footer with `aria-current`, in the privacy footer, and in the palette (EN + HE search words); a test holds all four entry points. | Owner sign-off -> Part 5 |
 | **Part 5** | Playwright e2e in `e2e/smoke.mjs` (EN + HE RTL, Dark + Light, 1440 px + 390 px, reduced motion, judge animation, satire toggle, `<details>`, logos, entry points, retry, zero console errors) + screenshot QA | **Done pending owner sign-off:** executed by Antigravity (`d7ef7c3` hero stacking and descender fix, `d802af5` 3 new checks + 2 extended), reviewed by Claude: 72/72 e2e, 77/77 unit. | Owner sign-off -> Part 6 |
-| **Part 6** | `CHANGELOG.md`, `CLAUDE.md`, `docs/PLAN.md`, archive this plan, final diff audit, sync `origin/main`, full verification, push & PR -> Commit 5 | Pending | Starts after Part 5 Review |
+| **Part 6** | `CHANGELOG.md`, `CLAUDE.md`, `docs/PLAN.md` (F8 and the decision log), archive this plan, merge `origin/main` (feedback, #96), final diff audit, full verification | **Done** | Antigravity's final diff audit, then the owner merges |
 
 ---
 

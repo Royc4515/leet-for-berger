@@ -29,7 +29,7 @@ export function siteFooter({ note = '' } = {}) {
       h('a', { href: '#/map', 'aria-current': current('#/map') }, tp('Map', 'מפה')),
       h('a', { href: '#/daily', 'aria-current': current('#/daily') }, tp('Daily', 'האתגר היומי')),
       h('a', { href: '#/path', 'aria-current': current('#/path') }, tp('Path', 'מסלול')),
-      // The About page lives here and in the palette, not in the 5-item header (docs/ABOUT_PLAN.md)
+      // The About page lives here and in the palette, not in the 5-item header (docs/archive/ABOUT_PLAN.md)
       h('a', { href: '#/about', 'aria-current': current('#/about') }, tp('About', 'אודות')),
       // main.js owns tours (they outlive a view); the footer only asks for one, and only on a page
       // that has one (the profile, the daily quiz and its leaderboard do not: the button did nothing).

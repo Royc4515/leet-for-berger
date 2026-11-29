@@ -1,6 +1,6 @@
 # About Page Research References
 
-Research for the Leet-For-Berger About page (`docs/ABOUT_PLAN.md`). Captured 2026-11-29 with headless Chrome (`1440x2400`) plus full-page copy audits across **20+ live About pages** in three groups: coding-practice competitors, high-craft tech startups, and classic enterprise mega-corporations. Screenshots stay in the session scratchpad and are not committed (no third-party images in the repository, matching `docs/research/DESIGN_REFERENCES.md`).
+Research for the Leet-For-Berger About page (`docs/archive/ABOUT_PLAN.md`). Captured 2026-11-29 with headless Chrome (`1440x2400`) plus full-page copy audits across **20+ live About pages** in three groups: coding-practice competitors, high-craft tech startups, and classic enterprise mega-corporations. Screenshots stay in the session scratchpad and are not committed (no third-party images in the repository, matching `docs/research/DESIGN_REFERENCES.md`).
 
 **Originality rule.** References are for structural, typographic, and narrative principles only. Nothing copies another site's layout, illustration, icons, colours, logos, or copy.
 

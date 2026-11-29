@@ -25,7 +25,7 @@ index.html                 shell: header, <main id="view">, loads src/js/theme-b
 sw.js                      push-only service worker at the site root (no fetch handler: never caches); manifest.webmanifest = installable app, icons from scripts/design/app-icons.mjs (ADR 0011)
 src/css/app.css            all styles; Atlas design tokens at the top, colours in theme layers: palettes, derived, code themes (docs/DESIGN.md "Themes")
 src/fonts/                 self-hosted Bricolage Grotesque (display), Inter, JetBrains Mono woff2 fonts (README.md, ADR 0009)
-src/brand/                 logo, favicon, social preview (scripts/design/social-preview.mjs); companies/<slug>.webp = company logos (scripts/content/fetch-logos.mjs, rules in logo-pick.mjs, sources in content/company-domains.json)
+src/brand/                 logo, favicon, social preview (scripts/design/social-preview.mjs); marks/ = service logos for the About page (sources in its README); companies/<slug>.webp = company logos (scripts/content/fetch-logos.mjs, rules in logo-pick.mjs, sources in content/company-domains.json)
 src/js/main.js             bootstrap + hash router (every view returns a cleanup fn)
 src/js/lang-boot.js        classic script before theme-boot: the site language (Hebrew by device or choice), lang and dir on <html>, window.lfbLang, the language button; ui/dom.js tr() (shell) and tp() (page); docs/I18N.md
 src/js/theme-boot.js       classic script before the stylesheet: applies the site theme (data-theme on <html>) before the first paint; window.lfbTheme; the sun/moon switch (header, and the account sheet on a narrow phone)
@@ -71,6 +71,7 @@ src/js/data/nudges.js      when to offer sign-in (guest) and reminders (member):
 src/js/data/theme-quips.js what a theme switch says (approved lines, random, no repeats); ui/theme-quips.js shows them as a toast
 src/js/data/themes.js      code themes (Dark Berger, Berger Light, Shuvat Light Pink), Match site, monacoTheme from the --code-* tokens; ui/theme.js = choices and their controls (Profile, toolbar, palette)
 src/js/data/feedback.js    feedback kinds, limits and the form's check; auth/feedback-client.js sends to the feedback Edge Function; ui/feedback.js = the footer's dialog (loaded on click; sign-in first for a visitor)
+src/js/data/about.js       the About page: every line of its copy in English and Hebrew (ABOUT_COPY), live counts, Fast Facts per satire mode, status lines; docs/archive/ABOUT_PLAN.md
 src/js/data/credit.js      the author credit (name, portfolio, LinkedIn, GitHub): shared footer, palette, privacy.html
 src/js/data/profile.js     profile numbers and the leaderboard nickname rule (shared with the quiz board)
 src/js/data/share.js       what each share button sends (spoiler-free texts and links); ui/share.js = the button (share sheet or copy)
@@ -86,7 +87,7 @@ deploy/supabase/functions/ Edge Functions: github-sync, feedback (signed-in user
 deploy/piston/             VM kit: Piston image, runtime packages, gate, compose, setup.sh, smoke.mjs, dev/
 db/schema.sql              PostgreSQL schema (ADR 0002); scripts/db/ = git -> database sync + checks
 src/js/ui/                 dom helpers, footer.js (the shared footer and author credit; not a startup module), editor (Monaco + fallback), ts-compiler (Monaco's TS service), resizer, results console, motion.js (durations, View Transitions, glide, spotlight, burst, shake), palette.js (Ctrl+K), daily-card.js, tour.js (guided tour overlay), notify-bell.js (the reminders bell, loaded after the first page)
-src/js/ui/views/           dashboard, map, daily, workspace, path, companies, modes (hub, interview, battle), quiz (hub, play, results, daily quiz), profile (#/me: account, numbers, settings)
+src/js/ui/views/           dashboard, map, daily, workspace, path, companies, modes (hub, interview, battle), quiz (hub, play, results, daily quiz), profile (#/me: account, numbers, settings), about (#/about: story, satire toggle, investor wall, hex field)
 scripts/design/            capture-screens.mjs (before/after shots), perf-map.mjs (ADR 0010), social-preview.mjs
 tests/                     node --test unit tests + solutions.test.js (8-language verifier)
 e2e/smoke.mjs              Playwright smoke test
