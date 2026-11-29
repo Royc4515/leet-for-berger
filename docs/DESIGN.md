@@ -65,7 +65,7 @@ Difficulty moved off the status colours so the two never read alike: `--easy` te
 | `--font` | Inter | Interface and reading text |
 | `--mono` | JetBrains Mono | Code, counts, eyebrow labels, key hints |
 
-Scale (px): `--fs-xs` 12 (floor), `--fs-sm` 13, `--fs-md` 14 (15 on touch), `--fs-lg` 16, `--fs-xl` 20, `--fs-2xl` 26, `--fs-3xl` 34, `--fs-display` 48. Marketing display tokens (fluid): `--fs-mega` `clamp(44px, 6.4vw, 92px)` (section headings and mega metrics), `--fs-hero` `clamp(42px, 5.6vw, 86px)` (editorial hero headline and display motifs). Line heights: `--lh-tight` 1.1 (display), `--lh-snug` 1.3, `--lh-body` 1.6. Display tracking -1.5% to -3%, only at 20 px and up. Eyebrows: mono, 12 px, uppercase, `--track-label`.
+Scale (px): `--fs-xs` 12 (floor), `--fs-sm` 13, `--fs-md` 14 (15 on touch), `--fs-lg` 16, `--fs-xl` 20, `--fs-2xl` 26, `--fs-3xl` 34, `--fs-display` 48. Marketing display tokens (fluid): `--fs-mega` `clamp(34px, 4.2vw, 64px)` (section headings), `--fs-hero` `clamp(42px, 5.6vw, 86px)` (editorial hero headline, mega metrics, and display motifs). Line heights: `--lh-tight` 1.1 (display), `--lh-snug` 1.3, `--lh-body` 1.6. Display tracking -1.5% to -3%, only at 20 px and up. Eyebrows: mono, 12 px, uppercase, `--track-label`.
 
 ### Space, radius, elevation, size
 
