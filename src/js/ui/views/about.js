@@ -3,15 +3,16 @@
  * and the $0 engineering behind the site, with a self-aware corporate satire toggle
  * (`Plain talk` / `Enterprise 360°`).
  *
- * Copy comes exclusively from `aboutContent()`, `buildAboutMetrics()`, `heroProgressLine()` and
- * `emSegments()` in `src/js/data/about.js`; live catalog counts are fetched on mount rather than
- * hardcoded. Every animation uses Atlas motion helpers (`ui/motion.js`) and stops cleanly under
- * `prefers-reduced-motion`, coarse pointers, off-screen scrolling, hidden tabs, and view cleanup.
+ * Copy comes exclusively from `aboutContent()`, `aboutStatusCopy()`, `buildAboutMetrics()`,
+ * `heroProgressLine()` and `emSegments()` in `src/js/data/about.js`; live catalog counts are
+ * fetched on mount rather than hardcoded. Every animation uses Atlas motion helpers (`ui/motion.js`)
+ * and stops cleanly under `prefers-reduced-motion`, coarse pointers, off-screen scrolling, hidden
+ * tabs, and view cleanup.
  */
-import { h, mount, segmented, stateBlock, loadingState, tp, pageLang } from '../dom.js';
+import { h, mount, segmented, stateBlock, loadingState, pageLang } from '../dom.js';
 import { siteFooter } from '../footer.js';
 import { reducedMotion, countUp, burst, installSpotlight, glide, DUR } from '../motion.js';
-import { aboutContent, buildAboutMetrics, heroProgressLine, emSegments } from '../../data/about.js';
+import { aboutContent, aboutStatusCopy, buildAboutMetrics, heroProgressLine, emSegments } from '../../data/about.js';
 import { AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName } from '../../data/credit.js';
 import { availableEntries } from '../../problems/index.js';
 import { TOPICS } from '../../data/taxonomy.js';
@@ -491,47 +492,65 @@ export function renderAbout(root, { store }) {
     return id;
   };
 
-  // Show a loading skeleton only if the parallel JSON fetches take > 160 ms (docs/DESIGN.md).
-  const skeletonTimer = addTimer(() => {
-    mount(root, h('div.page.page-narrow', {}, loadingState({ label: tp('Loading About page...', 'טוען את עמוד האודות…'), rows: 4 })));
-  }, 160);
+  const lang = pageLang();
+  const status = aboutStatusCopy(lang);
+  let attempt = 0;
+  let skeletonTimer = null;
 
-  Promise.all([loadSets(), loadPath()]).then(([sets, path]) => {
-    clearTimeout(skeletonTimer);
-    timers.delete(skeletonTimer);
-    if (!alive) return;
-    if (!sets || !path) {
-      mount(
-        root,
-        h(
-          'div.page.page-narrow',
-          {},
-          stateBlock({
-            title: tp('Could not load the About page', 'לא הצלחנו לטעון את עמוד האודות'),
-            body: tp('Live catalog numbers could not be loaded. Check your connection and reload.', 'לא הצלחנו לטעון את הנתונים מהקטלוג. כדאי לבדוק את החיבור ולטעון מחדש.'),
-            kind: 'error',
-            headingTag: 'h1',
-            action: { label: tp('Reload', 'לטעון מחדש'), onClick: () => location.reload() },
-            secondary: { label: tp('Back to problems', 'חזרה לבעיות'), href: '#/' },
-          }),
-          siteFooter(),
-        ),
-      );
-      return;
+  function clearSkeletonTimer() {
+    if (skeletonTimer !== null) {
+      clearTimeout(skeletonTimer);
+      timers.delete(skeletonTimer);
+      skeletonTimer = null;
     }
+  }
 
-    const pathCount = path.reduce((sum, tier) => sum + tier.topics.reduce((tSum, topic) => tSum + topic.problems.length, 0), 0);
-    const counts = {
-      problems: availableEntries().length,
-      topics: TOPICS.length,
-      companies: sets.companies.length,
-      path: pathCount,
-    };
-    buildPage(counts);
-  });
+  function load() {
+    const run = ++attempt;
+    clearSkeletonTimer();
+    // Show a loading skeleton only if the parallel JSON fetches take > 160 ms (docs/DESIGN.md).
+    skeletonTimer = addTimer(() => {
+      skeletonTimer = null;
+      if (run === attempt) mount(root, h('div.page.page-narrow', {}, loadingState({ label: status.loading, rows: 4 })));
+    }, 160);
+
+    Promise.all([loadSets(), loadPath()]).then(([sets, path]) => {
+      if (run === attempt) clearSkeletonTimer();
+      if (!alive || run !== attempt) return;
+      if (!sets || !path) {
+        mount(
+          root,
+          h(
+            'div.page.page-narrow',
+            {},
+            stateBlock({
+              title: status.errorTitle,
+              body: status.errorBody,
+              kind: 'error',
+              headingTag: 'h1',
+              action: { label: status.retry, onClick: load },
+              secondary: { label: status.back, href: '#/' },
+            }),
+            siteFooter(),
+          ),
+        );
+        return;
+      }
+
+      const pathCount = path.reduce((sum, tier) => sum + tier.topics.reduce((tSum, topic) => tSum + topic.problems.length, 0), 0);
+      const counts = {
+        problems: availableEntries().length,
+        topics: TOPICS.length,
+        companies: sets.companies.length,
+        path: pathCount,
+      };
+      buildPage(counts);
+    });
+  }
+
+  load();
 
   function buildPage(counts) {
-    const lang = pageLang();
     const c = aboutContent(lang, counts);
     let mode = 'plain';
     const judgeTimers = new Set();
@@ -696,7 +715,7 @@ export function renderAbout(root, { store }) {
           judgeCard,
         ),
       ),
-      h('div.about-scroll-cue', { 'aria-hidden': 'true' }, tp('Scroll', 'גלילה'), h('i')),
+      h('div.about-scroll-cue', { 'aria-hidden': 'true' }, status.scrollCue, h('i')),
     );
 
     // Live-update hero progress if account sync finishes while the visitor reads About.

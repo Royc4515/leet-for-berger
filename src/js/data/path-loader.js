@@ -12,6 +12,11 @@ let pathPromise = null;
 export function loadPath() {
   pathPromise ??= fetch(new URL('./essential-path.json', import.meta.url))
     .then((r) => (r.ok ? r.json() : null))
-    .catch(() => null);
+    .catch(() => null)
+    .then((data) => {
+      // Only cache a successful response, so an in-place retry actually retries the network.
+      if (!data) pathPromise = null;
+      return data;
+    });
   return pathPromise;
 }
