@@ -4,6 +4,7 @@ import {
   ABOUT_COPY,
   ABOUT_SECTIONS,
   aboutContent,
+  aboutStatusCopy,
   buildAboutMetrics,
   emSegments,
   heroProgressLine,
@@ -226,6 +227,19 @@ test('the logos carry a trademark note, worded like the companies page', () => {
   assert.match(trademark, /trademarks of their owners/);
   assert.match(trademark, /No affiliation or endorsement\./);
   assert.match(aboutContent('he', COUNTS).backing.investors.trademark, /סימנים מסחריים של בעליהם/);
+});
+
+test('aboutStatusCopy gives the loading and error lines without any counts, in both languages', () => {
+  const en = aboutStatusCopy('en');
+  const he = aboutStatusCopy('he');
+  for (const key of ['loading', 'errorTitle', 'errorBody', 'retry', 'back', 'scrollCue']) {
+    assert.ok(en[key] && he[key], key);
+    assert.match(he[key], /[\u0590-\u05FF]/, `${key}: Hebrew`);
+  }
+  assert.match(en.loading, /\.\.\.$/, 'English loading text ends in ...');
+  assert.match(he.loading, /…$/, 'Hebrew loading text ends in …');
+  assert.deepEqual(aboutStatusCopy('fr'), en);
+  assert.ok(Object.isFrozen(en));
 });
 
 test('heroProgressLine has a line for 0, 1 and many hexes', () => {

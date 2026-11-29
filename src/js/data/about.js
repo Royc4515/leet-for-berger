@@ -418,6 +418,21 @@ export const ABOUT_COPY = deepFreeze({
   },
 });
 
+/**
+ * Lines the page shows before its counts are known (loading, a failed fetch) and the hero's scroll
+ * cue. Kept apart from ABOUT_COPY because aboutContent() needs every count, and these must render
+ * when the counts never arrive.
+ */
+const STATUS_COPY = deepFreeze({
+  // English loading text ends in "...", Hebrew in "…", as everywhere else on the site
+  loading: t(`Loading the About page...`, `טוען את עמוד האודות…`),
+  errorTitle: t(`Could not load the About page`, `לא הצלחנו לטעון את עמוד האודות`),
+  errorBody: t(`The live numbers could not be loaded. Check your connection and try again.`, `לא הצלחנו לטעון את המספרים העדכניים. כדאי לבדוק את החיבור ולנסות שוב.`),
+  retry: t(`Try again`, `לנסות שוב`),
+  back: t(`Back to problems`, `חזרה לבעיות`),
+  scrollCue: t(`Scroll`, `גלילה`),
+});
+
 const COUNT_KEYS = Object.freeze(['problems', 'topics', 'companies', 'path']);
 
 /** 'he' or 'en': any other value reads as English, the site's default. */
@@ -483,6 +498,16 @@ export function aboutContent(lang = 'en', counts) {
   const { facts: _perMode, ...rest } = ABOUT_COPY;
   // Hrefs and names hold no braces, so filling plain strings too is safe and keeps one code path
   return deepFreeze(resolve({ ...rest, hero }, pickLang(lang), values));
+}
+
+/**
+ * The page's loading, error and scroll-cue lines, which render before (or without) the counts.
+ * @param {Lang|string} [lang]
+ * @returns {Readonly<{ loading: string, errorTitle: string, errorBody: string, retry: string, back: string, scrollCue: string }>}
+ */
+export function aboutStatusCopy(lang = 'en') {
+  const l = pickLang(lang);
+  return Object.freeze(Object.fromEntries(Object.entries(STATUS_COPY).map(([key, leaf]) => [key, leaf[l]])));
 }
 
 /**
