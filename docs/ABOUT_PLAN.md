@@ -40,7 +40,7 @@ Living plan for building Leet-For-Berger's About page (`feat/about-page`). When 
 | 2026-11-29 | Each fact has one home: the rest day lives in Belief 4 and Comparison 3; "no tracking" lives in the corporate Fast Fact and Easter egg 3. | The first draft said the rest day 5 times and "no tracking" 4 times. |
 | 2026-11-29 | The builder link text stays `Roy Carmelli` (Latin) in both languages. | `src/js/data/credit.js` already decided this for WCAG 2.5.3 (the accessible name contains the visible text). |
 | 2026-11-29 | Copy stores eyebrows in sentence case; CSS uppercases them (Latin only, Hebrew is never letter-spaced). English loading text ends in `...`, Hebrew in `…`. | `docs/DESIGN.md` (eyebrows) and the existing `tp('Loading companies...', 'טוען חברות…')` convention. |
-| 2026-11-29 | Claims about third parties without a source in the repo are removed (`$35/month`, `$110B`). `$0` in the Fast Facts reads "Cost to you", since the AI subscriptions are paid by the builder. | Avoid stale or unprovable figures, and avoid contradicting the investor wall. |
+| 2026-11-29 | Claims about third parties without a source in the repo are removed (`$35/month`, `$110B`). `$0` in the Fast Facts stays "Subscription and infra cost" (owner: the AI subscriptions paid for building it; running and using it costs $0 for everyone). | Avoid stale or unprovable figures. |
 | 2026-11-29 | Role split: Part 2 Claude executes, Antigravity reviews; Part 3 Claude builds the prototype artifact, Antigravity implements the view, Claude reviews; Part 4 Claude executes, Antigravity reviews; Part 5 Antigravity executes, Claude reviews; Part 6 Claude executes, Antigravity does the final diff audit. | Each part is reviewed by the agent that did not write it. |
 
 ---
@@ -113,7 +113,7 @@ Checked: 0 em dashes, 0 exclamation marks, digits for numbers, gender-neutral He
 | `15` | `Tests per run (5 visible, 10 hidden)` | `בדיקות בכל הרצה (5 גלויות, 10 מוסתרות)` |
 | `{topics}` | `Topics on 1 continuous map` | `נושאים על מפה רציפה אחת` |
 | `{companies}` | `Companies (Israel hiring filter included)` | `חברות (כולל מגייסות בישראל)` |
-| `$0` | `Cost to you` | `מה זה עולה לך` |
+| `$0` | `Subscription and infra cost` | `עלות מנוי ותשתית` |
 
 **Enterprise 360° (`corporate`):**
 
