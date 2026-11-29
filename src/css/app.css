@@ -10161,8 +10161,9 @@ body.resizing-y * {
 /* Floating Judge preview card */
 .about-judge {
   position: relative;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
-  backdrop-filter: blur(14px);
+  /* A near-solid panel, not backdrop-filter: blurring a canvas that repaints every frame
+     recomputed the blur every frame and dropped the hero below 60 fps */
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   padding: var(--s-5);

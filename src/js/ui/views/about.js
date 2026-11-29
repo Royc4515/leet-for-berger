@@ -91,6 +91,8 @@ function mountHexField(canvas, host) {
   const still = reducedMotion() || isCoarsePointer();
   const R = 22;
   const GAP = 3;
+  // Alpha is quantised into this many steps so a frame is a handful of batched fills, not one per hex
+  const LEVELS = 12;
   let w = 0;
   let hPx = 0;
   let dpr = 1;
@@ -99,10 +101,47 @@ function mountHexField(canvas, host) {
   let visible = true;
   let px = -9999;
   let py = -9999;
+  let lastPaint = 0;
+  let warm = false;
   const t0 = performance.now();
+  // The idle grid never changes between frames: drawn once per layout or theme into this layer,
+  // then copied in one call per frame (measured faster than stacking two full-size canvases)
+  const base = document.createElement('canvas');
+  const baseCtx = base.getContext('2d');
+  // don't touch / reading tokens costs a style recalculation; once per theme, never per frame
+  let colors = readColors();
+
+  function readColors() {
+    return { accent: readToken('--accent'), ok: readToken('--ok'), idle: readToken('--hex-new') };
+  }
+
+  /** Each hex's outline as a reusable path, so a frame only fills, never rebuilds geometry. */
+  function hexPath(x, y, r) {
+    const path = new Path2D();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i + Math.PI / 6;
+      if (i === 0) path.moveTo(x + r * Math.cos(a), y + r * Math.sin(a));
+      else path.lineTo(x + r * Math.cos(a), y + r * Math.sin(a));
+    }
+    path.closePath();
+    return path;
+  }
+
+  function paintBase() {
+    if (!baseCtx || !w || !hPx) return;
+    base.width = canvas.width;
+    base.height = canvas.height;
+    baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const all = new Path2D();
+    for (const c of cells) all.addPath(c.path);
+    baseCtx.globalAlpha = 0.52;
+    baseCtx.fillStyle = colors.idle;
+    baseCtx.fill(all);
+  }
 
   function layout() {
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    // A decorative field behind a vignette: 1.5x is sharp enough and draws ~44% fewer pixels than 2x
+    dpr = Math.min(1.5, window.devicePixelRatio || 1);
     w = host.clientWidth;
     hPx = host.clientHeight;
     if (!w || !hPx) return;
@@ -117,9 +156,10 @@ function mountHexField(canvas, host) {
         // Deterministic pseudo-random seed so the territory reads as a stable map, not flickering noise.
         const seed = Math.sin(r * 12.9898 + c * 78.233) * 43758.5453;
         const s = seed - Math.floor(seed);
-        cells.push({ x, y, base: s > 0.93 ? 1 : s > 0.86 ? 0.55 : 0, heat: 0, ok: s > 0.975 });
+        cells.push({ x, y, base: s > 0.93 ? 1 : s > 0.86 ? 0.55 : 0, heat: 0, ok: s > 0.975, path: hexPath(x, y, R - GAP) });
       }
     }
+    paintBase();
   }
 
   function schedule() {
@@ -129,26 +169,42 @@ function mountHexField(canvas, host) {
   function draw(now) {
     raf = 0;
     if (!visible || document.hidden || !w || !hPx) return;
-    const accent = readToken('--accent');
-    const ok = readToken('--ok');
-    const idle = readToken('--hex-new');
-    ctx.clearRect(0, 0, w, hPx);
+    // With no pointer heat, only the slow ambient wave moves (one cycle in ~4.5 s): 30 fps is smooth
+    // for it and halves the drawing; under the pointer the field paints every frame
+    if (!still && !warm && px < -9000 && now - lastPaint < 30) {
+      schedule();
+      return;
+    }
+    lastPaint = now;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(base, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const t = (now - t0) / 1000;
+    // One path per colour and alpha step: about 2 x LEVELS fills a frame instead of one per lit hex
+    const buckets = new Map();
+    warm = false;
     for (const c of cells) {
       const d = Math.hypot(c.x - px, c.y - py);
       const target = !still && d < 150 ? 1 - d / 150 : 0;
       c.heat += (target - c.heat) * (target > c.heat ? 0.35 : 0.04);
+      if (c.heat < 0.005) c.heat = 0;
+      else warm = true;
+      if (!c.base && !c.heat) continue;
       const wave = still ? 0.5 : (Math.sin(t * 1.4 + c.x * 0.012 + c.y * 0.018) + 1) / 2;
       const lit = Math.max(c.heat, c.base * (0.35 + 0.65 * wave));
-      traceHex(ctx, c.x, c.y, R - GAP);
-      ctx.globalAlpha = 0.52;
-      ctx.fillStyle = idle;
-      ctx.fill();
-      if (lit > 0.02) {
-        ctx.globalAlpha = Math.min(1, lit) * (c.ok && !c.heat ? 0.78 : 0.92);
-        ctx.fillStyle = c.ok ? ok : accent;
-        ctx.fill();
-      }
+      if (lit <= 0.02) continue;
+      const alpha = Math.min(1, lit) * (c.ok && !c.heat ? 0.78 : 0.92);
+      const level = Math.max(1, Math.round(alpha * LEVELS));
+      const key = (c.ok ? 'o' : 'a') + level;
+      let bucket = buckets.get(key);
+      if (!bucket) buckets.set(key, (bucket = { ok: c.ok, level, path: new Path2D() }));
+      bucket.path.addPath(c.path);
+    }
+    for (const b of buckets.values()) {
+      ctx.globalAlpha = b.level / LEVELS;
+      ctx.fillStyle = b.ok ? colors.ok : colors.accent;
+      ctx.fill(b.path);
     }
     ctx.globalAlpha = 1;
     if (!still) schedule();
@@ -188,7 +244,11 @@ function mountHexField(canvas, host) {
     }
   });
   // Repaint on site theme toggles so static frames never stay in the previous palette.
-  const mo = new MutationObserver(() => schedule());
+  const mo = new MutationObserver(() => {
+    colors = readColors();
+    paintBase();
+    schedule();
+  });
 
   ro.observe(host);
   io.observe(host);
@@ -203,6 +263,7 @@ function mountHexField(canvas, host) {
 
   return () => {
     cancelAnimationFrame(raf);
+    base.remove();
     ro.disconnect();
     io.disconnect();
     mo.disconnect();
@@ -258,6 +319,8 @@ function mountMosaic(canvas, host) {
     }
   }
 
+  let flyColors = null;
+
   function drawFinal() {
     if (!size) return;
     settled = true;
@@ -278,8 +341,9 @@ function mountMosaic(canvas, host) {
     if (!size) return;
     if (!start) start = now;
     const t = now - start;
-    const accent = readToken('--accent');
-    const dim = readToken('--accent-dim');
+    // don't touch / read once when the fly-in starts: a style recalculation per frame made it stutter
+    if (!flyColors) flyColors = { accent: readToken('--accent'), dim: readToken('--accent-dim') };
+    const { accent, dim } = flyColors;
     ctx.clearRect(0, 0, size, size);
     let done = true;
     for (const c of cells) {
