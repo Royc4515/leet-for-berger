@@ -258,6 +258,25 @@ create table push_log (
   primary key (user_id, day, hour)
 );
 
+-- User feedback (anyone may send it, signed in or not). Written only by the feedback Edge
+-- Function (service role), which caps each sender per hour; read only by the owner (service role).
+-- No policy at all: no visitor, not even the sender, reads a message back. `sender` is "user:<id>"
+-- or "ip:<keyed hash>", never an IP address. `read_at` is set by the weekly read.
+create table feedback (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  kind        text not null check (kind in ('bug', 'idea', 'content', 'other')),
+  message     text not null check (char_length(message) between 3 and 2000),
+  contact     text check (char_length(contact) <= 200),
+  route       text check (char_length(route) <= 200),
+  lang        text not null default 'en' check (lang in ('en', 'he')),
+  user_id     uuid references auth.users on delete set null,
+  sender      text not null,
+  read_at     timestamptz
+);
+create index feedback_sender_idx on feedback (sender, created_at);
+create index feedback_unread_idx on feedback (created_at) where read_at is null;
+
 create table solves (
   user_id            uuid not null references profiles on delete cascade,
   problem_slug       text not null references problem_content,
@@ -293,6 +312,7 @@ alter table push_settings enable row level security;
 alter table push_subscriptions enable row level security;
 alter table push_log enable row level security;
 alter table push_keys enable row level security;  -- no policy: service role only
+alter table feedback enable row level security;   -- no policy: service role only
 
 -- Catalog and content are public to read; only the sync job (service role) writes them.
 create policy read_all on topics for select using (true);

@@ -1598,6 +1598,7 @@ try {
 
   await check('accounts: hidden without config; Sign in offers Google and GitHub; a session shows the user; GitHub sync pushes an Accepted solve', async () => {
     if (await page.locator('#account button').count()) throw new Error('sign-in shown although accounts are not configured');
+    if (await page.locator('.site-links-feedback').count()) throw new Error('feedback link shown although accounts are not configured');
     // A separate page (and storage) so the stubbed account never touches the main page's progress.
     const acct = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     acct.on('pageerror', (e) => errors.push(`account page: ${e.message}`));
@@ -1626,6 +1627,15 @@ try {
         return r.fulfill({ contentType: 'application/json', headers: cors, body: '{"ok":true,"repo":"ada/practice","url":"https://github.com/ada/practice/commit/x"}' });
       }
       return r.fulfill({ contentType: 'application/json', headers: cors, body: linked ? '{"linked":true,"repo":"ada/practice","autoSync":true}' : '{"linked":false,"githubUser":true}' });
+    });
+    // A fake feedback Edge Function: records what the form sends.
+    const feedbackCalls = [];
+    await acct.route('https://example.supabase.co/functions/v1/feedback/**', async (r) => {
+      const req = r.request();
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      feedbackCalls.push({ path: new URL(req.url()).pathname, auth: req.headers().authorization ?? null, body: JSON.parse(req.postData() ?? '{}') });
+      return r.fulfill({ headers: cors, contentType: 'application/json', body: '{"ok":true}' });
     });
     // A fake push Edge Function (ADR 0011): remembers the account's hours, kinds off and devices.
     const pushCalls = [];
@@ -1677,6 +1687,25 @@ try {
     await acct.waitForSelector('#account button:has-text("Sign in")');
     await acct.waitForTimeout(300);
     if (acctRequests.some((u) => u.includes('supabase-js'))) throw new Error('supabase-js loaded before the Sign in click');
+    // Feedback from a signed-out visitor: the footer link opens the dialog, an empty message is
+    // refused in the form, a real one reaches the function with the page's route and no session,
+    // and none of it loads supabase-js.
+    await acct.click('footer.site-links .site-links-feedback');
+    await acct.waitForSelector('dialog.feedback[open] textarea#feedback-message');
+    if ((await acct.evaluate(() => document.activeElement?.id)) !== 'feedback-message') throw new Error('feedback dialog did not focus the message');
+    await acct.click('dialog.feedback button[type="submit"]');
+    await acct.waitForSelector('dialog.feedback .feedback-error:not([hidden])');
+    if (feedbackCalls.length) throw new Error('an empty feedback message was sent');
+    await acct.click('dialog.feedback .chip[data-kind="bug"]');
+    await acct.fill('#feedback-message', 'The map freezes when I zoom fast');
+    await acct.click('dialog.feedback button[type="submit"]');
+    await acct.waitForSelector('dialog.feedback', { state: 'detached' });
+    await acct.waitForSelector('.toast-success');
+    const fb = feedbackCalls[0];
+    if (!fb || !fb.path.endsWith('/feedback/send') || fb.auth || fb.body.kind !== 'bug' || fb.body.message !== 'The map freezes when I zoom fast' || fb.body.route !== '#/' || fb.body.website !== '') {
+      throw new Error(`feedback request: ${JSON.stringify(feedbackCalls)}`);
+    }
+    if (acctRequests.some((u) => u.includes('supabase-js'))) throw new Error('sending feedback signed out loaded supabase-js');
     // Keyboard open with ArrowDown: opens menu, focuses the first menuitem (no double-jump), and keeps focus across supabase-js lazy-load.
     await acct.focus('#account button:has-text("Sign in")');
     await acct.keyboard.press('ArrowDown');

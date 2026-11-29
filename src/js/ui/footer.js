@@ -6,10 +6,11 @@
 import { h, tp, pageLang } from './dom.js';
 import { tourForRoute } from '../data/tour-routes.js';
 import { AUTHOR_NAME, AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName } from '../data/credit.js';
+import { services } from '../auth/services.js';
 
 /**
- * Shared footer for browse pages: the main destinations, a replay of this page's guide, and the
- * privacy policy.
+ * Shared footer for browse pages: the main destinations, a replay of this page's guide, feedback,
+ * and the privacy policy.
  * @param {{ note?: string }} [opts] note: one extra line (company pages carry the trademark note)
  * @returns {HTMLElement}
  */
@@ -28,6 +29,11 @@ export function siteFooter({ note = '' } = {}) {
       // that has one (the profile, the daily quiz and its leaderboard do not: the button did nothing).
       tourForRoute(globalThis.location?.hash ?? '')
         ? h('button.site-links-tour', { type: 'button', 'aria-haspopup': 'dialog', onClick: () => dispatchEvent(new CustomEvent('tour:open', { detail: 'page' })) }, tp('Guide for this page', 'הדרכה לעמוד הזה'))
+        : null,
+      // Feedback needs the server (the feedback Edge Function); a copy of the site without one hides it.
+      // The dialog loads on click: most visits never open it.
+      services.account?.config?.enabled
+        ? h('button.site-links-feedback', { type: 'button', 'aria-haspopup': 'dialog', onClick: () => import('./feedback.js').then((m) => m.openFeedback()) }, tp('Send feedback', 'לשלוח פידבק'))
         : null,
       h('a', { href: 'privacy.html' }, tp('Privacy Policy', 'מדיניות הפרטיות')),
     ),

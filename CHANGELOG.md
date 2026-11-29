@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (feedback)
+- **Send feedback from any browse page (`src/js/ui/feedback.js`, `src/js/ui/footer.js`):** a footer link opens a dialog with a kind (bug, idea, problem or quiz, other), a message and an optional contact, in English and Hebrew. The page's hash route goes along (never a query string, which can carry a sign-in code). Hidden on a copy of the site without accounts configured; the dialog loads only on click.
+- **The feedback Edge Function (`deploy/supabase/functions/feedback`) and table (`db/schema.sql`, `deploy/supabase/migrations/20261129_feedback.sql`):** anyone may send, signed in or not. Row level security with no policy, so only the service role reads it. Abuse guard without a captcha: a honeypot field, 5 messages per sender per hour (by account, or by a keyed hash of the IP address, never the address), 200 per hour overall. Unit tests in `tests/feedback-server.test.js` and `tests/feedback.test.js`, a database check in `scripts/db/check-schema.sh` (step 9), and an e2e step (a signed-out visitor sends one; the footer hides the link without accounts).
+- **The weekly read** (`docs/DEPLOY_AUTH.md` section 9): the query for unread messages and the one that marks them read. `privacy.html` has a new "Feedback" section.
+
 ### Added (Hebrew, stage 4 of 4: Web Push reminders)
 - **Web Push reminders in the user's language (`deploy/supabase/functions/push`, `src/js/auth/push-client.js`, `src/js/data/push-plan.js`):** added `lang` (`'en'` | `'he'`, default `'en'`) to `push_settings` (`db/schema.sql`, `deploy/supabase/migrations/20261126_push_lang.sql`). The browser sends its site language on subscribe and settings save (and syncs on visiting `#/me` after a language switch); the push Edge Function persists it, validates it, and passes it to `notificationCopy` and `testCopy`.
 - **Hebrew test push (`deploy/supabase/functions/push/core.js`):** owner-approved title ("בדיקת קשר: שומעים חזק וברור") with dynamic hours and rest day matching the English copy. Rebuilt `deploy/supabase/functions/push/lib/` via `scripts/content/build-push.mjs`, added unit tests across `tests/push-plan.test.js`, `tests/push-device.test.js` and `tests/push-server.test.js`, and documented the migration and Edge Function redeploy in `docs/DEPLOY_AUTH.md` section 8.

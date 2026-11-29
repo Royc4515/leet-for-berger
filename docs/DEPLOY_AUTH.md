@@ -149,3 +149,46 @@ After a change to the reminder rules (`src/js/data/notifications.js`, `push-plan
 `state/progress.js`) or to a problem title, `node scripts/content/build-push.mjs` rebuilds
 `deploy/supabase/functions/push/lib/`; deploy the function again so the phone and the bell agree
 (`tests/push-server.test.js` fails until the copies match).
+
+## 9. Feedback
+
+The footer's **Send feedback** link (on every browse page) needs one table and one Edge Function.
+About three minutes, after the steps above. Until the function is deployed, sending fails with
+"Could not send" and nothing is lost but that message.
+
+1. **SQL Editor**: paste `deploy/supabase/migrations/20261129_feedback.sql` and **Run**. It
+   creates `feedback` with row level security and no policy at all: no visitor reads or writes it
+   directly, only the service role (the function, and the weekly read below).
+2. Deploy the function, with JWT verification off (signed-out visitors may send; a session, when
+   sent, only names the sender). It reads `SITE_URL`, already set for the other functions:
+
+   ```
+   npx supabase functions deploy feedback --use-api --no-verify-jwt --project-ref <your project ref>
+   ```
+
+3. Verify: send a message from the site's footer, signed out. **Table Editor > feedback** has the
+   row, with `sender` starting `ip:` and no address in it. Send five more within the hour from
+   the same network: the sixth is refused with "Too many messages".
+
+Limits (`deploy/supabase/functions/feedback/core.js`): 5 messages per sender per hour (a
+signed-in user by account, a visitor by a keyed hash of their IP address), 200 per hour for
+everyone together, 3 to 2000 characters, and a hidden honeypot field that drops simple bots. If
+spam gets through anyway, the next step is Cloudflare Turnstile (`turnstileSiteKey` in
+`src/js/config.js`), not a sign-in wall.
+
+### The weekly read
+
+Once a week, read what is new and mark it read (SQL Editor, or Claude through the Supabase
+connector):
+
+```
+select id, created_at, kind, lang, route, message, contact, (user_id is not null) as signed_in
+from feedback where read_at is null order by kind, created_at;
+```
+
+```
+update feedback set read_at = now() where read_at is null and created_at <= '<the newest created_at you read>';
+```
+
+The second query names the last message read, so one that arrives between the two is kept for
+next week. To delete a message on request (privacy.html, "Feedback"): `delete from feedback where id = <id>;`.
