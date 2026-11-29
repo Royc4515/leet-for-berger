@@ -153,36 +153,37 @@ After a change to the reminder rules (`src/js/data/notifications.js`, `push-plan
 ## 9. Feedback
 
 The footer's **Send feedback** link (on every browse page) needs one table and one Edge Function.
-About three minutes, after the steps above. Until the function is deployed, sending fails with
-"Could not send" and nothing is lost but that message.
+About three minutes, after the steps above. Feedback needs a signed-in account: a visitor who
+clicks it gets the sign-in dialog, and back from Google or GitHub the form opens by itself. Until
+the function is deployed, sending fails with "Could not send" and nothing is lost but that message.
 
 1. **SQL Editor**: paste `deploy/supabase/migrations/20261129_feedback.sql` and **Run**. It
-   creates `feedback` with row level security and no policy at all: no visitor reads or writes it
+   creates `feedback` with row level security and no policy at all: no user reads or writes it
    directly, only the service role (the function, and the weekly read below).
-2. Deploy the function, with JWT verification off (signed-out visitors may send; a session, when
-   sent, only names the sender). It reads `SITE_URL`, already set for the other functions:
+2. Deploy the function, with JWT verification off like the others (it checks the session itself
+   and answers a signed-out caller with 401). It reads `SITE_URL`, already set:
 
    ```
    npx supabase functions deploy feedback --use-api --no-verify-jwt --project-ref <your project ref>
    ```
 
-3. Verify: send a message from the site's footer, signed out. **Table Editor > feedback** has the
-   row, with `sender` starting `ip:` and no address in it. Send five more within the hour from
-   the same network: the sixth is refused with "Too many messages".
+3. Verify: signed in, send a message from the footer. **Table Editor > feedback** has the row
+   with your `user_id`. Send five more within the hour: the sixth is refused with "Too many
+   messages".
 
-Limits (`deploy/supabase/functions/feedback/core.js`): 5 messages per sender per hour (a
-signed-in user by account, a visitor by a keyed hash of their IP address), 200 per hour for
-everyone together, 3 to 2000 characters, and a hidden honeypot field that drops simple bots. If
-spam gets through anyway, the next step is Cloudflare Turnstile (`turnstileSiteKey` in
-`src/js/config.js`), not a sign-in wall.
+Limits (`deploy/supabase/functions/feedback/core.js`): 5 messages per user per hour, 200 per hour
+for everyone together, 3 to 2000 characters. The account is the spam guard, so Turnstile is not
+needed here.
 
 ### The weekly read
 
-Once a week, read what is new and mark it read (SQL Editor, or Claude through the Supabase
-connector):
+A scheduled Claude session runs every Sunday morning: it reads what is new through the Supabase
+connector, opens a GitHub issue with the summary (themes, bugs by severity, concrete
+suggestions, labelled `feedback`), and marks the messages read. The same two queries by hand,
+in the SQL Editor:
 
 ```
-select id, created_at, kind, lang, route, message, contact, (user_id is not null) as signed_in
+select id, created_at, kind, lang, route, message, contact
 from feedback where read_at is null order by kind, created_at;
 ```
 

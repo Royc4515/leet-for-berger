@@ -94,11 +94,11 @@ if as_role authenticated "$USER_ID" "update github_links set repo = 'evil/repo' 
 if as_role authenticated "$USER_ID" "insert into github_links (user_id, installation_id, repo) values ('$USER_ID', 9, 'x/y')" >/dev/null 2>&1; then fail "a user inserted a GitHub link"; fi
 [ "$(as_role anon '' "select count(*) from github_links")" = "0" ] || fail "anon can read GitHub links"
 echo "8. github_links: own row read-only, anon sees nothing"
-$SQL -c "insert into feedback (kind, message, user_id, sender) values ('idea', 'More graph problems', '$USER_ID', 'user:$USER_ID');"
+$SQL -c "insert into feedback (kind, message, user_id) values ('idea', 'More graph problems', '$USER_ID');"
 [ "$(as_role authenticated "$USER_ID" "select count(*) from feedback")" = "0" ] || fail "a user can read feedback, even their own"
 [ "$(as_role anon '' "select count(*) from feedback")" = "0" ] || fail "anon can read feedback"
-if as_role anon '' "insert into feedback (kind, message, sender) values ('bug', 'spam spam', 'x')" >/dev/null 2>&1; then fail "anon wrote feedback around the Edge Function"; fi
-if as_role authenticated "$USER_ID" "insert into feedback (kind, message, sender) values ('bug', 'spam spam', 'x')" >/dev/null 2>&1; then fail "a user wrote feedback around the Edge Function"; fi
-if $SQL -c "insert into feedback (kind, message, sender) values ('rant', 'hello there', 'x')" 2>/dev/null; then fail "feedback accepted an unknown kind"; fi
+if as_role anon '' "insert into feedback (kind, message, user_id) values ('bug', 'spam spam', '$USER_ID')" >/dev/null 2>&1; then fail "anon wrote feedback around the Edge Function"; fi
+if as_role authenticated "$USER_ID" "insert into feedback (kind, message, user_id) values ('bug', 'spam spam', '$USER_ID')" >/dev/null 2>&1; then fail "a user wrote feedback around the Edge Function"; fi
+if $SQL -c "insert into feedback (kind, message, user_id) values ('rant', 'hello there', '$USER_ID')" 2>/dev/null; then fail "feedback accepted an unknown kind"; fi
 echo "9. feedback: service role only"
 echo "All database checks passed."

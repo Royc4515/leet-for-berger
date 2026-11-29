@@ -1,95 +1,72 @@
-// The feedback Edge Function (deploy/supabase/functions/feedback/core.js): it validates and cleans
-// a message, drops honeypot hits silently, caps each sender and everyone per hour, and names a
-// signed-in sender by account. Storage and auth are in-memory fakes; the clock is fixed.
+// The feedback Edge Function (deploy/supabase/functions/feedback/core.js): it needs a session,
+// validates and cleans a message, and caps each user and everyone per hour. Storage and auth are
+// in-memory fakes; the clock is fixed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHandler, cleanFeedback, cleanText, KINDS, MESSAGE_MIN, MESSAGE_MAX, CONTACT_MAX, SENDER_PER_HOUR, GLOBAL_PER_HOUR } from '../deploy/supabase/functions/feedback/core.js';
+import { createHandler, cleanFeedback, cleanText, KINDS, MESSAGE_MIN, MESSAGE_MAX, CONTACT_MAX, USER_PER_HOUR, GLOBAL_PER_HOUR } from '../deploy/supabase/functions/feedback/core.js';
 
 const NOW = Date.parse('2026-11-29T10:00:00Z');
 
 function fakeServer({ now = NOW, seed = [] } = {}) {
   const clock = { t: now };
   const rows = [...seed];
-  const users = { 'tok-ana': { id: 'u-ana' } };
+  const users = { 'tok-ana': { id: 'u-ana' }, 'tok-ben': { id: 'u-ben' } };
   const handle = createHandler({
     now: () => clock.t,
     getUser: async (jwt) => users[jwt] ?? null,
-    senderOf: async (req) => `hash-of-${req.headers.get('x-forwarded-for') ?? 'none'}`,
     db: {
-      countSince: async (sender, since) => rows.filter((r) => r.sender === sender && r.created_at >= since).length,
+      countSince: async (userId, since) => rows.filter((r) => r.user_id === userId && r.created_at >= since).length,
       countAllSince: async (since) => rows.filter((r) => r.created_at >= since).length,
       insert: async (row) => void rows.push(row),
     },
   });
-  const send = (body, { token, ip = '203.0.113.7', method = 'POST', path = '/feedback/send' } = {}) =>
+  const send = (body, { token = 'tok-ana', method = 'POST', path = '/feedback/send' } = {}) =>
     handle(
       new Request(`https://x.supabase.co/functions/v1${path}`, {
         method,
-        headers: { 'Content-Type': 'application/json', 'x-forwarded-for': ip, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
         body: method === 'GET' ? undefined : typeof body === 'string' ? body : JSON.stringify(body),
       }),
     ).then(async (res) => ({ status: res.status, data: await res.json() }));
   return { rows, clock, send };
 }
 
-test('a visitor sends feedback: stored with a hashed sender, never the IP address', async () => {
+test('a signed-in user sends feedback: stored with their account and the page context', async () => {
   const s = fakeServer();
   const res = await s.send({ kind: 'bug', message: '  The map freezes on zoom  ', contact: 'me@example.com', route: '#/map', lang: 'he' });
   assert.deepEqual(res, { status: 200, data: { ok: true } });
-  assert.equal(s.rows.length, 1);
-  const row = s.rows[0];
-  assert.equal(row.kind, 'bug');
-  assert.equal(row.message, 'The map freezes on zoom');
-  assert.equal(row.contact, 'me@example.com');
-  assert.equal(row.route, '#/map');
-  assert.equal(row.lang, 'he');
-  assert.equal(row.user_id, null);
-  assert.equal(row.sender, 'ip:hash-of-203.0.113.7');
-  assert.deepEqual(Object.keys(row).sort(), ['contact', 'created_at', 'kind', 'lang', 'message', 'route', 'sender', 'user_id'], 'no address field');
-  assert.equal(row.created_at, new Date(NOW).toISOString());
+  assert.deepEqual(s.rows, [{ kind: 'bug', message: 'The map freezes on zoom', contact: 'me@example.com', route: '#/map', lang: 'he', user_id: 'u-ana', created_at: new Date(NOW).toISOString() }]);
 });
 
-test('a signed-in user is named by account, so a new network does not lift the cap', async () => {
+test('without a valid session nothing is stored: 401, before the body is even read', async () => {
   const s = fakeServer();
-  for (let i = 0; i < SENDER_PER_HOUR; i++) assert.equal((await s.send({ kind: 'idea', message: `idea ${i}` }, { token: 'tok-ana', ip: `198.51.100.${i}` })).status, 200);
-  assert.equal(s.rows[0].user_id, 'u-ana');
-  assert.equal(s.rows[0].sender, 'user:u-ana');
-  assert.equal((await s.send({ kind: 'idea', message: 'one more' }, { token: 'tok-ana', ip: '192.0.2.1' })).status, 429);
+  for (const token of [null, 'tok-expired']) {
+    const res = await s.send({ kind: 'idea', message: 'hello there' }, { token });
+    assert.equal(res.status, 401);
+    assert.match(res.data.error, /Sign in/);
+  }
+  assert.equal((await s.send('{not json', { token: null })).status, 401, 'the session is checked first');
+  assert.equal(s.rows.length, 0);
 });
 
-test('a bad or expired session falls back to the visitor cap instead of failing', async () => {
+test('each user is capped per hour, and the cap lifts after the hour', async () => {
   const s = fakeServer();
-  const res = await s.send({ kind: 'idea', message: 'hello there' }, { token: 'tok-expired' });
-  assert.equal(res.status, 200);
-  assert.equal(s.rows[0].user_id, null);
-  assert.match(s.rows[0].sender, /^ip:/);
-});
-
-test('each sender is capped per hour, and the cap lifts after the hour', async () => {
-  const s = fakeServer();
-  for (let i = 0; i < SENDER_PER_HOUR; i++) assert.equal((await s.send({ kind: 'other', message: `note ${i}` })).status, 200);
+  for (let i = 0; i < USER_PER_HOUR; i++) assert.equal((await s.send({ kind: 'other', message: `note ${i}` })).status, 200);
   const blocked = await s.send({ kind: 'other', message: 'too many' });
   assert.equal(blocked.status, 429);
   assert.match(blocked.data.error, /hour/);
-  assert.equal((await s.send({ kind: 'other', message: 'another person' }, { ip: '203.0.113.8' })).status, 200, 'other senders are not affected');
+  assert.equal((await s.send({ kind: 'other', message: 'another person' }, { token: 'tok-ben' })).status, 200, 'other users are not affected');
   s.clock.t += 60 * 60 * 1000 + 1;
   assert.equal((await s.send({ kind: 'other', message: 'later' })).status, 200);
 });
 
-test('the global cap bounds what a flood from many addresses can store', async () => {
+test('the global cap bounds what many accounts together can store', async () => {
   const since = new Date(NOW - 30 * 60 * 1000).toISOString();
-  const seed = Array.from({ length: GLOBAL_PER_HOUR }, (_, i) => ({ sender: `ip:h${i}`, created_at: since }));
+  const seed = Array.from({ length: GLOBAL_PER_HOUR }, (_, i) => ({ user_id: `u${i}`, created_at: since }));
   const s = fakeServer({ seed });
-  const res = await s.send({ kind: 'bug', message: 'fresh sender' }, { ip: '192.0.2.99' });
+  const res = await s.send({ kind: 'bug', message: 'fresh user' }, { token: 'tok-ben' });
   assert.equal(res.status, 429);
   assert.equal(s.rows.length, GLOBAL_PER_HOUR);
-});
-
-test('the honeypot is answered as a success and stores nothing', async () => {
-  const s = fakeServer();
-  const res = await s.send({ kind: 'idea', message: 'buy cheap things', website: 'http://spam.example' });
-  assert.deepEqual(res, { status: 200, data: { ok: true } });
-  assert.equal(s.rows.length, 0);
 });
 
 test('short, long and malformed messages are refused with a message the form can show', async () => {

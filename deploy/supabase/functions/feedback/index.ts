@@ -3,8 +3,8 @@
 //
 // Secrets: SITE_URL (already set for the other functions). Provided by Supabase: SUPABASE_URL,
 // SUPABASE_SERVICE_ROLE_KEY.
-// Deploy with JWT verification off (`--no-verify-jwt`): signed-out visitors may send feedback; a
-// session, when sent, only names the sender.
+// Deploy with JWT verification off (`--no-verify-jwt`), like the other functions: the function
+// checks the session itself and answers a signed-out caller with 401 and CORS headers.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { createHandler } from './core.js';
 
@@ -14,29 +14,17 @@ const env = (name: string) => {
   return v;
 };
 
-const serviceKey = env('SUPABASE_SERVICE_ROLE_KEY');
-const admin = createClient(env('SUPABASE_URL'), serviceKey, { auth: { persistSession: false } });
+const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), { auth: { persistSession: false } });
 const allowed = new Set([new URL(env('SITE_URL')).origin, 'http://localhost:5173']);
-
-// don't touch / the IP address is never stored: only an HMAC of it, keyed with the service role
-// key (a secret the database never holds), so a leaked table cannot be turned back into addresses.
-const hmacKey = crypto.subtle.importKey('raw', new TextEncoder().encode(`feedback:${serviceKey}`), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-
-async function senderOf(req: Request): Promise<string> {
-  const ip = (req.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() || 'unknown';
-  const mac = await crypto.subtle.sign('HMAC', await hmacKey, new TextEncoder().encode(ip));
-  return [...new Uint8Array(mac)].slice(0, 16).map((b) => b.toString(16).padStart(2, '0')).join('');
-}
 
 const handle = createHandler({
   async getUser(jwt: string) {
     const { data, error } = await admin.auth.getUser(jwt);
     return error ? null : data.user;
   },
-  senderOf,
   db: {
-    async countSince(sender: string, since: string) {
-      const { count, error } = await admin.from('feedback').select('id', { count: 'exact', head: true }).eq('sender', sender).gte('created_at', since);
+    async countSince(userId: string, since: string) {
+      const { count, error } = await admin.from('feedback').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', since);
       if (error) throw new Error(error.message);
       return count ?? 0;
     },

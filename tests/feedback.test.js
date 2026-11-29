@@ -49,7 +49,7 @@ test('feedbackRoute keeps the hash route and drops a query string (it can carry 
   assert.equal(feedbackRoute('#/' + 'a'.repeat(300)).length, 200);
 });
 
-test('the client posts to /feedback/send with the session when there is one', async () => {
+test('the client posts to /feedback/send with the session, and sends nothing without one', async () => {
   const calls = [];
   const fetchImpl = async (url, init) => {
     calls.push({ url, init });
@@ -57,18 +57,26 @@ test('the client posts to /feedback/send with the session when there is one', as
   };
   const account = (token) => ({ config: { supabaseUrl: 'https://p.supabase.co', supabaseAnonKey: 'anon', enabled: true }, accessToken: async () => token });
   await createFeedbackClient({ account: account('jwt-1'), fetchImpl }).send({ kind: 'idea', message: 'More SQL' });
-  await createFeedbackClient({ account: account(null), fetchImpl }).send({ kind: 'bug', message: 'Broken' });
   assert.equal(calls[0].url, 'https://p.supabase.co/functions/v1/feedback/send');
   assert.equal(calls[0].init.method, 'POST');
   assert.equal(calls[0].init.headers.Authorization, 'Bearer jwt-1');
   assert.equal(calls[0].init.headers.apikey, 'anon');
   assert.deepEqual(JSON.parse(calls[0].init.body), { kind: 'idea', message: 'More SQL' });
-  assert.equal(calls[1].init.headers.Authorization, undefined, 'a visitor sends no session');
+  await assert.rejects(createFeedbackClient({ account: account(null), fetchImpl }).send({ kind: 'bug', message: 'Broken' }), (e) => e.status === 401);
+  assert.equal(calls.length, 1, 'a signed-out send never reaches the network');
 });
 
 test('the client rejects with the server message and status', async () => {
   const fetchImpl = async () => new Response(JSON.stringify({ error: 'Too many messages. Try again in an hour.' }), { status: 429 });
-  const client = createFeedbackClient({ account: { config: { supabaseUrl: 'https://p.supabase.co', supabaseAnonKey: 'a', enabled: true }, accessToken: async () => null }, fetchImpl });
+  const client = createFeedbackClient({ account: { config: { supabaseUrl: 'https://p.supabase.co', supabaseAnonKey: 'a', enabled: true }, accessToken: async () => 'jwt' }, fetchImpl });
   await assert.rejects(client.send({ kind: 'bug', message: 'x y z' }), (e) => e.status === 429 && /hour/.test(e.message));
   assert.equal(createFeedbackClient({ account: { config: { supabaseUrl: '', supabaseAnonKey: '', enabled: false }, accessToken: async () => null } }).available, false);
+});
+
+test('the footer resumes feedback under the same key the dialog sets before a sign-in', async () => {
+  const footer = read('src/js/ui/footer.js');
+  const dialog = read('src/js/ui/feedback.js');
+  const key = dialog.match(/RESUME_KEY = '([^']+)'/)?.[1];
+  assert.ok(key, 'ui/feedback.js exports RESUME_KEY');
+  assert.ok(footer.includes(`FEEDBACK_RESUME_KEY = '${key}'`), 'ui/footer.js uses the same key');
 });

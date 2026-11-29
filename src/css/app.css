@@ -2109,15 +2109,6 @@ textarea.mentor-input {
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.feedback-trap {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  opacity: 0;
-  pointer-events: none;
-}
-
 .feedback .feedback-error {
   margin: 0;
   color: var(--bad);

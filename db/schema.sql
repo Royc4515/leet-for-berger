@@ -258,10 +258,10 @@ create table push_log (
   primary key (user_id, day, hour)
 );
 
--- User feedback (anyone may send it, signed in or not). Written only by the feedback Edge
--- Function (service role), which caps each sender per hour; read only by the owner (service role).
--- No policy at all: no visitor, not even the sender, reads a message back. `sender` is "user:<id>"
--- or "ip:<keyed hash>", never an IP address. `read_at` is set by the weekly read.
+-- User feedback, from signed-in users only. Written only by the feedback Edge Function (service
+-- role), which caps each user per hour; read only by the owner (service role). No policy at all: no
+-- visitor, not even the sender, reads a message back. Deleting an account deletes its feedback.
+-- `read_at` is set by the weekly read.
 create table feedback (
   id          bigint generated always as identity primary key,
   created_at  timestamptz not null default now(),
@@ -270,11 +270,10 @@ create table feedback (
   contact     text check (char_length(contact) <= 200),
   route       text check (char_length(route) <= 200),
   lang        text not null default 'en' check (lang in ('en', 'he')),
-  user_id     uuid references auth.users on delete set null,
-  sender      text not null,
+  user_id     uuid not null references auth.users on delete cascade,
   read_at     timestamptz
 );
-create index feedback_sender_idx on feedback (sender, created_at);
+create index feedback_user_idx on feedback (user_id, created_at);
 create index feedback_unread_idx on feedback (created_at) where read_at is null;
 
 create table solves (
