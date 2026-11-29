@@ -149,3 +149,47 @@ After a change to the reminder rules (`src/js/data/notifications.js`, `push-plan
 `state/progress.js`) or to a problem title, `node scripts/content/build-push.mjs` rebuilds
 `deploy/supabase/functions/push/lib/`; deploy the function again so the phone and the bell agree
 (`tests/push-server.test.js` fails until the copies match).
+
+## 9. Feedback
+
+The footer's **Send feedback** link (on every browse page) needs one table and one Edge Function.
+About three minutes, after the steps above. Feedback needs a signed-in account: a visitor who
+clicks it gets the sign-in dialog, and back from Google or GitHub the form opens by itself. Until
+the function is deployed, sending fails with "Could not send" and nothing is lost but that message.
+
+1. **SQL Editor**: paste `deploy/supabase/migrations/20261129_feedback.sql` and **Run**. It
+   creates `feedback` with row level security and no policy at all: no user reads or writes it
+   directly, only the service role (the function, and the weekly read below).
+2. Deploy the function, with JWT verification off like the others (it checks the session itself
+   and answers a signed-out caller with 401). It reads `SITE_URL`, already set:
+
+   ```
+   npx supabase functions deploy feedback --use-api --no-verify-jwt --project-ref <your project ref>
+   ```
+
+3. Verify: signed in, send a message from the footer. **Table Editor > feedback** has the row
+   with your `user_id`. Send five more within the hour: the sixth is refused with "Too many
+   messages".
+
+Limits (`deploy/supabase/functions/feedback/core.js`): 5 messages per user per hour, 200 per hour
+for everyone together, 3 to 2000 characters. The account is the spam guard, so Turnstile is not
+needed here.
+
+### The weekly read
+
+A scheduled Claude session runs every Sunday morning: it reads what is new through the Supabase
+connector, opens a GitHub issue with the summary (themes, bugs by severity, concrete
+suggestions, labelled `feedback`), and marks the messages read. The same two queries by hand,
+in the SQL Editor:
+
+```
+select id, created_at, kind, lang, route, message, contact
+from feedback where read_at is null order by kind, created_at;
+```
+
+```
+update feedback set read_at = now() where read_at is null and created_at <= '<the newest created_at you read>';
+```
+
+The second query names the last message read, so one that arrives between the two is kept for
+next week. To delete a message on request (privacy.html, "Feedback"): `delete from feedback where id = <id>;`.

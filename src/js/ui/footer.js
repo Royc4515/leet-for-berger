@@ -6,14 +6,16 @@
 import { h, tp, pageLang } from './dom.js';
 import { tourForRoute } from '../data/tour-routes.js';
 import { AUTHOR_NAME, AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName } from '../data/credit.js';
+import { services } from '../auth/services.js';
 
 /**
  * Shared footer for browse pages: the main destinations, the About page, a replay of this page's
- * guide, and the privacy policy.
+ * guide, feedback, and the privacy policy.
  * @param {{ note?: string }} [opts] note: one extra line (company pages carry the trademark note)
  * @returns {HTMLElement}
  */
 export function siteFooter({ note = '' } = {}) {
+  queueMicrotask(resumeFeedback);
   // The link to the page you are on says so to screen readers (and is styled as the current page)
   const here = globalThis.location?.hash ?? '';
   const current = (href) => (here === href ? 'page' : null);
@@ -34,11 +36,53 @@ export function siteFooter({ note = '' } = {}) {
       tourForRoute(globalThis.location?.hash ?? '')
         ? h('button.site-links-tour', { type: 'button', 'aria-haspopup': 'dialog', onClick: () => dispatchEvent(new CustomEvent('tour:open', { detail: 'page' })) }, tp('Guide for this page', 'הדרכה לעמוד הזה'))
         : null,
+      // Feedback needs accounts (the feedback Edge Function takes signed-in users); a copy of the site
+      // without them hides it. The dialog loads on click: most visits never open it.
+      services.account?.config?.enabled
+        ? h('button.site-links-feedback', { type: 'button', 'aria-haspopup': 'dialog', onClick: openFeedback }, tp('Send feedback', 'לשלוח פידבק'))
+        : null,
       h('a', { href: 'privacy.html' }, tp('Privacy Policy', 'מדיניות הפרטיות')),
     ),
     siteCredit(),
     note ? h('p.site-links-note', {}, note) : null,
   );
+}
+
+const openFeedback = () => import('./feedback.js').then((m) => m.openFeedback());
+
+// don't touch / must equal RESUME_KEY in ui/feedback.js, which this module cannot import statically
+// (the dialog loads on click); tests/feedback.test.js checks the two agree.
+const FEEDBACK_RESUME_KEY = 'lfb:feedback-after-signin';
+let resuming = false;
+
+/**
+ * Back from a sign-in that the feedback dialog started: once the session is restored, the form
+ * opens on the page the user left. A sign-in that ends signed out drops the request.
+ */
+function resumeFeedback() {
+  const account = services.account;
+  let pending = null;
+  try {
+    pending = sessionStorage.getItem(FEEDBACK_RESUME_KEY);
+  } catch {
+    /* storage blocked: nothing to resume */
+  }
+  if (resuming || !pending || !account?.config?.enabled) return;
+  resuming = true;
+  let stop = () => {};
+  const check = (state) => {
+    if (state.status !== 'signed-in' && state.status !== 'signed-out') return;
+    stop();
+    resuming = false;
+    try {
+      sessionStorage.removeItem(FEEDBACK_RESUME_KEY);
+    } catch {
+      /* storage blocked */
+    }
+    if (state.status === 'signed-in') openFeedback();
+  };
+  stop = account.subscribe(check);
+  check(account.get());
 }
 
 /** A credit link's mark: decorative (the word beside it names the link), in the link's colour. */
