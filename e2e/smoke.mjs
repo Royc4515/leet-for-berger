@@ -13,6 +13,7 @@ import { startFakeRunner } from './fake-runner.mjs';
 import { loadProblem } from '../src/js/problems/index.js';
 import { TOURS } from '../src/js/data/tours.js';
 import { THEME_QUIPS } from '../src/js/data/theme-quips.js';
+import { ABOUT_SECTIONS, aboutContent, aboutStatusCopy, heroProgressLine } from '../src/js/data/about.js';
 
 const args = new Set(process.argv.slice(2));
 const skipPython = args.has('--no-python');
@@ -1109,6 +1110,7 @@ try {
       { name: '390-modes', url: '#/modes', wait: '.mode-card', footer: true },
       { name: '390-interview', url: '#/interview', wait: '.setup-card', footer: true },
       { name: '390-battle', url: '#/battle', wait: '.pick-row', footer: true },
+      { name: '390-about', url: '#/about', wait: '#builder', footer: true },
       { name: '390-privacy', url: 'privacy.html', wait: 'article.legal h1', footer: false },
     ];
     for (const r of mobileRoutes) {
@@ -3617,7 +3619,7 @@ try {
       window.LFB_REMOTE_RUNNER_URL = '';
       window.LFB_SUPABASE_URL = '';
     });
-    for (const [hash, sel] of [['#/', '.problem-table tbody tr'], ['#/map', '.map-svg .district'], ['#/daily', '.cal-day'], ['#/path', '.path-row'], ['#/companies', '.company-card'], ['#/modes', '.mode-card'], ['#/problem/pair-sum-target', '.monaco-editor']]) {
+    for (const [hash, sel] of [['#/', '.problem-table tbody tr'], ['#/map', '.map-svg .district'], ['#/daily', '.cal-day'], ['#/path', '.path-row'], ['#/companies', '.company-card'], ['#/modes', '.mode-card'], ['#/about', '#builder'], ['#/problem/pair-sum-target', '.monaco-editor']]) {
       await rm.goto(`${BASE}${hash}`);
       await rm.waitForSelector(sel, { timeout: 30000 });
       const r = await rm.evaluate(() => {
@@ -3627,6 +3629,18 @@ try {
         return { running: running.map((a) => a.animationName ?? a.constructor.name), faded };
       });
       if (r.running.length || r.faded) throw new Error(`${hash} under reduced motion: ${JSON.stringify(r)}`);
+      if (hash === '#/about') {
+        const mq = await rm.evaluate(() => {
+          const tracks = [...document.querySelectorAll('.about-marquee-track')];
+          const visibleClones = [...document.querySelectorAll('.about-marquee-track > [aria-hidden="true"]')].filter(
+            (el) => getComputedStyle(el).display !== 'none',
+          ).length;
+          const wrapped = tracks.length === 2 && tracks.every((t) => getComputedStyle(t).flexWrap === 'wrap');
+          return { wrapped, visibleClones };
+        });
+        if (!mq.wrapped || mq.visibleClones !== 0) throw new Error(`#/about marquee not static under reduced motion: ${JSON.stringify(mq)}`);
+        if (shotsDir) await rm.screenshot({ path: `${shotsDir}/about-1440-reduced.png`, fullPage: true });
+      }
     }
     await ctx.close();
   });
@@ -3658,6 +3672,310 @@ try {
       if (!text.test(line) || !url?.endsWith(link) || !url.startsWith('https://')) throw new Error(`${hash}: shared ${JSON.stringify(shared)}`);
     }
     await expectText('.toast', /Link copied/);
+  });
+
+  await check('about page: entry points, 7 sections, live counts, logos, links, judge preview, satire toggle, and keyboard disclosures', async () => {
+    // Entry point 1: shared footer link navigates to #/about and carries aria-current="page" there.
+    await page.goto(`${BASE}#/`);
+    await page.waitForSelector('footer.site-links a[href="#/about"]', { timeout: 15000 });
+    await page.click('footer.site-links a[href="#/about"]');
+    await page.waitForSelector('#builder', { timeout: 15000 });
+    await settled();
+    const footerCurrent = await page.getAttribute('footer.site-links a[href="#/about"]', 'aria-current');
+    if (footerCurrent !== 'page') throw new Error(`footer About link aria-current=${JSON.stringify(footerCurrent)}`);
+
+    // Entry point 2: command palette (Ctrl+K) matches About for both "about" and Hebrew "אודות".
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('dialog.palette[open] .palette-input');
+    for (const q of ['about', 'אודות']) {
+      await page.fill('dialog.palette .palette-input', q);
+      await page.waitForFunction(
+        () => [...document.querySelectorAll('.palette-item .palette-label')].some((el) => el.textContent?.trim() === 'About'),
+        null,
+        { timeout: 5000 },
+      );
+    }
+    await page.keyboard.press('Escape');
+    await page.waitForFunction(() => !document.querySelector('dialog.palette[open]'));
+
+    // Derive live catalog counts and the visitor's solved count directly from the app.
+    const live = await page.evaluate(async () => {
+      const [{ availableEntries }, { TOPICS }, { loadSets }, { loadPath }, { stats }] = await Promise.all([
+        import('./src/js/problems/index.js'),
+        import('./src/js/data/taxonomy.js'),
+        import('./src/js/data/company-loader.js'),
+        import('./src/js/data/path-loader.js'),
+        import('./src/js/state/progress.js'),
+      ]);
+      const [sets, path] = await Promise.all([loadSets(), loadPath()]);
+      const pathCount = path.reduce((sum, tier) => sum + tier.topics.reduce((s, t) => s + t.problems.length, 0), 0);
+      const saved = JSON.parse(localStorage.getItem('lfb:progress:v1') || '{"problems":{}}');
+      return {
+        problems: availableEntries().length,
+        topics: TOPICS.length,
+        companies: sets.companies.length,
+        path: pathCount,
+        solved: stats(saved).solved,
+      };
+    });
+    const enCopy = aboutContent('en', live);
+    const plainExpected = [String(live.problems), '8', '15', String(live.topics), String(live.companies), '$0'];
+    const corpExpected = ['1', '$0', '0', '360°', '100%', '0'];
+
+    // Sections in ABOUT_SECTIONS order, plain Fast Facts, trademark footer note, logos, external links, and 1440 px type hierarchy.
+    await page.waitForFunction(() => {
+      const imgs = [...document.querySelectorAll('.about-investor-plate img')];
+      return imgs.length > 0 && imgs.every((img) => img.complete && img.naturalWidth > 0);
+    }, null, { timeout: 10000 });
+    const audit = await page.evaluate(() => {
+      const ids = [...document.querySelectorAll('.about-page > section[id]')].map((s) => s.id);
+      const facts = [...document.querySelectorAll('#about-facts-grid .about-fact-val')].map((el) => el.dataset.final ?? el.textContent);
+      const tm = document.querySelector('footer.site-links .site-links-note')?.textContent?.trim() ?? '';
+      const imgs = [...document.querySelectorAll('.about-investor-plate img')];
+      const badImgs = imgs.filter((img) => img.naturalWidth <= 0).map((img) => img.src);
+      const claudeTile = [...document.querySelectorAll('.about-investor-tile:not([aria-hidden="true"])')].find(
+        (t) => t.querySelector('.about-investor-name')?.textContent?.trim() === 'Claude Code & Antigravity',
+      );
+      const claudeMarks = claudeTile ? claudeTile.querySelectorAll('.about-investor-plate img').length : 0;
+      const extLinks = [...document.querySelectorAll('.about-close-row[target="_blank"], .about-builder-name, .about-builder-links a')].map((a) => ({
+        href: a.getAttribute('href'),
+        target: a.getAttribute('target'),
+        rel: a.getAttribute('rel'),
+        label: a.getAttribute('aria-label') ?? '',
+      }));
+      const h1Size = parseFloat(getComputedStyle(document.querySelector('#about-hero-title')).fontSize);
+      const h2Max = Math.max(...[...document.querySelectorAll('.about-h2')].map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      const progress = document.querySelector('.about-progress')?.textContent?.trim() ?? '';
+      const overflow = document.documentElement.scrollWidth - window.innerWidth;
+      return { ids, facts, tm, imgCount: imgs.length, badImgs, claudeMarks, extLinks, h1Size, h2Max, progress, overflow };
+    });
+    if (JSON.stringify(audit.ids) !== JSON.stringify([...ABOUT_SECTIONS])) throw new Error(`section order: ${JSON.stringify(audit.ids)}`);
+    if (JSON.stringify(audit.facts) !== JSON.stringify(plainExpected)) throw new Error(`plain facts: ${JSON.stringify(audit.facts)} vs ${JSON.stringify(plainExpected)}`);
+    if (audit.tm !== enCopy.backing.investors.trademark) throw new Error(`trademark note mismatch: ${JSON.stringify(audit.tm)}`);
+    if (audit.badImgs.length || audit.claudeMarks !== 2) throw new Error(`investor marks: ${JSON.stringify({ badImgs: audit.badImgs, claudeMarks: audit.claudeMarks })}`);
+    if (audit.extLinks.length !== 5 || audit.extLinks.some((l) => l.target !== '_blank' || l.rel !== 'noopener noreferrer' || !/opens in a new tab/i.test(l.label))) {
+      throw new Error(`external link attrs: ${JSON.stringify(audit.extLinks)}`);
+    }
+    if (!(audit.h1Size > audit.h2Max)) throw new Error(`1440px hierarchy inverted: h1=${audit.h1Size} <= h2=${audit.h2Max}`);
+    if (audit.overflow > 0) throw new Error(`1440px EN dark overflow: ${audit.overflow}`);
+    if (audit.progress !== heroProgressLine(live.solved, 'en')) {
+      throw new Error(`progress line ${JSON.stringify(audit.progress)} !== ${JSON.stringify(heroProgressLine(live.solved, 'en'))}`);
+    }
+    if (shotsDir) {
+      await page.waitForTimeout(1300);
+      await page.screenshot({ path: `${shotsDir}/about-1440-en-dark.png`, fullPage: true });
+    }
+
+    // Judge animation: Play the verdict lights all 15 hexes, finishes on Accepted · 15 / 15, button reads Play again.
+    await page.click('.about-play-btn');
+    await page.waitForSelector('.about-verdict.is-ok', { timeout: 6000 });
+    const judge = await page.evaluate(() => ({
+      verdict: document.querySelector('.about-verdict')?.textContent?.trim(),
+      passed: document.querySelectorAll('.about-hexes .about-hx.is-pass').length,
+      btn: document.querySelector('.about-play-btn')?.textContent?.trim(),
+    }));
+    if (judge.verdict !== enCopy.hero.widget.verdict || judge.passed !== 15 || judge.btn !== enCopy.hero.widget.replay) {
+      throw new Error(`judge animation: ${JSON.stringify(judge)}`);
+    }
+
+    // Satire toggle from both segmented controls: Enterprise 360° flips facts & syncs aria-pressed; Plain talk restores live counts.
+    const readToggleState = () =>
+      page.evaluate(() => ({
+        facts: [...document.querySelectorAll('#about-facts-grid .about-fact-val')].map((el) => el.textContent),
+        factsCorp: document.querySelector('#facts .segmented-btn[data-value="corporate"]')?.getAttribute('aria-pressed'),
+        factsPlain: document.querySelector('#facts .segmented-btn[data-value="plain"]')?.getAttribute('aria-pressed'),
+        prCorp: document.querySelector('#principles .segmented-btn[data-value="corporate"]')?.getAttribute('aria-pressed'),
+        prPlain: document.querySelector('#principles .segmented-btn[data-value="plain"]')?.getAttribute('aria-pressed'),
+      }));
+    await page.click('#principles .segmented-btn[data-value="corporate"]');
+    const corpFromPr = await readToggleState();
+    if (JSON.stringify(corpFromPr.facts) !== JSON.stringify(corpExpected) || corpFromPr.factsCorp !== 'true' || corpFromPr.prCorp !== 'true' || corpFromPr.factsPlain !== 'false' || corpFromPr.prPlain !== 'false') {
+      throw new Error(`corporate toggle from #principles: ${JSON.stringify(corpFromPr)}`);
+    }
+    if (shotsDir) {
+      await page.waitForTimeout(750);
+      await page.screenshot({ path: `${shotsDir}/about-1440-en-corporate.png`, fullPage: true });
+    }
+    await page.click('#facts .segmented-btn[data-value="plain"]');
+    const plainFromFacts = await readToggleState();
+    if (JSON.stringify(plainFromFacts.facts) !== JSON.stringify(plainExpected) || plainFromFacts.factsPlain !== 'true' || plainFromFacts.prPlain !== 'true') {
+      throw new Error(`plain toggle from #facts: ${JSON.stringify(plainFromFacts)}`);
+    }
+    await page.click('#facts .segmented-btn[data-value="corporate"]');
+    const corpFromFacts = await readToggleState();
+    if (JSON.stringify(corpFromFacts.facts) !== JSON.stringify(corpExpected) || corpFromFacts.factsCorp !== 'true' || corpFromFacts.prCorp !== 'true') {
+      throw new Error(`corporate toggle from #facts: ${JSON.stringify(corpFromFacts)}`);
+    }
+    await page.click('#principles .segmented-btn[data-value="plain"]');
+    const plainFromPr = await readToggleState();
+    if (JSON.stringify(plainFromPr.facts) !== JSON.stringify(plainExpected) || plainFromPr.factsPlain !== 'true' || plainFromPr.prPlain !== 'true') {
+      throw new Error(`plain toggle from #principles: ${JSON.stringify(plainFromPr)}`);
+    }
+
+    // Under the hood: every <details> toggles open and closed with the keyboard (focus summary + Enter).
+    const hoodCount = await page.locator('details.about-hood-row').count();
+    if (hoodCount !== enCopy.backing.hood.rows.length) throw new Error(`expected ${enCopy.backing.hood.rows.length} hood rows, got ${hoodCount}`);
+    for (let i = 0; i < hoodCount; i++) {
+      const row = page.locator('details.about-hood-row').nth(i);
+      const before = await row.evaluate((d) => d.open);
+      await row.locator('summary').focus();
+      await page.keyboard.press('Enter');
+      const after = await row.evaluate((d) => d.open);
+      if (after === before) throw new Error(`hood row ${i} did not toggle on Enter`);
+      await page.keyboard.press('Enter');
+      const restored = await row.evaluate((d) => d.open);
+      if (restored !== before) throw new Error(`hood row ${i} did not restore on second Enter`);
+    }
+  });
+
+  await check('about page: Hebrew RTL, Dark and Light themes, 390 px phone layout, and type hierarchy', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const ap = await ctx.newPage();
+    ap.on('console', (m) => m.type() === 'error' && errors.push(`console (about he/themes): ${m.text()}`));
+    ap.on('pageerror', (e) => errors.push(`pageerror (about he/themes): ${e.message}`));
+    await ap.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await ap.addInitScript(() => {
+      window.LFB_REMOTE_RUNNER_URL = '';
+      window.LFB_SUPABASE_URL = '';
+      localStorage.setItem('lfb:site-lang', 'he');
+      localStorage.setItem('lfb:theme', 'dark');
+    });
+    await ap.goto(`${BASE}#/about`);
+    await ap.waitForSelector('#builder', { timeout: 15000 });
+    const heTitle = aboutContent('he', { problems: 0, topics: 0, companies: 0, path: 0 }).hero.title.replaceAll('**', '');
+
+    const checkLayout = (label) =>
+      ap.evaluate((tag) => {
+        const view = document.getElementById('view');
+        const h1 = document.querySelector('#about-hero-title');
+        const h1Size = parseFloat(getComputedStyle(h1).fontSize);
+        const h2Max = Math.max(...[...document.querySelectorAll('.about-h2')].map((el) => parseFloat(getComputedStyle(el).fontSize)));
+        const footer = document.querySelector('footer.site-links');
+        const credit = [...document.querySelectorAll('.site-links-credit a')].map((a) => {
+          const b = a.getBoundingClientRect();
+          return { left: b.left, right: b.right };
+        });
+        return {
+          tag,
+          htmlLang: document.documentElement.lang,
+          htmlDir: document.documentElement.dir,
+          viewLangAttr: view?.getAttribute('lang'),
+          viewIsHe: Boolean(view?.matches(':lang(he)')),
+          viewDir: view ? getComputedStyle(view).direction : '',
+          h1Label: h1?.getAttribute('aria-label'),
+          h1Size,
+          h2Max,
+          overflow: document.documentElement.scrollWidth - window.innerWidth,
+          hasFooter: Boolean(footer),
+          creditInBounds: credit.length === 3 && credit.every((b) => b.left >= -0.5 && b.right <= window.innerWidth + 0.5),
+        };
+      }, label);
+
+    // 1440 HE Dark
+    const heDark = await checkLayout('1440-he-dark');
+    if (heDark.htmlLang !== 'he' || heDark.htmlDir !== 'rtl' || heDark.viewLangAttr !== null || !heDark.viewIsHe || heDark.viewDir !== 'rtl' || heDark.h1Label !== heTitle || heDark.overflow > 0 || !(heDark.h1Size > heDark.h2Max)) {
+      throw new Error(`HE dark 1440: ${JSON.stringify(heDark)}`);
+    }
+
+    // 1440 HE Light
+    await ap.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    await ap.waitForTimeout(shotsDir ? 1300 : 200);
+    const heLight = await checkLayout('1440-he-light');
+    if (heLight.overflow > 0 || !(heLight.h1Size > heLight.h2Max)) throw new Error(`HE light 1440: ${JSON.stringify(heLight)}`);
+    if (shotsDir) await ap.screenshot({ path: `${shotsDir}/about-1440-he-light.png`, fullPage: true });
+
+    // 390 HE Dark
+    await ap.setViewportSize({ width: 390, height: 844 });
+    await ap.evaluate(() => document.documentElement.setAttribute('data-theme', 'dark'));
+    await ap.waitForTimeout(250);
+    const hePhone = await checkLayout('390-he-dark');
+    if (hePhone.overflow > 0 || !hePhone.hasFooter || !hePhone.creditInBounds || !(hePhone.h1Size > hePhone.h2Max)) {
+      throw new Error(`HE dark 390: ${JSON.stringify(hePhone)}`);
+    }
+    if (shotsDir) await ap.screenshot({ path: `${shotsDir}/about-390-he-dark.png`, fullPage: true });
+    await ctx.close();
+
+    // 390 EN Light (also verifies EN 390 px type hierarchy and zero overflow in Light theme).
+    const enCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const enp = await enCtx.newPage();
+    enp.on('console', (m) => m.type() === 'error' && errors.push(`console (about en 390 light): ${m.text()}`));
+    enp.on('pageerror', (e) => errors.push(`pageerror (about en 390 light): ${e.message}`));
+    await enp.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await enp.addInitScript(() => {
+      window.LFB_REMOTE_RUNNER_URL = '';
+      window.LFB_SUPABASE_URL = '';
+      localStorage.setItem('lfb:site-lang', 'en');
+      localStorage.setItem('lfb:theme', 'light');
+    });
+    await enp.goto(`${BASE}#/about`);
+    await enp.waitForSelector('#builder', { timeout: 15000 });
+    await enp.waitForTimeout(shotsDir ? 1400 : 200);
+    const enPhone = await enp.evaluate(() => {
+      const h1Size = parseFloat(getComputedStyle(document.querySelector('#about-hero-title')).fontSize);
+      const h2Max = Math.max(...[...document.querySelectorAll('.about-h2')].map((el) => parseFloat(getComputedStyle(el).fontSize)));
+      return {
+        h1Size,
+        h2Max,
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+        hasFooter: Boolean(document.querySelector('footer.site-links')),
+      };
+    });
+    if (enPhone.overflow > 0 || !enPhone.hasFooter || !(enPhone.h1Size > enPhone.h2Max)) {
+      throw new Error(`EN light 390: ${JSON.stringify(enPhone)}`);
+    }
+    if (shotsDir) await enp.screenshot({ path: `${shotsDir}/about-390-en-light.png`, fullPage: true });
+    await enCtx.close();
+  });
+
+  await check('about page: failed catalog fetch shows aboutStatusCopy error and retries in place', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const rp = await ctx.newPage();
+    // Ignore only Chromium's own network-error log for our intentional HTTP 500; any other console error fails the suite.
+    rp.on('console', (m) => m.type() === 'error' && !/Failed to load resource/.test(m.text()) && errors.push(`console (about retry): ${m.text()}`));
+    rp.on('pageerror', (e) => errors.push(`pageerror (about retry): ${e.message}`));
+    await rp.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await rp.addInitScript(() => {
+      window.LFB_REMOTE_RUNNER_URL = '';
+      window.LFB_SUPABASE_URL = '';
+      localStorage.setItem('lfb:site-lang', 'en');
+    });
+    const pattern = '**/company-sets.json';
+    await rp.route(pattern, (route) => route.fulfill({ status: 500, body: 'fail' }));
+    await rp.goto(`${BASE}#/about`);
+    await rp.waitForSelector('.state.state-error .state-title', { timeout: 15000 });
+    const statusCopy = aboutStatusCopy('en');
+    const errState = await rp.evaluate(() => {
+      window.__aboutSameDoc = true;
+      return {
+        title: document.querySelector('.state-title')?.textContent?.trim(),
+        body: document.querySelector('.state-body')?.textContent?.trim(),
+        retry: document.querySelector('.state-action .btn-primary')?.textContent?.trim(),
+        back: document.querySelector('.state-action .btn-ghost')?.textContent?.trim(),
+      };
+    });
+    if (errState.title !== statusCopy.errorTitle || errState.body !== statusCopy.errorBody || errState.retry !== statusCopy.retry || errState.back !== statusCopy.back) {
+      throw new Error(`about error state mismatch: ${JSON.stringify(errState)}`);
+    }
+    await rp.unroute(pattern);
+    await rp.click('.state-action .btn-primary');
+    await rp.waitForSelector('#builder', { timeout: 15000 });
+    const recovered = await rp.evaluate(async () => {
+      const [{ availableEntries }, { TOPICS }, { loadSets }] = await Promise.all([
+        import('./src/js/problems/index.js'),
+        import('./src/js/data/taxonomy.js'),
+        import('./src/js/data/company-loader.js'),
+      ]);
+      const sets = await loadSets();
+      return {
+        sameDoc: Boolean(window.__aboutSameDoc),
+        facts: [...document.querySelectorAll('#about-facts-grid .about-fact-val')].map((el) => el.dataset.final ?? el.textContent),
+        expected: [String(availableEntries().length), '8', '15', String(TOPICS.length), String(sets.companies.length), '$0'],
+      };
+    });
+    if (!recovered.sameDoc || JSON.stringify(recovered.facts) !== JSON.stringify(recovered.expected)) {
+      throw new Error(`about retry failed: ${JSON.stringify(recovered)}`);
+    }
+    await ctx.close();
   });
 
   await check('zero console errors across the whole session', async () => {

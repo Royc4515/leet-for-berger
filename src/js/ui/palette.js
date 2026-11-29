@@ -29,6 +29,7 @@ const pages = () => [
   { kind: 'page', id: 'daily-quiz', label: tr('Daily quiz', 'החידון היומי'), href: '#/quiz/daily', keywords: 'today multiple choice questions חידון יומי היום שאלות' },
   { kind: 'page', id: 'quiz-board', label: tr('Quiz leaderboard', 'טבלת המובילים בחידון'), href: '#/quiz/board', keywords: 'scoreboard ranking daily weekly streak friends טבלה מובילים דירוג חברים רצף' },
   { kind: 'page', id: 'modes', label: tr('Modes', 'אימונים'), href: '#/modes', keywords: 'practice אימונים תרגול' },
+  { kind: 'page', id: 'about', label: tr('About', 'אודות'), href: '#/about', keywords: 'about story berger who built team investors series credits roadmap vision אודות סיפור ברגר מי בנה חזון משקיעים' },
   // An action, not a page: main.js replays the guide of the page you are on.
   { kind: 'action', id: 'page-guide', label: tr('Guide for this page', 'הדרכה לעמוד הזה'), keywords: 'tour help walkthrough onboarding how explain הדרכה עזרה סיור הסבר', run: () => dispatchEvent(new CustomEvent('tour:open', { detail: 'page' })) },
   ...themePaletteItems(),
