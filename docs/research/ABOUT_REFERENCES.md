@@ -65,3 +65,18 @@ Audited: **IBM** (`ibm.com/about`), **Oracle** (`oracle.com/corporate/`), **Acce
 2. **"Backed by Incredible Investors" + "Investor Relations"** (seen on 5 of 7 top startups + Oracle) -> a deadpan monochrome **`Investor Relations (Series $0)`** wall featuring GitHub Pages, Oracle Always Free (*"no $110B acquisition required"*), Cloudflare Workers, Supabase Free Tier, Web Workers & WASM, and **Claude Code & Antigravity** (*"sponsored by personal AI subscriptions"*).
 3. **"265,000 Employees Across 175 Countries"** (IBM / Oracle) -> flips in `Enterprise 360°` mode to `1 full-time headcount across 1 country (plus your browser tab)` and `$0 total M&A spend since founding`.
 4. **"Full-Screen Cookie Walls"** (NVIDIA / IBM / Accenture / Google) -> zero popups, plus a cheeky nod in the metrics and Easter Eggs (`0 ads, 0 analytics, 0 consent modals blocking your screen`).
+
+---
+
+## Dribbble
+
+Studied `https://dribbble.com/tags/about-us-page` on 2026-11-29 before implementing Part 3, to elevate craft above `docs/research/about-prototype-v2.html` while staying 100% on Atlas tokens and original geometry (no copied layouts, imagery, icons, colours, or copy).
+
+| Shot | URL | What it does well | What we take |
+|---|---|---|---|
+| **DC / About Cast** (LAIN) | `https://dribbble.com/shots/24974265-DC-Futuristic-Modern-Minimal-Metal-Portfolio-Website-About-Us` | Architectural dark minimalism with extreme display-to-micro typographic scale contrast and generous breathing room around the focal surface. | Sharper display/micro scale contrast in `#hero` with a quiet hairline rule separating the headline band from the lead + floating Judge card so the live hex field breathes. |
+| **EternaCloud About Us** (tubik) | `https://dribbble.com/shots/26678980-About-Us-Page-Design-for-EternaCloud` | Luminous halo framing a dark vision section and subtle geometric texture tucked into the upper corner of principle cards. | Refined radial halo ring on the Vision card (`color-mix` from `--accent-glow` and `--accent-line`) plus quiet Atlas hex/grid corner marks across the Bento principle cards. |
+| **Coworking Space About Us** (Taufiq Anshori / SLAB) | `https://dribbble.com/shots/24690175-Coworking-Space-About-Us-Page` | Disciplined hairline-separated tabular metrics and calm warm-paper contrast that reads with editorial clarity in light mode. | Subtle `01` to `06` micro-indices and crisp hairline cells in `#facts`, plus tuned warm-paper surface opacity on the hero scrim and glass Judge card in `[data-theme='light']`. |
+| **Matsuda Our Story** (LAIN) | `https://dribbble.com/shots/26032667-Matsuda-Contemporary-Luxury-Eyewear-Website-Our-Story-Page` | Bold chronological milestone numerals anchored cleanly to a crisp horizontal datum line for instant 5-stop scanning. | Exact geometric alignment of the `#history` datum line through every hex node (computed from fixed numeral-row height, not a fragile pixel guess) and an amber lamp halo on the latest stop (`05`). |
+| **Valence Capital** (LAIN) | `https://dribbble.com/shots/27058874-VC-Minimalist-Clean-Venture-Capital-Investor-Website-UI-Design` | Quiet monochrome institutional strip paired with generously spaced numbered thesis rows (`01`, `02`, `03`) separated by sharp hairlines. | Tighter tabular index/title/tag alignment and subtle active-edge highlight on the `#backing` `Under the hood` `<details>` rows, keeping the `Series $0` parody wall strictly monochrome text. |
+
