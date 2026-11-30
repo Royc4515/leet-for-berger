@@ -28,7 +28,8 @@ export function countPlan(seen, key, value) {
 
 /**
  * Reads the stored memory; anything malformed reads as nothing seen, so a broken value never
- * stops a page from drawing.
+ * stops a page from drawing. Only finite, non-negative numbers are kept, the same rule countPlan
+ * applies to a value.
  * @param {string|null} raw
  * @returns {SeenNumbers}
  */
@@ -36,7 +37,7 @@ export function parseSeen(raw) {
   try {
     const data = JSON.parse(raw ?? '');
     if (!data || typeof data !== 'object' || Array.isArray(data)) return {};
-    return Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'number' && Number.isFinite(v)));
+    return Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'number' && Number.isFinite(v) && v >= 0));
   } catch {
     return {};
   }

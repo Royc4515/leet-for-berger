@@ -29,7 +29,7 @@ test('the input memory is never changed in place', () => {
 });
 
 test('parseSeen reads only finite numbers and survives anything malformed', () => {
-  assert.deepEqual(parseSeen('{"a":3,"b":"x","c":null}'), { a: 3 });
+  assert.deepEqual(parseSeen('{"a":3,"b":"x","c":null,"d":-5}'), { a: 3 }, 'a negative is dropped, as countPlan drops one');
   for (const bad of [null, '', 'nope', '[1,2]', '42', '"s"']) assert.deepEqual(parseSeen(bad), {}, String(bad));
 });
 

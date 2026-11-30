@@ -59,24 +59,37 @@ export function stagger(els, { gap = 40, duration = DUR.base, distance = 6 } = {
  * for screen readers (the element should carry the real value in its accessible name).
  * @param {HTMLElement} el
  * @param {number} to
- * @param {{ from?: number, duration?: number, format?: (n: number) => string }} [opts]
+ * @param {{ from?: number, duration?: number, format?: (n: number) => string, onDone?: () => void }} [opts]
+ *   onDone: runs once the final value is written, on the last frame or when stopped early (or at
+ *   once when nothing moves), so a caller never acts on an intermediate number
  * @returns {() => void} cancels the ticker and leaves the final value
  */
-export function countUp(el, to, { from = 0, duration = DUR.slow * 2, format = (n) => String(n) } = {}) {
+export function countUp(el, to, { from = 0, duration = DUR.slow * 2, format = (n) => String(n), onDone = () => {} } = {}) {
   el.textContent = format(to);
-  if (reducedMotion() || to === from || typeof requestAnimationFrame !== 'function') return () => {};
+  if (reducedMotion() || to === from || typeof requestAnimationFrame !== 'function') {
+    onDone();
+    return () => {};
+  }
   let raf = 0;
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    el.textContent = format(to);
+    onDone();
+  };
   const start = performance.now();
   const tick = (t) => {
     const p = Math.min(1, (t - start) / duration);
     const eased = 1 - (1 - p) ** 3;
     el.textContent = format(Math.round(from + (to - from) * eased));
     if (p < 1) raf = requestAnimationFrame(tick);
+    else finish();
   };
   raf = requestAnimationFrame(tick);
   return () => {
     cancelAnimationFrame(raf);
-    el.textContent = format(to);
+    finish();
   };
 }
 
