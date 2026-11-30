@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 2)
+- **Modes, Quiz (hub and leaderboard), Map, Profile, interview and battle setup, and the interview report open in the display voice (`pageHead()`):** context lines in English and Hebrew live in `src/js/data/head-copy.js` (`tests/head-copy.test.js`), highlighting only today's unplayed daily quiz on the Quiz hub and your next topic on the Map (the Map keeps `motif: false` and passes its live summary `<p>` as `sub`; Modes, Profile, setup pages and the report carry no highlight).
+- **Modes card visuals move once on hover or focus (`src/css/app.css`, D6):** the exam clock hand ticks, the race bars run (`scaleX`, RTL-aware) and the lit quiz bar pulses; compositor-only (`transform` and `opacity`), off under `(hover: none)` and `prefers-reduced-motion: reduce`.
+
 ### Changed (sitewide About look, part 4a)
 - **Numbers count up once per browser session** on Problems (solved, streak, accuracy, submits), the learning path (solved), a company page (solved) and Profile: from 0 the first time a session shows them, afterwards only when they rose, from where they were; 640 ms, still under reduced motion. The pure rule is `src/js/data/count-once.js` (`tests/count-once.test.js`); `src/js/ui/count-once.js` keeps the memory in `sessionStorage` (`lfb:counted:v1`, replacing `lfb:seen-solved`) and marks a counting number `data-counting` for the e2e checks.
 

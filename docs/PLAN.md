@@ -122,7 +122,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
 - [ ] **F9. Sitewide About look (owner's request, 2026-11-30):** the About page's display type, hex motif and count-ups on every browse page, selectively (no motion in the workspace or sessions, no live hex field outside About), plus a few moments that tell progress. Plan and parts: `docs/SITEWIDE_LOOK_PLAN.md`; Claude and Antigravity alternate as executor and reviewer
   - [x] Part 0, foundation: shared `pageHead()` (`src/js/ui/page-head.js`), `emSegments` in `src/js/data/em-text.js`, the `--fs-head` token, `scripts/design/perf-pages.mjs` and its baseline
   - [x] Part 1, heads: Problems, Path, Companies, a company, Daily, with context lines in `src/js/data/head-copy.js`
-  - [ ] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report
+  - [x] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report; Modes card hover visuals
   - [ ] Part 3, hex motif in empty, error and not-found states
   - [ ] Part 4, count-ups (4a done: Problems, Path, a company, Profile; 4b after Part 2: quiz results and the interview report)
   - [ ] Part 5, guest home
