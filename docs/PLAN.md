@@ -124,7 +124,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Part 1, heads: Problems, Path, Companies, a company, Daily, with context lines in `src/js/data/head-copy.js`
   - [x] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report; Modes card hover visuals
   - [x] Part 3, hex motif in empty, error and not-found states
-  - [ ] Part 4, count-ups (4a done: Problems, Path, a company, Profile; 4b after Part 2: quiz results and the interview report)
+  - [x] Part 4, count-ups: Problems, Path, a company, Profile once per session; the quiz results and interview report scores count up fresh, and a full score ends in a small burst
   - [ ] Part 5, guest home
   - [ ] Part 6, moments: Path's tier line, 100% bursts
   - [ ] Part 7, docs and close
