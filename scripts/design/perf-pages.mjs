@@ -2,8 +2,9 @@
 /**
  * Browse-page performance probe for the sitewide About look (docs/archive/SITEWIDE_LOOK_PLAN.md
  * once finished, docs/SITEWIDE_LOOK_PLAN.md while it runs). For each page: animation frames the
- * page itself requests while idle (budget 0 once entrance motion has settled), and the median and
- * 95th percentile frame time, slow frames and long tasks while the whole page scrolls; at 1440 px
+ * page itself requests while idle and CSS or Web Animations still running (budget 0 for both once
+ * entrance motion has settled), and the median and 95th percentile frame time, slow frames and
+ * long tasks while the page scrolls down and back up (real scroll positions only); at 1440 px
  * (2x pixels) with normal CPU and with 4x CPU throttling (a mid laptop). Headless Chrome
  * rasterises in software, so the throttled numbers are a pessimistic floor.
  * Usage: node scripts/design/perf-pages.mjs [--json out.json] [pageFilterRegex]
@@ -77,7 +78,8 @@ try {
         };
       }, [TOURS, p.state ?? null]);
       await page.goto(`http://localhost:${PORT}/${p.hash}`, { waitUntil: 'load' });
-      await page.waitForSelector('.page-head, .state', { timeout: 30000 });
+      // Not the loading skeleton: throttling must start once the page has rendered
+      await page.waitForSelector('.page-head, .state:not(.state-loading)', { timeout: 30000 });
       // Throttle only once the page is up: load is not what this measures
       await cdp.send('Emulation.setCPUThrottlingRate', { rate });
       // Let entrance motion (count-ups, the guest hero) settle so it is not billed to idle
@@ -87,6 +89,12 @@ try {
         const before = window.__pageRaf;
         await new Promise((res) => setTimeout(res, 2000));
         const idleRaf = window.__pageRaf - before;
+        // A runaway CSS @keyframes or Web Animation asks for no rAF: count what is still running
+        // Scroll-driven ones (animation-timeline: view()) also read as running but only move with
+        // the scroll, so they are left out; what remains ticks on the clock while nothing happens.
+        const clockLoops = document.getAnimations().filter((a) => a.playState === 'running' && a.timeline === document.timeline);
+        const idleAnimations = clockLoops.length;
+        const idleAnimationNames = [...new Set(clockLoops.map((a) => a.animationName ?? a.id ?? 'script'))];
         const frames = [];
         let long = 0;
         const po = new PerformanceObserver((l) => (long += l.getEntries().length));
@@ -99,16 +107,24 @@ try {
           if (run) raf(tick);
         };
         raf(tick);
-        for (let y = 0; y < document.body.scrollHeight; y += 40) {
+        // Only positions the page can reach: past maxY scrollTo clamps and the frames stand still,
+        // which would pull the median toward an idle 16.7 ms
+        const maxY = Math.max(0, document.documentElement.scrollHeight - innerHeight);
+        const stops = [];
+        for (let y = 0; y <= maxY; y += 40) stops.push(y);
+        stops.push(maxY);
+        for (const y of [...stops, ...stops.slice().reverse()]) {
           scrollTo(0, y);
           await new Promise((res) => raf(res));
         }
         run = false;
+        // A long task on the last frame may not have reached the callback yet
+        long += po.takeRecords().length;
         po.disconnect();
         frames.shift();
         const sorted = [...frames].sort((a, b) => a - b);
         const at = (q) => Math.round((sorted[Math.floor(sorted.length * q)] ?? 0) * 10) / 10;
-        return { idleRaf, p50: at(0.5), p95: at(0.95), slow: frames.filter((f) => f > 25).length, frames: frames.length, longTasks: long };
+        return { idleRaf, idleAnimations, idleAnimationNames, scrollable: maxY > 0, p50: at(0.5), p95: at(0.95), slow: frames.filter((f) => f > 25).length, frames: frames.length, longTasks: long };
       });
       const row = { cpu: label, page: p.name, ...r };
       results.push(row);
