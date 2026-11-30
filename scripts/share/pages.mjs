@@ -12,6 +12,7 @@
  * files and renders the images on deploy (.github/workflows/pages.yml).
  */
 import { SHARE_PAGES, SITE_NAME } from '../../src/js/data/share.js';
+import { aboutContent, emSegments } from '../../src/js/data/about.js';
 
 /**
  * @typedef {{ kind: string, eyebrow: string, title: string, sub: string, [key: string]: unknown }} Card
@@ -150,6 +151,16 @@ export function sharePages({ problems, placed, topics, conceptTitle, companies, 
     eyebrow: 'Daily quiz',
     title: 'Leaderboard',
     sub: 'Today and this week · first play counts',
+  });
+  // The About page speaks in its own words (src/js/data/about.js), so its preview cannot drift
+  // from the page: the headline as the title, the lead as the description, its two lines on the card
+  const hero = aboutContent('en', { problems: problems.length, topics: topics.length, companies: companies.length, path: path.total }).hero;
+  const [lead, rest] = emSegments(hero.title).map((s) => s.text.trim());
+  single(SHARE_PAGES.about, '#/about', hero.title.replaceAll('**', ''), hero.lead, {
+    kind: 'about',
+    eyebrow: 'About',
+    title: lead,
+    sub: rest,
   });
   return out;
 }

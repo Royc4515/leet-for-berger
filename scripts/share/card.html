@@ -103,6 +103,8 @@
     // The squares a finished daily quiz shares: one per question.
     'quiz-daily': (c) => el('div', 'squares', ...Array.from({ length: c.size }, (_, i) => el('i', i === 3 ? 'miss' : ''))),
     'quiz-board': () => el('div', 'podium', ...[['2', 170], ['1', 240, 'first'], ['3', 120]].map(([n, h, cls]) => Object.assign(el('div', cls ?? '', n), { style: `height: ${h}px` }))),
+    // The About hero's territory: a honeycomb with a few hexes lit amber and green
+    about: () => comb(hexes(20, (i) => ([2, 7, 13].includes(i) ? 'lit' : [0, 5, 9, 11, 16, 18].includes(i) ? 'open' : '')), 5),
     battle: () => el('div', 'race', el('div', '', el('div', 'who', 'You'), el('div', 'bar', Object.assign(el('i'), { style: 'width: 80%' }))), el('div', '', el('div', 'who', 'Bot'), el('div', 'bar them', Object.assign(el('i'), { style: 'width: 55%' })))),
   };
   /** Draws one card; resolves when its images have loaded. */

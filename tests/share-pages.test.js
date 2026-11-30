@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { sharePages, pageHtml } from '../scripts/share/pages.mjs';
 import { shareData } from '../scripts/share/data.mjs';
 import { SHARE_PAGES } from '../src/js/data/share.js';
+import { aboutContent } from '../src/js/data/about.js';
 
 const SITE = 'https://example.org/leet-for-berger/';
 const data = shareData();
@@ -26,7 +27,7 @@ test('one page per address, each with a title, a description and an image', () =
 });
 
 test('every address a share button can send has its page', () => {
-  const want = [SHARE_PAGES.path, SHARE_PAGES.daily, SHARE_PAGES.interview, SHARE_PAGES.battle, SHARE_PAGES.quiz, SHARE_PAGES.quizDaily, SHARE_PAGES.quizBoard];
+  const want = [SHARE_PAGES.about, SHARE_PAGES.path, SHARE_PAGES.daily, SHARE_PAGES.interview, SHARE_PAGES.battle, SHARE_PAGES.quiz, SHARE_PAGES.quizDaily, SHARE_PAGES.quizBoard];
   for (const p of data.problems) {
     want.push(SHARE_PAGES.problem(p.id));
     const at = data.placed[p.id];
@@ -43,6 +44,20 @@ test('every image a page shows is drawn by exactly one page with a card', () => 
   // A problem on the map shows the problem's own card.
   const onMap = pages.find((p) => p.page.startsWith('s/map/') && p.page.split('/').length === 5);
   assert.ok(onMap && onMap.card === null && onMap.image.startsWith('s/img/problem/'), JSON.stringify(onMap));
+});
+
+test('the About preview (the link posted on LinkedIn) speaks with the About page\'s own words', () => {
+  const p = byPage.get(SHARE_PAGES.about);
+  assert.ok(p, 'no About preview page');
+  assert.equal(p.page, 's/about.html');
+  assert.equal(p.hash, '#/about');
+  const counts = { problems: data.problems.length, topics: data.topics.length, companies: data.companies.length, path: data.path.total };
+  const hero = aboutContent('en', counts).hero;
+  // The page's headline, without its highlight markers, and its lead: one source for the copy
+  assert.equal(p.title, hero.title.replaceAll('**', ''));
+  assert.equal(p.description, hero.lead);
+  assert.equal(p.card.kind, 'about');
+  assert.ok(!/\*\*/.test(p.card.title + p.card.sub), 'card text keeps no markers');
 });
 
 test('the page carries an absolute preview and forwards to the site page', () => {
