@@ -64,12 +64,39 @@
   .podium { display: flex; align-items: flex-end; gap: 14px; }
   .podium div { width: 110px; border-radius: 14px 14px 0 0; background: var(--panel-3); display: grid; place-items: start center; padding-top: 14px; font-family: var(--display); font-weight: 700; font-size: 44px; color: var(--text-2); }
   .podium .first { background: var(--accent); color: var(--bg); }
+  /* The About page's card (the link posted on LinkedIn): the copy on the left, the real About page
+     on the right in a browser frame that runs off the card, fading into the background under the
+     copy. The screenshot is taken at build time (build-share-pages.mjs), so it is never stale. */
+  .byline { display: none; align-items: center; gap: 14px; font-size: 22px; color: var(--text-2); }
+  .byline b { color: var(--text); font-weight: 700; }
+  .byline .dot { width: 12px; height: 13px; clip-path: var(--hex); background: var(--accent); flex: none; }
+  .card.k-about { grid-template-columns: 400px 1fr; column-gap: 0; padding: 56px 0 52px 60px; background: var(--bg); }
+  .k-about::after { content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(90deg, var(--bg) 26%, transparent 46%); }
+  .k-about .brand, .k-about .copy, .k-about .foot { position: relative; z-index: 2; grid-column: 1; }
+  .k-about .brand { gap: 12px; font-size: 26px; }
+  .k-about .brand img { width: 34px; height: 34px; }
+  .k-about .copy { gap: 22px; }
+  .k-about .eyebrow { font-size: 17px; letter-spacing: 0.16em; color: var(--accent); font-weight: 700; }
+  .k-about h1 { font-size: 50px; line-height: 1.02; font-weight: 800; text-wrap: balance; -webkit-line-clamp: 5; }
+  .k-about h1.long { font-size: 42px; }
+  .k-about h1 em { font-style: normal; color: var(--accent); }
+  .k-about .sub { display: block; font-size: 21px; line-height: 1.4; max-width: 30ch; }
+  .k-about .byline { display: flex; }
+  .k-about .foot { font-size: 15px; white-space: nowrap; }
+  /* auto placement: an absolute grid item with a set area is placed in that area, not the card */
+  .k-about .art { position: absolute; grid-area: auto; left: 464px; top: 66px; display: block; }
+  .frame { width: 900px; border-radius: 16px; overflow: hidden; background: var(--panel-2);
+    box-shadow: 0 0 0 1px var(--border-strong), 0 40px 90px -30px rgba(0, 0, 0, 0.9), 0 0 120px -20px color-mix(in srgb, var(--accent) 35%, transparent); }
+  .frame .bar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 14px; background: var(--panel-3); border-bottom: 1px solid var(--border); }
+  .frame .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-control); }
+  .frame .bar span { margin-left: 14px; font-family: var(--mono); font-size: 13px; color: var(--muted); background: var(--panel-2); padding: 3px 12px; border-radius: 6px; }
+  .frame img { display: block; width: 900px; }
 </style>
 </head>
 <body>
 <div class="card" id="card">
   <div class="brand"><img src="../../src/brand/logo.svg" alt=""><b>Leet<span>-For-</span>Berger</b></div>
-  <div class="copy"><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="sub" id="sub"></p></div>
+  <div class="copy"><div class="eyebrow" id="eyebrow"></div><h1 id="title"></h1><p class="sub" id="sub"></p><div class="byline" id="byline"></div></div>
   <div class="art" id="art"></div>
   <div class="foot">royc4515.github.io/leet-for-berger</div>
 </div>
@@ -103,8 +130,13 @@
     // The squares a finished daily quiz shares: one per question.
     'quiz-daily': (c) => el('div', 'squares', ...Array.from({ length: c.size }, (_, i) => el('i', i === 3 ? 'miss' : ''))),
     'quiz-board': () => el('div', 'podium', ...[['2', 170], ['1', 240, 'first'], ['3', 120]].map(([n, h, cls]) => Object.assign(el('div', cls ?? '', n), { style: `height: ${h}px` }))),
-    // The About hero's territory: a honeycomb with a few hexes lit amber and green
-    about: () => comb(hexes(20, (i) => ([2, 7, 13].includes(i) ? 'lit' : [0, 5, 9, 11, 16, 18].includes(i) ? 'open' : '')), 5),
+    // The real About page, in a browser frame
+    about: (c) => {
+      const shot = el('img');
+      shot.src = c.shot;
+      shot.alt = '';
+      return el('div', 'frame', el('div', 'bar', el('i'), el('i'), el('i'), el('span', '', 'leet-for-berger / about')), shot);
+    },
     battle: () => el('div', 'race', el('div', '', el('div', 'who', 'You'), el('div', 'bar', Object.assign(el('i'), { style: 'width: 80%' }))), el('div', '', el('div', 'who', 'Bot'), el('div', 'bar them', Object.assign(el('i'), { style: 'width: 55%' })))),
   };
   /** Draws one card; resolves when its images have loaded. */
@@ -114,8 +146,14 @@
     card.style.setProperty('--glow', c.color || 'var(--accent)');
     document.getElementById('eyebrow').textContent = c.eyebrow;
     const title = document.getElementById('title');
-    title.textContent = c.title;
-    title.classList.toggle('long', c.title.length > 22);
+    // A number stays on the line of the word it counts ("1 map", "26 topics")
+    const keep = (s) => s.replace(/(\d) /g, '$1\u00a0');
+    title.textContent = keep(c.title);
+    if (c.highlight) title.append(' ', el('em', '', keep(c.highlight)));
+    // The About card's column is narrow, so its threshold counts both lines
+    title.classList.toggle('long', c.highlight ? c.title.length + c.highlight.length > 44 : c.title.length > 22);
+    const byline = document.getElementById('byline');
+    byline.replaceChildren(...(c.author ? [el('span', 'dot'), el('span', '', 'Built by ', el('b', '', c.author))] : []));
     const sub = document.getElementById('sub');
     sub.replaceChildren();
     if (c.difficulty) {

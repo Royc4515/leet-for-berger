@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { sharePages, pageHtml } from '../scripts/share/pages.mjs';
 import { shareData } from '../scripts/share/data.mjs';
 import { SHARE_PAGES } from '../src/js/data/share.js';
-import { aboutContent } from '../src/js/data/about.js';
+import { AUTHOR_NAME } from '../src/js/data/credit.js';
 
 const SITE = 'https://example.org/leet-for-berger/';
 const data = shareData();
@@ -46,18 +46,22 @@ test('every image a page shows is drawn by exactly one page with a card', () => 
   assert.ok(onMap && onMap.card === null && onMap.image.startsWith('s/img/problem/'), JSON.stringify(onMap));
 });
 
-test('the About preview (the link posted on LinkedIn) speaks with the About page\'s own words', () => {
+test('the About preview (the link posted on LinkedIn) carries the copy the owner chose, with live counts', () => {
   const p = byPage.get(SHARE_PAGES.about);
   assert.ok(p, 'no About preview page');
   assert.equal(p.page, 's/about.html');
   assert.equal(p.hash, '#/about');
-  const counts = { problems: data.problems.length, topics: data.topics.length, companies: data.companies.length, path: data.path.total };
-  const hero = aboutContent('en', counts).hero;
-  // The page's headline, without its highlight markers, and its lead: one source for the copy
-  assert.equal(p.title, hero.title.replaceAll('**', ''));
-  assert.equal(p.description, hero.lead);
+  assert.equal(p.title, 'Free coding interview prep: no paywall, no ads, no tracking');
+  // The counts come from the data, so the preview cannot fall behind the site
+  assert.ok(p.description.includes(`${data.problems.length} verified problems`), p.description);
+  assert.ok(p.description.includes(`${data.topics.length} topics`), p.description);
   assert.equal(p.card.kind, 'about');
-  assert.ok(!/\*\*/.test(p.card.title + p.card.sub), 'card text keeps no markers');
+  assert.equal(p.card.highlight, `Follow 1 map of ${data.topics.length} topics`);
+  assert.equal(p.card.author, AUTHOR_NAME);
+  // The screenshot is taken at build time, never shipped in the page data
+  assert.equal(p.card.shot, null);
+  const text = [p.title, p.description, p.alt, p.card.eyebrow, p.card.title, p.card.highlight, p.card.sub].join(' ');
+  assert.ok(!/[!\u2014]/.test(text), 'no exclamation marks or em dashes');
 });
 
 test('the page carries an absolute preview and forwards to the site page', () => {
