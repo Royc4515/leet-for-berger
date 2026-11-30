@@ -2596,6 +2596,8 @@ try {
       else await page.click('.quiz-next');
     }
     await page.waitForSelector('.quiz-results');
+    // The score counts up from 0 (ui/count-once.js countFresh): read it where it lands.
+    await page.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     await expectText('.quiz-big', /^\d+ \/ 10$/);
     const res = await page.evaluate(() => ({ missed: document.querySelectorAll('.quiz-review-item').length, big: document.querySelector('.quiz-big').textContent, saved: JSON.parse(localStorage.getItem('lfb:quiz:v1') ?? '{}') }));
     const score = Number(res.big.split(' / ')[0]);

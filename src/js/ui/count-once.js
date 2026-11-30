@@ -40,10 +40,37 @@ export function countOnce(el, key, value, format = (n) => String(n)) {
     el.textContent = format(value);
     return () => {};
   }
-  const stop = countUp(el, value, { from: plan.from, duration: COUNT_MS, format });
-  if (reducedMotion()) return stop;
+  return marked(el, countUp(el, value, { from: plan.from, duration: COUNT_MS, format }));
+}
+
+/**
+ * Counts a fresh result up from 0 every time it is drawn: a quiz score, an interview report. Each
+ * one is new, so there is no memory; the same mark and timing as countOnce().
+ * @param {HTMLElement} el
+ * @param {number} value
+ * @param {(n: number) => string} [format]
+ * @param {() => void} [onDone] runs once the number has landed (straight away under reduced motion)
+ * @returns {() => void} stop: ends the count at its final text
+ */
+export function countFresh(el, value, format = (n) => String(n), onDone = () => {}) {
+  if (!(value > 0)) {
+    el.textContent = format(value);
+    return () => {};
+  }
+  return marked(el, countUp(el, value, { from: 0, duration: COUNT_MS, format }), onDone);
+}
+
+/** Marks a counting element `data-counting` until its count lands, then runs `onDone`. */
+function marked(el, stop, onDone = () => {}) {
+  if (reducedMotion()) {
+    onDone();
+    return stop;
+  }
   el.dataset.counting = '';
-  const done = setTimeout(() => delete el.dataset.counting, COUNT_MS + 50);
+  const done = setTimeout(() => {
+    delete el.dataset.counting;
+    onDone();
+  }, COUNT_MS + 50);
   return () => {
     clearTimeout(done);
     delete el.dataset.counting;

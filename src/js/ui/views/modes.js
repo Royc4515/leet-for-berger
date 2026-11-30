@@ -5,6 +5,8 @@ import { shareButton } from '../share.js';
 import { interviewShare, battleShare } from '../../data/share.js';
 import { h, mount, toast, confirmDialog, difficulty, chipGroup, ilMark, companyMark, tp, pageLang } from '../dom.js';
 import { pageHead } from '../page-head.js';
+import { countFresh } from '../count-once.js';
+import { burst } from '../motion.js';
 import { modesSub, interviewSetupSub, battleSetupSub, interviewReportSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { createPicker, createOptionGroup } from '../picker.js';
@@ -637,6 +639,9 @@ function renderInterviewReport(root) {
   const a = Interview.analytics(interview, undefined, pageLang());
   const statCell = (label, value) => h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label));
   const again = h('button.btn.btn-primary', { type: 'button' }, tp('New interview', 'להתחיל ראיון חדש'));
+  // The score counts up from 0 once the session ends (the exam room is over: the report is not a
+  // session screen); a perfect 100 ends in a small burst (docs/SITEWIDE_LOOK_PLAN.md D6).
+  const scoreEl = h('span.score-value', {}, String(a.score));
   again.addEventListener('click', () => {
     interview = null;
     interviewProblems = null;
@@ -658,7 +663,7 @@ function renderInterviewReport(root) {
         h(
           `div.score-ring.band-${a.band.band}`,
           { style: { '--pct': a.score }, 'data-band': a.band.band },
-          h('span.score-value', {}, String(a.score)),
+          scoreEl,
           h('small', {}, tp('/ 100', 'מתוך 100')),
         ),
         h(`span.score-band.band-${a.band.band}`, {}, a.band.label),
@@ -724,7 +729,8 @@ function renderInterviewReport(root) {
       siteFooter(),
     ),
   );
-  return () => {};
+  const stopCount = countFresh(scoreEl, a.score, String, () => a.score === 100 && scoreEl.isConnected && burst(scoreEl, { count: 18, colors: ['var(--ok)', 'var(--accent)'] }));
+  return () => stopCount();
 }
 
 /* ======================= Battle ======================= */

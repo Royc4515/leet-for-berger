@@ -8,6 +8,7 @@
  */
 import { h, mount, segmented, progressBar, confirmDialog, loadingState, stateBlock, toast, pageLang, siteLang } from '../dom.js';
 import { pageHead } from '../page-head.js';
+import { countFresh } from '../count-once.js';
 import { quizSub, quizBoardSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { QUIZ_TOPICS } from '../../data/quiz-topics.js';
@@ -25,7 +26,7 @@ import { loadQuizProgress, saveQuizProgress, recordSession, masteredIds, topicPr
 import { dayKey, load as loadProgress, restDayOf } from '../../state/progress.js';
 import { msUntilNextDaily, formatCountdown } from '../../data/daily.js';
 import { revealDelta } from '../../data/scroll-reveal.js';
-import { reducedMotion } from '../motion.js';
+import { reducedMotion, burst } from '../motion.js';
 import { normalizeNickname } from '../../data/profile.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -1050,6 +1051,11 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
   ].filter(Boolean);
   const headline = session.mode === 'survival' ? t.survivalHead(sum.correct) : sum.correct === sum.total && sum.total ? t.clean : sum.accuracy >= 70 ? t.solid : t.again;
 
+  // The score counts up from 0 (a fresh result every time); a clean sheet ends in a small burst
+  // of green and amber hexes (docs/SITEWIDE_LOOK_PLAN.md D6). Both finish inside 700 ms + the burst.
+  const scoreText = (n) => (session.mode === 'survival' ? `${n}` : `${n} / ${sum.total}`);
+  const big = h('p.quiz-big', { dir: 'ltr' }, scoreText(sum.correct));
+  const clean = session.mode !== 'survival' && sum.total > 0 && sum.correct === sum.total;
   mount(
     root,
     h(
@@ -1060,7 +1066,7 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
         { 'aria-labelledby': 'quiz-result-title' },
         h('span.eyebrow', {}, daily ? t.dailyTitle(daily.number) : t.results(t.modes[mode.id])),
         h('h1#quiz-result-title', { tabindex: '-1' }, headline),
-        h('p.quiz-big', { dir: 'ltr' }, session.mode === 'survival' ? `${sum.correct}` : `${sum.correct} / ${sum.total}`),
+        big,
         daily ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-hidden': 'true' }, daily.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
         h('ul.quiz-result-facts', {}, lines.map((l) => h('li', {}, l))),
         h(
@@ -1120,7 +1126,8 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
       siteFooter(),
     ),
   );
+  const stopCount = countFresh(big, sum.correct, scoreText, () => clean && big.isConnected && burst(big, { count: 18, colors: ['var(--ok)', 'var(--accent)'] }));
   root.querySelector('#quiz-result-title')?.focus({ preventScroll: true });
   window.scrollTo?.(0, 0);
-  return () => {};
+  return () => stopCount();
 }
