@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sharePages, pageHtml } from './pages.mjs';
 import { shareData } from './data.mjs';
 import { SITE_URL } from '../../src/js/config.js';
+import { startServer } from '../serve.mjs';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const args = Object.fromEntries(process.argv.slice(2).map((a) => { const [k, v = 'true'] = a.replace(/^--/, '').split('='); return [k, v]; }));
@@ -43,8 +44,10 @@ if (args['no-images'] !== 'true') {
   const matching = args.match ? cards.filter((p) => new RegExp(args.match).test(p.image)) : cards;
   const todo = args.sample ? matching.filter((_, i) => i % Math.ceil(matching.length / Number(args.sample)) === 0) : matching;
   const started = Date.now();
+  // The About card shows the real About page, taken now so it matches what ships
+  const shot = todo.some((p) => p.card.kind === 'about') ? await aboutShot(browser, problems) : null;
   for (const p of todo) {
-    await page.evaluate((c) => window.render(c), p.card);
+    await page.evaluate((c) => window.render(c), p.card.kind === 'about' ? { ...p.card, shot } : p.card);
     const file = join(OUT, p.image);
     mkdirSync(dirname(file), { recursive: true });
     await page.screenshot({ path: file, type: 'jpeg', quality: 85, clip: { x: 0, y: 0, width: 1200, height: 630 } });
@@ -55,4 +58,37 @@ if (args['no-images'] !== 'true') {
     process.exit(1);
   }
   console.log(`${todo.length} preview images in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+}
+
+/**
+ * A screenshot of the About page's first screen (1440 x 900, English, dark), as a data URL.
+ * Reduced motion makes the page draw its finished, still state at once: the hex field paints one
+ * frame and every reveal is already in place, so the picture is the same on every build.
+ * @param {import('playwright').Browser} browser
+ * @param {string[]} problems where a failure is recorded (fails the build)
+ * @returns {Promise<string>}
+ */
+async function aboutShot(browser, problems) {
+  const server = await startServer(0);
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US', colorScheme: 'dark', reducedMotion: 'reduce' });
+    const site = await ctx.newPage();
+    site.on('pageerror', (e) => problems.push(`about page: ${e}`));
+    await site.addInitScript(() => {
+      // No welcome tour over the page, no sign-in service: the picture is the page itself
+      localStorage.setItem('lfb:tours:v1', JSON.stringify({ site: '2026-01-01' }));
+      localStorage.setItem('lfb:site-lang', 'en');
+      window.LFB_SUPABASE_URL = '';
+    });
+    await site.goto(`http://localhost:${server.address().port}/#/about`);
+    await site.waitForSelector('#builder', { timeout: 30000 });
+    await site.evaluate(() => document.fonts.ready);
+    // two frames, so the hex field's still frame is on the canvas
+    await site.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const png = await site.screenshot({ type: 'jpeg', quality: 90 });
+    await ctx.close();
+    return `data:image/jpeg;base64,${png.toString('base64')}`;
+  } finally {
+    server.close();
+  }
 }

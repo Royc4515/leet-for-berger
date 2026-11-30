@@ -12,6 +12,7 @@
  * files and renders the images on deploy (.github/workflows/pages.yml).
  */
 import { SHARE_PAGES, SITE_NAME } from '../../src/js/data/share.js';
+import { AUTHOR_NAME } from '../../src/js/data/credit.js';
 
 /**
  * @typedef {{ kind: string, eyebrow: string, title: string, sub: string, [key: string]: unknown }} Card
@@ -151,6 +152,28 @@ export function sharePages({ problems, placed, topics, conceptTitle, companies, 
     title: 'Leaderboard',
     sub: 'Today and this week · first play counts',
   });
+  // The About page: the link the owner posts on LinkedIn. The owner picked this copy from four
+  // versions (the pain of the usual grind); the counts come from the data, so the card never goes
+  // stale. Its image is the real About page beside the copy (card.html, layout "about").
+  const about = {
+    page: SHARE_PAGES.about,
+    hash: '#/about',
+    title: 'Free coding interview prep: no paywall, no ads, no tracking',
+    description: `Skip the random grind. ${problems.length} verified problems on 1 map of ${topics.length} topics, in 8 languages, plus a daily challenge and quiz. $0.`,
+    image: img(SHARE_PAGES.about),
+    card: {
+      kind: 'about',
+      eyebrow: 'No paywall. No ads.',
+      title: 'Stop grinding random problems.',
+      highlight: `Follow 1 map of ${topics.length} topics`,
+      sub: 'A clear path from easy to hard, every run judged on 15 tests, $0.',
+      author: AUTHOR_NAME,
+      // build-share-pages.mjs fills this with a screenshot of #/about taken at build time
+      shot: null,
+    },
+  };
+  about.alt = `${SITE_NAME}: ${about.card.title} ${about.card.highlight}. Beside it, a screenshot of the site's About page.`;
+  out.push(about);
   return out;
 }
 

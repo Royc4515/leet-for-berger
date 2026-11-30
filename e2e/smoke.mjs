@@ -2643,7 +2643,9 @@ try {
     await page.goto(`${BASE}#/quiz/daily`);
     const topics = new Set();
     for (let i = 0; i < 5; i++) {
-      await page.waitForSelector('.quiz-option:not(:disabled)');
+      // don't touch / wait for this question's counter, not just any enabled option: right after the
+      // goto the previous quiz's options still match, and CI read a stale tag (Testing never seen)
+      await page.waitForFunction((n) => document.querySelector('.quiz-counter')?.textContent === `Question ${n} of 5` && document.querySelector('.quiz-option:not(:disabled)'), i + 1);
       topics.add(await page.textContent('.quiz-q-meta .tag'));
       await page.click('.quiz-option >> nth=0');
       await page.click('.quiz-next');

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (About page link preview, owner's request)
+- **`s/about.html`, a preview page for the About page (`scripts/share/pages.mjs`, `scripts/share/card.html`, `scripts/share/build-share-pages.mjs`, `SHARE_PAGES.about` in `src/js/data/share.js`):** link previews (LinkedIn, WhatsApp) cannot read anything after a `#`, so a link to `#/about` showed the site's generic card. The new page carries its own Open Graph card and forwards to `#/about` at once. The copy is the one the owner picked from four copywriter versions ("Stop grinding random problems. Follow 1 map of 26 topics"), with the problem and topic counts read from the data. The image is a new card layout: the copy and the author on the left, the real About page in a browser frame on the right, screenshotted at build time (reduced motion, so the still frame is the same on every build) so it never goes stale. Built on deploy with the other preview pages; held by `tests/share-pages.test.js`.
+
 ### Fixed (About page motion, owner: "the animations are not smooth")
 - **The hero's hex field holds 60 fps (`src/js/ui/views/about.js`):** the idle grid is drawn once per layout or theme into its own layer and copied in one call per frame; only lit hexes are filled, batched into one path per colour and alpha step (about 24 fills instead of 1,000+); colours are read once per theme instead of three style recalculations a frame; the canvas renders at 1.5x at most; with no pointer heat the slow ambient wave paints at 30 fps. Measured with the new `scripts/design/perf-about.mjs` at 1440 px, 2x pixels: hero idle 54 -> 60 fps and pointer sweep 48 -> 59 fps with normal CPU (slow frames 33 of 145 -> 2 of 178); with 4x CPU throttling (software raster, a pessimistic floor) 9 -> 33 fps idle and 31 -> 52 fps while scrolling.
 - **The judge card no longer blurs the canvas behind it:** a near-solid panel replaces `backdrop-filter`, which recomputed the blur every frame.
