@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (sitewide About look, owner's request, stage F9, part 0)
+- **A shared browse-page head (`src/js/ui/page-head.js`):** `pageHead()` builds the same `header.page-head` markup in the About page's display voice (Bricolage 800, the new fluid `--fs-head` token), a grey hex before the eyebrow and a static hex lattice behind the head (one CSS mask, no script). Its context line may carry one `**...**` highlight, only for your position or your next step; a second one throws. Pages move to it from part 1 (`docs/SITEWIDE_LOOK_PLAN.md`).
+- **`emSegments()` in its own pure module (`src/js/data/em-text.js`)** with `plainText()` and `emCount()`, re-exported by `src/js/data/about.js`, so views draw highlights without loading the About copy (`tests/em-text.test.js`).
+- **`scripts/design/perf-pages.mjs`:** idle animation frames and scroll frame times for eight browse pages at 1x and 4x CPU; the baseline is in the plan.
+
 ### Fixed (About page motion, owner: "the animations are not smooth")
 - **The hero's hex field holds 60 fps (`src/js/ui/views/about.js`):** the idle grid is drawn once per layout or theme into its own layer and copied in one call per frame; only lit hexes are filled, batched into one path per colour and alpha step (about 24 fills instead of 1,000+); colours are read once per theme instead of three style recalculations a frame; the canvas renders at 1.5x at most; with no pointer heat the slow ambient wave paints at 30 fps. Measured with the new `scripts/design/perf-about.mjs` at 1440 px, 2x pixels: hero idle 54 -> 60 fps and pointer sweep 48 -> 59 fps with normal CPU (slow frames 33 of 145 -> 2 of 178); with 4x CPU throttling (software raster, a pessimistic floor) 9 -> 33 fps idle and 31 -> 52 fps while scrolling.
 - **The judge card no longer blurs the canvas behind it:** a near-solid panel replaces `backdrop-filter`, which recomputed the blur every frame.

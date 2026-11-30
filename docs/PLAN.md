@@ -119,6 +119,15 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
     - [x] C: the page: `manifest.webmanifest` and icons (`scripts/design/app-icons.mjs`), a push-only service worker (`sw.js` at the root, no fetch handler), and on `#/me` the "Notifications on this device" switch (`ui/push-panel.js`, `auth/push-client.js`), the send hours on a reminder clock (`ui/clock-dial.js`: 12 hours, a day face and a night face, each reminder a hex dragged round it; past the 6 the clock turns from day to night), the kinds shared with the bell, and on an iPhone in Safari a three-step Add to Home Screen guide; signing out forgets the device first (`account.beforeSignOut`); the privacy policy says what is stored
     - [x] A test push the whole way (owner's request): sent right after a device is turned on and from "Send a test" (`POST /test`, at most once in 30 seconds), "Radio check: loud and clear" with the user's own hours and rest day
 - [x] **F8. About page (owner's request, PR #95):** `#/about` in English and Hebrew, the Berger origin story, the vision, an `Enterprise 360°` satire toggle, a "Series $0" investor wall with service logos, a judge animation and a live hex field; copy in one pure module (`src/js/data/about.js`), reachable from the footer and the palette. Built in 6 parts by Claude and Antigravity, each part executed by one and reviewed by the other (plan: `docs/archive/ABOUT_PLAN.md`)
+- [ ] **F9. Sitewide About look (owner's request, 2026-11-30):** the About page's display type, hex motif and count-ups on every browse page, selectively (no motion in the workspace or sessions, no live hex field outside About), plus a few moments that tell progress. Plan and parts: `docs/SITEWIDE_LOOK_PLAN.md`; Claude and Antigravity alternate as executor and reviewer
+  - [x] Part 0, foundation: shared `pageHead()` (`src/js/ui/page-head.js`), `emSegments` in `src/js/data/em-text.js`, the `--fs-head` token, `scripts/design/perf-pages.mjs` and its baseline
+  - [ ] Part 1, heads: Problems, Path, Companies, a company, Daily
+  - [ ] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report
+  - [ ] Part 3, hex motif in empty, error and not-found states
+  - [ ] Part 4, count-ups
+  - [ ] Part 5, guest home
+  - [ ] Part 7, moments: Path's tier line, 100% bursts
+  - [ ] Part 6, docs and close
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
 ### Deferred until there is a reason (decided 2026-11-19)
