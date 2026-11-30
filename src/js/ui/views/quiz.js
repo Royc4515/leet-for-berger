@@ -633,6 +633,9 @@ export function renderQuizHub(root) {
 
   /** Picks ids from the index, loads their topics, then plays. */
   function startFree({ mode, topics, only = null }) {
+    // Play again and Retry missed leave the results screen: end its count first
+    stopPlay();
+    stopPlay = () => {};
     const seed = Date.now() >>> 0;
     const ids = pickIds({ index: QUIZ_INDEX, topics, count: only ? null : quizMode(mode).count, seed, mastered: masteredIds(loadQuizProgress()), only });
     const playLang = lang;

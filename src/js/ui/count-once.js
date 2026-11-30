@@ -47,7 +47,8 @@ export function countOnce(el, key, value, format = (n) => String(n)) {
  * @param {HTMLElement} el
  * @param {number} value
  * @param {(n: number) => string} [format]
- * @param {() => void} [onDone] runs once the number has landed (straight away under reduced motion)
+ * @param {() => void} [onDone] runs once the number has landed (straight away under reduced motion);
+ *   not when the count is stopped early, so a burst never fires on a page being left
  * @returns {() => void} stop: ends the count at its final text
  */
 export function countFresh(el, value, format = (n) => String(n), onDone = () => {}) {
@@ -76,10 +77,10 @@ function run(el, value, from, format, onDone = () => {}) {
     from,
     duration: COUNT_MS,
     format,
-    onDone: () => {
+    onDone: (completed) => {
       el.textContent = format(value);
       delete el.dataset.counting;
-      onDone();
+      if (completed) onDone();
     },
   });
 }
