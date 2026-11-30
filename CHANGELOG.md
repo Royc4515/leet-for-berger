@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 3)
+- **Three-hex cluster in empty and error states (`src/css/app.css` `.state::before`):** replaces the single grey hex with a CSS-mask three-hex cluster (solid, softer, outlined; grey on empty states, red on `.state-error`, mirrored in RTL).
+- **Not-found page in the display voice (`src/js/main.js` `renderNotFound`, `src/js/ui/dom.js` `stateBlock`):** display title (`--fs-head`, Bricolage 800) with a six-hex mini-grid whose lost hex drifts out and returns once (`transform` and `opacity` only, mirrored in RTL, still under `prefers-reduced-motion`, no new static imports in `main.js`).
+
 ### Changed (sitewide About look, part 2)
 - **Modes, Quiz (hub and leaderboard), Map, Profile, interview and battle setup, and the interview report open in the display voice (`pageHead()`):** context lines in English and Hebrew live in `src/js/data/head-copy.js` (`tests/head-copy.test.js`), highlighting only today's unplayed daily quiz on the Quiz hub and your next topic on the Map (the Map keeps `motif: false` and passes its live summary `<p>` as `sub`; Modes, Profile, setup pages and the report carry no highlight).
 - **Modes card visuals move once on hover or focus (`src/css/app.css`, D6):** the exam clock hand ticks, the race bars run (`scaleX`, RTL-aware) and the lit quiz bar pulses; compositor-only (`transform` and `opacity`), off under `(hover: none)` and `prefers-reduced-motion: reduce`.
