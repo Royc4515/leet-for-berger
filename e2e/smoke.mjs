@@ -2647,6 +2647,10 @@ try {
     await page.goto(`${BASE}#/quiz/daily`);
     const topics = new Set();
     for (let i = 0; i < 5; i++) {
+      // Wait for this very question of the daily five: the previous step leaves another quiz on
+      // screen with enabled options, and the daily quiz loads its questions asynchronously, so an
+      // enabled option alone could still be the old screen (it read one topic twice on CI).
+      await page.waitForFunction((n) => new RegExp(`(Question ${n} of 5|שאלה ${n} מתוך 5)$`).test(document.querySelector('.quiz-counter')?.textContent.trim() ?? ''), i + 1, { timeout: 15000 });
       await page.waitForSelector('.quiz-option:not(:disabled)');
       topics.add(await page.textContent('.quiz-q-meta .tag'));
       await page.click('.quiz-option >> nth=0');
