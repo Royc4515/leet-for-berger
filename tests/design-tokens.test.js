@@ -165,7 +165,7 @@ test('the token layers are all there and the dark theme defines every Atlas toke
     '--easy', '--medium', '--hard',
     '--hex-new', '--hex-locked', '--hex-solved', '--hex-assisted', '--road', '--road-lit',
     '--display', '--font', '--mono',
-    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display', '--fs-mega', '--fs-hero',
+    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display', '--fs-mega', '--fs-hero', '--fs-head',
     '--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8',
     '--r-tag', '--r-sm', '--r-md', '--r-lg', '--r-pill',
     '--shadow-1', '--shadow-2', '--shadow-lamp',
@@ -300,6 +300,7 @@ test('type scale tokens stay >= 12px on the defined scale and all CSS rules use 
   assert.ok(head, '--fs-head must be defined');
   assert.ok(head.maxPx < mega.maxPx, `--fs-head max (${head.maxPx}px) must stay under --fs-mega max (${mega.maxPx}px)`);
   assert.ok(head.minPx <= mega.minPx, `--fs-head min (${head.minPx}px) must not exceed --fs-mega min (${mega.minPx}px)`);
+  assert.ok(head.pref <= mega.pref, `--fs-head slope (${head.pref}) must not exceed --fs-mega slope (${mega.pref})`);
 
   for (const [name, val] of coarseRoot) {
     if (!name.startsWith('--fs-')) continue;

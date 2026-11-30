@@ -28,8 +28,8 @@ test('plainText strips the markers, emCount counts highlights', () => {
   assert.equal(emCount('**a** and **b**'), 2);
 });
 
-test('page-head.js refuses a second highlight and draws text nodes only', () => {
+test('highlightText() refuses a second highlight and page-head.js draws text nodes only', () => {
   const src = readFileSync(new URL('../src/js/ui/page-head.js', import.meta.url), 'utf8');
-  assert.match(src, /emCount\(sub\) > 1/);
+  assert.match(src, /export function highlightText[\s\S]*?emCount\(text\) > 1/);
   assert.doesNotMatch(src, /\.innerHTML\s*=/);
 });

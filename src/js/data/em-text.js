@@ -1,6 +1,7 @@
 /**
  * Highlight markup shared by every page head and the About page: a phrase wrapped in `**...**` is
- * drawn as an `<em>` highlight, the rest as plain text nodes (never `innerHTML`). Pure: no DOM.
+ * drawn as a highlight (`<em>` on the About page, `<mark class="head-mark">` in a page head), the
+ * rest as plain text nodes (never `innerHTML`). Pure: no DOM.
  * Unit-tested in tests/em-text.test.js and, through the re-export, tests/about.test.js.
  */
 
