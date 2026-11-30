@@ -1222,7 +1222,8 @@ body.lockdown .app-header {
   position: absolute;
   inset: 0;
   clip-path: var(--hex);
-  background: var(--accent);
+  /* Grey, not amber: amber only marks what to do now, and a missing page has no next step (owner, 2026-11-30). */
+  background: var(--border-control);
 }
 
 @media (prefers-reduced-motion: no-preference) {
