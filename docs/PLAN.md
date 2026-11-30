@@ -125,7 +125,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report; Modes card hover visuals
   - [x] Part 3, hex motif in empty, error and not-found states
   - [x] Part 4, count-ups: Problems, Path, a company, Profile once per session; the quiz results and interview report scores count up fresh, and a full score ends in a small burst
-  - [ ] Part 5, guest home
+  - [x] Part 5, guest home: a first visit sees a display headline rising word by word, the learning path as the one primary step and the 15-case judge preview lighting once (`src/js/ui/guest-home.js`, `src/js/data/guest-home.js`)
   - [ ] Part 6, moments: Path's tier line, 100% bursts
   - [ ] Part 7, docs and close
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)

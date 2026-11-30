@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 5)
+- **Guest home on the Problems page (`src/js/ui/guest-home.js`, `src/js/data/guest-home.js`, D7):** a first-time visitor (nothing submitted, solved or opened on this device) sees, in place of the start strip, a display headline that rises word by word, "Start the learning path" as the screen's one primary button beside "Open the map", and the 15-case judge preview: 5 visible cases and 10 hidden ones as hexes that light in run order, with a legend in English and Hebrew. The entrance plays once per browser session (`firstThisSession()` in `src/js/ui/count-once.js`), uses `transform` and `opacity` only, ends in 1070 ms (budget 1.2 s, checked against the real tokens in `tests/guest-home.test.js`), and is skipped under reduced motion. While the guest home shows, the daily card's Solve today is secondary (`dailyCard({ ctaPrimary })`); on a phone only the headline and the path button remain, and the path button steps down so the daily quiz keeps the phone's one amber button. A returning user sees the stats as before.
+- **The not-found page's lost hex is grey (`--border-control`), not amber (owner, 2026-11-30):** amber only marks what to do now, and a missing page has no next step.
+
 ### Changed (sitewide About look, part 3)
 - **Three-hex cluster in empty and error states (`src/css/app.css` `.state::before`):** replaces the single grey hex with a CSS-mask three-hex cluster (solid, softer, outlined; grey on empty states, red on `.state-error`, mirrored in RTL).
 - **Not-found page in the display voice (`src/js/main.js` `renderNotFound`, `src/js/ui/dom.js` `stateBlock`):** display title (`--fs-head`, Bricolage 800) with a six-hex mini-grid whose lost hex drifts out and returns once (`transform` and `opacity` only, mirrored in RTL, still under `prefers-reduced-motion`, no new static imports in `main.js`).

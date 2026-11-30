@@ -4118,38 +4118,155 @@ body.lockdown .toast-host {
   font-size: var(--fs-sm);
 }
 
+/* Guest home (docs/SITEWIDE_LOOK_PLAN.md D7): a first visit's welcome in place of the stats. */
 .stats-row.stats-empty {
+  display: block;
+  margin-bottom: var(--s-5);
+  padding: var(--s-5) var(--s-6);
+}
+
+.guest-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5) var(--s-7);
+}
+
+.guest-copy {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.guest-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[lang='he'] .guest-title {
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.guest-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.guest-word > span {
+  display: inline-block;
+}
+
+.guest-sub {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+}
+
+.guest-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3) var(--s-4);
-  padding: var(--s-4) var(--s-5);
+  gap: var(--s-2);
+  margin-top: var(--s-1);
 }
 
-.start-hex {
-  width: 26px;
-  height: 30px;
-  flex: none;
-  background: var(--accent);
+.judge-preview {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  justify-items: start;
+}
+
+/* Five visible cases, then ten hidden ones, as the judge runs them. */
+.judge-cells {
+  display: grid;
+  grid-template-columns: repeat(5, 30px);
+  gap: var(--s-1) var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.judge-cell {
+  width: 30px;
+  height: 34px;
   clip-path: var(--hex);
-  box-shadow: 0 0 18px var(--accent-glow);
+  background: var(--ok);
 }
 
-.start-copy {
+.judge-cell.is-hidden {
+  background: color-mix(in srgb, var(--ok) 38%, var(--panel-3));
+}
+
+.judge-legend {
   display: grid;
   gap: var(--s-half);
-  flex: 1 1 320px;
-}
-
-.start-sub {
   color: var(--muted);
   font-size: var(--fs-sm);
 }
 
-.start-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+.judge-key strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.judge-key::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 11px;
+  margin-inline-end: var(--s-1);
+  clip-path: var(--hex);
+  background: var(--ok);
+  vertical-align: -1px;
+}
+
+.judge-key.is-hidden::before {
+  background: color-mix(in srgb, var(--ok) 38%, var(--panel-3));
+}
+
+/* The entrance plays once per session (ui/guest-home.js); without .is-entering the block is
+   already settled, which is also what reduced motion shows. Ends within 1.2 s (tests/guest-home). */
+@media (prefers-reduced-motion: no-preference) {
+  .guest-home.is-entering .guest-word > span {
+    animation: guest-word-up var(--t-stage) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--t-stagger) + var(--t-fast));
+  }
+
+  .guest-home.is-entering .judge-cell {
+    animation: judge-cell-in var(--t-base) var(--ease-spring) both;
+    animation-delay: calc(var(--i, 0) * var(--t-stagger) + var(--t-slow));
+  }
+}
+
+@keyframes guest-word-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes judge-cell-in {
+  from {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .today-row {
@@ -4801,15 +4918,40 @@ body.lockdown .toast-host {
     font-size: var(--fs-lg);
   }
 
-  .dashboard-page > .stats-row .stat-sub,
-  .dashboard-page > .stats-empty .start-hex,
-  .dashboard-page > .stats-empty .start-sub {
+  .dashboard-page > .stats-row .stat-sub {
     display: none;
   }
 
+  /* Phone: the headline and the two steps only, so the list still starts on the first screen
+     (e2e checks it). The daily quiz holds the phone's one amber button, so the path steps down. */
   .dashboard-page > .stats-row.stats-empty {
+    margin-bottom: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .guest-home {
+    display: block;
+  }
+
+  .guest-copy {
     gap: var(--s-2);
-    padding: var(--s-3);
+  }
+
+  .guest-title {
+    font-size: var(--fs-xl);
+  }
+
+  /* The map is in the tab bar already. */
+  .guest-sub,
+  .judge-preview,
+  .guest-actions .btn-secondary {
+    display: none;
+  }
+
+  .guest-actions .btn-primary {
+    background: var(--panel-3);
+    color: var(--text);
+    border-color: var(--border-strong);
   }
 
   /* Phone: the daily quiz leads (owner's request: it needs no editor, so it is the thing to do on

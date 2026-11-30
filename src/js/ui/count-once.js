@@ -61,6 +61,23 @@ export function countFresh(el, value, format = (n) => String(n), onDone = () => 
 }
 
 /**
+ * True the first time this browser session asks for `key`, false afterwards, on the same memory
+ * as countOnce(): an entrance that plays once per session (the guest home). Blocked storage
+ * answers false, so a page that cannot remember never replays its entrance on every visit.
+ * @param {string} key one entrance, e.g. 'entrance:guest-home'
+ * @returns {boolean}
+ */
+export function firstThisSession(key) {
+  try {
+    const plan = countPlan(parseSeen(sessionStorage.getItem(KEY)), key, 1);
+    sessionStorage.setItem(KEY, JSON.stringify(plan.seen));
+    return plan.from !== null;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Runs one count: the final value in a screen-reader-only copy, the moving number in an
  * aria-hidden copy, `data-counting` until the last frame writes the final value, then plain text.
  */

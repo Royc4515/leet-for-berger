@@ -167,9 +167,19 @@ try {
     if (problemModules.length) throw new Error(`the dashboard fetched ${problemModules.length} problem modules, e.g. ${problemModules[0]}`);
     console.log(`  # dashboard ready in ${Math.round(ready)} ms (budget ${DASHBOARD_BUDGET_MS}), longest task ${Math.round(longest)} ms`);
     if (ready > DASHBOARD_BUDGET_MS) throw new Error(`dashboard took ${Math.round(ready)} ms, budget ${DASHBOARD_BUDGET_MS} ms`);
-    await expectText('.stats-row.stats-empty', /Start with the learning path/);
-    const primaries = await page.locator('#view .btn-primary').count();
-    if (primaries !== 1) throw new Error(`expected 1 primary button on dashboard, got ${primaries}`);
+    // Guest home (docs/SITEWIDE_LOOK_PLAN.md D7): the headline, the 15-case preview, the learning
+    // path as the one primary step, and Solve today stepped down to secondary.
+    await expectText('.stats-row.stats-empty .guest-title', /Practice coding interviews/);
+    const guest = await page.evaluate(() => ({
+      cells: document.querySelectorAll('.judge-cell').length,
+      visible: document.querySelectorAll('.judge-cell.is-visible').length,
+      label: document.querySelector('.judge-cells')?.getAttribute('aria-label'),
+      primary: [...document.querySelectorAll('#view .btn-primary')].map((b) => b.getAttribute('href')),
+      solve: document.querySelector('.today-cta')?.classList.contains('btn-secondary'),
+    }));
+    if (guest.cells !== 15 || guest.visible !== 5 || !/15 tests/.test(guest.label ?? '')) throw new Error(`guest judge preview: ${JSON.stringify(guest)}`);
+    if (guest.primary.length !== 1 || guest.primary[0] !== '#/path') throw new Error(`expected the learning path as the one primary button, got ${JSON.stringify(guest.primary)}`);
+    if (!guest.solve) throw new Error('Solve today is still primary on the guest home');
     await shot('01-dashboard');
 
     // Topic disclosure, result count, empty state with Clear filters restoring the full list.
@@ -407,6 +417,8 @@ try {
     await page.goto(`${BASE}#/`);
     await page.waitForSelector('.stat-value');
     if (await page.locator('.stats-row.stats-empty').count()) throw new Error('stats strip still in empty state after a solve');
+    if (await page.locator('.guest-home').count()) throw new Error('a returning user still sees the guest home');
+    if (!(await page.locator('.today-cta.btn-primary').count())) throw new Error('Solve today did not return to primary for a returning user');
     // The number counts up once per session (ui/count-once.js, under 700 ms): wait for where it lands.
     await page.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     const solved = await page.locator('.stat-value').first().textContent();
@@ -3639,6 +3651,8 @@ try {
         return { running: running.map((a) => a.animationName ?? a.constructor.name), faded };
       });
       if (r.running.length || r.faded) throw new Error(`${hash} under reduced motion: ${JSON.stringify(r)}`);
+      // A fresh context is a guest: the guest home shows, already settled, with no entrance.
+      if (hash === '#/' && !(await rm.locator('.guest-home:not(.is-entering) .judge-cell').count())) throw new Error('guest home missing or entering under reduced motion');
       if (hash === '#/about') {
         const mq = await rm.evaluate(() => {
           const tracks = [...document.querySelectorAll('.about-marquee-track')];

@@ -14,6 +14,8 @@ import { loadPath } from '../../data/path-loader.js';
 import { dailyCard } from '../daily-card.js';
 import { quizCard } from '../quiz-card.js';
 import { countOnce } from '../count-once.js';
+import { guestHome } from '../guest-home.js';
+import { isNewVisitor } from '../../data/guest-home.js';
 import { listPage } from '../../data/list-page.js';
 import { nudgeBanner } from '../nudges.js';
 import { services } from '../../auth/services.js';
@@ -31,6 +33,11 @@ const STATUS_LABEL_HE = { solved: 'נפתרה', assisted: 'נפתרה עם עז�
 /** "225 problems" in Hebrew, with its own singular. */
 const heProblems = (n) => (n === 1 ? 'בעיה אחת' : `${n} בעיות`);
 const topicLabel = (id) => TOPICS.find((t) => t.id === id)?.label ?? id;
+/** Nothing submitted, solved or opened on this device yet: the guest home shows (D7). */
+const newVisitor = (state) => {
+  const st = stats(state);
+  return isNewVisitor({ submissions: st.submissions, solved: st.solved, touched: Object.keys(state.problems).length });
+};
 
 /**
  * Render the Problem Bank dashboard: compact progress strip (or new-visitor start block),
@@ -107,7 +114,8 @@ export function renderDashboard(root, { store }) {
     const reason = (s) => tp(reasonEn(s), reasonHe(s));
     mount(
       today,
-      dailyCard({ path, state, now: new Date(), compact: true }),
+      // The guest home holds the screen's one primary (the learning path), so Solve today steps down.
+      dailyCard({ path, state, now: new Date(), compact: true, ctaPrimary: !newVisitor(state) }),
       quizCard({ now: new Date(), restDay: restDayOf(state) }),
       h(
         `section.today-card.today-weak${spots.length ? '' : '.is-empty'}`,
@@ -154,32 +162,14 @@ export function renderDashboard(root, { store }) {
   function renderStats() {
     const state = store.get();
     const st = stats(state);
-    const hasActivity = st.submissions > 0 || st.solved > 0 || Object.keys(state.problems).length > 0;
-    statsRow.classList.toggle('stats-empty', !hasActivity);
-    if (!hasActivity) {
-      mount(
-        statsRow,
-        h('span.start-hex', { 'aria-hidden': 'true' }),
-        h(
-          'div.start-copy',
-          {},
-          h('strong', {}, tp('Start with the learning path or today\'s problem.', 'אפשר להתחיל במסלול הלמידה או בבעיה של היום.')),
-          h(
-            'span.start-sub',
-            {},
-            tp(
-              `${available} problems ready to practice, ordered easy to hard. Every solve lights a hex on the map.`,
-              `${heProblems(available)} מוכנות לתרגול, מהקלה לקשה. כל פתרון מדליק משושה במפה.`,
-            ),
-          ),
-        ),
-        h(
-          'div.start-actions',
-          {},
-          h('a.btn.btn-secondary.btn-sm', { href: '#/path' }, tp('Learning path', 'מסלול הלמידה')),
-          h('a.btn.btn-ghost.btn-sm', { href: '#/map' }, tp('Open the map', 'לפתוח את המפה')),
-        ),
-      );
+    const guest = newVisitor(state);
+    statsRow.classList.toggle('stats-empty', guest);
+    if (guest) {
+      // Drawn once: a store change while still a guest must not replay the entrance.
+      if (!statsRow.querySelector('.guest-home')) {
+        stopCount();
+        mount(statsRow, guestHome());
+      }
       return;
     }
     const solvedCell = statCell(tp('Solved', 'נפתרו'), `${st.solved}`, tp(`of ${available}`, `מתוך ${available}`));
