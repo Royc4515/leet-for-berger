@@ -9827,12 +9827,6 @@ body.resizing-y * {
    Marketing/editorial surface exempt from screen-consistency rule 1 (docs/DESIGN.md). Every value
    stays on Atlas tokens: fluid display types (--fs-hero, --fs-mega), colour-mix tints, spacing
    tokens and --t-* motion tokens. All selectors are scoped under .about-* so nothing leaks. */
-@property --about-ang {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-
 .about-page {
   overflow-x: clip;
   width: 100%;
@@ -10161,8 +10155,9 @@ body.resizing-y * {
 /* Floating Judge preview card */
 .about-judge {
   position: relative;
-  background: color-mix(in srgb, var(--panel) 84%, transparent);
-  backdrop-filter: blur(14px);
+  /* A near-solid panel, not backdrop-filter: blurring a canvas that repaints every frame
+     recomputed the blur every frame and dropped the hero below 60 fps */
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
   padding: var(--s-5);
@@ -10189,29 +10184,51 @@ body.resizing-y * {
   }
 }
 
-.about-judge::before {
-  content: '';
+/* The running ring: a frame masked to the card's 1px border, with an oversized square sweep
+   inside that turns by transform, so the compositor animates it without repainting the card */
+.about-judge-ring {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
   padding: 1px;
   pointer-events: none;
-  background: conic-gradient(from var(--about-ang, 0deg), transparent 0 70%, var(--accent) 80%, transparent 90%);
+  overflow: hidden;
   -webkit-mask: linear-gradient(var(--bg) 0 0) content-box, linear-gradient(var(--bg) 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
-  opacity: 0;
-  transition: opacity var(--t-slow) var(--ease);
+  /* Not rendered at rest (an invisible box would still sit in the layout); it fades in on a run */
+  display: none;
 }
 
-.about-judge.is-running::before {
-  opacity: 1;
+.about-judge-ring::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 250%;
+  aspect-ratio: 1;
+  background: conic-gradient(transparent 0 70%, var(--accent) 80%, transparent 90%);
+  transform: translate(-50%, -50%);
+}
+
+.about-judge.is-running .about-judge-ring {
+  display: block;
+  animation: about-ring-in var(--t-slow) var(--ease) both;
+}
+
+@keyframes about-ring-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.about-judge.is-running .about-judge-ring::before {
   animation: about-spin calc(var(--t-stage) * 2) linear infinite;
 }
 
 @keyframes about-spin {
   to {
-    --about-ang: 360deg;
+    transform: translate(-50%, -50%) rotate(360deg);
   }
 }
 
@@ -10582,6 +10599,8 @@ body.resizing-y * {
 
 .about-card {
   position: relative;
+  /* A title decoding inside re-lays out this card only, not the whole bento */
+  contain: layout;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
@@ -10628,6 +10647,30 @@ body.resizing-y * {
 
 .about-card.is-wide {
   grid-column: span 3;
+}
+
+/* The body swaps text with a short fade instead of a per-frame scramble */
+.about-card-body.is-swap {
+  animation: about-swap var(--t-slow) var(--ease) both;
+}
+
+@keyframes about-swap {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Looping decorations rest while their section is off screen (the view toggles .is-offscreen) */
+.about-page .is-offscreen .about-scroll-cue i,
+.about-page .is-offscreen .about-progress-hx,
+.about-page .is-offscreen .about-vision::before,
+.about-page .is-offscreen .about-badge::before {
+  animation-play-state: paused;
 }
 
 .about-card-body {
