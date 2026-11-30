@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 4a)
+- **Numbers count up once per browser session** on Problems (solved, streak, accuracy, submits), the learning path (solved), a company page (solved) and Profile: from 0 the first time a session shows them, afterwards only when they rose, from where they were; 640 ms, still under reduced motion. The pure rule is `src/js/data/count-once.js` (`tests/count-once.test.js`); `src/js/ui/count-once.js` keeps the memory in `sessionStorage` (`lfb:counted:v1`, replacing `lfb:seen-solved`) and marks a counting number `data-counting` for the e2e checks.
+
 ### Changed (sitewide About look, part 1)
 - **Problems, Path, Companies, a company page and Daily open in the display voice (`pageHead()`):** the page name in Bricolage 800, a grey eyebrow hex, the hex lattice behind the head (not on a company page, whose brand glow is its motif). Each context line can mark one thing in amber, your position or next step: your next path problem (Problems), the tier you are in (Path), the company's most asked problem you have not solved (a company), a streak at risk today (Daily). Copy in English and Hebrew in the new pure `src/js/data/head-copy.js` (`tests/head-copy.test.js`).
 
