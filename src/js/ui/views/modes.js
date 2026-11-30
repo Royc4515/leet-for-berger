@@ -4,6 +4,8 @@
 import { shareButton } from '../share.js';
 import { interviewShare, battleShare } from '../../data/share.js';
 import { h, mount, toast, confirmDialog, difficulty, chipGroup, ilMark, companyMark, tp, pageLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
+import { modesSub, interviewSetupSub, battleSetupSub, interviewReportSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { createPicker, createOptionGroup } from '../picker.js';
 import { renderWorkspace } from './workspace.js';
@@ -113,7 +115,11 @@ export function renderModesHub(root) {
     h(
       'div.page',
       {},
-      h('header.page-head', {}, h('div', {}, h('span.eyebrow', {}, tp('Under pressure', 'תחת לחץ')), h('h1', {}, tp('Modes', 'אימונים')), h('p.page-sub', {}, tp('Practice the way it feels on the day: a timed exam room, a race against a bot, or a quick multiple-choice quiz.', 'אימון שמרגיש כמו ביום הראיון: חדר מבחן עם שעון, מרוץ מול בוט או חידון אמריקאי קצר.')))),
+      pageHead({
+        eyebrow: tp('Under pressure', 'תחת לחץ'),
+        title: tp('Modes', 'אימונים'),
+        sub: modesSub({ lang }),
+      }),
       h(
         'div.mode-grid',
         {},
@@ -418,7 +424,12 @@ function renderInterviewSetup(root, { store }) {
       'div.page.page-narrow.setup-page',
       {},
       h('a.back-link', { href: '#/modes' }, tp('All modes', 'כל האימונים')),
-      h('header.page-head', {}, h('h1', {}, tp('Mock OA and Interview', 'מבחן OA מדומה וראיון')), tour.replay, h('p.page-sub', {}, tp('Treat it like the real thing. The problems stay hidden until the clock starts.', 'כדאי להתייחס לזה כמו לדבר האמיתי. הבעיות מוסתרות עד שהשעון מתחיל.'))),
+      pageHead({
+        eyebrow: tp('Exam room', 'חדר המבחן'),
+        title: tp('Mock OA and Interview', 'מבחן OA מדומה וראיון'),
+        sub: interviewSetupSub({ lang: pageLang() }),
+        actions: tour.replay,
+      }),
       h(
         'div.setup-card',
         {},
@@ -636,7 +647,11 @@ function renderInterviewReport(root) {
     h(
       'div.page.page-narrow',
       {},
-      h('header.page-head', {}, h('h1', {}, tp('Interview Report', 'דוח הראיון')), h('p.page-sub', {}, tp('Coverage dominates the score; speed is a bonus; tab switches cost 5 points each (max 20).', 'הציון נקבע בעיקר לפי הבדיקות שעברו. מהירות מוסיפה בונוס. כל מעבר לשונית מוריד 5 נקודות, עד 20 בסך הכול.'))),
+      pageHead({
+        eyebrow: tp('Session report', 'סיכום הסשן'),
+        title: tp('Interview Report', 'דוח הראיון'),
+        sub: interviewReportSub({ lang: pageLang() }),
+      }),
       h(
         'div.report-score',
         {},
@@ -906,7 +921,12 @@ export function renderBattle(root, { store }) {
       'div.page.page-narrow.setup-page',
       {},
       h('a.back-link', { href: '#/modes' }, tp('All modes', 'כל האימונים')),
-      h('header.page-head', {}, h('h1', {}, tp('1v1 Battle', 'קרב 1 על 1')), tour.replay, h('p.page-sub', {}, tp('First to an accepted submission wins.', 'ההגשה הראשונה שמקבלת Accepted מנצחת.'))),
+      pageHead({
+        eyebrow: tp('Race', 'מרוץ'),
+        title: tp('1v1 Battle', 'קרב 1 על 1'),
+        sub: battleSetupSub({ lang: pageLang() }),
+        actions: tour.replay,
+      }),
       h(
         'div.setup-card',
         {},

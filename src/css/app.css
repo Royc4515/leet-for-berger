@@ -1433,6 +1433,10 @@ body.lockdown .app-header {
   background: var(--border-control);
 }
 
+.page-head-display .page-head-text > .tour-replay {
+  margin-top: var(--s-2);
+}
+
 .page-head-display .page-sub {
   font-size: var(--fs-lg);
   margin-top: var(--s-3);
@@ -7044,6 +7048,11 @@ body.resizing-y * {
   display: block;
   height: 100%;
   border-radius: var(--r-pill);
+  transform-origin: left center;
+}
+
+[dir='rtl'] .race-preview-fill {
+  transform-origin: right center;
 }
 
 .race-preview-fill.is-you {
@@ -7054,6 +7063,74 @@ body.resizing-y * {
 .race-preview-fill.is-bot {
   width: 54%;
   background: var(--info);
+}
+
+/* Modes card visuals (D6): move once on hover or focus, compositor-only (transform and opacity),
+   never on touch-only screens or under reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .exam-hand,
+  .race-preview-fill {
+    transition: transform var(--t-slow) var(--ease);
+  }
+
+  .quiz-preview-row {
+    transition: opacity var(--t-base) var(--ease);
+  }
+
+  .mode-exam:is(:hover, :focus-within) .exam-hand {
+    animation: mode-clock-tick var(--t-loop) var(--ease) forwards;
+  }
+
+  .mode-race:is(:hover, :focus-within) .race-preview-fill.is-you {
+    animation: mode-race-you var(--t-loop) var(--ease) both;
+  }
+
+  .mode-race:is(:hover, :focus-within) .race-preview-fill.is-bot {
+    animation: mode-race-bot var(--t-loop) var(--ease) both;
+  }
+
+  .mode-quiz:is(:hover, :focus-within) .quiz-preview-row:not(.is-lit) {
+    opacity: 0.45;
+  }
+
+  .mode-quiz:is(:hover, :focus-within) .quiz-preview-row.is-lit {
+    animation: mode-quiz-lit var(--t-stage) var(--ease-spring) both;
+  }
+}
+
+@keyframes mode-clock-tick {
+  0% { transform: rotate(-60deg); }
+  12%, 28% { transform: rotate(-20deg); }
+  42%, 58% { transform: rotate(20deg); }
+  74%, 100% { transform: rotate(60deg); }
+}
+
+@keyframes mode-race-you {
+  0% { transform: scaleX(0.35); }
+  45% { transform: scaleX(0.84); }
+  82% { transform: scaleX(1.24); }
+  100% { transform: scaleX(1.18); }
+}
+
+@keyframes mode-race-bot {
+  0% { transform: scaleX(0.4); }
+  52% { transform: scaleX(1.14); }
+  100% { transform: scaleX(1.06); }
+}
+
+@keyframes mode-quiz-lit {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .mode-copy {

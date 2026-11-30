@@ -4,6 +4,7 @@
  * the reminders, GitHub sync, signing out and your data. Works signed out too, for the progress kept in this browser.
  */
 import { h, mount, segmented, confirmDialog, toast, tp, siteLang, pageLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
 import { siteFooter } from '../footer.js';
 import { services } from '../../auth/services.js';
 import { userInitials } from '../../auth/account.js';
@@ -486,7 +487,10 @@ export function renderProfile(root, { store }) {
       h(
         'div.page.page-narrow.profile-page',
         {},
-        h('header.page-head', {}, h('div', {}, h('span.eyebrow', {}, tp('Account and settings', 'חשבון והגדרות')), h('h1', {}, tp('Profile', 'פרופיל')))),
+        pageHead({
+          eyebrow: tp('Account and settings', 'חשבון והגדרות'),
+          title: tp('Profile', 'פרופיל'),
+        }),
         identity(s),
         progressSection(signedIn),
         nicknameSection(s),

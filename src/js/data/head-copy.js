@@ -75,3 +75,86 @@ export function companySub({ total, onSite, top, solved, nextTitle, lang = 'en' 
   const base = `${total} tagged problems. ${onSite} of the top ${top} can be practiced here, ${solved} solved.`;
   return nextTitle ? `${base} **Next up: ${safe(nextTitle)}.**` : base;
 }
+
+/**
+ * The Modes hub: no single next step, so no highlight.
+ * @param {{ lang?: Lang }} [opts]
+ * @returns {string}
+ */
+export function modesSub({ lang = 'en' } = {}) {
+  return lang === 'he'
+    ? 'אימון שמרגיש כמו ביום הראיון: חדר מבחן עם שעון, מרוץ מול בוט או חידון אמריקאי קצר.'
+    : 'Practice the way it feels on the day: a timed exam room, a race against a bot, or a quick multiple-choice quiz.';
+}
+
+/**
+ * Interview and Mock OA setup: no highlight.
+ * @param {{ lang?: Lang }} [opts]
+ * @returns {string}
+ */
+export function interviewSetupSub({ lang = 'en' } = {}) {
+  return lang === 'he'
+    ? 'כדאי להתייחס לזה כמו לדבר האמיתי. הבעיות מוסתרות עד שהשעון מתחיל.'
+    : 'Treat it like the real thing. The problems stay hidden until the clock starts.';
+}
+
+/**
+ * 1v1 Battle setup: no highlight.
+ * @param {{ lang?: Lang }} [opts]
+ * @returns {string}
+ */
+export function battleSetupSub({ lang = 'en' } = {}) {
+  return lang === 'he'
+    ? 'ההגשה הראשונה שמקבלת Accepted מנצחת.'
+    : 'First to an accepted submission wins.';
+}
+
+/**
+ * Interview report: explains scoring, no highlight.
+ * @param {{ lang?: Lang }} [opts]
+ * @returns {string}
+ */
+export function interviewReportSub({ lang = 'en' } = {}) {
+  return lang === 'he'
+    ? 'הציון נקבע בעיקר לפי הבדיקות שעברו. מהירות מוסיפה בונוס. כל מעבר לשונית מוריד 5 נקודות, עד 20 בסך הכול.'
+    : 'Coverage dominates the score; speed is a bonus; tab switches cost 5 points each (max 20).';
+}
+
+/**
+ * The Quiz hub: highlights today's daily quiz only while it has not been played today.
+ * @param {{ playedToday: boolean, lang?: Lang }} opts
+ * @returns {string}
+ */
+export function quizSub({ playedToday, lang = 'en' }) {
+  if (lang === 'he') {
+    const base = 'שאלות אמריקאיות על הרעיונות שבודקים בראיונות לסטודנטים ולמשרה ראשונה: OOP, מבני נתונים, מסדי נתונים, מקביליות, רשתות ועוד. בלי עורך קוד, אז זה עובד גם בטלפון.';
+    return playedToday ? `${base} בעברית או באנגלית.` : `${base} **החידון היומי של היום מחכה לך.**`;
+  }
+  const base = 'Multiple-choice questions on the ideas student and first-job interviews test: OOP, data structures, databases, concurrency, networking and more. No editor needed, so it works on a phone.';
+  return playedToday ? `${base} In English or Hebrew.` : `${base} **Today's daily quiz is waiting.**`;
+}
+
+/**
+ * The daily quiz leaderboard: no highlight.
+ * @param {{ lang?: Lang }} [opts]
+ * @returns {string}
+ */
+export function quizBoardSub({ lang = 'en' } = {}) {
+  return lang === 'he'
+    ? 'התוצאות נבדקות בשרת, ורק המשחק הראשון של היום נספר. בתיקו, מי שמהיר יותר מקדים. השבוע מתחיל ביום ראשון ונגמר בשבת.'
+    : 'Scores are checked on the server, and only your first play of the day counts. Ties go to the faster player. Weeks run Sunday to Saturday.';
+}
+
+/**
+ * The Problem Map: solved and open topic counts, with your next topic highlighted when one remains.
+ * @param {{ solved: number, total: number, open: number, topics: number, nextTopic: string|null, lang?: Lang }} opts
+ * @returns {string}
+ */
+export function mapSub({ solved, total, open, topics, nextTopic, lang = 'en' }) {
+  if (lang === 'he') {
+    const base = `${solved} מתוך ${total} נפתרו · ${open} מתוך ${topics} נושאים פתוחים.`;
+    return nextTopic ? `${base} **הנושא הבא: \u2066${safe(nextTopic)}\u2069.**` : base;
+  }
+  const base = `${solved} of ${total} solved · ${open} of ${topics} topics open.`;
+  return nextTopic ? `${base} **Next topic: ${safe(nextTopic)}.**` : base;
+}

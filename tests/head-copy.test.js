@@ -2,7 +2,19 @@
 // on your position or next step (docs/DESIGN.md "Page head"), no em dashes, no exclamation marks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { problemsSub, pathSub, dailySub, companySub } from '../src/js/data/head-copy.js';
+import {
+  problemsSub,
+  pathSub,
+  dailySub,
+  companySub,
+  modesSub,
+  interviewSetupSub,
+  battleSetupSub,
+  interviewReportSub,
+  quizSub,
+  quizBoardSub,
+  mapSub,
+} from '../src/js/data/head-copy.js';
 import { emCount, plainText } from '../src/js/data/em-text.js';
 
 const LANGS = ['en', 'he'];
@@ -71,6 +83,45 @@ test('company: its most asked unsolved problem is the highlight; none when all a
   }
 });
 
+test('quiz hub: today\'s daily quiz is highlighted only when not played today', () => {
+  for (const lang of LANGS) {
+    const waiting = quizSub({ playedToday: false, lang });
+    clean(waiting);
+    assert.equal(emCount(waiting), 1);
+    const done = quizSub({ playedToday: true, lang });
+    clean(done);
+    assert.equal(emCount(done), 0);
+  }
+  assert.match(quizSub({ playedToday: false, lang: 'en' }), /\*\*Today's daily quiz is waiting\.\*\*/);
+});
+
+test('map: the next topic is highlighted when one remains, none when all are solved', () => {
+  for (const lang of LANGS) {
+    const withNext = mapSub({ solved: 6, total: 225, open: 4, topics: 26, nextTopic: 'Queues', lang });
+    clean(withNext);
+    assert.equal(emCount(withNext), 1);
+    assert.match(plainText(withNext), /Queues/);
+    assert.match(withNext, /6/);
+    assert.match(withNext, /225/);
+    const done = mapSub({ solved: 225, total: 225, open: 26, topics: 26, nextTopic: null, lang });
+    clean(done);
+    assert.equal(emCount(done), 0);
+  }
+  assert.match(mapSub({ solved: 6, total: 225, open: 4, topics: 26, nextTopic: 'Queues', lang: 'en' }), /\*\*Next topic: Queues\.\*\*/);
+});
+
+test('modes, setup pages, interview report and quiz board carry no highlight', () => {
+  for (const fn of [modesSub, interviewSetupSub, battleSetupSub, interviewReportSub, quizBoardSub]) {
+    for (const lang of LANGS) {
+      const s = fn({ lang });
+      clean(s);
+      assert.equal(emCount(s), 0, `${fn.name} (${lang}) should have no highlight`);
+      assert.ok(s.length > 0);
+    }
+  }
+});
+
 test('titles with markers cannot break the one-highlight rule', () => {
   assert.equal(emCount(problemsSub({ available: 5, nextTitle: 'A ** B', lang: 'en' })), 1);
+  assert.equal(emCount(mapSub({ solved: 1, total: 10, open: 2, topics: 5, nextTopic: 'A ** B', lang: 'en' })), 1);
 });
