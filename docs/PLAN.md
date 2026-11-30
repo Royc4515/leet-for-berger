@@ -121,7 +121,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
 - [x] **F8. About page (owner's request, PR #95):** `#/about` in English and Hebrew, the Berger origin story, the vision, an `Enterprise 360°` satire toggle, a "Series $0" investor wall with service logos, a judge animation and a live hex field; copy in one pure module (`src/js/data/about.js`), reachable from the footer and the palette. Built in 6 parts by Claude and Antigravity, each part executed by one and reviewed by the other (plan: `docs/archive/ABOUT_PLAN.md`)
 - [ ] **F9. Sitewide About look (owner's request, 2026-11-30):** the About page's display type, hex motif and count-ups on every browse page, selectively (no motion in the workspace or sessions, no live hex field outside About), plus a few moments that tell progress. Plan and parts: `docs/SITEWIDE_LOOK_PLAN.md`; Claude and Antigravity alternate as executor and reviewer
   - [x] Part 0, foundation: shared `pageHead()` (`src/js/ui/page-head.js`), `emSegments` in `src/js/data/em-text.js`, the `--fs-head` token, `scripts/design/perf-pages.mjs` and its baseline
-  - [ ] Part 1, heads: Problems, Path, Companies, a company, Daily
+  - [x] Part 1, heads: Problems, Path, Companies, a company, Daily, with context lines in `src/js/data/head-copy.js`
   - [ ] Part 2, heads: Modes, Quiz, Map, Profile, interview and battle setup, interview report
   - [ ] Part 3, hex motif in empty, error and not-found states
   - [ ] Part 4, count-ups

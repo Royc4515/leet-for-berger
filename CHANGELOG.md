@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 1)
+- **Problems, Path, Companies, a company page and Daily open in the display voice (`pageHead()`):** the page name in Bricolage 800, a grey eyebrow hex, the hex lattice behind the head (not on a company page, whose brand glow is its motif). Each context line can mark one thing in amber, your position or next step: your next path problem (Problems), the tier you are in (Path), the company's most asked problem you have not solved (a company), a streak at risk today (Daily). Copy in English and Hebrew in the new pure `src/js/data/head-copy.js` (`tests/head-copy.test.js`).
+
 ### Added (sitewide About look, owner's request, stage F9, part 0)
 - **A shared browse-page head (`src/js/ui/page-head.js`):** `pageHead()` builds the same `header.page-head` markup in the About page's display voice (Bricolage 800, the new fluid `--fs-head` token), a grey hex before the eyebrow and a static hex lattice behind the head (one CSS mask, no script). Its context line may carry one `**...**` highlight, only for your position or your next step; a second one throws. Pages move to it from part 1 (`docs/SITEWIDE_LOOK_PLAN.md`).
 - **`emSegments()` in its own pure module (`src/js/data/em-text.js`)** with `plainText()` and `emCount()`, re-exported by `src/js/data/about.js`, so views draw highlights without loading the About copy (`tests/em-text.test.js`).

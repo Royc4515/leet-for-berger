@@ -53,3 +53,4 @@ Every page, both CPU rates: idle frames 0, p50 16.7 ms, p95 16.7 to 16.8 ms, 0 s
 ## Log
 
 - Part 0: foundation in place; no page uses `pageHead()` yet, so the site looks the same.
+- Part 1: Problems, Path, Companies, a company and Daily use the display head. Context lines live in `src/js/data/head-copy.js` (pure, `tests/head-copy.test.js`). Highlights: Problems names your next path problem once the path loads; Path names the tier you are in; a company names its most asked unsolved problem as its row reads in the list (not our practice title, which would point at a row you cannot see); Daily only when a streak is at risk today; Companies none. The company page keeps its brand glow as its motif, so it takes the display type without the lattice. The highlight is an inline block, so it moves to the next line whole. Perf unchanged from the baseline (p50 16.7 ms, 0 idle frames, 0 long tasks; one slow frame of 302 on Problems at 4x).
