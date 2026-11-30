@@ -8,6 +8,7 @@ import { companyShare } from '../../data/share.js';
 import { h, mount, difficulty, chip, chipGroup, segmented, ilMark, stateBlock, loadingState, hexMark, companyMark, tp, pageLang } from '../dom.js';
 import { siteFooter } from '../footer.js';
 import { pageHead, highlightText } from '../page-head.js';
+import { countOnce } from '../count-once.js';
 import { companySub } from '../../data/head-copy.js';
 import { loadSets, loadProblemTopics, loadCompanyLogos, companyLogo } from '../../data/company-loader.js';
 import { TOPICS } from '../../data/taxonomy.js';
@@ -221,6 +222,8 @@ export function renderCompany(root, { store, slug }) {
   const summary = h('p.page-sub');
   const headProgress = h('div.company-progress');
   const facts = h('div.company-facts');
+  // The solved count counts up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  let stopCount = () => {};
   const asks = h('section.company-asks', { 'aria-labelledby': 'asks-title' });
   let placed = null;
   loadProblemTopics().then((p) => {
@@ -259,9 +262,12 @@ export function renderCompany(root, { store, slug }) {
     const mix = ['Easy', 'Medium', 'Hard'].map((d) => ({ d, n: all.filter((r) => r.problem.difficulty === d).length }));
     const mixTotal = mix.reduce((n, m) => n + m.n, 0) || 1;
     const big = (value, label) => h('div.company-fact', {}, h('div.company-fact-value', {}, value), h('div.company-fact-label', {}, label));
+    const solvedFact = big(`${prog.solved} / ${prog.onSite}`, tp('solved of what you can practice here', 'נפתרו מתוך מה שאפשר לתרגל כאן'));
+    stopCount();
+    stopCount = countOnce(solvedFact.querySelector('.company-fact-value'), `company:${company.slug}:solved`, prog.solved, (n) => `${n} / ${prog.onSite}`);
     mount(
       facts,
-      big(`${prog.solved} / ${prog.onSite}`, tp('solved of what you can practice here', 'נפתרו מתוך מה שאפשר לתרגל כאן')),
+      solvedFact,
       big(`${high}`, tp('asked often (high frequency)', 'נשאלות לעיתים קרובות (תדירות גבוהה)')),
       h(
         'div.company-fact.company-mix',
@@ -472,6 +478,7 @@ export function renderCompany(root, { store, slug }) {
   const unsub = store.subscribe(() => company && renderRows());
   return () => {
     disposed = true;
+    stopCount();
     unsub();
   };
 }

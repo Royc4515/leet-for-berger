@@ -407,6 +407,8 @@ try {
     await page.goto(`${BASE}#/`);
     await page.waitForSelector('.stat-value');
     if (await page.locator('.stats-row.stats-empty').count()) throw new Error('stats strip still in empty state after a solve');
+    // The number counts up once per session (ui/count-once.js, under 700 ms): wait for where it lands.
+    await page.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     const solved = await page.locator('.stat-value').first().textContent();
     if (solved.trim() !== '1') throw new Error(`solved = ${solved}`);
     await expectText('tr:has(a.problem-link[href="#/problem/smallest-base-segment"]) .status-pill', /Assisted|Solved/);
@@ -2747,6 +2749,8 @@ try {
     });
     await pp.goto(`${BASE}#/me`);
     await pp.waitForSelector('.profile-page');
+    // Its numbers count up once per session (ui/count-once.js): read them where they land.
+    await pp.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     const before = await pp.evaluate(() => ({ title: document.getElementById('header-title').textContent, solved: document.querySelector('.profile-stats .stat-value').textContent, accuracy: [...document.querySelectorAll('.profile-stats .stat-cell')].find((c) => /Accuracy/.test(c.textContent))?.querySelector('.stat-value').textContent, sections: [...document.querySelectorAll('.profile-section-title')].map((e) => e.textContent), guide: Boolean(document.querySelector('.site-links-tour')), overflow: document.documentElement.scrollWidth - innerWidth }));
     if (before.title !== 'Profile' || before.solved !== '1' || before.accuracy !== '50%' || JSON.stringify(before.sections) !== '["Your progress","Appearance","Preferences","Reminders","Your data"]' || before.guide || before.overflow > 0) throw new Error(`profile signed out: ${JSON.stringify(before)}`);
     // The quiz language set here is the one the quiz uses.

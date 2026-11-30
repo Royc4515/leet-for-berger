@@ -6,6 +6,7 @@ import { shareButton } from '../share.js';
 import { pathShare } from '../../data/share.js';
 import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp, pageLang } from '../dom.js';
 import { pageHead } from '../page-head.js';
+import { countOnce } from '../count-once.js';
 import { pathSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { catalogEntry } from '../../problems/index.js';
@@ -51,6 +52,8 @@ const statusPill = (status) => {
  * @returns {() => void} cleanup
  */
 export function renderPath(root, { store }) {
+  // The solved count counts up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  let stopCount = () => {};
   let disposed = false;
   let path = null;
   // Topics the reader opened or closed by hand; survives the re-render on every store change.
@@ -129,6 +132,11 @@ export function renderPath(root, { store }) {
     const nextTopic = overall.next ? path.flatMap((t) => t.topics).find((t) => t.problems.includes(overall.next)) : null;
     const nextTier = nextTopic ? path.find((t) => t.topics.includes(nextTopic)) : null;
 
+    const solvedText = (n) => tp(`${n} / ${overall.total} solved`, `${n} / ${overall.total} נפתרו`);
+    const solvedCount = h('strong', {}, solvedText(overall.solved));
+    stopCount();
+    stopCount = countOnce(solvedCount, 'path:solved', overall.solved, solvedText);
+
     const tierState = (tier) => {
       const ps = tier.topics.flatMap((t) => t.problems);
       const done = ps.filter((p) => isSolved(p.id)).length;
@@ -161,7 +169,7 @@ export function renderPath(root, { store }) {
           h(
             'div.path-summary-progress',
             {},
-            h('div.path-summary-count', {}, h('strong', {}, tp(`${overall.solved} / ${overall.total} solved`, `${overall.solved} / ${overall.total} נפתרו`)), h('span.path-count', {}, `${pct(overall.solved, overall.total)}%`)),
+            h('div.path-summary-count', {}, solvedCount, h('span.path-count', {}, `${pct(overall.solved, overall.total)}%`)),
             progressBar(overall.solved, overall.total, tp('Learning path progress', 'ההתקדמות במסלול הלמידה')),
           ),
           overall.next
@@ -227,6 +235,7 @@ export function renderPath(root, { store }) {
   const unsub = store.subscribe(() => path && render());
   return () => {
     disposed = true;
+    stopCount();
     unsub();
   };
 }

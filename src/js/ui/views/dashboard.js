@@ -13,7 +13,7 @@ import { weakSpots } from '../../data/recommend.js';
 import { loadPath } from '../../data/path-loader.js';
 import { dailyCard } from '../daily-card.js';
 import { quizCard } from '../quiz-card.js';
-import { countUp } from '../motion.js';
+import { countOnce } from '../count-once.js';
 import { listPage } from '../../data/list-page.js';
 import { nudgeBanner } from '../nudges.js';
 import { services } from '../../auth/services.js';
@@ -143,10 +143,13 @@ export function renderDashboard(root, { store }) {
 
   const statCell = (label, value, sub) =>
     h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label, sub ? h('span.stat-sub', {}, ` ${sub}`) : null));
-  // The solved count ticks up from the number this tab last showed (one moving number, once), so
-  // coming back after a solve shows the step you just made. Never from zero: the text is always true.
-  const SEEN_KEY = 'lfb:seen-solved';
-  let stopCount = () => {};
+  // Each number counts up the first time this session shows it, and again only when it rose
+  // (docs/SITEWIDE_LOOK_PLAN.md D4): a returning visitor is not shown the same count all day.
+  let stopCounts = [];
+  const stopCount = () => {
+    stopCounts.forEach((stop) => stop());
+    stopCounts = [];
+  };
 
   function renderStats() {
     const state = store.get();
@@ -187,18 +190,15 @@ export function renderDashboard(root, { store }) {
       statCell(tp('Accuracy', 'דיוק'), st.accuracy === null ? '-' : `${st.accuracy}%`),
       statCell(tp('Submits', 'הגשות'), `${st.submissions}`),
     );
-    let seen = null;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY);
-      sessionStorage.setItem(SEEN_KEY, String(st.solved));
-    } catch {
-      /* storage blocked: no tick, the number is already right */
-    }
-    const from = seen === null ? NaN : Number(seen);
-    if (Number.isFinite(from) && from < st.solved) {
-      stopCount();
-      stopCount = countUp(solvedCell.querySelector('.stat-value'), st.solved, { from });
-    }
+    stopCount();
+    const cells = statsRow.querySelectorAll('.stat-value');
+    const days = (n) => tp(`${n} ${n === 1 ? 'day' : 'days'}`, n === 1 ? 'יום אחד' : `${n} ימים`);
+    stopCounts = [
+      countOnce(cells[0], 'problems:solved', st.solved),
+      countOnce(cells[1], 'problems:streak', st.streak, days),
+      st.accuracy === null ? () => {} : countOnce(cells[2], 'problems:accuracy', st.accuracy, (n) => `${n}%`),
+      countOnce(cells[3], 'problems:submits', st.submissions),
+    ];
   }
 
   const statusCell = (status) => {
