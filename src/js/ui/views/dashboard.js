@@ -3,8 +3,11 @@
  * loads here (docs/adr/0008-lazy-problem-modules.md).
  */
 import { h, mount, difficulty, chipGroup, stateBlock, hexMark, tp, pageLang } from '../dom.js';
+import { pageHead, highlightText } from '../page-head.js';
+import { problemsSub } from '../../data/head-copy.js';
+import { pathProgress } from '../../data/learning-path.js';
 import { siteFooter } from '../footer.js';
-import { catalog, TOPICS, DIFFICULTIES } from '../../problems/index.js';
+import { catalog, catalogEntry, TOPICS, DIFFICULTIES } from '../../problems/index.js';
 import { stats, restDayOf } from '../../state/progress.js';
 import { weakSpots } from '../../data/recommend.js';
 import { loadPath } from '../../data/path-loader.js';
@@ -74,8 +77,19 @@ export function renderDashboard(root, { store }) {
   let path = null;
   let topicOpen = false;
 
+  // The head's context line names your next path problem once the path has loaded (the one
+  // highlight a head may carry: your next step).
+  const headSub = h('span.head-sub-text', {}, highlightText(problemsSub({ available, nextTitle: null, lang: pageLang() })));
+  function renderHeadSub() {
+    const state = store.get();
+    const next = path ? pathProgress(path, (id) => state.problems[id]?.status === 'solved').next : null;
+    const nextTitle = next ? catalogEntry(next.id)?.title ?? null : null;
+    mount(headSub, highlightText(problemsSub({ available, nextTitle, lang: pageLang() })));
+  }
+
   function renderToday() {
     if (!path) return;
+    renderHeadSub();
     const state = store.get();
     const spots = weakSpots(path, state.problems);
     const reasonEn = (s) =>
@@ -413,30 +427,17 @@ export function renderDashboard(root, { store }) {
     h(
       'div.page.dashboard-page',
       {},
-      h(
-        'header.page-head',
-        {},
-        h(
-          'div',
-          {},
-          h('span.eyebrow', {}, new Intl.DateTimeFormat(pageLang() === 'he' ? 'he-IL' : 'en-GB', HEAD_DATE_OPTS).format(new Date())),
-          h('h1', {}, tp('Problems', 'בעיות')),
-          h(
-            'p.page-sub',
-            {},
-            tp(
-              `${available} problems in 26 topics. Every submission runs 15 tests: 5 you can open, 10 hidden.`,
-              `${heProblems(available)} ב-26 נושאים. כל הגשה נבדקת מול 15 בדיקות: 5 גלויות ו-10 מוסתרות.`,
-            ),
-          ),
-        ),
-        h(
+      pageHead({
+        eyebrow: new Intl.DateTimeFormat(pageLang() === 'he' ? 'he-IL' : 'en-GB', HEAD_DATE_OPTS).format(new Date()),
+        title: tp('Problems', 'בעיות'),
+        sub: headSub,
+        actions: h(
           'nav.view-switch',
           { 'aria-label': tp('Problems view', 'תצוגת הבעיות') },
           h('a.view-switch-item', { href: '#/', 'aria-current': 'page' }, tp('List', 'רשימה')),
           h('a.view-switch-item', { href: '#/map' }, tp('Map', 'מפה')),
         ),
-      ),
+      }),
       // Reminders for a member without them, sign-in for a guest with something to save (owner's request).
       nudgeBanner({ account: services.account, hasProgress, signal: nudgeAbort.signal }),
       statsRow,

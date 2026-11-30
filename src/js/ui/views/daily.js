@@ -7,6 +7,8 @@ import { shareButton } from '../share.js';
 import { dailyShare } from '../../data/share.js';
 import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp, pageLang } from '../dom.js';
 import { siteFooter } from '../footer.js';
+import { pageHead } from '../page-head.js';
+import { dailySub } from '../../data/head-copy.js';
 import { catalogEntry } from '../../problems/index.js';
 import { dailyProblem, dailyCandidates } from '../../data/recommend.js';
 import { calendarWeeks, bestStreak, activeInWindow, shiftDay, dailyNumber, parseDay, msUntilNextDaily, formatCountdown } from '../../data/daily.js';
@@ -113,23 +115,18 @@ export function renderDaily(root, { store }) {
       h(
         'div.page.daily-page',
         {},
-        h(
-          'header.page-head',
-          {},
-          h(
-            'div',
-            {},
-            h('span.eyebrow', {}, LONG.format(now)),
-            h('h1', {}, tp('Daily challenge', 'האתגר היומי')),
-            h('p.page-sub', {}, tp('One problem a day, the same for everyone, picked from the learning path. A new one at midnight, your time.', 'בעיה אחת ביום, זהה לכולם, מתוך מסלול הלמידה. בעיה חדשה בכל חצות, לפי השעון המקומי.')),
-          ),
-          dailyFor(today)
+        pageHead({
+          eyebrow: LONG.format(now),
+          title: tp('Daily challenge', 'האתגר היומי'),
+          // The highlight appears only when a streak is at risk today: one solve keeps it.
+          sub: dailySub({ streak, solvedToday: state.activeDays.includes(dayKey(now)), restToday: rest !== null && now.getDay() === rest, lang: pageLang() }),
+          actions: dailyFor(today)
             ? shareButton({
                 name: tp("Share today's daily challenge", 'לשתף את האתגר של היום'),
                 get: (lang) => dailyShare({ number: dailyNumber(today), title: catalogEntry(dailyFor(today))?.title ?? dailyFor(today), solved: isSolved(dailyFor(today)), streak, lang }),
               })
             : null,
-        ),
+        }),
         dailyCard({ path, state, now, headingId: 'daily-today' }),
         h(
           'section.daily-facts',

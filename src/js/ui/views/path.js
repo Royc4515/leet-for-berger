@@ -4,7 +4,9 @@
  */
 import { shareButton } from '../share.js';
 import { pathShare } from '../../data/share.js';
-import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp } from '../dom.js';
+import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp, pageLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
+import { pathSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { catalogEntry } from '../../problems/index.js';
 import { pathProgress, conceptLabel, topicStartsOpen, TIER_SUMMARIES, TIER_TITLES_HE } from '../../data/learning-path.js';
@@ -125,6 +127,7 @@ export function renderPath(root, { store }) {
     const overall = pathProgress(path, isSolved);
     const nextTitle = overall.next ? catalogEntry(overall.next.id)?.title ?? overall.next.id : null;
     const nextTopic = overall.next ? path.flatMap((t) => t.topics).find((t) => t.problems.includes(overall.next)) : null;
+    const nextTier = nextTopic ? path.find((t) => t.topics.includes(nextTopic)) : null;
 
     const tierState = (tier) => {
       const ps = tier.topics.flatMap((t) => t.problems);
@@ -137,30 +140,21 @@ export function renderPath(root, { store }) {
       h(
         'div.page.path-page',
         {},
-        h(
-          'header.page-head',
-          {},
-          h(
-            'div',
-            {},
-            h('span.eyebrow', {}, tp(`${overall.total} problems · ${path.length} tiers`, `${overall.total} בעיות · ${path.length} שלבים`)),
-            h('h1', {}, tp('Learning path', 'מסלול הלמידה')),
-            h(
-              'p.page-sub',
-              {},
-              tp(
-                'The route through the map: one problem per subtopic, in prerequisite order. Finishing it means you have solved every core pattern once.',
-                'המסלול שעובר במפה: בעיה אחת לכל תת-נושא, לפי סדר הדרישות המקדימות. בסוף המסלול כל דפוס מרכזי כבר נפתר פעם אחת.',
-              ),
-            ),
-          ),
-          h(
-            'div.page-head-actions',
-            {},
+        pageHead({
+          eyebrow: tp(`${overall.total} problems · ${path.length} tiers`, `${overall.total} בעיות · ${path.length} שלבים`),
+          title: tp('Learning path', 'מסלול הלמידה'),
+          // The highlight is where you are: the tier holding your next problem.
+          sub: pathSub({
+            tierNumber: nextTier ? nextTier.tier + 1 : null,
+            tierTitle: nextTier ? tp(nextTier.title, TIER_TITLES_HE[nextTier.tier] ?? nextTier.title) : null,
+            complete: !overall.next,
+            lang: pageLang(),
+          }),
+          actions: [
             h('a.btn.btn-ghost.btn-sm', { href: nextTopic ? `#/map/${nextTopic.id}` : '#/map' }, tp('See it on the map', 'לראות במפה')),
             shareButton({ name: tp('Share your learning path progress', 'לשתף את ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
-          ),
-        ),
+          ],
+        }),
         h(
           'div.path-summary',
           {},

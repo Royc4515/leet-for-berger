@@ -7,6 +7,8 @@ import { shareButton } from '../share.js';
 import { companyShare } from '../../data/share.js';
 import { h, mount, difficulty, chip, chipGroup, segmented, ilMark, stateBlock, loadingState, hexMark, companyMark, tp, pageLang } from '../dom.js';
 import { siteFooter } from '../footer.js';
+import { pageHead, highlightText } from '../page-head.js';
+import { companySub } from '../../data/head-copy.js';
 import { loadSets, loadProblemTopics, loadCompanyLogos, companyLogo } from '../../data/company-loader.js';
 import { TOPICS } from '../../data/taxonomy.js';
 import { expandRows, companyProgress, monogram, frequencyLevel } from '../../data/company-sets.js';
@@ -168,24 +170,15 @@ export function renderCompanies(root, { store }) {
       h(
         'div.page',
         {},
-        h(
-          'header.page-head',
-          {},
-          h(
-            'div',
-            {},
-            h(
-              'span.eyebrow',
-              {},
-              tp(
-                `${data.ranked.length} companies · ${data.ranked.filter((c) => c.israel === 'major' || c.israel === 'present').length} hire engineers in Israel`,
-                `${data.ranked.length} חברות · ${data.ranked.filter((c) => c.israel === 'major' || c.israel === 'present').length} מגייסות מהנדסים בישראל`,
-              ),
-            ),
-            h('h1', {}, tp('Companies', 'חברות')),
-            h('p.page-sub', {}, tp('Pick a company to see the problems it asks most, and practice the version it asks.', 'אפשר לבחור חברה, לראות את הבעיות שהיא שואלת הכי הרבה ולתרגל את הגרסה שלה.')),
+        pageHead({
+          eyebrow: tp(
+            `${data.ranked.length} companies · ${data.ranked.filter((c) => c.israel === 'major' || c.israel === 'present').length} hire engineers in Israel`,
+            `${data.ranked.length} חברות · ${data.ranked.filter((c) => c.israel === 'major' || c.israel === 'present').length} מגייסות מהנדסים בישראל`,
           ),
-        ),
+          title: tp('Companies', 'חברות'),
+          // No highlight: this page has no single next step (docs/DESIGN.md "Page head").
+          sub: tp('Pick a company to see the problems it asks most, and practice the version it asks.', 'אפשר לבחור חברה, לראות את הבעיות שהיא שואלת הכי הרבה ולתרגל את הגרסה שלה.'),
+        }),
         h(
           'div.filters',
           {},
@@ -298,10 +291,12 @@ export function renderCompany(root, { store, slug }) {
     const state = store.get();
     const all = expandRows(sets, company);
     const prog = companyProgress(all, isSolvedIn(state));
-    summary.textContent = tp(
-      `${company.total} tagged problems. ${prog.onSite} of the top ${all.length} can be practiced here, ${prog.solved} solved.`,
-      `${company.total} בעיות בסך הכול. ${prog.onSite} מתוך ${all.length} המובילות זמינות כאן לתרגול, ו-${prog.solved} מהן נפתרו.`,
-    );
+    // The highlight is this company's most asked problem you have not solved yet: your next step here.
+    const solved = isSolvedIn(state);
+    const nextRow = all.find((r) => r.practice && !solved(r.practice.contentId));
+    // Named as its row in the list below reads, so the highlight points at a row you can see.
+    const nextTitle = nextRow ? nextRow.problem.title : null;
+    mount(summary, highlightText(companySub({ total: company.total, onSite: prog.onSite, top: all.length, solved: prog.solved, nextTitle, lang: pageLang() })));
     mount(headProgress, h('span.company-progress-text', {}, solvedText(prog)), progressBar(prog.solved, prog.onSite));
     renderBriefing();
     const rows = all.filter((r) => (!filters.onSiteOnly || r.practice) && (filters.difficulty === 'All' || r.problem.difficulty === filters.difficulty));
@@ -437,15 +432,16 @@ export function renderCompany(root, { store, slug }) {
         {},
         h('a.back-link', { href: '#/companies' }, tp('All companies', 'כל החברות')),
         h(
-          'header.page-head.company-head',
+          // The display voice of the other heads, without the lattice: the brand glow is this head's motif.
+          'header.page-head.page-head-display.company-head',
           // The brand's own colour glows faintly behind the header (measured from its logo).
           logos?.[company.slug]?.color ? { class: 'has-brand', style: { '--brand': logos[company.slug].color } } : {},
           companyMark({ letters: monogram(company.name), logo: companyLogo(logos, company.slug), tile: Boolean(logos), israel: company.israel, tier: company.tier, size: 'lg' }),
           h(
             'div.company-head-copy',
             {},
-            h('span.eyebrow', {}, tp(ISRAEL_LINE, ISRAEL_LINE_HE)[company.israel] ?? tp('Company', 'חברה')),
-            h('h1', {}, company.name, company.israeli ? ilMark() : null),
+            h('span.eyebrow.head-eyebrow', {}, tp(ISRAEL_LINE, ISRAEL_LINE_HE)[company.israel] ?? tp('Company', 'חברה')),
+            h('h1.head-title', {}, company.name, company.israeli ? ilMark() : null),
             summary,
             headProgress,
           ),

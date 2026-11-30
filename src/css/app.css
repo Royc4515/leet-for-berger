@@ -1444,6 +1444,8 @@ body.lockdown .app-header {
   color: var(--text);
   font-weight: 600;
   padding-inline: 0.08em;
+  /* One unit: the phrase moves to the next line whole instead of leaving "Queue." alone there. */
+  display: inline-block;
 }
 
 .page-head-display.has-motif::before {
