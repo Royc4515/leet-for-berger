@@ -45,6 +45,8 @@
   --fs-display: 48px;
   --fs-mega: clamp(34px, 4.2vw, 64px);
   --fs-hero: clamp(42px, 5.6vw, 86px);
+  /* Browse page titles (docs/DESIGN.md "Page head"): the About page's display voice, a step under its section headings. */
+  --fs-head: clamp(34px, 3.6vw, 52px);
   --lh-tight: 1.1;
   --lh-snug: 1.3;
   --lh-body: 1.6;
@@ -1389,6 +1391,107 @@ body.lockdown .app-header {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
+}
+
+/* ---------- Page head in the display voice (ui/page-head.js, docs/DESIGN.md "Page head") ----------
+   The About page's type on every browse page: the page name in Bricolage at 800 with tight
+   tracking, a grey hex before the eyebrow (grey, not amber: amber means what to do now), and a
+   static hex lattice that fades out toward the text. The lattice is one CSS mask: no script, no
+   animation, nothing repainted on scroll. */
+.page-head-display {
+  position: relative;
+  isolation: isolate;
+  padding-block-start: var(--s-2);
+}
+
+.page-head-display .head-title {
+  font-family: var(--display);
+  font-size: var(--fs-head);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+[lang='he'] .page-head-display .head-title {
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.page-head-display .head-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.page-head-display .head-eyebrow::before {
+  content: '';
+  width: 10px;
+  height: 11px;
+  flex: none;
+  clip-path: var(--hex);
+  background: var(--border-control);
+}
+
+.page-head-display .page-sub {
+  font-size: var(--fs-lg);
+  margin-top: var(--s-3);
+}
+
+/* The one highlight a head may carry: your position or your next step, as on the About page. */
+.head-mark {
+  background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+  color: var(--text);
+  font-weight: 600;
+  padding-inline: 0.08em;
+}
+
+.page-head-display.has-motif::before {
+  content: '';
+  position: absolute;
+  inset-block: calc(-1 * var(--s-6)) 0;
+  inset-inline-end: calc(-1 * var(--s-5));
+  width: min(58%, 640px);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--border-strong);
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 1 26 8v14l-12 7L2 22V8z M14 25l12 7v14l-12 7L2 46V32z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to left, black 10%, transparent 92%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 1 26 8v14l-12 7L2 22V8z M14 25l12 7v14l-12 7L2 46V32z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to left, black 10%, transparent 92%);
+  mask-composite: intersect;
+  opacity: 0.6;
+}
+
+/* Lines read darker on paper than on graphite, so the light theme's lattice steps back. */
+[data-theme='light'] .page-head-display.has-motif::before {
+  opacity: 0.4;
+}
+
+/* The lattice fades toward the text, which starts on the right in Hebrew. */
+[dir='rtl'] .page-head-display.has-motif::before {
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 1 26 8v14l-12 7L2 22V8z M14 25l12 7v14l-12 7L2 46V32z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to right, black 10%, transparent 92%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 1 26 8v14l-12 7L2 22V8z M14 25l12 7v14l-12 7L2 46V32z' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to right, black 10%, transparent 92%);
+  mask-composite: intersect;
+}
+
+@media (max-width: 640px) {
+  .page-head-display .head-title {
+    font-size: var(--fs-3xl);
+  }
+
+  .page-head-display.has-motif::before {
+    width: 70%;
+    opacity: 0.4;
+  }
 }
 
 .btn-link {

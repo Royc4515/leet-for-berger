@@ -263,7 +263,7 @@ for (const t of CODE_THEMES) {
 test('type scale tokens stay >= 12px on the defined scale and all CSS rules use --fs-* tokens', () => {
   const allowedBaseSizes = new Set([12, 13, 14, 16, 20, 26, 34, 48]);
   // Fluid display tokens for marketing surfaces (docs/DESIGN.md "Type"): clamp(minPx, preferred, maxPx).
-  const fluidDisplayTokens = new Set(['--fs-mega', '--fs-hero']);
+  const fluidDisplayTokens = new Set(['--fs-mega', '--fs-hero', '--fs-head']);
   const fluidBounds = new Map();
   const fsTokens = new Set();
 
@@ -295,6 +295,11 @@ test('type scale tokens stay >= 12px on the defined scale and all CSS rules use 
   assert.ok(hero.minPx > mega.minPx, `--fs-hero min (${hero.minPx}px) must exceed --fs-mega min (${mega.minPx}px)`);
   assert.ok(hero.maxPx > mega.maxPx, `--fs-hero max (${hero.maxPx}px) must exceed --fs-mega max (${mega.maxPx}px)`);
   assert.ok(hero.pref > mega.pref, `--fs-hero slope (${hero.pref}) must exceed --fs-mega slope (${mega.pref})`);
+  // A browse page title (--fs-head) stays a step under the About page's section headings, never above them.
+  const head = fluidBounds.get('--fs-head');
+  assert.ok(head, '--fs-head must be defined');
+  assert.ok(head.maxPx < mega.maxPx, `--fs-head max (${head.maxPx}px) must stay under --fs-mega max (${mega.maxPx}px)`);
+  assert.ok(head.minPx <= mega.minPx, `--fs-head min (${head.minPx}px) must not exceed --fs-mega min (${mega.minPx}px)`);
 
   for (const [name, val] of coarseRoot) {
     if (!name.startsWith('--fs-')) continue;
