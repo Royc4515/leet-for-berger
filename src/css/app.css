@@ -1121,16 +1121,26 @@ body.lockdown .app-header {
   overflow: hidden;
 }
 
+/* Three-hex cluster (CSS mask only): lead hex solid, neighbour softer, third outlined. */
 .state::before {
   content: '';
-  width: 30px;
-  height: 34px;
-  background: var(--hex-new);
-  clip-path: var(--hex);
+  width: 52px;
+  height: 44px;
+  background: var(--border-control);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='44' viewBox='0 0 52 44'%3E%3Cpath d='M14 19 24 25v12l-10 6-10-6V25z' fill='black'/%3E%3Cpath d='M26 2 36 8v12l-10 6-10-6V8z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M38 19 48 25v12l-10 6-10-6V25z' fill='none' stroke='black' stroke-width='2' stroke-opacity='0.75'/%3E%3C/svg%3E") 0 0 / 52px 44px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='44' viewBox='0 0 52 44'%3E%3Cpath d='M14 19 24 25v12l-10 6-10-6V25z' fill='black'/%3E%3Cpath d='M26 2 36 8v12l-10 6-10-6V8z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M38 19 48 25v12l-10 6-10-6V25z' fill='none' stroke='black' stroke-width='2' stroke-opacity='0.75'/%3E%3C/svg%3E") 0 0 / 52px 44px no-repeat;
+}
+
+[dir='rtl'] .state::before {
+  transform: scaleX(-1);
 }
 
 .state-error::before {
   background: var(--bad);
+}
+
+.state.has-graphic::before {
+  display: none;
 }
 
 .empty,
@@ -1145,6 +1155,99 @@ body.lockdown .app-header {
 .state h1,
 .state h2 {
   font-size: var(--fs-2xl);
+}
+
+/* Not-found page (main.js renderNotFound): display voice and a small grid whose lost hex drifts
+   out and returns once. */
+.state-not-found .state-title {
+  font-family: var(--display);
+  font-size: var(--fs-head);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+[lang='he'] .state-not-found .state-title {
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.lost-hex-grid {
+  display: grid;
+  gap: var(--s-half);
+  padding-top: var(--s-3);
+  direction: ltr;
+}
+
+[dir='rtl'] .lost-hex-grid {
+  transform: scaleX(-1);
+}
+
+.lost-hex-row {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.lost-hex-row.is-offset {
+  margin-left: 11px;
+  margin-top: -5px;
+}
+
+.lost-hex-cell,
+.lost-hex-slot,
+.lost-hex-piece {
+  width: 18px;
+  height: 20px;
+}
+
+.lost-hex-cell {
+  clip-path: var(--hex);
+  background: var(--border-strong);
+}
+
+.lost-hex-slot {
+  position: relative;
+}
+
+.lost-hex-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex);
+  background: var(--border);
+}
+
+.lost-hex-piece {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex);
+  background: var(--accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost-hex-piece {
+    animation: lost-hex-drift calc(var(--t-stage) * 3) var(--ease-in-out) var(--t-base) 1 both;
+  }
+}
+
+@keyframes lost-hex-drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(18px, -12px) rotate(14deg);
+    opacity: 0.72;
+  }
+  62% {
+    transform: translate(22px, -9px) rotate(18deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 .state-body {
