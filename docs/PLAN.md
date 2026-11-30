@@ -126,8 +126,8 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [ ] Part 3, hex motif in empty, error and not-found states
   - [ ] Part 4, count-ups
   - [ ] Part 5, guest home
-  - [ ] Part 7, moments: Path's tier line, 100% bursts
-  - [ ] Part 6, docs and close
+  - [ ] Part 6, moments: Path's tier line, 100% bursts
+  - [ ] Part 7, docs and close
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
 ### Deferred until there is a reason (decided 2026-11-19)
