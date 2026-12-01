@@ -7,6 +7,9 @@
  * topics a session needs, and saves the result.
  */
 import { h, mount, segmented, progressBar, confirmDialog, loadingState, stateBlock, toast, pageLang, siteLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
+import { countFresh } from '../count-once.js';
+import { quizSub, quizBoardSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { QUIZ_TOPICS } from '../../data/quiz-topics.js';
 import { QUIZ_INDEX } from '../../data/quiz-index.js';
@@ -23,7 +26,7 @@ import { loadQuizProgress, saveQuizProgress, recordSession, masteredIds, topicPr
 import { dayKey, load as loadProgress, restDayOf } from '../../state/progress.js';
 import { msUntilNextDaily, formatCountdown } from '../../data/daily.js';
 import { revealDelta } from '../../data/scroll-reveal.js';
-import { reducedMotion } from '../motion.js';
+import { reducedMotion, burst } from '../motion.js';
 import { normalizeNickname } from '../../data/profile.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
@@ -116,7 +119,6 @@ const T = {
     howItWorks: 'How it works',
     eyebrow: 'Five spare minutes',
     title: 'Quiz',
-    sub: 'Multiple-choice questions on the ideas student and first-job interviews test: OOP, data structures, databases, concurrency, networking and more. No editor needed, so it works on a phone. In English or Hebrew.',
     shareQuiz: 'Share the quiz',
     quizNo: (n) => `Quiz No. ${n}`,
     daily: 'Daily quiz',
@@ -141,7 +143,6 @@ const T = {
     doneTitle: 'Done for today',
     squares: (c, of) => `${c} of ${of} correct`,
     newIn: (wait) => `A new quiz in ${wait}. Replaying today's does not change your score.`,
-    boardSub: 'Scores are checked on the server, and only your first play of the day counts. Ties go to the faster player. Weeks run Sunday to Saturday.',
     shareBoard: 'Share the leaderboard',
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
@@ -225,7 +226,6 @@ const T = {
     howItWorks: 'איך זה עובד',
     eyebrow: 'חמש דקות פנויות',
     title: 'חידון',
-    sub: 'שאלות אמריקאיות על הרעיונות שבודקים בראיונות לסטודנטים ולמשרה ראשונה: OOP, מבני נתונים, מסדי נתונים, מקביליות, רשתות ועוד. בלי עורך קוד, אז זה עובד גם בטלפון. בעברית או באנגלית.',
     shareQuiz: 'לשתף את החידון',
     quizNo: (n) => `חידון מס׳ ${n}`,
     daily: 'החידון היומי',
@@ -250,7 +250,6 @@ const T = {
     doneTitle: 'סיימת להיום',
     squares: (c, of) => `${c} מתוך ${of} נכונות`,
     newIn: (wait) => `חידון חדש בעוד ${wait}. משחק חוזר בחידון של היום לא משנה את התוצאה.`,
-    boardSub: 'התוצאות נבדקות בשרת, ורק המשחק הראשון של היום נספר. בתיקו, מי שמהיר יותר מקדים. השבוע מתחיל ביום ראשון ונגמר בשבת.',
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
@@ -603,12 +602,13 @@ export function renderQuizHub(root) {
       h(
         'div.page.quiz-page',
         {},
-        h(
-          'header.page-head',
-          {},
-          h('div', {}, h('span.eyebrow', {}, t.eyebrow), h('h1', {}, t.title), guideBtn(), h('p.page-sub', {}, t.sub)),
-          h('div.page-head-actions', {}, shareButton({ name: t.shareQuiz, get: (l) => quizShare({ lang: l }) })),
-        ),
+        pageHead({
+          eyebrow: t.eyebrow,
+          title: t.title,
+          extras: guideBtn(),
+          sub: quizSub({ playedToday: Boolean(todayResult), lang: pl }),
+          actions: shareButton({ name: t.shareQuiz, get: (l) => quizShare({ lang: l }) }),
+        }),
         dailyCard,
         h('div.quiz-field.quiz-lang', {}, h('span.quiz-label', {}, t.language), langPicker, h('p.hint-text', {}, t.langHint)),
         h(
@@ -633,6 +633,9 @@ export function renderQuizHub(root) {
 
   /** Picks ids from the index, loads their topics, then plays. */
   function startFree({ mode, topics, only = null }) {
+    // Play again and Retry missed leave the results screen: end its count first
+    stopPlay();
+    stopPlay = () => {};
     const seed = Date.now() >>> 0;
     const ids = pickIds({ index: QUIZ_INDEX, topics, count: only ? null : quizMode(mode).count, seed, mastered: masteredIds(loadQuizProgress()), only });
     const playLang = lang;
@@ -817,12 +820,12 @@ export function renderQuizBoard(root) {
     h(
       'div.page.page-narrow.quiz-page',
       {},
-      h(
-        'header.page-head',
-        {},
-        h('div', {}, h('span.eyebrow', {}, t.dailyTitle(number)), h('h1', {}, t.board), h('p.page-sub', {}, t.boardSub)),
-        h('div.page-head-actions', {}, shareButton({ name: t.shareBoard, get: (l) => quizBoardShare({ number, rank: mine?.rank ?? null, players, size: DAILY_QUIZ_SIZE, lang: l }) })),
-      ),
+      pageHead({
+        eyebrow: t.dailyTitle(number),
+        title: t.board,
+        sub: quizBoardSub({ lang: pageLang() }),
+        actions: shareButton({ name: t.shareBoard, get: (l) => quizBoardShare({ number, rank: mine?.rank ?? null, players, size: DAILY_QUIZ_SIZE, lang: l }) }),
+      }),
       h('div.quiz-actions.quiz-board-cta', {}, h(`a.btn${done ? '.btn-secondary' : '.btn-primary'}`, { href: '#/quiz/daily' }, done ? t.seeToday : t.playToday), h('a.btn.btn-ghost', { href: '#/quiz' }, t.moreQuizzes)),
       boardBlock({ day: today, submit: done?.play ?? null, onBoard: (board) => { mine = board.daily.find((r) => r.you) ?? null; players = board.players ?? null; } }),
       siteFooter(),
@@ -1051,6 +1054,11 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
   ].filter(Boolean);
   const headline = session.mode === 'survival' ? t.survivalHead(sum.correct) : sum.correct === sum.total && sum.total ? t.clean : sum.accuracy >= 70 ? t.solid : t.again;
 
+  // The score counts up from 0 (a fresh result every time); a clean sheet ends in a small burst
+  // of green and amber hexes (docs/archive/SITEWIDE_LOOK_PLAN.md D6). Both finish inside 700 ms + the burst.
+  const scoreText = (n) => (session.mode === 'survival' ? `${n}` : `${n} / ${sum.total}`);
+  const big = h('p.quiz-big', { dir: 'ltr' }, scoreText(sum.correct));
+  const clean = session.mode !== 'survival' && sum.total > 0 && sum.correct === sum.total;
   mount(
     root,
     h(
@@ -1061,7 +1069,7 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
         { 'aria-labelledby': 'quiz-result-title' },
         h('span.eyebrow', {}, daily ? t.dailyTitle(daily.number) : t.results(t.modes[mode.id])),
         h('h1#quiz-result-title', { tabindex: '-1' }, headline),
-        h('p.quiz-big', { dir: 'ltr' }, session.mode === 'survival' ? `${sum.correct}` : `${sum.correct} / ${sum.total}`),
+        big,
         daily ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-hidden': 'true' }, daily.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
         h('ul.quiz-result-facts', {}, lines.map((l) => h('li', {}, l))),
         h(
@@ -1121,7 +1129,8 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
       siteFooter(),
     ),
   );
+  const stopCount = countFresh(big, sum.correct, scoreText, () => clean && big.isConnected && burst(big, { count: 18, colors: ['var(--ok)', 'var(--accent)'] }));
   root.querySelector('#quiz-result-title')?.focus({ preventScroll: true });
   window.scrollTo?.(0, 0);
-  return () => {};
+  return () => stopCount();
 }

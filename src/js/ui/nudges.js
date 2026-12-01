@@ -231,12 +231,14 @@ export function nudgeBanner({ account, hasProgress, signal }) {
     if (!kind) return void host.replaceChildren();
     const all = copyNow();
     const copy = all.banner[kind];
+    // Secondary: the banner is an offer, and the page's one primary is the step to take now (Solve
+    // today, or the guest home's path), per DESIGN.md screen rule 2.
     const action =
       kind === 'signin'
-        ? h('button.btn.btn-primary', { type: 'button', onClick: () => openDialog('signin', { account, client: f.client, support: f.push.support }) }, copy.action)
+        ? h('button.btn.btn-secondary.nudge-action', { type: 'button', onClick: () => openDialog('signin', { account, client: f.client, support: f.push.support }) }, copy.action)
         : f.push.support === 'ready'
-          ? h('button.btn.btn-primary', { type: 'button', onClick: async (e) => { e.currentTarget.disabled = true; await turnOnReminders(f.client); render(); } }, copy.action)
-          : h('button.btn.btn-primary', { type: 'button', onClick: openReminderSettings }, all.push.install);
+          ? h('button.btn.btn-secondary.nudge-action', { type: 'button', onClick: async (e) => { e.currentTarget.disabled = true; await turnOnReminders(f.client); render(); } }, copy.action)
+          : h('button.btn.btn-secondary.nudge-action', { type: 'button', onClick: openReminderSettings }, all.push.install);
     host.replaceChildren(
       h(
         'section.nudge-banner',

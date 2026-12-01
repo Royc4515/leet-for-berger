@@ -20,7 +20,7 @@ import { AUTHOR_NAME } from './credit.js';
 /** @typedef {'en'|'he'} Lang */
 /** @typedef {'plain'|'corporate'} AboutMode */
 /** @typedef {{ problems: number, topics: number, companies: number, path: number }} AboutCounts */
-/** @typedef {{ text: string, em: boolean }} EmSegment */
+/** @typedef {import('./em-text.js').EmSegment} EmSegment */
 
 /** One line of copy in both languages. */
 const t = (en, he) => ({ en, he });
@@ -542,18 +542,5 @@ export function heroProgressLine(solved, lang = 'en') {
   return fill(many[l], { solved: n });
 }
 
-/**
- * Splits a paragraph on its `**...**` markers into segments the view draws as text nodes, the
- * highlighted ones in a brighter span (Resend-style scanning, docs/research/ABOUT_REFERENCES.md).
- * @param {string} text
- * @returns {EmSegment[]} empty pieces are dropped
- * @throws {TypeError} when text is not a string (a missing paragraph must not render as "undefined")
- * @throws {Error} when a marker has no partner
- */
-export function emSegments(text) {
-  if (typeof text !== 'string') throw new TypeError(`about: emSegments needs a string, got ${typeof text}`);
-  const parts = text.split('**');
-  // An even number of markers splits into an odd number of parts
-  if (parts.length % 2 === 0) throw new Error(`about: unbalanced ** in "${text}"`);
-  return parts.map((part, i) => ({ text: part, em: i % 2 === 1 })).filter((s) => s.text !== '');
-}
+/** Re-exported so the About view and its tests keep their import; the code lives in em-text.js. */
+export { emSegments } from './em-text.js';

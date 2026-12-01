@@ -3,14 +3,19 @@
  * loads here (docs/adr/0008-lazy-problem-modules.md).
  */
 import { h, mount, difficulty, chipGroup, stateBlock, hexMark, tp, pageLang } from '../dom.js';
+import { pageHead, highlightText } from '../page-head.js';
+import { problemsSub } from '../../data/head-copy.js';
+import { pathProgress } from '../../data/learning-path.js';
 import { siteFooter } from '../footer.js';
-import { catalog, TOPICS, DIFFICULTIES } from '../../problems/index.js';
+import { catalog, catalogEntry, TOPICS, DIFFICULTIES } from '../../problems/index.js';
 import { stats, restDayOf } from '../../state/progress.js';
 import { weakSpots } from '../../data/recommend.js';
 import { loadPath } from '../../data/path-loader.js';
 import { dailyCard } from '../daily-card.js';
 import { quizCard } from '../quiz-card.js';
-import { countUp } from '../motion.js';
+import { countOnce } from '../count-once.js';
+import { guestHome } from '../guest-home.js';
+import { isNewVisitor } from '../../data/guest-home.js';
 import { listPage } from '../../data/list-page.js';
 import { nudgeBanner } from '../nudges.js';
 import { services } from '../../auth/services.js';
@@ -28,6 +33,11 @@ const STATUS_LABEL_HE = { solved: 'נפתרה', assisted: 'נפתרה עם עז�
 /** "225 problems" in Hebrew, with its own singular. */
 const heProblems = (n) => (n === 1 ? 'בעיה אחת' : `${n} בעיות`);
 const topicLabel = (id) => TOPICS.find((t) => t.id === id)?.label ?? id;
+/** Nothing submitted, solved or opened on this device yet: the guest home shows (D7). */
+const newVisitor = (state) => {
+  const st = stats(state);
+  return isNewVisitor({ submissions: st.submissions, solved: st.solved, touched: Object.keys(state.problems).length });
+};
 
 /**
  * Render the Problem Bank dashboard: compact progress strip (or new-visitor start block),
@@ -74,8 +84,19 @@ export function renderDashboard(root, { store }) {
   let path = null;
   let topicOpen = false;
 
+  // The head's context line names your next path problem once the path has loaded (the one
+  // highlight a head may carry: your next step).
+  const headSub = h('span.head-sub-text', {}, highlightText(problemsSub({ available, nextTitle: null, lang: pageLang() })));
+  function renderHeadSub() {
+    const state = store.get();
+    const next = path ? pathProgress(path, (id) => state.problems[id]?.status === 'solved').next : null;
+    const nextTitle = next ? catalogEntry(next.id)?.title ?? null : null;
+    mount(headSub, highlightText(problemsSub({ available, nextTitle, lang: pageLang() })));
+  }
+
   function renderToday() {
     if (!path) return;
+    renderHeadSub();
     const state = store.get();
     const spots = weakSpots(path, state.problems);
     const reasonEn = (s) =>
@@ -93,7 +114,8 @@ export function renderDashboard(root, { store }) {
     const reason = (s) => tp(reasonEn(s), reasonHe(s));
     mount(
       today,
-      dailyCard({ path, state, now: new Date(), compact: true }),
+      // The guest home holds the screen's one primary (the learning path), so Solve today steps down.
+      dailyCard({ path, state, now: new Date(), compact: true, ctaPrimary: !newVisitor(state) }),
       quizCard({ now: new Date(), restDay: restDayOf(state) }),
       h(
         `section.today-card.today-weak${spots.length ? '' : '.is-empty'}`,
@@ -129,40 +151,25 @@ export function renderDashboard(root, { store }) {
 
   const statCell = (label, value, sub) =>
     h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label, sub ? h('span.stat-sub', {}, ` ${sub}`) : null));
-  // The solved count ticks up from the number this tab last showed (one moving number, once), so
-  // coming back after a solve shows the step you just made. Never from zero: the text is always true.
-  const SEEN_KEY = 'lfb:seen-solved';
-  let stopCount = () => {};
+  // Each number counts up the first time this session shows it, and again only when it rose
+  // (docs/archive/SITEWIDE_LOOK_PLAN.md D4): a returning visitor is not shown the same count all day.
+  let stopCounts = [];
+  const stopCount = () => {
+    stopCounts.forEach((stop) => stop());
+    stopCounts = [];
+  };
 
   function renderStats() {
     const state = store.get();
     const st = stats(state);
-    const hasActivity = st.submissions > 0 || st.solved > 0 || Object.keys(state.problems).length > 0;
-    statsRow.classList.toggle('stats-empty', !hasActivity);
-    if (!hasActivity) {
-      mount(
-        statsRow,
-        h('span.start-hex', { 'aria-hidden': 'true' }),
-        h(
-          'div.start-copy',
-          {},
-          h('strong', {}, tp('Start with the learning path or today\'s problem.', 'אפשר להתחיל במסלול הלמידה או בבעיה של היום.')),
-          h(
-            'span.start-sub',
-            {},
-            tp(
-              `${available} problems ready to practice, ordered easy to hard. Every solve lights a hex on the map.`,
-              `${heProblems(available)} מוכנות לתרגול, מהקלה לקשה. כל פתרון מדליק משושה במפה.`,
-            ),
-          ),
-        ),
-        h(
-          'div.start-actions',
-          {},
-          h('a.btn.btn-secondary.btn-sm', { href: '#/path' }, tp('Learning path', 'מסלול הלמידה')),
-          h('a.btn.btn-ghost.btn-sm', { href: '#/map' }, tp('Open the map', 'לפתוח את המפה')),
-        ),
-      );
+    const guest = newVisitor(state);
+    statsRow.classList.toggle('stats-empty', guest);
+    if (guest) {
+      // Drawn once: a store change while still a guest must not replay the entrance.
+      if (!statsRow.querySelector('.guest-home')) {
+        stopCount();
+        mount(statsRow, guestHome());
+      }
       return;
     }
     const solvedCell = statCell(tp('Solved', 'נפתרו'), `${st.solved}`, tp(`of ${available}`, `מתוך ${available}`));
@@ -173,18 +180,15 @@ export function renderDashboard(root, { store }) {
       statCell(tp('Accuracy', 'דיוק'), st.accuracy === null ? '-' : `${st.accuracy}%`),
       statCell(tp('Submits', 'הגשות'), `${st.submissions}`),
     );
-    let seen = null;
-    try {
-      seen = sessionStorage.getItem(SEEN_KEY);
-      sessionStorage.setItem(SEEN_KEY, String(st.solved));
-    } catch {
-      /* storage blocked: no tick, the number is already right */
-    }
-    const from = seen === null ? NaN : Number(seen);
-    if (Number.isFinite(from) && from < st.solved) {
-      stopCount();
-      stopCount = countUp(solvedCell.querySelector('.stat-value'), st.solved, { from });
-    }
+    stopCount();
+    const cells = statsRow.querySelectorAll('.stat-value');
+    const days = (n) => tp(`${n} ${n === 1 ? 'day' : 'days'}`, n === 1 ? 'יום אחד' : `${n} ימים`);
+    stopCounts = [
+      countOnce(cells[0], 'problems:solved', st.solved),
+      countOnce(cells[1], 'problems:streak', st.streak, days),
+      st.accuracy === null ? () => {} : countOnce(cells[2], 'problems:accuracy', st.accuracy, (n) => `${n}%`),
+      countOnce(cells[3], 'problems:submits', st.submissions),
+    ];
   }
 
   const statusCell = (status) => {
@@ -413,30 +417,17 @@ export function renderDashboard(root, { store }) {
     h(
       'div.page.dashboard-page',
       {},
-      h(
-        'header.page-head',
-        {},
-        h(
-          'div',
-          {},
-          h('span.eyebrow', {}, new Intl.DateTimeFormat(pageLang() === 'he' ? 'he-IL' : 'en-GB', HEAD_DATE_OPTS).format(new Date())),
-          h('h1', {}, tp('Problems', 'בעיות')),
-          h(
-            'p.page-sub',
-            {},
-            tp(
-              `${available} problems in 26 topics. Every submission runs 15 tests: 5 you can open, 10 hidden.`,
-              `${heProblems(available)} ב-26 נושאים. כל הגשה נבדקת מול 15 בדיקות: 5 גלויות ו-10 מוסתרות.`,
-            ),
-          ),
-        ),
-        h(
+      pageHead({
+        eyebrow: new Intl.DateTimeFormat(pageLang() === 'he' ? 'he-IL' : 'en-GB', HEAD_DATE_OPTS).format(new Date()),
+        title: tp('Problems', 'בעיות'),
+        sub: headSub,
+        actions: h(
           'nav.view-switch',
           { 'aria-label': tp('Problems view', 'תצוגת הבעיות') },
           h('a.view-switch-item', { href: '#/', 'aria-current': 'page' }, tp('List', 'רשימה')),
           h('a.view-switch-item', { href: '#/map' }, tp('Map', 'מפה')),
         ),
-      ),
+      }),
       // Reminders for a member without them, sign-in for a guest with something to save (owner's request).
       nudgeBanner({ account: services.account, hasProgress, signal: nudgeAbort.signal }),
       statsRow,
