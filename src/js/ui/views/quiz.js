@@ -30,6 +30,7 @@ import { liviaQuip } from '../../data/livia-quips.js';
 import { revealDelta } from '../../data/scroll-reveal.js';
 import { reducedMotion, burst } from '../motion.js';
 import { normalizeNickname } from '../../data/profile.js';
+import { bidiSegments } from '../../data/bidi.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -327,6 +328,16 @@ const topicTitle = (id, lang) => QUIZ_TOPICS.find((t) => t.id === id)?.title[lan
  * "++" lands on the wrong side.
  */
 const textDir = (lang) => (lang === 'he' ? { dir: 'rtl', lang: 'he' } : { dir: 'ltr', lang: 'en' });
+
+/**
+ * Quiz text as children: on the Hebrew side every run of code, numbers or English sits in its
+ * own left-to-right isolate (data/bidi.js), or a right-to-left paragraph reorders it ("-4 -1"
+ * read as "-4 1-").
+ * @param {string} text
+ * @param {string} lang
+ * @returns {(string|HTMLElement)[]}
+ */
+const qText = (text, lang) => (lang === 'he' ? bidiSegments(text).map((seg) => (seg.ltr ? h('bdi', { dir: 'ltr' }, seg.text) : seg.text)) : [text]);
 
 /**
  * "How it works": replays the page guide (data/tours.js); the first visit's guide is started by
@@ -951,7 +962,7 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
     if (!item) return finish();
     revealed = false;
     const optionBtns = item.options.map((text, i) =>
-      h('li', {}, h('button.quiz-option', { type: 'button', 'data-index': String(i), 'aria-keyshortcuts': String(i + 1), onClick: () => choose(i) }, h('span.quiz-key', { 'aria-hidden': 'true' }, LETTERS[i]), h('span.quiz-option-text', {}, text))),
+      h('li', {}, h('button.quiz-option', { type: 'button', 'data-index': String(i), 'aria-keyshortcuts': String(i + 1), onClick: () => choose(i) }, h('span.quiz-key', { 'aria-hidden': 'true' }, LETTERS[i]), h('span.quiz-option-text', {}, qText(text, lang)))),
     );
     mount(
       body,
@@ -959,7 +970,7 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
         'article.quiz-card',
         { 'aria-labelledby': 'quiz-q', ...textDir(lang) },
         h('div.quiz-q-meta', {}, h('span.tag', { dir: 'auto' }, topicTitle(item.topic, lang)), h('span.quiz-level', {}, q.levels[item.level] ?? item.level)),
-        h('h2.quiz-q#quiz-q', { tabindex: '-1' }, item.q),
+        h('h2.quiz-q#quiz-q', { tabindex: '-1' }, qText(item.q, lang)),
         // Code reads left to right in either language.
         item.code ? h('pre.quiz-code', { dir: 'ltr', lang: 'en' }, h('code', {}, item.code)) : null,
         h('ol.quiz-options', { 'aria-label': q.answers }, optionBtns),
@@ -989,8 +1000,8 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
     mount(
       body.querySelector('.quiz-feedback'),
       h(`p.quiz-verdict${correct ? '.is-correct' : '.is-wrong'}#quiz-verdict`, {}, correct ? q.correct : q.notQuite(LETTERS[item.answer])),
-      h('p.quiz-why', {}, item.why),
-      whyNot ? h('p.quiz-why-not', {}, h('span.quiz-review-label', {}, q.whyNot(LETTERS[i])), ' ', whyNot) : null,
+      h('p.quiz-why', {}, qText(item.why, lang)),
+      whyNot ? h('p.quiz-why-not', {}, h('span.quiz-review-label', {}, q.whyNot(LETTERS[i])), ' ', qText(whyNot, lang)) : null,
       item.ref ? h('a.quiz-ref', { href: item.ref, target: '_blank', rel: 'noopener noreferrer' }, t.readMore) : null,
       nextBtn,
     );
@@ -1170,12 +1181,12 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
                   'li.quiz-review-item',
                   asked,
                   h('div.quiz-q-meta', {}, h('span.tag', { dir: 'auto' }, topicTitle(item.topic, lang))),
-                  h('p.quiz-review-q', {}, item.q),
+                  h('p.quiz-review-q', {}, qText(item.q, lang)),
                   item.code ? h('pre.quiz-code', { dir: 'ltr', lang: 'en' }, h('code', {}, item.code)) : null,
-                  h('p.quiz-review-line.is-wrong', {}, h('span.quiz-review-label', {}, q.yourAnswer), item.options[chosen] ?? '-'),
-                  item.wrong?.[chosen] ? h('p.quiz-why-not', {}, item.wrong[chosen]) : null,
-                  h('p.quiz-review-line.is-correct', {}, h('span.quiz-review-label', {}, q.answer), item.options[item.answer]),
-                  h('p.quiz-why', {}, item.why),
+                  h('p.quiz-review-line.is-wrong', {}, h('span.quiz-review-label', {}, q.yourAnswer), qText(item.options[chosen] ?? '-', lang)),
+                  item.wrong?.[chosen] ? h('p.quiz-why-not', {}, qText(item.wrong[chosen], lang)) : null,
+                  h('p.quiz-review-line.is-correct', {}, h('span.quiz-review-label', {}, q.answer), qText(item.options[item.answer], lang)),
+                  h('p.quiz-why', {}, qText(item.why, lang)),
                 );
               }),
             ),
