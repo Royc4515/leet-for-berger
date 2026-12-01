@@ -5,6 +5,7 @@
 ### Changed (Livia Ghost, round 2, owner's review)
 - **The switch follows the account (`src/js/state/quiz-progress.js`, `src/js/state/livia-ghost.js`):** it lives in the quiz progress record as `ghost: { on, at }` and the choice made last wins across devices (`mergeQuizProgress`), like the rest day. It replaces the device key `lfb:livia-ghost` from round 1, which existed for a few hours and is not migrated.
 - **New copy in the house voice (owner's picks, 2026-12-01):** the git set for the toasts ("Your score is in .gitignore now.", "Committed locally, never pushed.", "Private repo energy."; off: "Merged to main. Everyone can see."), and clearer lines under the switch, in the results and on the sign-in gate, in English and Hebrew.
+- **A quiet line beside the switch says what it does (owner: the name alone is not clear):** in `--muted` at the small size, a question while off ("Rather keep your score off the leaderboard?") and what it is doing while on ("Your score stays off the leaderboard and still counts toward your streak."); it replaces the note under the switch.
 - **A Livia Ghost card among the About page's Easter eggs (`src/js/data/about.js`, `src/js/ui/views/about.js`):** after Shuvat Light Pink, with a hex row that fades out; the cards are now two by two.
 
 ### Added (Livia Ghost, owner's request for a friend, Livia)

@@ -1824,9 +1824,13 @@ try {
     // The hub: the switch is on; turning it off answers with a line.
     await acct.goto(`${BASE}#/quiz`);
     await acct.waitForSelector('#quiz-ghost:checked');
+    // A quiet line beside the switch says what it does: confirmed while on, asked while off.
+    await acct.waitForSelector('#quiz-ghost-note:has-text("stays off the leaderboard")');
     if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-hub.png` });
     await acct.click('label.quiz-ghost-switch');
     await acct.waitForSelector('.toast:has-text("Livia Ghost off")');
+    await acct.waitForSelector('#quiz-ghost-note:has-text("Rather keep your score off the leaderboard?")');
+    if (shotsDir) await acct.locator('.quiz-daily').screenshot({ path: `${shotsDir}/quiz-livia-ghost-off.png` });
     // The switch rides in the quiz record, which follows the account; switched off, it says so there.
     const ghostRec = await acct.evaluate(() => JSON.parse(localStorage.getItem('lfb:quiz:v1')).ghost);
     if (ghostRec?.on !== false || !ghostRec.at) throw new Error(`switching Livia Ghost off should be stored in the quiz record: ${JSON.stringify(ghostRec)}`);

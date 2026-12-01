@@ -9588,19 +9588,22 @@ body.resizing-y * {
 
 /* Livia Ghost (owner's request): the daily quiz played off the leaderboard. */
 .quiz-ghost {
-  display: grid;
-  gap: var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
   margin-top: var(--s-2);
 }
 
 .quiz-ghost-switch {
-  justify-self: start;
   color: var(--text);
   font-weight: 600;
 }
 
+/* Says what the switch does beside it, quietly: a question while off, what it is doing while on. */
 .quiz-ghost-note {
-  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .quiz-ghost-kept {

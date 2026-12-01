@@ -150,7 +150,9 @@ const T = {
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
     // Livia Ghost: the name stays Latin in Hebrew too, like Shuvat Light Pink and Dark Berger.
-    ghostNote: 'Your daily score stays private: off the leaderboard, still in your streak.',
+    // The name alone does not say what it does (owner): a quiet line beside the switch does, asked while off, confirmed while on.
+    ghostAsk: 'Rather keep your score off the leaderboard?',
+    ghostOnNote: 'Your score stays off the leaderboard and still counts toward your streak.',
     ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
     ghostKept: "Livia Ghost: the leaderboard didn't see this one.",
     ghostPlay: 'Play in Livia Ghost, off the board',
@@ -262,7 +264,8 @@ const T = {
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
-    ghostNote: 'התוצאה היומית נשארת פרטית: לא בטבלה, כן ברצף.',
+    ghostAsk: 'מעדיפים שהתוצאה שלך לא תופיע בטבלה?',
+    ghostOnNote: 'התוצאה שלך לא מופיעה בטבלה, ועדיין נספרת לרצף.',
     ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
     ghostKept: 'Livia Ghost: הטבלה לא ראתה את זה.',
     ghostPlay: 'לשחק ב-Livia Ghost, מחוץ לטבלה',
@@ -283,9 +286,9 @@ let lastGhostQuip = '';
 function ghostSwitch({ playedOnBoard, onChange = () => {} }) {
   const t = ui();
   const input = h('input#quiz-ghost', { type: 'checkbox', role: 'switch', checked: loadLiviaGhost(), 'aria-describedby': 'quiz-ghost-note' });
-  const note = h('p.hint-text.quiz-ghost-note#quiz-ghost-note', {});
+  const note = h('span.quiz-ghost-note#quiz-ghost-note', {});
   const sync = () => {
-    note.textContent = input.checked && playedOnBoard ? t.ghostAfter : t.ghostNote;
+    note.textContent = !input.checked ? t.ghostAsk : playedOnBoard ? t.ghostAfter : t.ghostOnNote;
   };
   input.addEventListener('change', () => {
     saveLiviaGhost(input.checked);
