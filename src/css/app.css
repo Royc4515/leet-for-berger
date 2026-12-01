@@ -10175,6 +10175,78 @@ body.resizing-y * {
   border-radius: var(--r-sm);
 }
 
+/* Livia Ghost sees the podium; below it, stand-ins (rank and blurred bars, never a name) fade
+   under a short note and the way to turn it off. Works both ways (owner's call, 2026-12-01). */
+.quiz-board-ghost {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.quiz-board-locked {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The stand-ins fade out downward, so the note below reads as their end. */
+.quiz-board-locked-row:nth-child(2) {
+  opacity: 0.7;
+}
+
+.quiz-board-locked-row:nth-child(3) {
+  opacity: 0.45;
+}
+
+.quiz-board-locked-row:nth-child(4) {
+  opacity: 0.25;
+}
+
+.quiz-board-locked-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 3rem 4.5rem;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.quiz-board-blur {
+  display: block;
+  width: var(--w, 60%);
+  height: 0.7em;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  filter: blur(3px);
+}
+
+.quiz-board-blur.is-short {
+  width: 100%;
+}
+
+.quiz-board-ghost-cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+}
+
+.quiz-board-ghost-cta p {
+  margin: 0;
+}
+
+.quiz-board-ghost-count {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.quiz-board-ghost-off {
+  margin-top: var(--s-1);
+}
+
 .quiz-board-row.is-you {
   border-color: var(--accent);
   background: var(--accent-soft);
