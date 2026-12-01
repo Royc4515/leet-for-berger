@@ -17,7 +17,7 @@
  */
 export function celebratePlan(memory, scope, complete) {
   const now = [...new Set(complete.filter((id) => typeof id === 'string' && id))];
-  const before = memory[scope];
+  const before = Object.hasOwn(memory, scope) ? memory[scope] : undefined;
   const fresh = Array.isArray(before) ? now.filter((id) => !before.includes(id)) : [];
   return { fresh, memory: { ...memory, [scope]: now } };
 }

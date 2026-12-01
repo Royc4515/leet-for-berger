@@ -225,8 +225,9 @@ export function renderCompany(root, { store, slug }) {
   const facts = h('div.company-facts');
   // The solved count counts up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
   let stopCount = () => {};
-  // Every practicable problem here solved since the last look: one burst from the solved count.
-  let celebrated = false;
+  // Every practicable problem here solved since the last look: one burst from the solved count,
+  // decided once (undefined until then) and re-attached after each re-render until it plays.
+  let pendingBurst = undefined;
   let stopBurst = () => {};
   const asks = h('section.company-asks', { 'aria-labelledby': 'asks-title' });
   let placed = null;
@@ -269,13 +270,15 @@ export function renderCompany(root, { store, slug }) {
     const solvedFact = big(`${prog.solved} / ${prog.onSite}`, tp('solved of what you can practice here', 'נפתרו מתוך מה שאפשר לתרגל כאן'));
     stopCount();
     stopCount = countOnce(solvedFact.querySelector('.company-fact-value'), `company:${company.slug}:solved`, prog.solved, (n) => `${n} / ${prog.onSite}`);
-    if (!celebrated) {
-      celebrated = true;
+    if (pendingBurst === undefined) {
       const full = prog.onSite > 0 && prog.solved === prog.onSite;
-      if (freshCompletions(`company:${company.slug}`, full ? ['all'] : []).length) {
-        stopBurst();
-        stopBurst = burstWhenSeen(solvedFact.querySelector('.company-fact-value'));
-      }
+      pendingBurst = freshCompletions(`company:${company.slug}`, full ? ['all'] : []).length > 0;
+    }
+    stopBurst();
+    if (pendingBurst) {
+      stopBurst = burstWhenSeen(solvedFact.querySelector('.company-fact-value'), () => {
+        pendingBurst = false;
+      });
     }
     mount(
       facts,
