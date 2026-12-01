@@ -193,3 +193,13 @@ update feedback set read_at = now() where read_at is null and created_at <= '<th
 
 The second query names the last message read, so one that arrives between the two is kept for
 next week. To delete a message on request (privacy.html, "Feedback"): `delete from feedback where id = <id>;`.
+
+## 10. ops-stats (the owner's central dashboard)
+
+The private ops-hub reads this site's numbers once a day and for the weekly email.
+
+1. Apply `deploy/supabase/migrations/20261201_ops_stats.sql` (SQL editor or `supabase db push`). It creates `public.ops_stats(date, date)`, executable by `service_role` only.
+2. Make a token: `openssl rand -hex 32`. Set it as the function secret `OPS_STATS_TOKEN` (Dashboard > Edge Functions > Secrets), and the same value as `OPS_TOKEN_LEET` in the ops-hub Vercel project.
+3. Deploy: `npx supabase functions deploy ops-stats --use-api --no-verify-jwt --project-ref jjfwrtsoyunlqtcfvpjn`.
+4. Check: a request without the header answers 401; the hub's Leet for Berger page shows users and quiz numbers.
+

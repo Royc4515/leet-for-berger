@@ -88,5 +88,17 @@
 
     <noscript><p class="noscript">Leet-For-Berger needs JavaScript to run code in your browser.</p></noscript>
     <script type="module" src="src/js/main.js"></script>
+    <!-- Anonymous visit counts for the developer's ops-hub (no cookies, query strings never sent; privacy.html "Visit counts") -->
+    <script>
+      // don't touch / skipped off the live site so local runs and the e2e test (zero console errors) never load a remote script
+      if (location.hostname === 'royc4515.github.io') {
+        const tracker = document.createElement('script');
+        tracker.defer = true;
+        tracker.src = 'https://ops-hub-royc.vercel.app/t.js';
+        tracker.dataset.site = 'leet-for-berger';
+        tracker.dataset.hash = '1';
+        document.body.appendChild(tracker);
+      }
+    </script>
   </body>
 </html>

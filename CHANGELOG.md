@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (owner's central dashboard)
+- **ops-stats for the owner's central dashboard (`deploy/supabase/functions/ops-stats`, `deploy/supabase/migrations/20261201_ops_stats.sql`):** the private ops-hub shows all the owner's live sites and mails him one weekly report. `ops_stats(from, to)` (read-only, `security definer`, `service_role` only, because it lists emails) returns accounts (total, new, active), daily quiz results, solve days and solved problems from the synced progress in `user_state` (the `solves` and `submissions` tables are not written yet), push subscribers, feedback, and the account list. The Edge Function answers `GET ?from&to` with `Authorization: Bearer <OPS_STATS_TOKEN>` only; it closes itself (503) when the secret is unset or short. Pure logic in `core.js`, 4 tests in `tests/ops-stats.test.js`. Deploy steps: `docs/DEPLOY_AUTH.md` section 10.
+- **Anonymous visit counts (`index.html`, `privacy.html`):** on the live address only, the page loads the hub's cookieless counter (`t.js`, hash routes counted as pages). Never on localhost, so local runs and the e2e test stay network-free. `privacy.html` no longer says "no analytics": it says what is counted, how unique visitors are counted without an identifier, and that the developer sees totals and the account list.
+
 ### Added (a link that chooses the language, owner's request)
 - **`?lang=en` or `?lang=he` on any link (`src/js/lang-boot.js`):** opens the site in that language before the first paint, saves it as the visitor's choice (as the header switch does), and drops it from the address with the route kept, so `https://royc4515.github.io/leet-for-berger/?lang=en#/quiz` opens the quiz in English on a Hebrew phone. Any other value is ignored. An e2e step covers both.
 
