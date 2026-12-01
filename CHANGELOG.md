@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed (sitewide About look, part 7: docs and close)
+- **Docs (`docs/DESIGN.md`):** the `--fs-head` token; the Page head component (`pageHead()`, the one highlight on your position or next step, the hex lattice); the Guest home component; the state block's three-hex cluster and the not-found page's lost hex; motion rules for count-ups (once per session, fresh scores, the full-score burst) and for signature moments (at most one per page: the guest entrance, Path's route line, the 100% burst). Stage F9's plan moved to `docs/archive/SITEWIDE_LOOK_PLAN.md`. Final perf on all 8 browse pages at 1x and 4x CPU: p50 16.7 ms, 0 slow frames, 0 idle frames or clock animations, 0 long tasks.
+
 ### Changed (sitewide About look, part 6)
 - **Path's route line shows your way so far (`src/css/app.css` `.path-tier.is-before`, D10):** the line is green from the first tier to the one holding your next problem (the whole route once the path is complete), node centre to node centre under the hexes. Where scroll-driven animations exist, each segment draws itself as its tier scrolls in (`view-timeline`, `scaleY` only); elsewhere and under reduced motion it is simply drawn.
 - **A burst when a tier, a topic or a company reaches 100% (`src/js/data/celebrate.js`, `src/js/ui/celebrate.js`):** the first time this device sees the Path or a company page after the completion, one green and amber hex burst plays from the tier's node, the topic's count or the company's solved count, once it is on screen. One per page (a tier wins over a topic); never on a page's first look (old completions are recorded, not celebrated); again after a reset and a new finish; nothing under reduced motion. The memory is `lfb:celebrated:v1` in localStorage, a device preference like the tours.

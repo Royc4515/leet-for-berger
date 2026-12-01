@@ -1,5 +1,5 @@
 /**
- * Counts a number on a browse page up once per browser session (docs/SITEWIDE_LOOK_PLAN.md D4):
+ * Counts a number on a browse page up once per browser session (docs/archive/SITEWIDE_LOOK_PLAN.md D4):
  * the decision is the pure `countPlan()` in data/count-once.js, the memory lives in sessionStorage
  * (survives a reload, clears with the tab), and the motion is the shared `countUp()`. Blocked
  * storage only means no count; reduced motion shows the number straight away.

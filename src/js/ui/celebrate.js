@@ -1,5 +1,5 @@
 /**
- * The 100% moment (docs/SITEWIDE_LOOK_PLAN.md Part 6): the decision is the pure celebratePlan() in
+ * The 100% moment (docs/archive/SITEWIDE_LOOK_PLAN.md Part 6): the decision is the pure celebratePlan() in
  * data/celebrate.js; this module keeps its memory in localStorage and plays the burst once the
  * element is on screen, so a completion further down the page is not celebrated out of sight.
  * Loaded with the views that use it, so it stays out of the startup graph.

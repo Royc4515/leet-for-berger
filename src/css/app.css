@@ -4118,7 +4118,7 @@ body.lockdown .toast-host {
   font-size: var(--fs-sm);
 }
 
-/* Guest home (docs/SITEWIDE_LOOK_PLAN.md D7): a first visit's welcome in place of the stats. */
+/* Guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): a first visit's welcome in place of the stats. */
 .stats-row.stats-empty {
   display: block;
   margin-bottom: var(--s-5);

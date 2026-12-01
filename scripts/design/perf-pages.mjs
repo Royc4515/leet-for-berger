@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Browse-page performance probe for the sitewide About look (docs/archive/SITEWIDE_LOOK_PLAN.md
- * once finished, docs/SITEWIDE_LOOK_PLAN.md while it runs). For each page: animation frames the
+ * once finished, docs/archive/SITEWIDE_LOOK_PLAN.md while it runs). For each page: animation frames the
  * page itself requests while idle and CSS or Web Animations still running (budget 0 for both once
  * entrance motion has settled), and the median and 95th percentile frame time, slow frames and
  * long tasks while the page scrolls down and back up (real scroll positions only); at 1440 px

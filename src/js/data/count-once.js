@@ -1,5 +1,5 @@
 /**
- * When a number on a browse page counts up (docs/SITEWIDE_LOOK_PLAN.md D4): the first time it is
+ * When a number on a browse page counts up (docs/archive/SITEWIDE_LOOK_PLAN.md D4): the first time it is
  * seen in a browser session it counts from 0; afterwards it counts only when it rose, from where it
  * was. A returning user opens Problems many times a day, and a count on every visit is noise.
  *

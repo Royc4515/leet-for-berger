@@ -1,4 +1,4 @@
-// The guest home (src/js/data/guest-home.js, docs/SITEWIDE_LOOK_PLAN.md D7): who sees it, its copy
+// The guest home (src/js/data/guest-home.js, docs/archive/SITEWIDE_LOOK_PLAN.md D7): who sees it, its copy
 // in both languages, the 15-case preview, and an entrance that ends within 1.2 s by the real tokens.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -38,7 +38,7 @@ test('both languages carry every line, with no em dash and no exclamation mark',
   for (const lang of ['en', 'he']) {
     for (const [key, line] of Object.entries(GUEST_COPY[lang])) {
       assert.ok(line.trim(), `${lang}.${key} is empty`);
-      assert.ok(!line.includes('—'), `${lang}.${key} has an em dash`);
+      assert.ok(!line.includes('\u2014'), `${lang}.${key} has an em dash`);
       assert.ok(!line.includes('!'), `${lang}.${key} has an exclamation mark`);
     }
   }

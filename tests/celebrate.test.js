@@ -1,4 +1,4 @@
-// Which completions burst (src/js/data/celebrate.js, docs/SITEWIDE_LOOK_PLAN.md Part 6): new since
+// Which completions burst (src/js/data/celebrate.js, docs/archive/SITEWIDE_LOOK_PLAN.md Part 6): new since
 // this device last saw the page, never on a page's first sight, once, and again after a reset.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -223,7 +223,7 @@ export function renderCompany(root, { store, slug }) {
   const summary = h('p.page-sub');
   const headProgress = h('div.company-progress');
   const facts = h('div.company-facts');
-  // The solved count counts up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  // The solved count counts up once per session (docs/archive/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
   let stopCount = () => {};
   // Every practicable problem here solved since the last look: one burst from the solved count,
   // decided once (undefined until then) and re-attached after each re-render until it plays.

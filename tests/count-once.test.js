@@ -1,4 +1,4 @@
-// When a number counts up (src/js/data/count-once.js, docs/SITEWIDE_LOOK_PLAN.md D4): once per page
+// When a number counts up (src/js/data/count-once.js, docs/archive/SITEWIDE_LOOK_PLAN.md D4): once per page
 // per browser session from 0, and afterwards only when the number rose, from where it was.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

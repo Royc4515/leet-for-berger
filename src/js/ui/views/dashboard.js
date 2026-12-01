@@ -152,7 +152,7 @@ export function renderDashboard(root, { store }) {
   const statCell = (label, value, sub) =>
     h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label, sub ? h('span.stat-sub', {}, ` ${sub}`) : null));
   // Each number counts up the first time this session shows it, and again only when it rose
-  // (docs/SITEWIDE_LOOK_PLAN.md D4): a returning visitor is not shown the same count all day.
+  // (docs/archive/SITEWIDE_LOOK_PLAN.md D4): a returning visitor is not shown the same count all day.
   let stopCounts = [];
   const stopCount = () => {
     stopCounts.forEach((stop) => stop());

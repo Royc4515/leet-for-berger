@@ -640,7 +640,7 @@ function renderInterviewReport(root) {
   const statCell = (label, value) => h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label));
   const again = h('button.btn.btn-primary', { type: 'button' }, tp('New interview', 'להתחיל ראיון חדש'));
   // The score counts up from 0 once the session ends (the exam room is over: the report is not a
-  // session screen); a perfect 100 ends in a small burst (docs/SITEWIDE_LOOK_PLAN.md D6).
+  // session screen); a perfect 100 ends in a small burst (docs/archive/SITEWIDE_LOOK_PLAN.md D6).
   const scoreEl = h('span.score-value', {}, String(a.score));
   again.addEventListener('click', () => {
     interview = null;

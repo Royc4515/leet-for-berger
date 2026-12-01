@@ -54,7 +54,7 @@ const statusPill = (status) => {
  * @returns {() => void} cleanup
  */
 export function renderPath(root, { store }) {
-  // The solved count counts up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  // The solved count counts up once per session (docs/archive/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
   let stopCount = () => {};
   let disposed = false;
   let path = null;

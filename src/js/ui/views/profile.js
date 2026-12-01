@@ -123,7 +123,7 @@ export function renderProfile(root, { store }) {
   }
 
   /** The numbers, the last interview and race, and where to see more. */
-  // The numbers count up once per session (docs/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  // The numbers count up once per session (docs/archive/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
   let stopCounts = [];
   const stopAll = () => {
     stopCounts.forEach((stop) => stop());

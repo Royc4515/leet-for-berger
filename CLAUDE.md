@@ -60,7 +60,7 @@ src/js/data/company-sets.js practice by company: per-company problem lists, one 
 src/js/data/learning-path.js essential path: 131 problems by tier and topic, easy to hard (-> essential-path.json, same script)
 src/js/data/recommend.js   problem of the day, weak spots from progress
 src/js/data/celebrate.js   which completions burst (a tier, a topic or a company at 100% since this device last looked); ui/celebrate.js keeps the memory and plays it on screen
-src/js/data/guest-home.js  the Problems page's first-visit welcome (D7 in docs/SITEWIDE_LOOK_PLAN.md): who is new, copy, 15-case preview, entrance budget; ui/guest-home.js draws it
+src/js/data/guest-home.js  the Problems page's first-visit welcome (D7 in docs/archive/SITEWIDE_LOOK_PLAN.md): who is new, copy, 15-case preview, entrance budget; ui/guest-home.js draws it
 src/js/data/notifications.js which reminders are due (streak, quiz streak, unfinished, away, restart) and their copy; channel-agnostic (stage F7)
 src/js/data/push-device.js Web Push on this device: support (the iPhone Home Screen case), the reminder clock's geometry (a day face and a night face), the next reminder; auth/push-client.js subscribes and talks to the push function; ui/push-panel.js + ui/clock-dial.js are the #/me controls
 src/js/data/push-plan.js   what a push says at a send hour: order, count, rest day, the user's wall clock on a UTC server (ADR 0011)

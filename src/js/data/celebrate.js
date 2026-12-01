@@ -1,5 +1,5 @@
 /**
- * Which completions to celebrate (docs/SITEWIDE_LOOK_PLAN.md Part 6): a tier, a topic or a company
+ * Which completions to celebrate (docs/archive/SITEWIDE_LOOK_PLAN.md Part 6): a tier, a topic or a company
  * that reached 100% since this device last looked at that page bursts once. Pure: the memory is a
  * plain object of scopes ("path", "company:<slug>") to the ids complete when last seen; the view
  * reads and writes it (localStorage `lfb:celebrated:v1`).

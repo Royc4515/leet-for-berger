@@ -1,5 +1,5 @@
 /**
- * The guest home (docs/SITEWIDE_LOOK_PLAN.md D7): what a first-time visitor sees above the
+ * The guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): what a first-time visitor sees above the
  * Problems list in place of the stats strip. Pure: who counts as new, the copy in both languages,
  * the 15-case judge preview and the entrance timing, which tests hold to its 1.2 s budget.
  */

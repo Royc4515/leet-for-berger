@@ -167,7 +167,7 @@ try {
     if (problemModules.length) throw new Error(`the dashboard fetched ${problemModules.length} problem modules, e.g. ${problemModules[0]}`);
     console.log(`  # dashboard ready in ${Math.round(ready)} ms (budget ${DASHBOARD_BUDGET_MS}), longest task ${Math.round(longest)} ms`);
     if (ready > DASHBOARD_BUDGET_MS) throw new Error(`dashboard took ${Math.round(ready)} ms, budget ${DASHBOARD_BUDGET_MS} ms`);
-    // Guest home (docs/SITEWIDE_LOOK_PLAN.md D7): the headline, the 15-case preview, the learning
+    // Guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): the headline, the 15-case preview, the learning
     // path as the one primary step, and Solve today stepped down to secondary.
     await expectText('.stats-row.stats-empty .guest-title', /Practice coding interviews/);
     const guest = await page.evaluate(() => ({

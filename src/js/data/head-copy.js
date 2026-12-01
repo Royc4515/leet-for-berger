@@ -1,5 +1,5 @@
 /**
- * Context lines for the browse page heads (docs/DESIGN.md "Page head", docs/SITEWIDE_LOOK_PLAN.md).
+ * Context lines for the browse page heads (docs/DESIGN.md "Page head", docs/archive/SITEWIDE_LOOK_PLAN.md).
  * Each line may carry one `**...**` highlight, and only on your position or your next step: amber
  * means what to do now, so a line with no such fact carries none.
  *

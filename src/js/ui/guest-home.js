@@ -1,5 +1,5 @@
 /**
- * The guest home (docs/SITEWIDE_LOOK_PLAN.md D7): a display headline that rises word by word, the
+ * The guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): a display headline that rises word by word, the
  * learning path as the one primary step, and the 15-case judge preview lighting once. Copy and
  * timing are pure (data/guest-home.js); this module only draws them. Loaded with the Problems page,
  * so it stays out of the startup graph.
