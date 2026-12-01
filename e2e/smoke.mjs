@@ -1783,6 +1783,44 @@ try {
     await acct.goto(`${BASE}#/`);
     await acct.waitForSelector('.today-quiz .quiz-signin-note');
 
+    // Livia Ghost: signed out, the gate offers the daily quiz off the board; it plays at once, the
+    // HUD and results say so, and nothing is ever sent to /submit (now or on a later visit).
+    const ghostSubmits = [];
+    const ghostBoard = async (r) => {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const url = new URL(r.request().url());
+      if (url.pathname.endsWith('/submit')) ghostSubmits.push(r.request().postData());
+      const day = url.searchParams.get('day') ?? '';
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ day, week: { start: day, end: day }, players: 0, daily: [], weekly: [] }) });
+    };
+    await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', ghostBoard);
+    await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
+    await acct.goto(`${BASE}#/quiz/daily`);
+    await acct.click('.quiz-gate .quiz-ghost-play');
+    await acct.waitForSelector('.quiz-hud .eyebrow:has-text("Livia Ghost")');
+    for (let i = 0; i < 5; i++) {
+      await acct.click('.quiz-option:not(:disabled) >> nth=0');
+      await acct.click('.quiz-next');
+    }
+    await acct.waitForSelector('.quiz-results .quiz-ghost-kept');
+    if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-results.png` });
+    const ghostDay = await acct.evaluate(() => Object.values(JSON.parse(localStorage.getItem('lfb:quiz:v1')).daily)[0]);
+    if (!ghostDay?.ghost || ghostDay.play) throw new Error(`a Livia Ghost play should be stored as ghost, with no play: ${JSON.stringify(ghostDay)}`);
+    // The hub: the switch is on; turning it off answers with a line.
+    await acct.goto(`${BASE}#/quiz`);
+    await acct.waitForSelector('#quiz-ghost:checked');
+    if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-hub.png` });
+    await acct.click('label.quiz-ghost-switch');
+    await acct.waitForSelector('.toast:has-text("Livia Ghost off")');
+    if (await acct.evaluate(() => localStorage.getItem('lfb:livia-ghost'))) throw new Error('switching Livia Ghost off left it stored');
+    await acct.goto(`${BASE}#/quiz/daily`);
+    await acct.waitForSelector('.quiz-ghost-kept');
+    if (ghostSubmits.length) throw new Error(`Livia Ghost sent a play to the board: ${ghostSubmits[0]}`);
+    await acct.unroute('https://example.supabase.co/functions/v1/daily-quiz/**', ghostBoard);
+    await acct.evaluate(() => localStorage.removeItem('lfb:quiz:v1'));
+    await acct.goto(`${BASE}#/`);
+
     // Sign-in started from the feedback dialog: back with a session, the form opens by itself.
     await acct.click('footer.site-links .site-links-feedback');
     await acct.click('dialog.feedback-signin button:has-text("Continue with Google")');

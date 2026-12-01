@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (Livia Ghost, owner's request for a friend, Livia)
+- **Livia Ghost: the daily quiz off the leaderboard (`src/js/state/livia-ghost.js`, `src/js/ui/views/quiz.js`):** a switch on the quiz hub's daily card. A play started with it on is scored and kept on the device and in the account's quiz progress, but never sent to the leaderboard, not now and not on a later visit (the day is stored with `ghost: true` and no `play`; `normalizeQuizProgress` drops a play stored beside it). It needs no sign-in, so the sign-in gate offers it too ("Play in Livia Ghost, off the board"). The HUD and results say the play is in Livia Ghost. Turning it on after today's score reached the board cannot take it back; the switch says it starts with tomorrow's quiz. Named for Livia, who asked for it, the way the site is named for Berger and the pink code theme for Shuvat; the name stays Latin in Hebrew.
+- **A line each time it is switched (`src/js/data/livia-quips.js`):** four for going ghost, two for coming back, in English and Hebrew, random and never twice in a row (shares `pickLine` with the theme quips).
+- Tests: `tests/livia-ghost.test.js`, three new cases in `tests/quiz.test.js` (access without sign-in, the ghost record, normalizing), and an e2e step (signed out: the gate's ghost button, five answers, the results note, the switch's toast, zero `/submit` calls).
+
 ### Fixed (About page motion, owner: "the animations are not smooth")
 - **The hero's hex field holds 60 fps (`src/js/ui/views/about.js`):** the idle grid is drawn once per layout or theme into its own layer and copied in one call per frame; only lit hexes are filled, batched into one path per colour and alpha step (about 24 fills instead of 1,000+); colours are read once per theme instead of three style recalculations a frame; the canvas renders at 1.5x at most; with no pointer heat the slow ambient wave paints at 30 fps. Measured with the new `scripts/design/perf-about.mjs` at 1440 px, 2x pixels: hero idle 54 -> 60 fps and pointer sweep 48 -> 59 fps with normal CPU (slow frames 33 of 145 -> 2 of 178); with 4x CPU throttling (software raster, a pessimistic floor) 9 -> 33 fps idle and 31 -> 52 fps while scrolling.
 - **The judge card no longer blurs the canvas behind it:** a near-solid panel replaces `backdrop-filter`, which recomputed the blur every frame.
