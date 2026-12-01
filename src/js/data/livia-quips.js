@@ -1,6 +1,7 @@
 /**
- * What the site says when Livia Ghost is switched (owner's request): a line for going ghost, a line
- * for coming back. Random, never the same line twice in a row (pickLine from data/theme-quips.js).
+ * What the site says when Livia Ghost is switched (owner's request; the git set, chosen by the owner
+ * 2026-12-01): lines for going ghost, a line for coming back. Random, never the same line twice in
+ * a row while there is another (pickLine from data/theme-quips.js).
  * Shown as a toast by the quiz hub's switch.
  *
  * Pure: no DOM; randomness comes in as `random`.
@@ -10,22 +11,13 @@ import { pickLine } from './theme-quips.js';
 /** Lines per language: `on` when the ghost goes on, `off` when it goes off. */
 export const LIVIA_QUIPS = {
   en: {
-    on: [
-      'Livia Ghost on. You answer, the leaderboard sees nothing. Very mysterious.',
-      'Livia Ghost on. Your score is now classified. Need-to-know basis.',
-      'Livia Ghost on. The leaderboard will never know. Neither will Berger.',
-      'Livia Ghost on. Like a hidden test case: you pass, nobody sees the details.',
-    ],
-    off: ['Livia Ghost off. Back on the board, in full view.', 'Livia Ghost off. The leaderboard missed you. Probably.'],
+    on: ['Livia Ghost. Your score is in .gitignore now.', 'Livia Ghost. Committed locally, never pushed.', 'Livia Ghost. Private repo energy.'],
+    off: ['Livia Ghost off. Merged to main. Everyone can see.'],
   },
+  // Git words stay in English inside the Hebrew, as developers say them (and as the theme quips do).
   he: {
-    on: [
-      'Livia Ghost פועל. עונים, והטבלה לא רואה כלום. מסתורי.',
-      'Livia Ghost פועל. התוצאה שלך מסווגת עכשיו. רק למי שצריך לדעת.',
-      'Livia Ghost פועל. הטבלה לא תדע. גם ברגר לא.',
-      'Livia Ghost פועל. כמו בדיקה נסתרת: עוברים, ואף אחד לא רואה את הפרטים.',
-    ],
-    off: ['Livia Ghost כבוי. חזרה לטבלה, מול כולם.', 'Livia Ghost כבוי. הטבלה התגעגעה. כנראה.'],
+    on: ['Livia Ghost. התוצאה שלך ב-.gitignore.', 'Livia Ghost. עשית commit, לא עשית push.', 'Livia Ghost. אנרגיה של private repo.'],
+    off: ['Livia Ghost כבוי. עכשיו זה ב-main, כולם רואים.'],
   },
 };
 

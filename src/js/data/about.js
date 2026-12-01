@@ -374,6 +374,15 @@ export const ABOUT_COPY = deepFreeze({
           ),
         },
         {
+          // The switch this card describes lives in state/livia-ghost.js, its lines in data/livia-quips.js.
+          // The mode's name is a product name, so it reads the same in Hebrew (as on the switch)
+          title: t(`Livia Ghost`, `Livia Ghost`),
+          body: t(
+            `A friend named Livia wanted the daily quiz without her score on the leaderboard. So she got a ghost mode: the quiz still counts toward her streak, and the board never sees it. Committed, never pushed.`,
+            `ליויה, חברה, רצתה לשחק בחידון היומי בלי שהתוצאה שלה תופיע בטבלה. אז היא קיבלה מצב רפאים: החידון עדיין נספר לרצף שלה, והטבלה לא רואה כלום. commit בלי push.`,
+          ),
+        },
+        {
           title: t(`Dark Berger and Light mode roasts`, `Dark Berger וההומור על Light mode`),
           body: t(
             `Switch to Light mode and the site asks who hurt you, then hands you an escape hatch back to dark. Pick Dark Berger and you get the house special: well done, the only way to serve it.`,

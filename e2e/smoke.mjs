@@ -1827,7 +1827,9 @@ try {
     if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-hub.png` });
     await acct.click('label.quiz-ghost-switch');
     await acct.waitForSelector('.toast:has-text("Livia Ghost off")');
-    if (await acct.evaluate(() => localStorage.getItem('lfb:livia-ghost'))) throw new Error('switching Livia Ghost off left it stored');
+    // The switch rides in the quiz record, which follows the account; switched off, it says so there.
+    const ghostRec = await acct.evaluate(() => JSON.parse(localStorage.getItem('lfb:quiz:v1')).ghost);
+    if (ghostRec?.on !== false || !ghostRec.at) throw new Error(`switching Livia Ghost off should be stored in the quiz record: ${JSON.stringify(ghostRec)}`);
     await acct.goto(`${BASE}#/quiz/daily`);
     await acct.waitForSelector('.quiz-ghost-kept');
     if (ghostSubmits.length) throw new Error(`Livia Ghost sent a play to the board: ${ghostSubmits[0]}`);

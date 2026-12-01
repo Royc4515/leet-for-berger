@@ -1077,6 +1077,12 @@ export function renderAbout(root, { store }) {
         { 'data-code-theme': 'shuvat-light-pink', 'aria-hidden': 'true' },
         h('div.about-egg-hexrow', {}, h('i.is-swatch-1'), h('i.is-swatch-2'), h('i.is-swatch-3')),
       ),
+      // Livia Ghost: the same hex row fading out, a score the board never sees.
+      h(
+        'div.about-egg-cover.is-ghost',
+        { 'aria-hidden': 'true' },
+        h('div.about-egg-hexrow', {}, h('i.is-swatch-1'), h('i.is-swatch-2'), h('i.is-swatch-3')),
+      ),
       h(
         'div.about-egg-cover.is-berger',
         { 'aria-hidden': 'true' },

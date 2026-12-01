@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed (Livia Ghost, round 2, owner's review)
+- **The switch follows the account (`src/js/state/quiz-progress.js`, `src/js/state/livia-ghost.js`):** it lives in the quiz progress record as `ghost: { on, at }` and the choice made last wins across devices (`mergeQuizProgress`), like the rest day. It replaces the device key `lfb:livia-ghost` from round 1, which existed for a few hours and is not migrated.
+- **New copy in the house voice (owner's picks, 2026-12-01):** the git set for the toasts ("Your score is in .gitignore now.", "Committed locally, never pushed.", "Private repo energy."; off: "Merged to main. Everyone can see."), and clearer lines under the switch, in the results and on the sign-in gate, in English and Hebrew.
+- **A Livia Ghost card among the About page's Easter eggs (`src/js/data/about.js`, `src/js/ui/views/about.js`):** after Shuvat Light Pink, with a hex row that fades out; the cards are now two by two.
+
 ### Added (Livia Ghost, owner's request for a friend, Livia)
 - **Livia Ghost: the daily quiz off the leaderboard (`src/js/state/livia-ghost.js`, `src/js/ui/views/quiz.js`):** a switch on the quiz hub's daily card. A play started with it on is scored and kept on the device and in the account's quiz progress, but never sent to the leaderboard, not now and not on a later visit (the day is stored with `ghost: true` and no `play`; `normalizeQuizProgress` drops a play stored beside it). It needs no sign-in, so the sign-in gate offers it too ("Play in Livia Ghost, off the board"). The HUD and results say the play is in Livia Ghost. Turning it on after today's score reached the board cannot take it back; the switch says it starts with tomorrow's quiz. Named for Livia, who asked for it, the way the site is named for Berger and the pink code theme for Shuvat; the name stays Latin in Hebrew.
 - **A line each time it is switched (`src/js/data/livia-quips.js`):** four for going ghost, two for coming back, in English and Hebrew, random and never twice in a row (shares `pickLine` with the theme quips).

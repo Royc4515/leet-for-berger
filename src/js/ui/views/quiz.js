@@ -150,11 +150,11 @@ const T = {
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
     // Livia Ghost: the name stays Latin in Hebrew too, like Shuvat Light Pink and Dark Berger.
-    ghostNote: 'Play the daily quiz off the leaderboard. Your score stays with you.',
+    ghostNote: 'Your daily score stays private: off the leaderboard, still in your streak.',
     ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
-    ghostKept: 'Played in Livia Ghost: this score is not on the leaderboard.',
+    ghostKept: "Livia Ghost: the leaderboard didn't see this one.",
     ghostPlay: 'Play in Livia Ghost, off the board',
-    ghostGate: 'Or play in Livia Ghost: no sign-in, no leaderboard, the score stays on this device.',
+    ghostGate: 'Or go Livia Ghost: no sign-in, no leaderboard, no audience.',
   },
   he: {
     levels: { easy: 'קל', medium: 'בינוני', hard: 'קשה' },
@@ -262,11 +262,11 @@ const T = {
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
-    ghostNote: 'משחקים את החידון היומי בלי להופיע בטבלת המובילים. התוצאה נשארת אצלך.',
+    ghostNote: 'התוצאה היומית נשארת פרטית: לא בטבלה, כן ברצף.',
     ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
-    ghostKept: 'שוחק ב-Livia Ghost: התוצאה הזו לא בטבלת המובילים.',
+    ghostKept: 'Livia Ghost: הטבלה לא ראתה את זה.',
     ghostPlay: 'לשחק ב-Livia Ghost, מחוץ לטבלה',
-    ghostGate: 'או לשחק ב-Livia Ghost: בלי התחברות, בלי טבלה, והתוצאה נשמרת במכשיר.',
+    ghostGate: 'או במצב Livia Ghost: בלי התחברות, בלי טבלה, בלי קהל.',
   },
 };
 

@@ -11640,7 +11640,8 @@ body.resizing-y * {
 .about-eggs {
   margin-top: var(--s-7);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Four cards: two by two, so none sits alone on a row. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-4);
 }
 
@@ -11674,6 +11675,22 @@ body.resizing-y * {
 
 .about-egg-cover.is-berger {
   background: var(--panel-3);
+}
+
+.about-egg-cover.is-ghost {
+  background: var(--panel-2);
+}
+
+.about-egg-cover.is-ghost .about-egg-hexrow i {
+  background: var(--accent);
+}
+
+.about-egg-cover.is-ghost .is-swatch-2 {
+  opacity: 0.45;
+}
+
+.about-egg-cover.is-ghost .is-swatch-3 {
+  opacity: 0.15;
 }
 
 .about-egg-cover.is-cookie {
