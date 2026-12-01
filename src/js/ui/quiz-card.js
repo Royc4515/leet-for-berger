@@ -8,6 +8,7 @@ import { loadQuizProgress, dailyQuizStreak } from '../state/quiz-progress.js';
 import { dailyQuizNumber, DAILY_QUIZ_SIZE, dailyQuizAccess } from '../modes/quiz.js';
 import { dayKey } from '../state/progress.js';
 import { services } from '../auth/services.js';
+import { loadLiviaGhost } from '../state/livia-ghost.js';
 
 /** Said next to every Play button of the daily quiz while signed out, so the sign-in step is no surprise. */
 export const SIGN_IN_NOTE = 'Sign in to play.';
@@ -27,7 +28,7 @@ export function signInNote() {
  */
 export function dailyQuizNeedsSignIn() {
   const account = services.account;
-  return dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: account?.get?.().status }) === 'sign-in';
+  return dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: account?.get?.().status, ghost: loadLiviaGhost() }) === 'sign-in';
 }
 
 /**

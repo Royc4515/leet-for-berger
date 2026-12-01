@@ -602,3 +602,29 @@ test('dailyQuizAccess: signed in to play where the site has accounts, open where
   assert.equal(dailyQuizAccess({ accounts: true }), 'sign-in', 'no account service yet: ask, never play unchecked');
   assert.equal(dailyQuizAccess({ accounts: false, status: 'off' }), 'play', 'no way to sign in, so no gate');
 });
+
+test('dailyQuizAccess: Livia Ghost plays without signing in, since nothing reaches the board', () => {
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: true }), 'play');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'loading', ghost: true }), 'play');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: false }), 'sign-in');
+});
+
+test('recordSession in Livia Ghost: the daily result is kept, marked ghost, with no play to send', () => {
+  const session = { mode: 'practice', daily: '2026-12-01', answers: [{ id: 'a-0', correct: true }, { id: 'a-1', correct: false }] };
+  const play = { answers: [{ id: 'a-0', choice: 0 }, { id: 'a-1', choice: 2 }], ms: 9000 };
+  const p = recordSession(emptyQuizProgress(), session, play, { ghost: true });
+  assert.deepEqual(p.daily['2026-12-01'], { correct: 1, total: 2, results: [true, false], ghost: true });
+  assert.equal(p.questions['a-0'].correct, 1, 'answers still count toward what the player knows');
+  // A replay with the ghost off does not turn the day into a board play.
+  const again = recordSession(p, session, play);
+  assert.deepEqual(again.daily['2026-12-01'], p.daily['2026-12-01']);
+  // Off by default: the play is stored as before.
+  assert.deepEqual(recordSession(emptyQuizProgress(), session, play).daily['2026-12-01'].play, play);
+});
+
+test('normalizeQuizProgress keeps the ghost mark and drops any play stored beside it', () => {
+  const raw = { daily: { '2026-12-01': { correct: 3, total: 5, ghost: true, play: { answers: [{ id: 'x', choice: 1 }], ms: 5 } }, '2026-11-30': { correct: 2, total: 5, ghost: 'yes' } } };
+  const p = normalizeQuizProgress(raw);
+  assert.deepEqual(p.daily['2026-12-01'], { correct: 3, total: 5, ghost: true });
+  assert.equal(p.daily['2026-11-30'].ghost, undefined, 'only a real true counts');
+});

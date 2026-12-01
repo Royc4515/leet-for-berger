@@ -25,9 +25,12 @@ import { dailyQuizNeedsSignIn, signInNote } from '../quiz-card.js';
 import { loadQuizProgress, saveQuizProgress, recordSession, masteredIds, topicProgress, dailyQuizStreak } from '../../state/quiz-progress.js';
 import { dayKey, load as loadProgress, restDayOf } from '../../state/progress.js';
 import { msUntilNextDaily, formatCountdown } from '../../data/daily.js';
+import { loadLiviaGhost, saveLiviaGhost } from '../../state/livia-ghost.js';
+import { liviaQuip } from '../../data/livia-quips.js';
 import { revealDelta } from '../../data/scroll-reveal.js';
 import { reducedMotion, burst } from '../motion.js';
 import { normalizeNickname } from '../../data/profile.js';
+import { bidiSegments } from '../../data/bidi.js';
 
 const LETTERS = ['A', 'B', 'C', 'D', 'E'];
 
@@ -146,6 +149,12 @@ const T = {
     shareBoard: 'Share the leaderboard',
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
+    // Livia Ghost: the name stays Latin in Hebrew too, like Shuvat Light Pink and Dark Berger.
+    ghostNote: 'Play the daily quiz off the leaderboard. Your score stays with you.',
+    ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
+    ghostKept: 'Played in Livia Ghost: this score is not on the leaderboard.',
+    ghostPlay: 'Play in Livia Ghost, off the board',
+    ghostGate: 'Or play in Livia Ghost: no sign-in, no leaderboard, the score stays on this device.',
   },
   he: {
     levels: { easy: 'קל', medium: 'בינוני', hard: 'קשה' },
@@ -253,8 +262,41 @@ const T = {
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
+    ghostNote: 'משחקים את החידון היומי בלי להופיע בטבלת המובילים. התוצאה נשארת אצלך.',
+    ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
+    ghostKept: 'שוחק ב-Livia Ghost: התוצאה הזו לא בטבלת המובילים.',
+    ghostPlay: 'לשחק ב-Livia Ghost, מחוץ לטבלה',
+    ghostGate: 'או לשחק ב-Livia Ghost: בלי התחברות, בלי טבלה, והתוצאה נשמרת במכשיר.',
   },
 };
+
+/** The mode's name: a product name, the same in both languages. */
+const GHOST = 'Livia Ghost';
+let lastGhostQuip = '';
+
+/**
+ * The Livia Ghost switch on the daily quiz card. Answers each switch with a line (data/livia-quips.js).
+ * @param {{ playedOnBoard: boolean, onChange?: (on: boolean) => void }} opts playedOnBoard: today's
+ *   score already went to the board, which the switch cannot take back
+ * @returns {HTMLElement}
+ */
+function ghostSwitch({ playedOnBoard, onChange = () => {} }) {
+  const t = ui();
+  const input = h('input#quiz-ghost', { type: 'checkbox', role: 'switch', checked: loadLiviaGhost(), 'aria-describedby': 'quiz-ghost-note' });
+  const note = h('p.hint-text.quiz-ghost-note#quiz-ghost-note', {});
+  const sync = () => {
+    note.textContent = input.checked && playedOnBoard ? t.ghostAfter : t.ghostNote;
+  };
+  input.addEventListener('change', () => {
+    saveLiviaGhost(input.checked);
+    sync();
+    lastGhostQuip = liviaQuip(input.checked, Math.random, lastGhostQuip, pageLang());
+    toast(lastGhostQuip, 'info', 4200);
+    onChange(input.checked);
+  });
+  sync();
+  return h('div.quiz-ghost', {}, h('label.switch.quiz-ghost-switch', { for: 'quiz-ghost' }, input, h('span.quiz-ghost-name', {}, GHOST)), note);
+}
 
 /** The saved question language, or the site language when the player never chose one. */
 function loadLang() {
@@ -286,6 +328,16 @@ const topicTitle = (id, lang) => QUIZ_TOPICS.find((t) => t.id === id)?.title[lan
  * "++" lands on the wrong side.
  */
 const textDir = (lang) => (lang === 'he' ? { dir: 'rtl', lang: 'he' } : { dir: 'ltr', lang: 'en' });
+
+/**
+ * Quiz text as children: on the Hebrew side every run of code, numbers or English sits in its
+ * own left-to-right isolate (data/bidi.js), or a right-to-left paragraph reorders it ("-4 -1"
+ * read as "-4 1-").
+ * @param {string} text
+ * @param {string} lang
+ * @returns {(string|HTMLElement)[]}
+ */
+const qText = (text, lang) => (lang === 'he' ? bidiSegments(text).map((seg) => (seg.ltr ? h('bdi', { dir: 'ltr' }, seg.text) : seg.text)) : [text]);
 
 /**
  * "How it works": replays the page guide (data/tours.js); the first visit's guide is started by
@@ -576,6 +628,7 @@ export function renderQuizHub(root) {
       },
     });
 
+    const signNote = h('p.quiz-signin-note', { hidden: Boolean(todayResult) || !dailyQuizNeedsSignIn() }, signInNote());
     const dailyCard = h(
       'section.quiz-daily',
       { 'aria-labelledby': 'quiz-daily-title' },
@@ -585,7 +638,12 @@ export function renderQuizHub(root) {
         h('span.eyebrow', {}, t.quizNo(dailyQuizNumber(today))),
         h('h2#quiz-daily-title', {}, t.daily),
         h('p.hint-text', {}, todayResult ? t.doneToday(todayResult.correct, todayResult.total, formatCountdown(msUntilNextDaily(new Date()), pl)) : t.dailyBlurb(DAILY_QUIZ_SIZE)),
-        !todayResult && dailyQuizNeedsSignIn() ? h('p.quiz-signin-note', {}, signInNote()) : null,
+        signNote,
+        ghostSwitch({
+          playedOnBoard: Boolean(todayResult && !todayResult.ghost),
+          // A ghost play needs no sign-in, so the note beside Play follows the switch.
+          onChange: () => (signNote.hidden = Boolean(todayResult) || !dailyQuizNeedsSignIn()),
+        }),
       ),
       h(
         'div.quiz-daily-side',
@@ -694,6 +752,8 @@ export function renderDailyQuiz(root) {
   function begin() {
     stop();
     stop = () => {};
+    // Read when the quiz starts: the switch decides this play, not one made after it.
+    const ghost = loadLiviaGhost();
     loadAndStart(root, {
       ids: dailyQuizIds(QUIZ_INDEX, today),
       lang,
@@ -702,18 +762,20 @@ export function renderDailyQuiz(root) {
         stop = renderPlay(root, {
           session,
           lang,
-          title: t.dailyTitle(number),
+          title: ghost ? `${t.dailyTitle(number)} · ${GHOST}` : t.dailyTitle(number),
           onDone: (finished) => {
             const before = loadQuizProgress();
             const first = !before.daily[today];
             const play = { answers: authoredChoices(finished), ms: Math.max(0, (finished.endedAt ?? Date.now()) - finished.startedAt) };
-            saveQuizProgress(recordSession(before, finished, play));
+            saveQuizProgress(recordSession(before, finished, play, { ghost }));
             dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'quiz' } }));
             const results = finished.answers.map((a) => a.correct);
             // Only the first play of the day goes to the server; a replay is practice, but it still
             // delivers the stored first play if the server never got it.
-            const submit = first ? play : (before.daily[today]?.play ?? null);
-            stop = renderResults(root, { session: finished, lang, daily: { number, first, day: today, results, submit, streak: dailyQuizStreak(loadQuizProgress(), new Date(), restDay()) }, onAgain: begin, onRetryMissed: null, onBack: () => (location.hash = '#/quiz') });
+            // don't touch / a ghost first play is never sent; a ghost replay still delivers a stored board play
+            const submit = first ? (ghost ? null : play) : (before.daily[today]?.play ?? null);
+            const kept = first ? ghost : Boolean(before.daily[today]?.ghost);
+            stop = renderResults(root, { session: finished, lang, daily: { number, first, day: today, results, submit, ghost: kept, streak: dailyQuizStreak(loadQuizProgress(), new Date(), restDay()) }, onAgain: begin, onRetryMissed: null, onBack: () => (location.hash = '#/quiz') });
           },
           onQuit: () => (location.hash = '#/quiz'),
         });
@@ -731,7 +793,7 @@ export function renderDailyQuiz(root) {
   function gate() {
     const account = services.account;
     const state = account?.get?.();
-    const access = dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: state?.status });
+    const access = dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: state?.status, ghost: loadLiviaGhost() });
     if (access === 'play') {
       unsubscribe();
       unsubscribe = () => {};
@@ -747,12 +809,14 @@ export function renderDailyQuiz(root) {
             h('span.eyebrow', {}, t.dailyTitle(number)),
             h('h1#quiz-gate-title', {}, t.gateTitle),
             h('p.hint-text', {}, t.gateBody),
+            h('p.hint-text', {}, t.ghostGate),
             state?.error ? h('p.hint-text', { role: 'alert' }, state.error) : null,
             h(
               'div.quiz-actions',
               {},
               h('button.btn.btn-primary', { type: 'button', onClick: () => account.signIn('google') }, t.google),
               h('button.btn.btn-secondary', { type: 'button', onClick: () => account.signIn('github') }, t.github),
+              h('button.btn.btn-secondary.quiz-ghost-play', { type: 'button', onClick: () => { saveLiviaGhost(true); gate(); } }, t.ghostPlay),
               h('a.btn.btn-ghost', { href: '#/quiz/board' }, t.board),
               h('a.btn.btn-ghost', { href: '#/quiz' }, t.moreQuizzes),
             ),
@@ -781,6 +845,7 @@ export function renderDailyQuiz(root) {
           h('p.quiz-big', {}, `${done.correct} / ${done.total}`),
           done.results ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-label': t.squares(done.correct, done.total) }, done.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
           h('p.hint-text', {}, t.newIn(formatCountdown(msUntilNextDaily(new Date()), pageLang()))),
+          done.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
           h(
             'div.quiz-actions',
             {},
@@ -897,7 +962,7 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
     if (!item) return finish();
     revealed = false;
     const optionBtns = item.options.map((text, i) =>
-      h('li', {}, h('button.quiz-option', { type: 'button', 'data-index': String(i), 'aria-keyshortcuts': String(i + 1), onClick: () => choose(i) }, h('span.quiz-key', { 'aria-hidden': 'true' }, LETTERS[i]), h('span.quiz-option-text', {}, text))),
+      h('li', {}, h('button.quiz-option', { type: 'button', 'data-index': String(i), 'aria-keyshortcuts': String(i + 1), onClick: () => choose(i) }, h('span.quiz-key', { 'aria-hidden': 'true' }, LETTERS[i]), h('span.quiz-option-text', {}, qText(text, lang)))),
     );
     mount(
       body,
@@ -905,7 +970,7 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
         'article.quiz-card',
         { 'aria-labelledby': 'quiz-q', ...textDir(lang) },
         h('div.quiz-q-meta', {}, h('span.tag', { dir: 'auto' }, topicTitle(item.topic, lang)), h('span.quiz-level', {}, q.levels[item.level] ?? item.level)),
-        h('h2.quiz-q#quiz-q', { tabindex: '-1' }, item.q),
+        h('h2.quiz-q#quiz-q', { tabindex: '-1' }, qText(item.q, lang)),
         // Code reads left to right in either language.
         item.code ? h('pre.quiz-code', { dir: 'ltr', lang: 'en' }, h('code', {}, item.code)) : null,
         h('ol.quiz-options', { 'aria-label': q.answers }, optionBtns),
@@ -935,8 +1000,8 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
     mount(
       body.querySelector('.quiz-feedback'),
       h(`p.quiz-verdict${correct ? '.is-correct' : '.is-wrong'}#quiz-verdict`, {}, correct ? q.correct : q.notQuite(LETTERS[item.answer])),
-      h('p.quiz-why', {}, item.why),
-      whyNot ? h('p.quiz-why-not', {}, h('span.quiz-review-label', {}, q.whyNot(LETTERS[i])), ' ', whyNot) : null,
+      h('p.quiz-why', {}, qText(item.why, lang)),
+      whyNot ? h('p.quiz-why-not', {}, h('span.quiz-review-label', {}, q.whyNot(LETTERS[i])), ' ', qText(whyNot, lang)) : null,
       item.ref ? h('a.quiz-ref', { href: item.ref, target: '_blank', rel: 'noopener noreferrer' }, t.readMore) : null,
       nextBtn,
     );
@@ -1031,7 +1096,7 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
  * Results: score, a per-topic breakdown, and every missed question with its answer, why it is
  * right, and why the chosen option is wrong.
  * @param {HTMLElement} root
- * @param {{ session: any, lang: 'en'|'he', prevBest?: number, daily?: { number: number, first: boolean, streak: number, day: string, results: boolean[], submit: any }|null, onAgain: () => void, onRetryMissed: ((ids: string[]) => void)|null, onBack: () => void }} opts
+ * @param {{ session: any, lang: 'en'|'he', prevBest?: number, daily?: { number: number, first: boolean, streak: number, day: string, results: boolean[], submit: any, ghost?: boolean }|null, onAgain: () => void, onRetryMissed: ((ids: string[]) => void)|null, onBack: () => void }} opts
  * @returns {() => void}
  */
 function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgain, onRetryMissed, onBack }) {
@@ -1072,6 +1137,7 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
         big,
         daily ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-hidden': 'true' }, daily.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
         h('ul.quiz-result-facts', {}, lines.map((l) => h('li', {}, l))),
+        daily?.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
         h(
           'div.quiz-actions',
           {},
@@ -1115,12 +1181,12 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
                   'li.quiz-review-item',
                   asked,
                   h('div.quiz-q-meta', {}, h('span.tag', { dir: 'auto' }, topicTitle(item.topic, lang))),
-                  h('p.quiz-review-q', {}, item.q),
+                  h('p.quiz-review-q', {}, qText(item.q, lang)),
                   item.code ? h('pre.quiz-code', { dir: 'ltr', lang: 'en' }, h('code', {}, item.code)) : null,
-                  h('p.quiz-review-line.is-wrong', {}, h('span.quiz-review-label', {}, q.yourAnswer), item.options[chosen] ?? '-'),
-                  item.wrong?.[chosen] ? h('p.quiz-why-not', {}, item.wrong[chosen]) : null,
-                  h('p.quiz-review-line.is-correct', {}, h('span.quiz-review-label', {}, q.answer), item.options[item.answer]),
-                  h('p.quiz-why', {}, item.why),
+                  h('p.quiz-review-line.is-wrong', {}, h('span.quiz-review-label', {}, q.yourAnswer), qText(item.options[chosen] ?? '-', lang)),
+                  item.wrong?.[chosen] ? h('p.quiz-why-not', {}, qText(item.wrong[chosen], lang)) : null,
+                  h('p.quiz-review-line.is-correct', {}, h('span.quiz-review-label', {}, q.answer), qText(item.options[item.answer], lang)),
+                  h('p.quiz-why', {}, qText(item.why, lang)),
                 );
               }),
             ),
