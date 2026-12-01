@@ -151,7 +151,7 @@ const T = {
     shareScore: 'Share your quiz score',
     // Livia Ghost: the name stays Latin in Hebrew too, like Shuvat Light Pink and Dark Berger.
     // The name alone does not say what it does (owner): a quiet line beside the switch does, asked while off, confirmed while on.
-    ghostAsk: 'Rather keep your score off the leaderboard?',
+    ghostAsk: 'Want to stay off the leaderboard?',
     ghostOnNote: 'Your score stays off the leaderboard and still counts toward your streak.',
     ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
     ghostKept: "Livia Ghost: the leaderboard didn't see this one.",
@@ -264,7 +264,7 @@ const T = {
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
-    ghostAsk: 'מעדיפים שהתוצאה שלך לא תופיע בטבלה?',
+    ghostAsk: 'רוצה להישאר מחוץ לטבלה?',
     ghostOnNote: 'התוצאה שלך לא מופיעה בטבלה, ועדיין נספרת לרצף.',
     ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
     ghostKept: 'Livia Ghost: הטבלה לא ראתה את זה.',

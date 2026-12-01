@@ -1829,7 +1829,7 @@ try {
     if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-hub.png` });
     await acct.click('label.quiz-ghost-switch');
     await acct.waitForSelector('.toast:has-text("Livia Ghost off")');
-    await acct.waitForSelector('#quiz-ghost-note:has-text("Rather keep your score off the leaderboard?")');
+    await acct.waitForSelector('#quiz-ghost-note:has-text("Want to stay off the leaderboard?")');
     if (shotsDir) await acct.locator('.quiz-daily').screenshot({ path: `${shotsDir}/quiz-livia-ghost-off.png` });
     // The switch rides in the quiz record, which follows the account; switched off, it says so there.
     const ghostRec = await acct.evaluate(() => JSON.parse(localStorage.getItem('lfb:quiz:v1')).ghost);
