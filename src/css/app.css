@@ -2423,7 +2423,7 @@ textarea.mentor-input {
     flex-basis: 100%;
   }
 
-  .nudge-banner-actions .btn-primary {
+  .nudge-banner-actions .nudge-action {
     flex: 1;
   }
 

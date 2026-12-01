@@ -3117,8 +3117,12 @@ try {
     // The guest now has something to save: the Problems page offers sign-in in a banner.
     await np.goto(`${BASE}#/`);
     await np.waitForSelector('.nudge-banner[data-nudge="signin"]');
+    // The banner is an offer: its button is secondary, so the page keeps one primary (Solve today).
+    await np.waitForSelector('.today-card .today-cta');
+    const bannerPrimaries = await np.evaluate(() => [...document.querySelectorAll('#view .btn-primary')].map((b) => b.textContent));
+    if (bannerPrimaries.length !== 1) throw new Error(`expected 1 primary with the sign-in banner, got ${JSON.stringify(bannerPrimaries)}`);
     // Its button opens the sign-in offer; Continue with Google starts the sign-in and remembers the offer.
-    await np.click('.nudge-banner .btn-primary');
+    await np.click('.nudge-banner .nudge-action');
     await np.waitForSelector('dialog.nudge[data-nudge="signin"][open]');
     await np.click('dialog.nudge button:has-text("Continue with Google")');
     await np.waitForFunction(() => window.__oauth?.provider === 'google' && sessionStorage.getItem('lfb:nudge-signin') === '1');
@@ -3136,7 +3140,7 @@ try {
     await np.click('dialog.nudge button:has-text("Not now")');
     await np.waitForSelector('.nudge-banner[data-nudge="push"]');
     if (shotsDir) await np.screenshot({ path: `${shotsDir}/42-banner-push.png` });
-    await np.click('.nudge-banner .btn-primary');
+    await np.click('.nudge-banner .nudge-action');
     await np.waitForSelector('.toast:has-text("Reminders on")');
     await np.waitForFunction(() => !document.querySelector('.nudge-banner'));
     if (!pushCalls.includes('/subscribe') || !pushCalls.includes('/test')) throw new Error(`turning reminders on must subscribe and send a test: ${pushCalls}`);

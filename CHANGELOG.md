@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Changed (sitewide About look, part 7: docs and close)
+- **The Problems page's offer banner has a secondary button (`src/js/ui/nudges.js`, owner's call, 2026-12-01):** a returning guest saw two amber buttons (the sign-in banner's and Solve today). The banner is an offer, so its button is secondary and the page keeps one primary, the step to take now; the banner keeps its soft amber card. e2e checks one primary while it shows.
 - **Docs (`docs/DESIGN.md`):** the `--fs-head` token; the Page head component (`pageHead()`, the one highlight on your position or next step, the hex lattice); the Guest home component; the state block's three-hex cluster and the not-found page's lost hex; motion rules for count-ups (once per session, fresh scores, the full-score burst) and for signature moments (at most one per page: the guest entrance, Path's route line, the 100% burst). Stage F9's plan moved to `docs/archive/SITEWIDE_LOOK_PLAN.md`. Final perf on all 8 browse pages at 1x and 4x CPU: p50 16.7 ms, 0 slow frames, 0 idle frames or clock animations, 0 long tasks.
 
 ### Changed (sitewide About look, part 6)
