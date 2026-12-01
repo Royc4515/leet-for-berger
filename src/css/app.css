@@ -6509,6 +6509,40 @@ body.resizing-y * {
   background: var(--accent-dim);
 }
 
+/* Your way so far (Part 6, D10): the route is green from the first tier down to the one you are
+   in, node centre to node centre, under the hexes. Where the browser has scroll-driven animations
+   each segment draws itself as its tier scrolls in; elsewhere, and under reduced motion, it is
+   simply drawn. */
+.path-tier.is-before:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  inset-inline-start: 14px;
+  width: 2px;
+  height: calc(100% + var(--s-6));
+  background: var(--ok);
+  transform-origin: top;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  .path-tier.is-before {
+    view-timeline-name: --tier-line;
+  }
+
+  .path-tier.is-before:not(:last-child)::after {
+    animation: route-fill linear both;
+    animation-timeline: --tier-line;
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes route-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 .path-tier-body {
   min-width: 0;
 }
@@ -6742,6 +6776,11 @@ body.resizing-y * {
 
   .route-node::after {
     inset: 4px;
+  }
+
+  .path-tier.is-before:not(:last-child)::after {
+    top: 12px;
+    inset-inline-start: 10px;
   }
 
   .path-topic-toggle {

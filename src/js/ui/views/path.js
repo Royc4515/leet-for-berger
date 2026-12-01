@@ -7,6 +7,8 @@ import { pathShare } from '../../data/share.js';
 import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp, pageLang } from '../dom.js';
 import { pageHead } from '../page-head.js';
 import { countOnce } from '../count-once.js';
+import { freshCompletions, burstWhenSeen } from '../celebrate.js';
+import { pickCelebration } from '../../data/celebrate.js';
 import { pathSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { catalogEntry } from '../../problems/index.js';
@@ -56,6 +58,10 @@ export function renderPath(root, { store }) {
   let stopCount = () => {};
   let disposed = false;
   let path = null;
+  // The one completion this visit celebrates (tier or topic at 100% since the last look), played
+  // when it scrolls into view; re-attached after each re-render, stopped on cleanup.
+  let pending = undefined;
+  let stopBurst = () => {};
   // Topics the reader opened or closed by hand; survives the re-render on every store change.
   const openOverride = new Map();
   mount(root, h('div.page', {}, loadingState({ label: tp('Loading the path...', 'טוען את המסלול…') })));
@@ -118,7 +124,7 @@ export function renderPath(root, { store }) {
     );
     return h(
       `section.path-topic${holdsNext ? '.current' : ''}${done === total ? '.complete' : ''}`,
-      {},
+      { 'data-celebrate': `topic:${topic.id}` },
       h('h3.path-topic-head', {}, toggle),
       body,
     );
@@ -137,6 +143,9 @@ export function renderPath(root, { store }) {
     stopCount();
     stopCount = countOnce(solvedCount, 'path:solved', overall.solved, solvedText);
 
+    // Tiers before the one you are in: the route line is drawn green through them (the whole route
+    // once the path is complete).
+    const hereIndex = nextTier ? path.indexOf(nextTier) : path.length;
     const tierState = (tier) => {
       const ps = tier.topics.flatMap((t) => t.problems);
       const done = ps.filter((p) => isSolved(p.id)).length;
@@ -189,8 +198,8 @@ export function renderPath(root, { store }) {
           path.map((tier) => {
             const ts = tierState(tier);
             return h(
-              `li.path-tier.is-${ts.state}`,
-              { 'aria-labelledby': `tier-${tier.tier}` },
+              `li.path-tier.is-${ts.state}${path.indexOf(tier) < hereIndex ? '.is-before' : ''}`,
+              { 'aria-labelledby': `tier-${tier.tier}`, 'data-celebrate': `tier:${tier.tier}` },
               h('span.route-node', { 'aria-hidden': 'true' }),
               h(
                 'div.path-tier-body',
@@ -207,6 +216,26 @@ export function renderPath(root, { store }) {
         siteFooter(),
       ),
     );
+    celebrate(isSolved);
+  }
+
+  /** Picks this visit's celebration once, then (re)attaches its burst to the freshly drawn page. */
+  function celebrate(isSolved) {
+    if (pending === undefined) {
+      const done = (ps) => ps.length > 0 && ps.every((p) => isSolved(p.id));
+      const complete = path.flatMap((tier) => [
+        ...(done(tier.topics.flatMap((t) => t.problems)) ? [`tier:${tier.tier}`] : []),
+        ...tier.topics.filter((t) => done(t.problems)).map((t) => `topic:${t.id}`),
+      ]);
+      pending = pickCelebration(freshCompletions('path', complete));
+    }
+    stopBurst();
+    if (!pending) return;
+    const host = root.querySelector(`[data-celebrate="${pending}"]`);
+    const target = pending.startsWith('tier:') ? host?.querySelector('.route-node') : host?.querySelector('.path-topic-toggle > .path-count');
+    stopBurst = burstWhenSeen(target, () => {
+      pending = null;
+    });
   }
 
   loadPath().then((p) => {
@@ -236,6 +265,7 @@ export function renderPath(root, { store }) {
   return () => {
     disposed = true;
     stopCount();
+    stopBurst();
     unsub();
   };
 }

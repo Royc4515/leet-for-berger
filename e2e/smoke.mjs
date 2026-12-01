@@ -7,7 +7,7 @@
  * Usage: node e2e/smoke.mjs [--no-python] [--shots=dir]
  */
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { startServer } from '../scripts/serve.mjs';
 import { startFakeRunner } from './fake-runner.mjs';
 import { loadProblem } from '../src/js/problems/index.js';
@@ -3629,6 +3629,48 @@ try {
     await page.mouse.move(card.x + 20, card.y + 12);
     await page.mouse.move(card.x + 40, card.y + 20, { steps: 3 });
     await page.waitForFunction(() => document.querySelector('.company-card.is-spot')?.style.getPropertyValue('--mx'));
+  });
+
+  await check('moments: Path draws the route green up to your tier, and a tier reaching 100% bursts once, never on a first look', async () => {
+    const path = JSON.parse(await readFile(new URL('../src/js/data/essential-path.json', import.meta.url), 'utf8'));
+    const ids = path[0].topics.flatMap((t) => t.problems.map((p) => p.id));
+    const problems = Object.fromEntries(ids.map((id) => [id, { status: 'solved', submissions: 1, accepted: 1, revealed: false }]));
+    const progress = JSON.stringify({ version: 1, problems, activeDays: [], totals: { submissions: ids.length, accepted: ids.length }, drafts: {} });
+    for (const [memory, expected] of [[JSON.stringify({ path: [] }), 1], [null, 0]]) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const pg = await ctx.newPage();
+      pg.on('console', (m) => m.type() === 'error' && errors.push(`console (moments): ${m.text()}`));
+      pg.on('pageerror', (e) => errors.push(`pageerror (moments): ${e.message}`));
+      await pg.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+      await pg.addInitScript(([progress, memory]) => {
+        window.LFB_SUPABASE_URL = '';
+        if (sessionStorage.getItem('moments-seeded')) return;
+        sessionStorage.setItem('moments-seeded', '1');
+        localStorage.setItem('lfb:progress:v1', progress);
+        if (memory) localStorage.setItem('lfb:celebrated:v1', memory);
+      }, [progress, memory]);
+      await pg.addInitScript(() => {
+        window.__bursts = 0;
+        new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.classList?.contains('burst') && window.__bursts++))).observe(document, { childList: true, subtree: true });
+      });
+      await pg.goto(`${BASE}#/path`);
+      await pg.waitForSelector('.path-tier.is-before');
+      await pg.waitForTimeout(600);
+      const r = await pg.evaluate(() => ({
+        before: [...document.querySelectorAll('.path-tier')].map((t) => t.classList.contains('is-before')),
+        line: getComputedStyle(document.querySelector('.path-tier.is-before'), '::after').backgroundColor,
+        bursts: window.__bursts,
+      }));
+      if (!r.before[0] || r.before.slice(1).some(Boolean)) throw new Error(`route line should run through tier 1 only: ${JSON.stringify(r.before)}`);
+      if (!r.line || r.line === 'rgba(0, 0, 0, 0)') throw new Error('the route segment through tier 1 is not drawn');
+      if (r.bursts !== expected) throw new Error(`expected ${expected} burst (memory ${memory ?? 'none'}), got ${r.bursts}`);
+      await pg.reload();
+      await pg.waitForSelector('.path-tier.is-before');
+      await pg.waitForTimeout(600);
+      const again = await pg.evaluate(() => window.__bursts);
+      if (again !== 0) throw new Error(`a completion burst again on reload (${again})`);
+      await ctx.close();
+    }
   });
 
   await check('reduced motion: every route renders with animations effectively off and nothing left hidden', async () => {

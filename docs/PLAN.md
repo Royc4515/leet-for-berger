@@ -126,7 +126,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Part 3, hex motif in empty, error and not-found states
   - [x] Part 4, count-ups: Problems, Path, a company, Profile once per session; the quiz results and interview report scores count up fresh, and a full score ends in a small burst
   - [x] Part 5, guest home: a first visit sees a display headline rising word by word, the learning path as the one primary step and the 15-case judge preview lighting once (`src/js/ui/guest-home.js`, `src/js/data/guest-home.js`)
-  - [ ] Part 6, moments: Path's tier line, 100% bursts
+  - [x] Part 6, moments: Path's route line green up to your tier, drawn by the scroll where supported; a burst once when a tier, a topic or a company reaches 100% (`src/js/data/celebrate.js`, `src/js/ui/celebrate.js`)
   - [ ] Part 7, docs and close
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
