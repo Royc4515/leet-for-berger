@@ -42,11 +42,12 @@ export function todaysDaily(path, now) {
 }
 
 /**
- * @param {{ path: any, state: any, now: Date, compact?: boolean, headingId?: string }} opts
- *   compact: the Problems page hero (links to the full Daily page)
+ * @param {{ path: any, state: any, now: Date, compact?: boolean, headingId?: string, ctaPrimary?: boolean }} opts
+ *   compact: the Problems page hero (links to the full Daily page); ctaPrimary: false when another
+ *   block on the screen holds the one primary action (the guest home), so Solve today is secondary
  * @returns {HTMLElement|null}
  */
-export function dailyCard({ path, state, now, compact = false, headingId = 'daily-title' }) {
+export function dailyCard({ path, state, now, compact = false, headingId = 'daily-title', ctaPrimary = true }) {
   const daily = todaysDaily(path, now);
   if (!daily) return null;
   const done = state.problems[daily.id]?.status === 'solved';
@@ -93,7 +94,7 @@ export function dailyCard({ path, state, now, compact = false, headingId = 'dail
         done ? h('span.tag.tag-lamp', {}, tp('Solved today', 'נפתרה היום')) : null,
         h('span.today-countdown', {}, tp(`Next in ${formatCountdown(msUntilNextDaily(now))}`, `הבאה בעוד ${formatCountdown(msUntilNextDaily(now), 'he')}`)),
       ),
-      h('div.today-actions', {}, h('a.btn.btn-primary.today-cta', { href: `#/problem/${daily.id}` }, done ? tp('Review', 'לחזור לבעיה') : tp('Solve today', 'לפתור היום')), compact ? h('a.btn.btn-ghost.btn-sm', { href: '#/daily' }, tp('Calendar', 'ללוח השנה')) : null),
+      h('div.today-actions', {}, h(`a.btn.${ctaPrimary ? 'btn-primary' : 'btn-secondary'}.today-cta`, { href: `#/problem/${daily.id}` }, done ? tp('Review', 'לחזור לבעיה') : tp('Solve today', 'לפתור היום')), compact ? h('a.btn.btn-ghost.btn-sm', { href: '#/daily' }, tp('Calendar', 'ללוח השנה')) : null),
     ),
     h(
       'div.today-week',

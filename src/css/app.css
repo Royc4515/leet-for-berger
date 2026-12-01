@@ -45,6 +45,8 @@
   --fs-display: 48px;
   --fs-mega: clamp(34px, 4.2vw, 64px);
   --fs-hero: clamp(42px, 5.6vw, 86px);
+  /* Browse page titles (docs/DESIGN.md "Page head"): the About page's display voice, a step under its section headings. */
+  --fs-head: clamp(34px, 3.6vw, 52px);
   --lh-tight: 1.1;
   --lh-snug: 1.3;
   --lh-body: 1.6;
@@ -1119,16 +1121,26 @@ body.lockdown .app-header {
   overflow: hidden;
 }
 
+/* Three-hex cluster (CSS mask only): lead hex solid, neighbour softer, third outlined. */
 .state::before {
   content: '';
-  width: 30px;
-  height: 34px;
-  background: var(--hex-new);
-  clip-path: var(--hex);
+  width: 52px;
+  height: 44px;
+  background: var(--border-control);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='44' viewBox='0 0 52 44'%3E%3Cpath d='M14 19 24 25v12l-10 6-10-6V25z' fill='black'/%3E%3Cpath d='M26 2 36 8v12l-10 6-10-6V8z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M38 19 48 25v12l-10 6-10-6V25z' fill='none' stroke='black' stroke-width='2' stroke-opacity='0.75'/%3E%3C/svg%3E") 0 0 / 52px 44px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='44' viewBox='0 0 52 44'%3E%3Cpath d='M14 19 24 25v12l-10 6-10-6V25z' fill='black'/%3E%3Cpath d='M26 2 36 8v12l-10 6-10-6V8z' fill='black' fill-opacity='0.55'/%3E%3Cpath d='M38 19 48 25v12l-10 6-10-6V25z' fill='none' stroke='black' stroke-width='2' stroke-opacity='0.75'/%3E%3C/svg%3E") 0 0 / 52px 44px no-repeat;
+}
+
+[dir='rtl'] .state::before {
+  transform: scaleX(-1);
 }
 
 .state-error::before {
   background: var(--bad);
+}
+
+.state.has-graphic::before {
+  display: none;
 }
 
 .empty,
@@ -1143,6 +1155,100 @@ body.lockdown .app-header {
 .state h1,
 .state h2 {
   font-size: var(--fs-2xl);
+}
+
+/* Not-found page (main.js renderNotFound): display voice and a small grid whose lost hex drifts
+   out and returns once. */
+.state-not-found .state-title {
+  font-family: var(--display);
+  font-size: var(--fs-head);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+[lang='he'] .state-not-found .state-title {
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.lost-hex-grid {
+  display: grid;
+  gap: var(--s-half);
+  padding-top: var(--s-3);
+  direction: ltr;
+}
+
+[dir='rtl'] .lost-hex-grid {
+  transform: scaleX(-1);
+}
+
+.lost-hex-row {
+  display: flex;
+  gap: var(--s-1);
+}
+
+.lost-hex-row.is-offset {
+  margin-left: 11px;
+  margin-top: -5px;
+}
+
+.lost-hex-cell,
+.lost-hex-slot,
+.lost-hex-piece {
+  width: 18px;
+  height: 20px;
+}
+
+.lost-hex-cell {
+  clip-path: var(--hex);
+  background: var(--border-strong);
+}
+
+.lost-hex-slot {
+  position: relative;
+}
+
+.lost-hex-slot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex);
+  background: var(--border);
+}
+
+.lost-hex-piece {
+  position: absolute;
+  inset: 0;
+  clip-path: var(--hex);
+  /* Grey, not amber: amber only marks what to do now, and a missing page has no next step (owner, 2026-11-30). */
+  background: var(--border-control);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost-hex-piece {
+    animation: lost-hex-drift calc(var(--t-stage) * 3) var(--ease-in-out) var(--t-base) 1 both;
+  }
+}
+
+@keyframes lost-hex-drift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  38% {
+    transform: translate(18px, -12px) rotate(14deg);
+    opacity: 0.72;
+  }
+  62% {
+    transform: translate(22px, -9px) rotate(18deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 .state-body {
@@ -1389,6 +1495,107 @@ body.lockdown .app-header {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s-2);
+}
+
+/* ---------- Page head in the display voice (ui/page-head.js, docs/DESIGN.md "Page head") ----------
+   The About page's type on every browse page: the page name in Bricolage at 800 with tight
+   tracking, a grey hex before the eyebrow (grey, not amber: amber means what to do now), and a
+   static hex lattice that fades out toward the text. The lattice is one CSS mask: no script, no
+   animation, nothing repainted on scroll. */
+.page-head-display {
+  position: relative;
+  isolation: isolate;
+  padding-block-start: var(--s-2);
+}
+
+.page-head-display .head-title {
+  font-family: var(--display);
+  font-size: var(--fs-head);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+[lang='he'] .page-head-display .head-title {
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+}
+
+.page-head-display .head-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.page-head-display .head-eyebrow::before {
+  content: '';
+  width: 10px;
+  height: 11px;
+  flex: none;
+  clip-path: var(--hex);
+  background: var(--border-control);
+}
+
+.page-head-display .page-head-text > .tour-replay {
+  margin-top: var(--s-2);
+}
+
+.page-head-display .page-sub {
+  font-size: var(--fs-lg);
+  margin-top: var(--s-3);
+}
+
+/* The one highlight a head may carry: your position or your next step, as on the About page. */
+.head-mark {
+  background: linear-gradient(transparent 62%, var(--accent-soft) 62%);
+  color: var(--text);
+  font-weight: 600;
+  padding-inline: 0.08em;
+  /* One unit: the phrase moves to the next line whole instead of leaving "Queue." alone there. */
+  display: inline-block;
+}
+
+.page-head-display.has-motif::after {
+  /* ::after, not ::before: a company head's brand glow already uses ::before. */
+  content: '';
+  position: absolute;
+  inset-block: calc(-1 * var(--s-6)) 0;
+  inset-inline-end: calc(-1 * var(--s-5));
+  width: min(58%, 640px);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--border-strong);
+  /* One pointy-top hex per tile and the edge that joins the row below: tiles into a honeycomb. */
+  -webkit-mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0 28 8v16l-14 8L0 24V8z M14 32v16' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to left, black 10%, transparent 92%);
+  -webkit-mask-composite: source-in;
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Cpath d='M14 0 28 8v16l-14 8L0 24V8z M14 32v16' fill='none' stroke='black' stroke-width='1.2'/%3E%3C/svg%3E") 0 0 / 28px 48px,
+    linear-gradient(to left, black 10%, transparent 92%);
+  mask-composite: intersect;
+  opacity: 0.6;
+}
+
+/* Lines read darker on paper than on graphite, so the light theme's lattice steps back. */
+[data-theme='light'] .page-head-display.has-motif::after {
+  opacity: 0.4;
+}
+
+/* The lattice fades toward the text, which starts on the right in Hebrew: mirror the box. */
+[dir='rtl'] .page-head-display.has-motif::after {
+  transform: scaleX(-1);
+}
+
+@media (max-width: 640px) {
+  /* The page's padding shrinks to --s-4 here: stay inside it so the page never scrolls sideways. */
+  .page-head-display.has-motif::after {
+    inset-block-start: calc(-1 * var(--s-5));
+    inset-inline-end: 0;
+    width: 70%;
+    opacity: 0.4;
+  }
 }
 
 .btn-link {
@@ -2216,7 +2423,7 @@ textarea.mentor-input {
     flex-basis: 100%;
   }
 
-  .nudge-banner-actions .btn-primary {
+  .nudge-banner-actions .nudge-action {
     flex: 1;
   }
 
@@ -3911,38 +4118,152 @@ body.lockdown .toast-host {
   font-size: var(--fs-sm);
 }
 
+/* Guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): a first visit's welcome in place of the stats. */
 .stats-row.stats-empty {
+  display: block;
+  margin-bottom: var(--s-5);
+  padding: var(--s-5) var(--s-6);
+}
+
+.guest-home {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-5) var(--s-7);
+}
+
+.guest-copy {
+  display: grid;
+  gap: var(--s-3);
+  justify-items: start;
+}
+
+.guest-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--fs-3xl);
+  font-weight: 800;
+  line-height: var(--lh-tight);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+[lang='he'] .guest-title {
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.guest-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+
+.guest-word > span {
+  display: inline-block;
+}
+
+.guest-sub {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-2);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-snug);
+}
+
+.guest-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s-3) var(--s-4);
-  padding: var(--s-4) var(--s-5);
+  gap: var(--s-2);
+  margin-top: var(--s-1);
 }
 
-.start-hex {
-  width: 26px;
-  height: 30px;
-  flex: none;
-  background: var(--accent);
+.judge-preview {
+  display: grid;
+  gap: var(--s-3);
+  margin: 0;
+  justify-items: start;
+}
+
+/* Five visible cases, then ten hidden ones, as the judge runs them. */
+.judge-cells {
+  display: grid;
+  grid-template-columns: repeat(5, 30px);
+  gap: var(--s-1) var(--s-2);
+}
+
+.judge-cell {
+  width: 30px;
+  height: 34px;
   clip-path: var(--hex);
-  box-shadow: 0 0 18px var(--accent-glow);
+  background: var(--ok);
 }
 
-.start-copy {
+.judge-cell.is-hidden {
+  background: color-mix(in srgb, var(--ok) 38%, var(--panel-3));
+}
+
+.judge-legend {
   display: grid;
   gap: var(--s-half);
-  flex: 1 1 320px;
-}
-
-.start-sub {
   color: var(--muted);
   font-size: var(--fs-sm);
 }
 
-.start-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s-2);
+.judge-key strong {
+  color: var(--text);
+  font-weight: 650;
+}
+
+.judge-key::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 11px;
+  margin-inline-end: var(--s-1);
+  clip-path: var(--hex);
+  background: var(--ok);
+  vertical-align: -1px;
+}
+
+.judge-key.is-hidden::before {
+  background: color-mix(in srgb, var(--ok) 38%, var(--panel-3));
+}
+
+/* The entrance plays once per session (ui/guest-home.js); without .is-entering the block is
+   already settled, which is also what reduced motion shows. Ends within 1.2 s (tests/guest-home). */
+@media (prefers-reduced-motion: no-preference) {
+  .guest-home.is-entering .guest-word > span {
+    animation: guest-word-up var(--t-stage) var(--ease) both;
+    animation-delay: calc(var(--i, 0) * var(--t-stagger) + var(--t-fast));
+  }
+
+  .guest-home.is-entering .judge-cell {
+    animation: judge-cell-in var(--t-base) var(--ease-spring) both;
+    animation-delay: calc(var(--i, 0) * var(--t-stagger) + var(--t-slow));
+  }
+}
+
+@keyframes guest-word-up {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+@keyframes judge-cell-in {
+  from {
+    opacity: 0.15;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .today-row {
@@ -4594,15 +4915,40 @@ body.lockdown .toast-host {
     font-size: var(--fs-lg);
   }
 
-  .dashboard-page > .stats-row .stat-sub,
-  .dashboard-page > .stats-empty .start-hex,
-  .dashboard-page > .stats-empty .start-sub {
+  .dashboard-page > .stats-row .stat-sub {
     display: none;
   }
 
+  /* Phone: the headline and the path button only, so the list still starts on the first screen
+     (e2e checks it). The daily quiz holds the phone's one amber button, so the path steps down. */
   .dashboard-page > .stats-row.stats-empty {
+    margin-bottom: var(--s-3);
+    padding: var(--s-3) var(--s-4);
+  }
+
+  .guest-home {
+    display: block;
+  }
+
+  .guest-copy {
     gap: var(--s-2);
-    padding: var(--s-3);
+  }
+
+  .guest-title {
+    font-size: var(--fs-xl);
+  }
+
+  /* The map is in the tab bar already. */
+  .guest-sub,
+  .judge-preview,
+  .guest-actions .btn-secondary {
+    display: none;
+  }
+
+  .guest-actions .btn-primary {
+    background: var(--panel-3);
+    color: var(--text);
+    border-color: var(--border-strong);
   }
 
   /* Phone: the daily quiz leads (owner's request: it needs no editor, so it is the thing to do on
@@ -6163,6 +6509,40 @@ body.resizing-y * {
   background: var(--accent-dim);
 }
 
+/* Your way so far (Part 6, D10): the route is green from the first tier down to the one you are
+   in, node centre to node centre, under the hexes. Where the browser has scroll-driven animations
+   each segment draws itself as its tier scrolls in; elsewhere, and under reduced motion, it is
+   simply drawn. */
+.path-tier.is-before:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 17px;
+  inset-inline-start: 14px;
+  width: 2px;
+  height: calc(100% + var(--s-6));
+  background: var(--ok);
+  transform-origin: top;
+  pointer-events: none;
+}
+
+@supports (animation-timeline: view()) {
+  .path-tier.is-before {
+    view-timeline-name: --tier-line;
+  }
+
+  .path-tier.is-before:not(:last-child)::after {
+    animation: route-fill linear both;
+    animation-timeline: --tier-line;
+    animation-range: entry 0% entry 100%;
+  }
+}
+
+@keyframes route-fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
 .path-tier-body {
   min-width: 0;
 }
@@ -6396,6 +6776,11 @@ body.resizing-y * {
 
   .route-node::after {
     inset: 4px;
+  }
+
+  .path-tier.is-before:not(:last-child)::after {
+    top: 12px;
+    inset-inline-start: 10px;
   }
 
   .path-topic-toggle {
@@ -6945,6 +7330,11 @@ body.resizing-y * {
   display: block;
   height: 100%;
   border-radius: var(--r-pill);
+  transform-origin: left center;
+}
+
+[dir='rtl'] .race-preview-fill {
+  transform-origin: right center;
 }
 
 .race-preview-fill.is-you {
@@ -6955,6 +7345,74 @@ body.resizing-y * {
 .race-preview-fill.is-bot {
   width: 54%;
   background: var(--info);
+}
+
+/* Modes card visuals (D6): move once on hover or focus, compositor-only (transform and opacity),
+   never on touch-only screens or under reduced motion. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .exam-hand,
+  .race-preview-fill {
+    transition: transform var(--t-slow) var(--ease);
+  }
+
+  .quiz-preview-row {
+    transition: opacity var(--t-base) var(--ease);
+  }
+
+  .mode-exam:is(:hover, :focus-within) .exam-hand {
+    animation: mode-clock-tick var(--t-loop) var(--ease) forwards;
+  }
+
+  .mode-race:is(:hover, :focus-within) .race-preview-fill.is-you {
+    animation: mode-race-you var(--t-loop) var(--ease) both;
+  }
+
+  .mode-race:is(:hover, :focus-within) .race-preview-fill.is-bot {
+    animation: mode-race-bot var(--t-loop) var(--ease) both;
+  }
+
+  .mode-quiz:is(:hover, :focus-within) .quiz-preview-row:not(.is-lit) {
+    opacity: 0.45;
+  }
+
+  .mode-quiz:is(:hover, :focus-within) .quiz-preview-row.is-lit {
+    animation: mode-quiz-lit var(--t-stage) var(--ease-spring) both;
+  }
+}
+
+@keyframes mode-clock-tick {
+  0% { transform: rotate(-60deg); }
+  12%, 28% { transform: rotate(-20deg); }
+  42%, 58% { transform: rotate(20deg); }
+  74%, 100% { transform: rotate(60deg); }
+}
+
+@keyframes mode-race-you {
+  0% { transform: scaleX(0.35); }
+  45% { transform: scaleX(0.84); }
+  82% { transform: scaleX(1.24); }
+  100% { transform: scaleX(1.18); }
+}
+
+@keyframes mode-race-bot {
+  0% { transform: scaleX(0.4); }
+  52% { transform: scaleX(1.14); }
+  100% { transform: scaleX(1.06); }
+}
+
+@keyframes mode-quiz-lit {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  58% {
+    opacity: 1;
+    transform: scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .mode-copy {

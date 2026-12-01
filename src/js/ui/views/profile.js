@@ -4,6 +4,7 @@
  * the reminders, GitHub sync, signing out and your data. Works signed out too, for the progress kept in this browser.
  */
 import { h, mount, segmented, confirmDialog, toast, tp, siteLang, pageLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
 import { siteFooter } from '../footer.js';
 import { services } from '../../auth/services.js';
 import { userInitials } from '../../auth/account.js';
@@ -19,6 +20,7 @@ import { NOTIFICATION_KINDS } from '../../data/notifications.js';
 import { loadNotificationState, saveNotificationState, setKindEnabled, isKindEnabled, NOTIFICATIONS_CHANGED_EVENT } from '../../state/notifications.js';
 import { createPushPanel } from '../push-panel.js';
 import { parseLastResults, formatLastInterview, formatLastBattle } from '../../modes/last-results.js';
+import { countOnce } from '../count-once.js';
 
 const SYNC_TEXT = { idle: '', syncing: 'Syncing your progress...', synced: 'Progress synced to your account', error: 'Sync failed. Your progress is safe on this device and syncs again on your next solve.' };
 const SYNC_TEXT_HE = { idle: '', syncing: 'מסנכרן את ההתקדמות…', synced: 'ההתקדמות סונכרנה לחשבון', error: 'הסנכרון נכשל. ההתקדמות שמורה במכשיר הזה ותסונכרן שוב בפתרון הבא.' };
@@ -121,23 +123,37 @@ export function renderProfile(root, { store }) {
   }
 
   /** The numbers, the last interview and race, and where to see more. */
+  // The numbers count up once per session (docs/archive/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  let stopCounts = [];
+  const stopAll = () => {
+    stopCounts.forEach((stop) => stop());
+    stopCounts = [];
+  };
+
   function progressSection(signedIn) {
     const n = profileNumbers({ progress: store.get(), quiz: loadQuizProgress(), now: new Date() });
     const last = readLast();
     const interview = formatLastInterview(last.interview, pageLang());
     const battle = formatLastBattle(last.battle, pageLang());
-    const cell = (value, label) => h('div.stat-cell', {}, h('div.stat-value', {}, value), h('div.stat-label', {}, label));
     const days = (d) => tp(`${d} ${d === 1 ? 'day' : 'days'}`, d === 1 ? 'יום אחד' : `${d} ימים`);
+    stopAll();
+    // A null value (no submissions yet) shows a dash and never counts.
+    const cell = (key, value, format, label) => {
+      const el = h('div.stat-value', {}, value == null ? '-' : format(value));
+      if (value != null) stopCounts.push(countOnce(el, `profile:${key}`, value, format));
+      return h('div.stat-cell', {}, el, h('div.stat-label', {}, label));
+    };
+    const plain = (v) => `${v}`;
     return section(
       'progress',
       tp('Your progress', 'ההתקדמות שלך'),
       h(
         'div.stats-row.profile-stats',
         {},
-        cell(`${n.solved}`, tp('Solved', 'נפתרו')),
-        cell(days(n.streak), tp('Coding streak', 'רצף קוד')),
-        cell(n.accuracy == null ? '-' : `${n.accuracy}%`, tp('Accuracy', 'דיוק')),
-        cell(days(n.quizStreak), tp('Quiz streak', 'רצף חידון')),
+        cell('solved', n.solved, plain, tp('Solved', 'נפתרו')),
+        cell('streak', n.streak, days, tp('Coding streak', 'רצף קוד')),
+        cell('accuracy', n.accuracy, (v) => `${v}%`, tp('Accuracy', 'דיוק')),
+        cell('quiz-streak', n.quizStreak, days, tp('Quiz streak', 'רצף חידון')),
       ),
       h(
         'ul.profile-facts',
@@ -471,7 +487,10 @@ export function renderProfile(root, { store }) {
       h(
         'div.page.page-narrow.profile-page',
         {},
-        h('header.page-head', {}, h('div', {}, h('span.eyebrow', {}, tp('Account and settings', 'חשבון והגדרות')), h('h1', {}, tp('Profile', 'פרופיל')))),
+        pageHead({
+          eyebrow: tp('Account and settings', 'חשבון והגדרות'),
+          title: tp('Profile', 'פרופיל'),
+        }),
         identity(s),
         progressSection(signedIn),
         nicknameSection(s),
@@ -501,6 +520,7 @@ export function renderProfile(root, { store }) {
   const offStore = store.subscribe(redraw);
   return () => {
     disposed = true;
+    stopAll();
     pushPanel?.destroy();
     themes.abort();
     offAccount();

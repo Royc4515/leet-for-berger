@@ -78,9 +78,33 @@ async function loadProblemRoute(_, [, id]) {
   return (root) => m.renderWorkspace(root, { problem, store });
 }
 
+/** Decorative mini hex grid for the not-found page: one hex drifts out and returns once. */
+function lostHexGrid() {
+  return h(
+    'div.lost-hex-grid',
+    { 'aria-hidden': 'true' },
+    h('span.lost-hex-row', {}, h('span.lost-hex-cell'), h('span.lost-hex-cell'), h('span.lost-hex-slot', {}, h('span.lost-hex-piece'))),
+    h('span.lost-hex-row.is-offset', {}, h('span.lost-hex-cell'), h('span.lost-hex-cell'), h('span.lost-hex-cell')),
+  );
+}
+
 function renderNotFound(root, message = tp('This page is not on the map. The link may be old, or the address has a typo.', 'הדף הזה לא על המפה. אולי הקישור ישן, או שיש טעות בכתובת.'), title = tp('Not found', 'לא נמצא'), kind = 'empty') {
   const retry = kind === 'error' ? { label: tp('Try again', 'לנסות שוב'), onClick: () => location.reload() } : { label: tp('Open the map', 'לפתוח את המפה'), href: '#/map' };
-  const page = h('div.page.page-narrow', {}, stateBlock({ title, body: message, kind, headingTag: 'h1', action: retry, secondary: { label: tp('Back to problems', 'חזרה לבעיות'), href: '#/' } }));
+  const notFound = kind !== 'error';
+  const page = h(
+    'div.page.page-narrow',
+    {},
+    stateBlock({
+      title,
+      body: message,
+      kind,
+      headingTag: 'h1',
+      action: retry,
+      secondary: { label: tp('Back to problems', 'חזרה לבעיות'), href: '#/' },
+      className: notFound ? 'state-not-found' : '',
+      graphic: notFound ? lostHexGrid() : null,
+    }),
+  );
   mount(root, page);
   // The footer is not a startup module (tests/startup-graph.test.js): it follows a moment later,
   // and only onto this page if it is still the one shown.

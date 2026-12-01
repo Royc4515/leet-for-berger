@@ -4,7 +4,12 @@
  */
 import { shareButton } from '../share.js';
 import { pathShare } from '../../data/share.js';
-import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp } from '../dom.js';
+import { h, mount, difficulty, stateBlock, loadingState, hexMark, tp, pageLang } from '../dom.js';
+import { pageHead } from '../page-head.js';
+import { countOnce } from '../count-once.js';
+import { freshCompletions, burstWhenSeen } from '../celebrate.js';
+import { pickCelebration } from '../../data/celebrate.js';
+import { pathSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { catalogEntry } from '../../problems/index.js';
 import { pathProgress, conceptLabel, topicStartsOpen, TIER_SUMMARIES, TIER_TITLES_HE } from '../../data/learning-path.js';
@@ -49,8 +54,14 @@ const statusPill = (status) => {
  * @returns {() => void} cleanup
  */
 export function renderPath(root, { store }) {
+  // The solved count counts up once per session (docs/archive/SITEWIDE_LOOK_PLAN.md D4); stopped on cleanup.
+  let stopCount = () => {};
   let disposed = false;
   let path = null;
+  // The one completion this visit celebrates (tier or topic at 100% since the last look), played
+  // when it scrolls into view; re-attached after each re-render, stopped on cleanup.
+  let pending = undefined;
+  let stopBurst = () => {};
   // Topics the reader opened or closed by hand; survives the re-render on every store change.
   const openOverride = new Map();
   mount(root, h('div.page', {}, loadingState({ label: tp('Loading the path...', 'טוען את המסלול…') })));
@@ -113,7 +124,7 @@ export function renderPath(root, { store }) {
     );
     return h(
       `section.path-topic${holdsNext ? '.current' : ''}${done === total ? '.complete' : ''}`,
-      {},
+      { 'data-celebrate': `topic:${topic.id}` },
       h('h3.path-topic-head', {}, toggle),
       body,
     );
@@ -125,7 +136,16 @@ export function renderPath(root, { store }) {
     const overall = pathProgress(path, isSolved);
     const nextTitle = overall.next ? catalogEntry(overall.next.id)?.title ?? overall.next.id : null;
     const nextTopic = overall.next ? path.flatMap((t) => t.topics).find((t) => t.problems.includes(overall.next)) : null;
+    const nextTier = nextTopic ? path.find((t) => t.topics.includes(nextTopic)) : null;
 
+    const solvedText = (n) => tp(`${n} / ${overall.total} solved`, `${n} / ${overall.total} נפתרו`);
+    const solvedCount = h('strong', {}, solvedText(overall.solved));
+    stopCount();
+    stopCount = countOnce(solvedCount, 'path:solved', overall.solved, solvedText);
+
+    // Tiers before the one you are in: the route line is drawn green through them (the whole route
+    // once the path is complete).
+    const hereIndex = nextTier ? path.indexOf(nextTier) : path.length;
     const tierState = (tier) => {
       const ps = tier.topics.flatMap((t) => t.problems);
       const done = ps.filter((p) => isSolved(p.id)).length;
@@ -137,37 +157,28 @@ export function renderPath(root, { store }) {
       h(
         'div.page.path-page',
         {},
-        h(
-          'header.page-head',
-          {},
-          h(
-            'div',
-            {},
-            h('span.eyebrow', {}, tp(`${overall.total} problems · ${path.length} tiers`, `${overall.total} בעיות · ${path.length} שלבים`)),
-            h('h1', {}, tp('Learning path', 'מסלול הלמידה')),
-            h(
-              'p.page-sub',
-              {},
-              tp(
-                'The route through the map: one problem per subtopic, in prerequisite order. Finishing it means you have solved every core pattern once.',
-                'המסלול שעובר במפה: בעיה אחת לכל תת-נושא, לפי סדר הדרישות המקדימות. בסוף המסלול כל דפוס מרכזי כבר נפתר פעם אחת.',
-              ),
-            ),
-          ),
-          h(
-            'div.page-head-actions',
-            {},
+        pageHead({
+          eyebrow: tp(`${overall.total} problems · ${path.length} tiers`, `${overall.total} בעיות · ${path.length} שלבים`),
+          title: tp('Learning path', 'מסלול הלמידה'),
+          // The highlight is where you are: the tier holding your next problem.
+          sub: pathSub({
+            tierNumber: nextTier ? nextTier.tier + 1 : null,
+            tierTitle: nextTier ? tp(nextTier.title, TIER_TITLES_HE[nextTier.tier] ?? nextTier.title) : null,
+            complete: !overall.next,
+            lang: pageLang(),
+          }),
+          actions: [
             h('a.btn.btn-ghost.btn-sm', { href: nextTopic ? `#/map/${nextTopic.id}` : '#/map' }, tp('See it on the map', 'לראות במפה')),
             shareButton({ name: tp('Share your learning path progress', 'לשתף את ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
-          ),
-        ),
+          ],
+        }),
         h(
           'div.path-summary',
           {},
           h(
             'div.path-summary-progress',
             {},
-            h('div.path-summary-count', {}, h('strong', {}, tp(`${overall.solved} / ${overall.total} solved`, `${overall.solved} / ${overall.total} נפתרו`)), h('span.path-count', {}, `${pct(overall.solved, overall.total)}%`)),
+            h('div.path-summary-count', {}, solvedCount, h('span.path-count', {}, `${pct(overall.solved, overall.total)}%`)),
             progressBar(overall.solved, overall.total, tp('Learning path progress', 'ההתקדמות במסלול הלמידה')),
           ),
           overall.next
@@ -187,8 +198,8 @@ export function renderPath(root, { store }) {
           path.map((tier) => {
             const ts = tierState(tier);
             return h(
-              `li.path-tier.is-${ts.state}`,
-              { 'aria-labelledby': `tier-${tier.tier}` },
+              `li.path-tier.is-${ts.state}${path.indexOf(tier) < hereIndex ? '.is-before' : ''}`,
+              { 'aria-labelledby': `tier-${tier.tier}`, 'data-celebrate': `tier:${tier.tier}` },
               h('span.route-node', { 'aria-hidden': 'true' }),
               h(
                 'div.path-tier-body',
@@ -205,6 +216,26 @@ export function renderPath(root, { store }) {
         siteFooter(),
       ),
     );
+    celebrate(isSolved);
+  }
+
+  /** Picks this visit's celebration once, then (re)attaches its burst to the freshly drawn page. */
+  function celebrate(isSolved) {
+    if (pending === undefined) {
+      const done = (ps) => ps.length > 0 && ps.every((p) => isSolved(p.id));
+      const complete = path.flatMap((tier) => [
+        ...(done(tier.topics.flatMap((t) => t.problems)) ? [`tier:${tier.tier}`] : []),
+        ...tier.topics.filter((t) => done(t.problems)).map((t) => `topic:${t.id}`),
+      ]);
+      pending = pickCelebration(freshCompletions('path', complete));
+    }
+    stopBurst();
+    if (!pending) return;
+    const host = root.querySelector(`[data-celebrate="${pending}"]`);
+    const target = pending.startsWith('tier:') ? host?.querySelector('.route-node') : host?.querySelector('.path-topic-toggle > .path-count');
+    stopBurst = burstWhenSeen(target, () => {
+      pending = null;
+    });
   }
 
   loadPath().then((p) => {
@@ -233,6 +264,8 @@ export function renderPath(root, { store }) {
   const unsub = store.subscribe(() => path && render());
   return () => {
     disposed = true;
+    stopCount();
+    stopBurst();
     unsub();
   };
 }

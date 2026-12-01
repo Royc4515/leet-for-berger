@@ -27,6 +27,8 @@
 import { shareButton } from '../share.js';
 import { mapShare } from '../../data/share.js';
 import { h, mount, difficulty, segmented, stateBlock, loadingState, companyMark, tp, pageLang } from '../dom.js';
+import { pageHead, highlightText } from '../page-head.js';
+import { mapSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { availableEntries, catalogEntry } from '../../problems/index.js';
 import { TOPICS } from '../../data/taxonomy.js';
@@ -295,7 +297,13 @@ function mountMap(root, { store, placed, path, parts }) {
   const page = h(
     'div.page.page-wide.map-page',
     {},
-    h('header.page-head', {}, h('div', {}, h('span.eyebrow', {}, tp(`${TOPICS.length} topics · ${ids.length} problems`, `${TOPICS.length} נושאים · ${ids.length} בעיות`)), h('h1', {}, tp('Map', 'מפה')), summary), toolbar),
+    pageHead({
+      eyebrow: tp(`${TOPICS.length} topics · ${ids.length} problems`, `${TOPICS.length} נושאים · ${ids.length} בעיות`),
+      title: tp('Map', 'מפה'),
+      sub: summary,
+      actions: toolbar,
+      motif: false,
+    }),
     body,
     legend,
     siteFooter(),
@@ -1108,11 +1116,8 @@ function mountMap(root, { store, placed, path, parts }) {
     const solved = all.reduce((n, t) => n + t.solved, 0);
     const open = all.filter((t) => t.state !== 'locked').length;
     const next = nextProblem();
-    const nextTitle = next ? (catalogEntry(next.id)?.title ?? next.id) : null;
-    summary.textContent = tp(
-      `${solved} of ${ids.length} solved · ${open} of ${all.length} topics open${nextTitle ? ` · Next on the path: ${nextTitle}` : ''}`,
-      `${solved} מתוך ${ids.length} נפתרו · ${open} מתוך ${all.length} נושאים פתוחים${nextTitle ? ` · הבאה במסלול: ${iso(nextTitle)}` : ''}`,
-    );
+    const nextTopic = next && placed[next.id]?.topic ? (topicById(placed[next.id].topic)?.title ?? null) : null;
+    mount(summary, highlightText(mapSub({ solved, total: ids.length, open, topics: all.length, nextTopic, lang: pageLang() })));
   }
 
   /** Overview: the panel follows the pointer and the keyboard; a click or Enter flies in. */
