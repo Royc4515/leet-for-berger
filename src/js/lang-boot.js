@@ -10,6 +10,8 @@
  * every view, the static header included, is drawn once in the new language. A link can choose
  * too: `?lang=en` or `?lang=he` (owner's request, for sending the site to someone in a given
  * language) is saved like a choice and then dropped from the address, so a copied link stays clean.
+ * A choice also follows the account: its time is saved beside it, and the one made last wins
+ * across devices (state/site-lang.js, auth/account.js).
  *
  * What stays English and left to right whatever the choice: the problem screen and the timed
  * sessions (the exam environment, as in a real interview), code, and the problems themselves. Those
@@ -17,6 +19,13 @@
  */
 (() => {
   const KEY = 'lfb:site-lang';
+  // When the choice was made: the account keeps the one made last (state/site-lang.js, owner's request).
+  const AT_KEY = 'lfb:site-lang-at';
+  /** Saves a choice with its time; throws when storage is blocked. */
+  const save = (lang) => {
+    localStorage.setItem(KEY, lang);
+    localStorage.setItem(AT_KEY, new Date().toISOString());
+  };
   const OPTIONS = [
     { value: 'en', label: 'English' },
     { value: 'he', label: 'עברית' },
@@ -48,7 +57,7 @@
   const set = (lang) => {
     if (!OPTIONS.some((o) => o.value === lang)) return;
     try {
-      localStorage.setItem(KEY, lang);
+      save(lang);
     } catch {
       return; // storage blocked: a reload would forget the choice, so the device's language stays
     }
@@ -101,7 +110,7 @@
     }
     if (!OPTIONS.some((o) => o.value === asked)) return;
     try {
-      localStorage.setItem(KEY, asked);
+      save(asked);
     } catch {
       /* storage blocked: this page still opens in the asked language below */
     }

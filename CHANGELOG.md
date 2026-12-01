@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added (the site language follows the account, owner's request)
+- **The language choice syncs (`src/js/state/site-lang.js`, `src/js/auth/account.js`, `src/js/lang-boot.js`):** every choice (the header switch, Profile, the palette, a `?lang=` link) is saved with its time (`lfb:site-lang-at`), and rides in the account record as the `siteLang` extra beside the quiz. The choice made last wins across devices; a device that never chose follows the account; with no choice anywhere the browser's language still decides.
+- **A language from the account reloads the page into it once, on the page's first sync** (sign-in or opening the site). A choice made on another device while you work waits for the next page, never inside a timed session, and never when storage is blocked (the write would not stick and the reload would loop).
+- Tests: `tests/site-lang.test.js` (merge, read and write, when to reload) and an e2e step (a choice goes up with its time; a later one from the account comes down with exactly one reload, then holds).
+
 ### Added (a link that chooses the language, owner's request)
 - **`?lang=en` or `?lang=he` on any link (`src/js/lang-boot.js`):** opens the site in that language before the first paint, saves it as the visitor's choice (as the header switch does), and drops it from the address with the route kept, so `https://royc4515.github.io/leet-for-berger/?lang=en#/quiz` opens the quiz in English on a Hebrew phone. Any other value is ignored. An e2e step covers both.
 

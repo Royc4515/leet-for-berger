@@ -1624,7 +1624,8 @@ try {
       const listeners = [];
       const user = ${signedIn ? "{ id: 'u1', email: 'ada@example.com', user_metadata: { full_name: 'Ada' } }" : 'null'};
       // Uploads are kept on the page, so a check can see what reached "the account".
-      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }), upsert: async (row) => { (globalThis.__upserts ??= []).push(JSON.parse(JSON.stringify(row))); return { error: null }; } };
+      // The account's record: empty, unless a check puts one in sessionStorage (another device's choices).
+      const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: sessionStorage.getItem('e2e-remote') ? { state: JSON.parse(sessionStorage.getItem('e2e-remote')) } : null, error: null }), upsert: async (row) => { (globalThis.__upserts ??= []).push(JSON.parse(JSON.stringify(row))); return { error: null }; } };
       return { auth: { getSession: async () => ({ data: { session: user ? { user, access_token: 'jwt' } : null } }), onAuthStateChange: (cb) => { listeners.push(cb); return {}; }, signInWithOAuth: async (o) => { window.__oauth = o; return {}; }, signOut: async () => { localStorage.removeItem('sb-example-auth-token'); listeners.forEach((l) => l('SIGNED_OUT', null)); return {}; } }, from: () => chain };
     }`;
     const acctRequests = [];
@@ -2163,6 +2164,23 @@ try {
     await acct.waitForFunction(() => (globalThis.__upserts ?? []).some((r) => r.state?.quiz?.best?.sprint === 7 && Object.keys(r.state.quiz.daily).length === 1 && r.state.problems), null, { timeout: 10000 }).catch(async () => {
       throw new Error(`quiz progress not synced: ${JSON.stringify(await acct.evaluate(() => (globalThis.__upserts ?? []).map((r) => r.state?.quiz ?? null).slice(-2)))}`);
     });
+    // The site language follows the account (state/site-lang.js). A choice here goes up with its time...
+    await acct.evaluate(() => window.lfbLang.set('he'));
+    await acct.waitForFunction(() => document.documentElement.lang === 'he' && (globalThis.__upserts ?? []).some((r) => r.state?.siteLang?.lang === 'he' && r.state.siteLang.at), null, { timeout: 10000 }).catch(async () => {
+      throw new Error(`the language choice did not reach the account: ${JSON.stringify(await acct.evaluate(() => (globalThis.__upserts ?? []).map((r) => r.state?.siteLang ?? null)))}`);
+    });
+    // ...and a later one made on another device comes down: one reload into it on the first sync, then it holds.
+    let loads = 0;
+    const countLoad = () => loads++;
+    acct.on('load', countLoad);
+    await acct.evaluate(() => sessionStorage.setItem('e2e-remote', JSON.stringify({ siteLang: { lang: 'en', at: new Date(Date.now() + 1000).toISOString() } })));
+    await acct.reload();
+    await acct.waitForFunction(() => document.documentElement.lang === 'en' && localStorage.getItem('lfb:site-lang') === 'en', null, { timeout: 10000 });
+    await acct.waitForTimeout(2500);
+    acct.off('load', countLoad);
+    const settled = await acct.evaluate(() => ({ lang: document.documentElement.lang, saved: localStorage.getItem('lfb:site-lang'), at: localStorage.getItem('lfb:site-lang-at') }));
+    if (loads !== 2 || settled.lang !== 'en' || !settled.at) throw new Error(`the account's language should load once more and hold: ${JSON.stringify({ loads, ...settled })}`);
+    await acct.evaluate(() => sessionStorage.removeItem('e2e-remote'));
     await acct.goto(`${BASE}#/`);
     await acct.waitForSelector('#account .account-name:has-text("Ada")');
     const stored = () => acct.evaluate(() => ({ progress: JSON.parse(localStorage.getItem('lfb:progress:v1') ?? 'null'), drafts: Object.keys(localStorage).filter((k) => k.startsWith('lfb:draft:')) }));

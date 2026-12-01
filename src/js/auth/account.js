@@ -17,6 +17,24 @@ const QUIZ_EXTRA = {
   write: async (value) => (await quizModule()).saveQuizProgress(value, { source: 'sync' }),
 };
 
+// The site language follows the account too (owner's request): the choice made last wins. A choice
+// from the account reloads the page into it only on the page's first sync (state/site-lang.js).
+const langModule = () => import('../state/site-lang.js');
+let langFirstSync = true;
+const LANG_EXTRA = {
+  key: 'siteLang',
+  read: async () => (await langModule()).readSiteLang(globalThis.localStorage),
+  merge: async (local, remote) => (await langModule()).mergeSiteLang(local, remote),
+  write: async (value) => {
+    const { writeSiteLang, reloadForLang } = await langModule();
+    const { readSiteLang } = await langModule();
+    writeSiteLang(value, globalThis.localStorage);
+    const stored = readSiteLang(globalThis.localStorage);
+    const reload = reloadForLang({ value, shown: document.documentElement.lang, firstSync: langFirstSync, inSession: document.body.classList.contains('lockdown'), stored });
+    if (reload) location.reload();
+  },
+};
+
 // don't touch / pinned like every CDN dependency (CLAUDE.md invariant 8); upgrading is a deliberate task.
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/+esm';
 
@@ -176,8 +194,12 @@ export function createAccount({ store, config = authConfig(), loadClient = defau
           if (error) throw new Error(error.message);
         },
       },
-      onStatus: (s, detail) => set({ sync: s, error: s === 'error' ? `Sync failed: ${detail}` : null }),
-      extras: [QUIZ_EXTRA],
+      onStatus: (s, detail) => {
+        // After the first sync a language from the account waits for the next page (no reload mid-work).
+        if (s !== 'syncing') langFirstSync = false;
+        set({ sync: s, error: s === 'error' ? `Sync failed: ${detail}` : null });
+      },
+      extras: [QUIZ_EXTRA, LANG_EXTRA],
     });
     // A quiz played on this device syncs like a solve; the sync's own merge writes do not.
     globalThis.addEventListener?.(QUIZ_SAVED_EVENT, (e) => {
