@@ -7,7 +7,7 @@
  * Usage: node e2e/smoke.mjs [--no-python] [--shots=dir]
  */
 import { chromium } from 'playwright';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import { startServer } from '../scripts/serve.mjs';
 import { startFakeRunner } from './fake-runner.mjs';
 import { loadProblem } from '../src/js/problems/index.js';
@@ -167,9 +167,19 @@ try {
     if (problemModules.length) throw new Error(`the dashboard fetched ${problemModules.length} problem modules, e.g. ${problemModules[0]}`);
     console.log(`  # dashboard ready in ${Math.round(ready)} ms (budget ${DASHBOARD_BUDGET_MS}), longest task ${Math.round(longest)} ms`);
     if (ready > DASHBOARD_BUDGET_MS) throw new Error(`dashboard took ${Math.round(ready)} ms, budget ${DASHBOARD_BUDGET_MS} ms`);
-    await expectText('.stats-row.stats-empty', /Start with the learning path/);
-    const primaries = await page.locator('#view .btn-primary').count();
-    if (primaries !== 1) throw new Error(`expected 1 primary button on dashboard, got ${primaries}`);
+    // Guest home (docs/archive/SITEWIDE_LOOK_PLAN.md D7): the headline, the 15-case preview, the learning
+    // path as the one primary step, and Solve today stepped down to secondary.
+    await expectText('.stats-row.stats-empty .guest-title', /Practice coding interviews/);
+    const guest = await page.evaluate(() => ({
+      cells: document.querySelectorAll('.judge-cell').length,
+      visible: document.querySelectorAll('.judge-cell.is-visible').length,
+      label: document.querySelector('.judge-cells')?.getAttribute('aria-label'),
+      primary: [...document.querySelectorAll('#view .btn-primary')].map((b) => b.getAttribute('href')),
+      solve: document.querySelector('.today-cta')?.classList.contains('btn-secondary'),
+    }));
+    if (guest.cells !== 15 || guest.visible !== 5 || !/15 tests/.test(guest.label ?? '')) throw new Error(`guest judge preview: ${JSON.stringify(guest)}`);
+    if (guest.primary.length !== 1 || guest.primary[0] !== '#/path') throw new Error(`expected the learning path as the one primary button, got ${JSON.stringify(guest.primary)}`);
+    if (!guest.solve) throw new Error('Solve today is still primary on the guest home');
     await shot('01-dashboard');
 
     // Topic disclosure, result count, empty state with Clear filters restoring the full list.
@@ -407,6 +417,10 @@ try {
     await page.goto(`${BASE}#/`);
     await page.waitForSelector('.stat-value');
     if (await page.locator('.stats-row.stats-empty').count()) throw new Error('stats strip still in empty state after a solve');
+    if (await page.locator('.guest-home').count()) throw new Error('a returning user still sees the guest home');
+    if (!(await page.locator('.today-cta.btn-primary').count())) throw new Error('Solve today did not return to primary for a returning user');
+    // The number counts up once per session (ui/count-once.js, under 700 ms): wait for where it lands.
+    await page.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     const solved = await page.locator('.stat-value').first().textContent();
     if (solved.trim() !== '1') throw new Error(`solved = ${solved}`);
     await expectText('tr:has(a.problem-link[href="#/problem/smallest-base-segment"]) .status-pill', /Assisted|Solved/);
@@ -2632,6 +2646,8 @@ try {
       else await page.click('.quiz-next');
     }
     await page.waitForSelector('.quiz-results');
+    // The score counts up from 0 (ui/count-once.js countFresh): read it where it lands.
+    await page.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     await expectText('.quiz-big', /^\d+ \/ 10$/);
     const res = await page.evaluate(() => ({ missed: document.querySelectorAll('.quiz-review-item').length, big: document.querySelector('.quiz-big').textContent, saved: JSON.parse(localStorage.getItem('lfb:quiz:v1') ?? '{}') }));
     const score = Number(res.big.split(' / ')[0]);
@@ -2681,6 +2697,10 @@ try {
     await page.goto(`${BASE}#/quiz/daily`);
     const topics = new Set();
     for (let i = 0; i < 5; i++) {
+      // Wait for this very question of the daily five: the previous step leaves another quiz on
+      // screen with enabled options, and the daily quiz loads its questions asynchronously, so an
+      // enabled option alone could still be the old screen (it read one topic twice on CI).
+      await page.waitForFunction((n) => new RegExp(`(Question ${n} of 5|שאלה ${n} מתוך 5)$`).test(document.querySelector('.quiz-counter')?.textContent.trim() ?? ''), i + 1, { timeout: 15000 });
       await page.waitForSelector('.quiz-option:not(:disabled)');
       topics.add(await page.textContent('.quiz-q-meta .tag'));
       await page.click('.quiz-option >> nth=0');
@@ -2785,6 +2805,8 @@ try {
     });
     await pp.goto(`${BASE}#/me`);
     await pp.waitForSelector('.profile-page');
+    // Its numbers count up once per session (ui/count-once.js): read them where they land.
+    await pp.waitForFunction(() => !document.querySelector('[data-counting]'), null, { timeout: 3000 });
     const before = await pp.evaluate(() => ({ title: document.getElementById('header-title').textContent, solved: document.querySelector('.profile-stats .stat-value').textContent, accuracy: [...document.querySelectorAll('.profile-stats .stat-cell')].find((c) => /Accuracy/.test(c.textContent))?.querySelector('.stat-value').textContent, sections: [...document.querySelectorAll('.profile-section-title')].map((e) => e.textContent), guide: Boolean(document.querySelector('.site-links-tour')), overflow: document.documentElement.scrollWidth - innerWidth }));
     if (before.title !== 'Profile' || before.solved !== '1' || before.accuracy !== '50%' || JSON.stringify(before.sections) !== '["Your progress","Appearance","Preferences","Reminders","Your data"]' || before.guide || before.overflow > 0) throw new Error(`profile signed out: ${JSON.stringify(before)}`);
     // The quiz language set here is the one the quiz uses.
@@ -3133,8 +3155,12 @@ try {
     // The guest now has something to save: the Problems page offers sign-in in a banner.
     await np.goto(`${BASE}#/`);
     await np.waitForSelector('.nudge-banner[data-nudge="signin"]');
+    // The banner is an offer: its button is secondary, so the page keeps one primary (Solve today).
+    await np.waitForSelector('.today-card .today-cta');
+    const bannerPrimaries = await np.evaluate(() => [...document.querySelectorAll('#view .btn-primary')].map((b) => b.textContent));
+    if (bannerPrimaries.length !== 1) throw new Error(`expected 1 primary with the sign-in banner, got ${JSON.stringify(bannerPrimaries)}`);
     // Its button opens the sign-in offer; Continue with Google starts the sign-in and remembers the offer.
-    await np.click('.nudge-banner .btn-primary');
+    await np.click('.nudge-banner .nudge-action');
     await np.waitForSelector('dialog.nudge[data-nudge="signin"][open]');
     await np.click('dialog.nudge button:has-text("Continue with Google")');
     await np.waitForFunction(() => window.__oauth?.provider === 'google' && sessionStorage.getItem('lfb:nudge-signin') === '1');
@@ -3152,7 +3178,7 @@ try {
     await np.click('dialog.nudge button:has-text("Not now")');
     await np.waitForSelector('.nudge-banner[data-nudge="push"]');
     if (shotsDir) await np.screenshot({ path: `${shotsDir}/42-banner-push.png` });
-    await np.click('.nudge-banner .btn-primary');
+    await np.click('.nudge-banner .nudge-action');
     await np.waitForSelector('.toast:has-text("Reminders on")');
     await np.waitForFunction(() => !document.querySelector('.nudge-banner'));
     if (!pushCalls.includes('/subscribe') || !pushCalls.includes('/test')) throw new Error(`turning reminders on must subscribe and send a test: ${pushCalls}`);
@@ -3647,6 +3673,48 @@ try {
     await page.waitForFunction(() => document.querySelector('.company-card.is-spot')?.style.getPropertyValue('--mx'));
   });
 
+  await check('moments: Path draws the route green up to your tier, and a tier reaching 100% bursts once, never on a first look', async () => {
+    const path = JSON.parse(await readFile(new URL('../src/js/data/essential-path.json', import.meta.url), 'utf8'));
+    const ids = path[0].topics.flatMap((t) => t.problems.map((p) => p.id));
+    const problems = Object.fromEntries(ids.map((id) => [id, { status: 'solved', submissions: 1, accepted: 1, revealed: false }]));
+    const progress = JSON.stringify({ version: 1, problems, activeDays: [], totals: { submissions: ids.length, accepted: ids.length }, drafts: {} });
+    for (const [memory, expected] of [[JSON.stringify({ path: [] }), 1], [null, 0]]) {
+      const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+      const pg = await ctx.newPage();
+      pg.on('console', (m) => m.type() === 'error' && errors.push(`console (moments): ${m.text()}`));
+      pg.on('pageerror', (e) => errors.push(`pageerror (moments): ${e.message}`));
+      await pg.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+      await pg.addInitScript(([progress, memory]) => {
+        window.LFB_SUPABASE_URL = '';
+        if (sessionStorage.getItem('moments-seeded')) return;
+        sessionStorage.setItem('moments-seeded', '1');
+        localStorage.setItem('lfb:progress:v1', progress);
+        if (memory) localStorage.setItem('lfb:celebrated:v1', memory);
+      }, [progress, memory]);
+      await pg.addInitScript(() => {
+        window.__bursts = 0;
+        new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach((n) => n.classList?.contains('burst') && window.__bursts++))).observe(document, { childList: true, subtree: true });
+      });
+      await pg.goto(`${BASE}#/path`);
+      await pg.waitForSelector('.path-tier.is-before');
+      await pg.waitForTimeout(600);
+      const r = await pg.evaluate(() => ({
+        before: [...document.querySelectorAll('.path-tier')].map((t) => t.classList.contains('is-before')),
+        line: getComputedStyle(document.querySelector('.path-tier.is-before'), '::after').backgroundColor,
+        bursts: window.__bursts,
+      }));
+      if (!r.before[0] || r.before.slice(1).some(Boolean)) throw new Error(`route line should run through tier 1 only: ${JSON.stringify(r.before)}`);
+      if (!r.line || r.line === 'rgba(0, 0, 0, 0)') throw new Error('the route segment through tier 1 is not drawn');
+      if (r.bursts !== expected) throw new Error(`expected ${expected} burst (memory ${memory ?? 'none'}), got ${r.bursts}`);
+      await pg.reload();
+      await pg.waitForSelector('.path-tier.is-before');
+      await pg.waitForTimeout(600);
+      const again = await pg.evaluate(() => window.__bursts);
+      if (again !== 0) throw new Error(`a completion burst again on reload (${again})`);
+      await ctx.close();
+    }
+  });
+
   await check('reduced motion: every route renders with animations effectively off and nothing left hidden', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
     const rm = await ctx.newPage();
@@ -3667,6 +3735,8 @@ try {
         return { running: running.map((a) => a.animationName ?? a.constructor.name), faded };
       });
       if (r.running.length || r.faded) throw new Error(`${hash} under reduced motion: ${JSON.stringify(r)}`);
+      // A fresh context is a guest: the guest home shows, already settled, with no entrance.
+      if (hash === '#/' && !(await rm.locator('.guest-home:not(.is-entering) .judge-cell').count())) throw new Error('guest home missing or entering under reduced motion');
       if (hash === '#/about') {
         const mq = await rm.evaluate(() => {
           const tracks = [...document.querySelectorAll('.about-marquee-track')];

@@ -165,7 +165,7 @@ test('the token layers are all there and the dark theme defines every Atlas toke
     '--easy', '--medium', '--hard',
     '--hex-new', '--hex-locked', '--hex-solved', '--hex-assisted', '--road', '--road-lit',
     '--display', '--font', '--mono',
-    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display', '--fs-mega', '--fs-hero',
+    '--fs-xs', '--fs-sm', '--fs-md', '--fs-lg', '--fs-xl', '--fs-2xl', '--fs-3xl', '--fs-display', '--fs-mega', '--fs-hero', '--fs-head',
     '--s-1', '--s-2', '--s-3', '--s-4', '--s-5', '--s-6', '--s-7', '--s-8',
     '--r-tag', '--r-sm', '--r-md', '--r-lg', '--r-pill',
     '--shadow-1', '--shadow-2', '--shadow-lamp',
@@ -263,7 +263,7 @@ for (const t of CODE_THEMES) {
 test('type scale tokens stay >= 12px on the defined scale and all CSS rules use --fs-* tokens', () => {
   const allowedBaseSizes = new Set([12, 13, 14, 16, 20, 26, 34, 48]);
   // Fluid display tokens for marketing surfaces (docs/DESIGN.md "Type"): clamp(minPx, preferred, maxPx).
-  const fluidDisplayTokens = new Set(['--fs-mega', '--fs-hero']);
+  const fluidDisplayTokens = new Set(['--fs-mega', '--fs-hero', '--fs-head']);
   const fluidBounds = new Map();
   const fsTokens = new Set();
 
@@ -295,6 +295,12 @@ test('type scale tokens stay >= 12px on the defined scale and all CSS rules use 
   assert.ok(hero.minPx > mega.minPx, `--fs-hero min (${hero.minPx}px) must exceed --fs-mega min (${mega.minPx}px)`);
   assert.ok(hero.maxPx > mega.maxPx, `--fs-hero max (${hero.maxPx}px) must exceed --fs-mega max (${mega.maxPx}px)`);
   assert.ok(hero.pref > mega.pref, `--fs-hero slope (${hero.pref}) must exceed --fs-mega slope (${mega.pref})`);
+  // A browse page title (--fs-head) stays a step under the About page's section headings, never above them.
+  const head = fluidBounds.get('--fs-head');
+  assert.ok(head, '--fs-head must be defined');
+  assert.ok(head.maxPx < mega.maxPx, `--fs-head max (${head.maxPx}px) must stay under --fs-mega max (${mega.maxPx}px)`);
+  assert.ok(head.minPx <= mega.minPx, `--fs-head min (${head.minPx}px) must not exceed --fs-mega min (${mega.minPx}px)`);
+  assert.ok(head.pref <= mega.pref, `--fs-head slope (${head.pref}) must not exceed --fs-mega slope (${mega.pref})`);
 
   for (const [name, val] of coarseRoot) {
     if (!name.startsWith('--fs-')) continue;
