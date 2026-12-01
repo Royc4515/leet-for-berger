@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed (Hebrew quiz, owner: "English lines get cut off", "numbers that should read left to right show right to left")
+- **Code and numbers inside Hebrew quiz text keep their order:** a right-to-left paragraph reordered the neutral characters around them, so `3 -4 1 -3` showed as `3- 14- 3`, `new ArrayList<>()` as `()<>new ArrayList` and `(a // b) * b + (a % b) == a` came out scrambled. The new pure `bidiSegments` (`src/js/data/bidi.js`, tests in `tests/bidi.test.js`) finds each run of code, numbers or English and the quiz puts it in a `<bdi dir="ltr">`: questions, answers, explanations and the results review. A Hebrew prefix hyphen (`ב-Java`) stays Hebrew, a minus sign stays with its number, and sentence punctuation after a run stays with the sentence.
+- **Nothing in a quiz card is cut off on a phone:** quiz code wraps (`pre-wrap`, indentation kept) instead of hiding the end of long lines behind a sideways scroll, and long identifiers like `ArrayIndexOutOfBoundsException` break inside the card.
+
 ### Fixed (About page motion, owner: "the animations are not smooth")
 - **The hero's hex field holds 60 fps (`src/js/ui/views/about.js`):** the idle grid is drawn once per layout or theme into its own layer and copied in one call per frame; only lit hexes are filled, batched into one path per colour and alpha step (about 24 fills instead of 1,000+); colours are read once per theme instead of three style recalculations a frame; the canvas renders at 1.5x at most; with no pointer heat the slow ambient wave paints at 30 fps. Measured with the new `scripts/design/perf-about.mjs` at 1440 px, 2x pixels: hero idle 54 -> 60 fps and pointer sweep 48 -> 59 fps with normal CPU (slow frames 33 of 145 -> 2 of 178); with 4x CPU throttling (software raster, a pessimistic floor) 9 -> 33 fps idle and 31 -> 52 fps while scrolling.
 - **The judge card no longer blurs the canvas behind it:** a near-solid panel replaces `backdrop-filter`, which recomputed the blur every frame.

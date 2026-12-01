@@ -9340,17 +9340,30 @@ body.resizing-y * {
   outline: none;
 }
 
+/* Long identifiers (ArrayIndexOutOfBoundsException) break rather than run out of the card. */
+.quiz-q,
+.quiz-option-text,
+.quiz-why,
+.quiz-why-not,
+.quiz-review-q,
+.quiz-review-line {
+  overflow-wrap: anywhere;
+}
+
+/* Code in a quiz card wraps: a phone cut the right end of a line off behind a scroll the player
+   rarely noticed. pre-wrap keeps the indentation. */
 .quiz-code {
   margin: 0;
   padding: var(--s-3) var(--s-4);
   overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--panel-2);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
   font-family: var(--mono);
   font-size: var(--fs-sm);
   line-height: var(--lh-body);
-  white-space: pre;
 }
 
 .quiz-options {
