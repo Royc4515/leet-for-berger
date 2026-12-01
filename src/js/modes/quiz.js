@@ -223,6 +223,23 @@ export function dailyQuizAccess({ accounts, status, ghost = false }) {
   return status === 'loading' ? 'wait' : 'sign-in';
 }
 
+/** How many places a Livia Ghost player sees on the leaderboard: the podium. */
+export const GHOST_PODIUM = 3;
+
+/**
+ * The leaderboard as a viewer sees it. Livia Ghost works both ways (owner's call, 2026-12-01): a
+ * player kept off the board sees only its podium, and how many places are hidden below it; the
+ * hidden rows are never handed to the page, so their names cannot be read from it.
+ * @template T
+ * @param {T[]} rows the board, best first
+ * @param {{ ghost: boolean, podium?: number }} opts ghost: the viewer's Livia Ghost switch is on
+ * @returns {{ shown: T[], hidden: number }}
+ */
+export function boardView(rows, { ghost, podium = GHOST_PODIUM }) {
+  if (!ghost) return { shown: rows, hidden: 0 };
+  return { shown: rows.slice(0, podium), hidden: Math.max(0, rows.length - podium) };
+}
+
 /**
  * A finished session's choices in authored option order, for the daily-quiz server.
  * @param {QuizSession} s

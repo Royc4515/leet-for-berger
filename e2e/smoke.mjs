@@ -1806,8 +1806,11 @@ try {
       const url = new URL(r.request().url());
       if (url.pathname.endsWith('/submit')) ghostSubmits.push(r.request().postData());
       const day = url.searchParams.get('day') ?? '';
-      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ day, week: { start: day, end: day }, players: 0, daily: [], weekly: [] }) });
+      const six = Array.from({ length: 6 }, (_, i) => ({ rank: i + 1, name: `Player ${i + 1}`, correct: 5 - Math.floor(i / 2), total: 5, ms: 60000 + i * 5000, you: false }));
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ day, week: { start: day, end: day }, players: 6, daily: six, weekly: [] }) });
     };
+    /** The board as drawn: real rows, whether the podium note is there, and whether a hidden name reached the page. */
+    const boardState = () => acct.evaluate(() => ({ rows: document.querySelectorAll('.quiz-board-row').length, ghost: Boolean(document.querySelector('.quiz-board-ghost')), leak: /Player [4-6]/.test(document.querySelector('.quiz-board')?.textContent ?? '') }));
     await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', ghostBoard);
     await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
     await acct.goto(`${BASE}#/quiz/daily`);
@@ -1818,16 +1821,40 @@ try {
       await acct.click('.quiz-next');
     }
     await acct.waitForSelector('.quiz-results .quiz-ghost-kept');
+    // Livia Ghost works both ways: the podium, stand-ins below it, and no hidden name in the page.
+    await acct.waitForSelector('.quiz-board-ghost');
+    const podium = await boardState();
+    if (podium.rows !== 3 || podium.leak) throw new Error(`Livia Ghost should see only the podium: ${JSON.stringify(podium)}`);
     if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-results.png` });
+    if (shotsDir) await acct.locator('.quiz-board').screenshot({ path: `${shotsDir}/quiz-livia-ghost-podium.png` });
     const ghostDay = await acct.evaluate(() => Object.values(JSON.parse(localStorage.getItem('lfb:quiz:v1')).daily)[0]);
     if (!ghostDay?.ghost || ghostDay.play) throw new Error(`a Livia Ghost play should be stored as ghost, with no play: ${JSON.stringify(ghostDay)}`);
     // The hub: the switch is on; turning it off answers with a line.
     await acct.goto(`${BASE}#/quiz`);
     await acct.waitForSelector('#quiz-ghost:checked');
+    // A quiet line beside the switch says what it does: confirmed while on, asked while off.
+    await acct.waitForSelector('#quiz-ghost-note:has-text("stays off the leaderboard")');
     if (shotsDir) await acct.screenshot({ path: `${shotsDir}/quiz-livia-ghost-hub.png` });
     await acct.click('label.quiz-ghost-switch');
     await acct.waitForSelector('.toast:has-text("Livia Ghost off")');
-    if (await acct.evaluate(() => localStorage.getItem('lfb:livia-ghost'))) throw new Error('switching Livia Ghost off left it stored');
+    await acct.waitForSelector('#quiz-ghost-note:has-text("Want to stay off the leaderboard?")');
+    if (shotsDir) await acct.locator('.quiz-daily').screenshot({ path: `${shotsDir}/quiz-livia-ghost-off.png` });
+    // The switch rides in the quiz record, which follows the account; switched off, it says so there.
+    const ghostRec = await acct.evaluate(() => JSON.parse(localStorage.getItem('lfb:quiz:v1')).ghost);
+    if (ghostRec?.on !== false || !ghostRec.at) throw new Error(`switching Livia Ghost off should be stored in the quiz record: ${JSON.stringify(ghostRec)}`);
+    // Off, the whole board; back on, the podium, and its button turns it off in place.
+    await acct.goto(`${BASE}#/quiz/board`);
+    await acct.waitForSelector('.quiz-board-row >> nth=5');
+    if ((await boardState()).ghost) throw new Error('the podium note showed with Livia Ghost off');
+    await acct.goto(`${BASE}#/quiz`);
+    await acct.click('label.quiz-ghost-switch');
+    await acct.waitForSelector('#quiz-ghost:checked');
+    await acct.goto(`${BASE}#/quiz/board`);
+    await acct.waitForSelector('.quiz-board-ghost');
+    await acct.click('.quiz-board-ghost-off');
+    await acct.waitForSelector('.quiz-board-row >> nth=5');
+    const opened = await boardState();
+    if (opened.ghost || opened.rows !== 6) throw new Error(`turning Livia Ghost off on the board should show it all: ${JSON.stringify(opened)}`);
     await acct.goto(`${BASE}#/quiz/daily`);
     await acct.waitForSelector('.quiz-ghost-kept');
     if (ghostSubmits.length) throw new Error(`Livia Ghost sent a play to the board: ${ghostSubmits[0]}`);
@@ -3214,7 +3241,7 @@ try {
     await ctx.close();
   });
 
-  await check('Hebrew: a Hebrew device opens the site in Hebrew and right to left; every browse page is Hebrew and only the exam room stays English; the switch to English holds; nothing scrolls sideways', async () => {
+  await check('Hebrew: a Hebrew device opens the site in Hebrew and right to left; every browse page is Hebrew and only the exam room stays English; the switch to English holds; a ?lang= link chooses; nothing scrolls sideways', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' });
     const hp = await ctx.newPage();
     hp.on('console', (m) => m.type() === 'error' && errors.push(`console (Hebrew): ${m.text()}`));
@@ -3438,6 +3465,17 @@ try {
     await hp.waitForSelector('article.legal h1');
     const legal = await hp.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, toggle: Boolean(document.getElementById('lang-toggle')) }));
     if (legal.dir !== 'ltr' || legal.lang !== 'en' || legal.toggle) throw new Error(`privacy page: ${JSON.stringify(legal)}`);
+
+    // A link can choose the language: ?lang=en opens English on a Hebrew device with a Hebrew choice,
+    // saves it, and leaves the address clean with the route intact; a language we do not have is ignored.
+    await hp.goto(`${BASE}?lang=en#/quiz`);
+    await hp.waitForSelector('.quiz-daily');
+    const linked = await hp.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, search: location.search, hash: location.hash, saved: localStorage.getItem('lfb:site-lang') }));
+    if (linked.lang !== 'en' || linked.dir !== 'ltr' || linked.search !== '' || linked.hash !== '#/quiz' || linked.saved !== 'en') throw new Error(`?lang=en: ${JSON.stringify(linked)}`);
+    await hp.goto(`${BASE}?lang=fr#/quiz`);
+    await hp.waitForSelector('.quiz-daily');
+    const odd = await hp.evaluate(() => ({ lang: document.documentElement.lang, search: location.search, saved: localStorage.getItem('lfb:site-lang') }));
+    if (odd.lang !== 'en' || odd.search !== '' || odd.saved !== 'en') throw new Error(`?lang=fr should be ignored: ${JSON.stringify(odd)}`);
     await ctx.close();
   });
 

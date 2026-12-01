@@ -36,6 +36,8 @@ import {
   quizSummary,
   validateBank,
   dailyQuizAccess,
+  boardView,
+  GHOST_PODIUM,
 } from '../src/js/modes/quiz.js';
 import { emptyQuizProgress, normalizeQuizProgress, recordSession, masteredIds, topicProgress, dailyQuizStreak } from '../src/js/state/quiz-progress.js';
 import { mulberry32 } from '../src/js/engine/rng.js';
@@ -627,4 +629,16 @@ test('normalizeQuizProgress keeps the ghost mark and drops any play stored besid
   const p = normalizeQuizProgress(raw);
   assert.deepEqual(p.daily['2026-12-01'], { correct: 3, total: 5, ghost: true });
   assert.equal(p.daily['2026-11-30'].ghost, undefined, 'only a real true counts');
+});
+
+test('boardView: everyone sees the whole board; a Livia Ghost player sees the podium and how many are hidden', () => {
+  const rows = Array.from({ length: 7 }, (_, i) => ({ rank: i + 1, name: `P${i + 1}` }));
+  assert.deepEqual(boardView(rows, { ghost: false }), { shown: rows, hidden: 0 });
+  const ghost = boardView(rows, { ghost: true });
+  assert.equal(GHOST_PODIUM, 3);
+  assert.deepEqual(ghost.shown.map((r) => r.name), ['P1', 'P2', 'P3']);
+  assert.equal(ghost.hidden, 4);
+  assert.ok(!ghost.shown.some((r) => r.name === 'P4'), 'hidden rows never reach the page');
+  assert.deepEqual(boardView(rows.slice(0, 2), { ghost: true }), { shown: rows.slice(0, 2), hidden: 0 }, 'a small board has nothing to hide');
+  assert.deepEqual(boardView([], { ghost: true }), { shown: [], hidden: 0 });
 });

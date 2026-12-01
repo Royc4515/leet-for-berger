@@ -9588,19 +9588,22 @@ body.resizing-y * {
 
 /* Livia Ghost (owner's request): the daily quiz played off the leaderboard. */
 .quiz-ghost {
-  display: grid;
-  gap: var(--s-1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-1) var(--s-3);
   margin-top: var(--s-2);
 }
 
 .quiz-ghost-switch {
-  justify-self: start;
   color: var(--text);
   font-weight: 600;
 }
 
+/* Says what the switch does beside it, quietly: a question while off, what it is doing while on. */
 .quiz-ghost-note {
-  margin: 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
 }
 
 .quiz-ghost-kept {
@@ -10170,6 +10173,78 @@ body.resizing-y * {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
+}
+
+/* Livia Ghost sees the podium; below it, stand-ins (rank and blurred bars, never a name) fade
+   under a short note and the way to turn it off. Works both ways (owner's call, 2026-12-01). */
+.quiz-board-ghost {
+  position: relative;
+  display: grid;
+  gap: var(--s-3);
+}
+
+.quiz-board-locked {
+  display: grid;
+  gap: var(--s-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The stand-ins fade out downward, so the note below reads as their end. */
+.quiz-board-locked-row:nth-child(2) {
+  opacity: 0.7;
+}
+
+.quiz-board-locked-row:nth-child(3) {
+  opacity: 0.45;
+}
+
+.quiz-board-locked-row:nth-child(4) {
+  opacity: 0.25;
+}
+
+.quiz-board-locked-row {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr) 3rem 4.5rem;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-2) var(--s-3);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--r-sm);
+}
+
+.quiz-board-blur {
+  display: block;
+  width: var(--w, 60%);
+  height: 0.7em;
+  border-radius: var(--r-pill);
+  background: var(--panel-3);
+  filter: blur(3px);
+}
+
+.quiz-board-blur.is-short {
+  width: 100%;
+}
+
+.quiz-board-ghost-cta {
+  display: grid;
+  justify-items: start;
+  gap: var(--s-1);
+}
+
+.quiz-board-ghost-cta p {
+  margin: 0;
+}
+
+.quiz-board-ghost-count {
+  color: var(--text-2);
+  font-weight: 600;
+}
+
+.quiz-board-ghost-off {
+  margin-top: var(--s-1);
 }
 
 .quiz-board-row.is-you {
@@ -11640,7 +11715,8 @@ body.resizing-y * {
 .about-eggs {
   margin-top: var(--s-7);
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Four cards: two by two, so none sits alone on a row. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--s-4);
 }
 
@@ -11674,6 +11750,22 @@ body.resizing-y * {
 
 .about-egg-cover.is-berger {
   background: var(--panel-3);
+}
+
+.about-egg-cover.is-ghost {
+  background: var(--panel-2);
+}
+
+.about-egg-cover.is-ghost .about-egg-hexrow i {
+  background: var(--accent);
+}
+
+.about-egg-cover.is-ghost .is-swatch-2 {
+  opacity: 0.45;
+}
+
+.about-egg-cover.is-ghost .is-swatch-3 {
+  opacity: 0.15;
 }
 
 .about-egg-cover.is-cookie {

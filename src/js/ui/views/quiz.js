@@ -14,7 +14,7 @@ import { siteFooter } from '../footer.js';
 import { QUIZ_TOPICS } from '../../data/quiz-topics.js';
 import { QUIZ_INDEX } from '../../data/quiz-index.js';
 import { loadQuizTopics } from '../../data/quiz-loader.js';
-import { QUIZ_MODES, DAILY_QUIZ_SIZE, dailyQuizNumber, quizMode, pickIds, buildQuiz, startDailyQuiz, dailyQuizIds, topicsFor, currentQuestion, answerQuestion, showNext, endQuiz, isOver, timeLeft, quizSummary, authoredChoices, dailyQuizAccess } from '../../modes/quiz.js';
+import { QUIZ_MODES, DAILY_QUIZ_SIZE, dailyQuizNumber, quizMode, pickIds, buildQuiz, startDailyQuiz, dailyQuizIds, topicsFor, currentQuestion, answerQuestion, showNext, endQuiz, isOver, timeLeft, quizSummary, authoredChoices, dailyQuizAccess, boardView } from '../../modes/quiz.js';
 import { shareText } from '../../data/quiz-share.js';
 import { shareUrl, SHARE_PAGES, quizShare, quizResultShare, quizDailyShare, quizBoardShare } from '../../data/share.js';
 import { shareButton, shareIcon } from '../share.js';
@@ -150,11 +150,16 @@ const T = {
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
     // Livia Ghost: the name stays Latin in Hebrew too, like Shuvat Light Pink and Dark Berger.
-    ghostNote: 'Play the daily quiz off the leaderboard. Your score stays with you.',
+    // The name alone does not say what it does (owner): a quiet line beside the switch does, asked while off, confirmed while on.
+    ghostAsk: 'Want to stay off the leaderboard?',
+    ghostOnNote: 'Your score stays off the leaderboard and still counts toward your streak.',
     ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
-    ghostKept: 'Played in Livia Ghost: this score is not on the leaderboard.',
+    ghostKept: "Livia Ghost: the leaderboard didn't see this one.",
     ghostPlay: 'Play in Livia Ghost, off the board',
-    ghostGate: 'Or play in Livia Ghost: no sign-in, no leaderboard, the score stays on this device.',
+    ghostGate: 'Or go Livia Ghost: no sign-in, no leaderboard, no audience.',
+    ghostBoard: 'Livia Ghost works both ways: you stay off the board, and you see only its podium.',
+    ghostHidden: (n) => `${n} more ${n === 1 ? 'player' : 'players'} below the podium`,
+    ghostOff: 'Turn off Livia Ghost',
   },
   he: {
     levels: { easy: 'קל', medium: 'בינוני', hard: 'קשה' },
@@ -262,11 +267,15 @@ const T = {
     shareBoard: 'לשתף את טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'לשתף את התוצאה בחידון',
-    ghostNote: 'משחקים את החידון היומי בלי להופיע בטבלת המובילים. התוצאה נשארת אצלך.',
+    ghostAsk: 'רוצה להישאר מחוץ לטבלה?',
+    ghostOnNote: 'התוצאה שלך לא מופיעה בטבלה, ועדיין נספרת לרצף.',
     ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
-    ghostKept: 'שוחק ב-Livia Ghost: התוצאה הזו לא בטבלת המובילים.',
+    ghostKept: 'Livia Ghost: הטבלה לא ראתה את זה.',
     ghostPlay: 'לשחק ב-Livia Ghost, מחוץ לטבלה',
-    ghostGate: 'או לשחק ב-Livia Ghost: בלי התחברות, בלי טבלה, והתוצאה נשמרת במכשיר.',
+    ghostGate: 'או במצב Livia Ghost: בלי התחברות, בלי טבלה, בלי קהל.',
+    ghostBoard: 'Livia Ghost עובד לשני הכיוונים: לא מופיעים בטבלה, ורואים רק את הפודיום.',
+    ghostHidden: (n) => (n === 1 ? 'עוד שחקן אחד מתחת לפודיום' : `עוד ${n} שחקנים מתחת לפודיום`),
+    ghostOff: 'לכבות את Livia Ghost',
   },
 };
 
@@ -283,9 +292,9 @@ let lastGhostQuip = '';
 function ghostSwitch({ playedOnBoard, onChange = () => {} }) {
   const t = ui();
   const input = h('input#quiz-ghost', { type: 'checkbox', role: 'switch', checked: loadLiviaGhost(), 'aria-describedby': 'quiz-ghost-note' });
-  const note = h('p.hint-text.quiz-ghost-note#quiz-ghost-note', {});
+  const note = h('span.quiz-ghost-note#quiz-ghost-note', {});
   const sync = () => {
-    note.textContent = input.checked && playedOnBoard ? t.ghostAfter : t.ghostNote;
+    note.textContent = !input.checked ? t.ghostAsk : playedOnBoard ? t.ghostAfter : t.ghostOnNote;
   };
   input.addEventListener('change', () => {
     saveLiviaGhost(input.checked);
@@ -487,8 +496,10 @@ function boardBlock({ day, submit = null, onBoard = () => {} }) {
     queueMicrotask(() => input.focus());
     return form;
   };
-  const rows = (list, kind) =>
-    list.length
+  /** Rows the viewer may see; under Livia Ghost, the podium and blurred stand-ins for the rest. */
+  const rows = (all, kind, ghost) => {
+    const { shown: list, hidden } = boardView(all, { ghost });
+    return list.length
       ? h(
           'ol.quiz-board-list',
           {},
@@ -502,9 +513,48 @@ function boardBlock({ day, submit = null, onBoard = () => {} }) {
               h('span.quiz-board-time', { dir: 'ltr' }, kind === 'weekly' ? t.days(r.days) : mmss(r.ms)),
             ),
           ),
+          hidden ? ghostRows(hidden, list.length) : null,
         )
       : h('p.hint-text', {}, t.boardEmpty);
+  };
+  /**
+   * Stand-ins for the places below the podium: rank and blurred bars, never a name (boardView
+   * keeps those rows from the page). A few at most, then the count says the rest.
+   */
+  const ghostRows = (hidden, from) =>
+    h(
+      'li.quiz-board-ghost',
+      {},
+      h(
+        'ol.quiz-board-locked',
+        { 'aria-hidden': 'true', start: String(from + 1) },
+        Array.from({ length: Math.min(hidden, 4) }, (_, i) =>
+          h('li.quiz-board-locked-row', {}, h('span.quiz-board-rank', {}, `${from + i + 1}`), h('span.quiz-board-blur', { style: { '--w': `${[62, 48, 70, 54][i]}%` } }), h('span.quiz-board-blur.is-short'), h('span.quiz-board-blur.is-short')),
+        ),
+      ),
+      h(
+        'div.quiz-board-ghost-cta',
+        {},
+        h('p.quiz-board-ghost-count', {}, t.ghostHidden(hidden)),
+        h('p.hint-text', {}, t.ghostBoard),
+        h(
+          'button.btn.btn-secondary.btn-sm.quiz-board-ghost-off',
+          {
+            type: 'button',
+            onClick: () => {
+              saveLiviaGhost(false);
+              lastGhostQuip = liviaQuip(false, Math.random, lastGhostQuip, pageLang());
+              toast(lastGhostQuip, 'info', 4200);
+              if (shownBoard) draw(...shownBoard);
+            },
+          },
+          t.ghostOff,
+        ),
+      ),
+    );
+  let shownBoard = null;
   const draw = (board, mine) => {
+    shownBoard = [board, mine];
     const me = board.daily.find((r) => r.you);
     const toggle = segmented({ label: t.board, options: [{ value: 'daily', label: t.today }, { value: 'weekly', label: t.week }], value: view, onChange: (v) => { view = v; draw(board, mine); } });
     mount(
@@ -518,7 +568,8 @@ function boardBlock({ day, submit = null, onBoard = () => {} }) {
       ),
       signedIn() ? nameRow(board, mine) : null,
       mine && !mine.recorded ? h('p.hint-text', {}, t.alreadyCounted) : null,
-      rows(view === 'daily' ? board.daily : board.weekly, view),
+      // Read on every draw: the switch can change on this page (the button above) or another tab's sync.
+      rows(view === 'daily' ? board.daily : board.weekly, view, loadLiviaGhost()),
       signedIn()
         ? null
         : h(
