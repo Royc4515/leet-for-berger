@@ -43,9 +43,10 @@ export function guestHome() {
       'figure.judge-preview',
       {},
       h(
-        'ol.judge-cells',
+        // A div, not a list: role="img" is not allowed on <ol> (ARIA in HTML).
+        'div.judge-cells',
         { role: 'img', 'aria-label': copy.preview },
-        cells.map((c) => h(`li.judge-cell.is-${c.kind}`, { style: { '--i': String(c.index) } })),
+        cells.map((c) => h(`span.judge-cell.is-${c.kind}`, { style: { '--i': String(c.index) } })),
       ),
       h(
         'figcaption.judge-legend',

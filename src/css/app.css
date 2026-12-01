@@ -4192,9 +4192,6 @@ body.lockdown .toast-host {
   display: grid;
   grid-template-columns: repeat(5, 30px);
   gap: var(--s-1) var(--s-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .judge-cell {
@@ -4922,7 +4919,7 @@ body.lockdown .toast-host {
     display: none;
   }
 
-  /* Phone: the headline and the two steps only, so the list still starts on the first screen
+  /* Phone: the headline and the path button only, so the list still starts on the first screen
      (e2e checks it). The daily quiz holds the phone's one amber button, so the path steps down. */
   .dashboard-page > .stats-row.stats-empty {
     margin-bottom: var(--s-3);

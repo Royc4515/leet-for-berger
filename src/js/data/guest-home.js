@@ -15,7 +15,8 @@ export const ENTRANCE_BUDGET_MS = 1200;
 export const GUEST_COPY = {
   en: {
     title: 'Practice coding interviews the way they are judged.',
-    sub: `Every submit runs ${VISIBLE_CASES + HIDDEN_CASES} tests: ${VISIBLE_CASES} you can read in full, ${HIDDEN_CASES} hidden that only pass or fail.`,
+    // The page head already says every submission runs 15 tests; this line explains the split.
+    sub: `You can read ${VISIBLE_CASES} of the tests in full: input, expected and your output. The other ${HIDDEN_CASES} stay hidden and only pass or fail.`,
     primary: 'Start the learning path',
     secondary: 'Open the map',
     visible: `${VISIBLE_CASES} visible`,
@@ -26,7 +27,7 @@ export const GUEST_COPY = {
   },
   he: {
     title: 'לתרגל ראיונות קוד כמו שבודקים אותם.',
-    sub: `כל הגשה רצה על ${VISIBLE_CASES + HIDDEN_CASES} בדיקות: ${VISIBLE_CASES} גלויות במלואן, ${HIDDEN_CASES} נסתרות שרק עוברות או נכשלות.`,
+    sub: `${VISIBLE_CASES} מהבדיקות גלויות במלואן: קלט, צפוי והפלט שלך. ${HIDDEN_CASES} האחרות נסתרות, ורק עוברות או נכשלות.`,
     primary: 'להתחיל את מסלול הלמידה',
     secondary: 'לפתוח את המפה',
     visible: `${VISIBLE_CASES} גלויות`,
