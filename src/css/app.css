@@ -9586,6 +9586,30 @@ body.resizing-y * {
   font-weight: 600;
 }
 
+/* Livia Ghost (owner's request): the daily quiz played off the leaderboard. */
+.quiz-ghost {
+  display: grid;
+  gap: var(--s-1);
+  margin-top: var(--s-2);
+}
+
+.quiz-ghost-switch {
+  justify-self: start;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.quiz-ghost-note {
+  margin: 0;
+}
+
+.quiz-ghost-kept {
+  margin: var(--s-2) 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
 .quiz-daily-side {
   display: flex;
   align-items: center;
