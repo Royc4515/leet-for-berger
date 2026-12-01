@@ -3241,7 +3241,7 @@ try {
     await ctx.close();
   });
 
-  await check('Hebrew: a Hebrew device opens the site in Hebrew and right to left; every browse page is Hebrew and only the exam room stays English; the switch to English holds; nothing scrolls sideways', async () => {
+  await check('Hebrew: a Hebrew device opens the site in Hebrew and right to left; every browse page is Hebrew and only the exam room stays English; the switch to English holds; a ?lang= link chooses; nothing scrolls sideways', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'he-IL' });
     const hp = await ctx.newPage();
     hp.on('console', (m) => m.type() === 'error' && errors.push(`console (Hebrew): ${m.text()}`));
@@ -3465,6 +3465,17 @@ try {
     await hp.waitForSelector('article.legal h1');
     const legal = await hp.evaluate(() => ({ dir: document.documentElement.dir, lang: document.documentElement.lang, toggle: Boolean(document.getElementById('lang-toggle')) }));
     if (legal.dir !== 'ltr' || legal.lang !== 'en' || legal.toggle) throw new Error(`privacy page: ${JSON.stringify(legal)}`);
+
+    // A link can choose the language: ?lang=en opens English on a Hebrew device with a Hebrew choice,
+    // saves it, and leaves the address clean with the route intact; a language we do not have is ignored.
+    await hp.goto(`${BASE}?lang=en#/quiz`);
+    await hp.waitForSelector('.quiz-daily');
+    const linked = await hp.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir, search: location.search, hash: location.hash, saved: localStorage.getItem('lfb:site-lang') }));
+    if (linked.lang !== 'en' || linked.dir !== 'ltr' || linked.search !== '' || linked.hash !== '#/quiz' || linked.saved !== 'en') throw new Error(`?lang=en: ${JSON.stringify(linked)}`);
+    await hp.goto(`${BASE}?lang=fr#/quiz`);
+    await hp.waitForSelector('.quiz-daily');
+    const odd = await hp.evaluate(() => ({ lang: document.documentElement.lang, search: location.search, saved: localStorage.getItem('lfb:site-lang') }));
+    if (odd.lang !== 'en' || odd.search !== '' || odd.saved !== 'en') throw new Error(`?lang=fr should be ignored: ${JSON.stringify(odd)}`);
     await ctx.close();
   });
 

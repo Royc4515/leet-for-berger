@@ -7,7 +7,9 @@
  *
  * The default follows the device: Hebrew when the browser's first language is Hebrew, else
  * English. A choice (the header switch, Profile, the palette) is saved and reloads the page, so
- * every view, the static header included, is drawn once in the new language.
+ * every view, the static header included, is drawn once in the new language. A link can choose
+ * too: `?lang=en` or `?lang=he` (owner's request, for sending the site to someone in a given
+ * language) is saved like a choice and then dropped from the address, so a copied link stays clean.
  *
  * What stays English and left to right whatever the choice: the problem screen and the timed
  * sessions (the exam environment, as in a real interview), code, and the problems themselves. Those
@@ -84,10 +86,34 @@
     header.prepend(b);
   };
 
+  /** A language the link asks for (`?lang=en`), saved as the visitor's choice and taken out of the address. */
+  const fromLink = () => {
+    let asked = null;
+    try {
+      const url = new URL(location.href);
+      asked = url.searchParams.get('lang');
+      if (asked === null) return;
+      url.searchParams.delete('lang');
+      // Same entry, same hash route: only the query loses ?lang (a sign-in ?code= stays for auth).
+      history.replaceState(history.state, '', url.pathname + url.search + url.hash);
+    } catch {
+      return;
+    }
+    if (!OPTIONS.some((o) => o.value === asked)) return;
+    try {
+      localStorage.setItem(KEY, asked);
+    } catch {
+      /* storage blocked: this page still opens in the asked language below */
+    }
+    linked = asked;
+  };
+  let linked = null;
+
   // A page written in one language only (privacy.html, a legal text in English) says so with
   // data-lang-fixed on <html>: it keeps its own lang and dir, and its header keeps no switch.
   const fixed = root.hasAttribute('data-lang-fixed');
-  if (!fixed) apply(get());
+  if (!fixed) fromLink();
+  if (!fixed) apply(linked ?? get());
   window.lfbLang = { options: OPTIONS, get, set, button, current: () => root.lang };
   // Both boot scripts prepend on DOMContentLoaded, this one first: the row reads theme, language, search.
   if (fixed) return;

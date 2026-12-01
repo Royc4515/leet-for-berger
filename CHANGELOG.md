@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (a link that chooses the language, owner's request)
+- **`?lang=en` or `?lang=he` on any link (`src/js/lang-boot.js`):** opens the site in that language before the first paint, saves it as the visitor's choice (as the header switch does), and drops it from the address with the route kept, so `https://royc4515.github.io/leet-for-berger/?lang=en#/quiz` opens the quiz in English on a Hebrew phone. Any other value is ignored. An e2e step covers both.
+
 ### Changed (Livia Ghost, round 2, owner's review)
 - **The switch follows the account (`src/js/state/quiz-progress.js`, `src/js/state/livia-ghost.js`):** it lives in the quiz progress record as `ghost: { on, at }` and the choice made last wins across devices (`mergeQuizProgress`), like the rest day. It replaces the device key `lfb:livia-ghost` from round 1, which existed for a few hours and is not migrated.
 - **New copy in the house voice (owner's picks, 2026-12-01):** the git set for the toasts ("Your score is in .gitignore now.", "Committed locally, never pushed.", "Private repo energy."; off: "Merged to main. Everyone can see."), and clearer lines under the switch, in the results and on the sign-in gate, in English and Hebrew.
