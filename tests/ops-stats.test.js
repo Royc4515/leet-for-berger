@@ -52,3 +52,15 @@ test('ops_stats counts users active inside the range, not by their last activity
   assert.match(sql, /activeDays/);
   assert.doesNotMatch(sql, /from last_active, b where/);
 });
+
+test('ops_stats shows returning users and quiz streaks instead of the all-time totals', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const sql = await readFile(new URL('../deploy/supabase/migrations/20261203_ops_stats_retention.sql', import.meta.url), 'utf8');
+  assert.match(sql, /'key', 'returning'/);
+  assert.match(sql, /'key', 'quiz_streak'.*'previous', k\.quiz_streak_prev/);
+  // active in both ranges, not either
+  assert.match(sql, /intersect/);
+  assert.doesNotMatch(sql, /solved_total|subs_total/);
+  // still callable by the service role only: it returns emails
+  assert.match(sql, /revoke all on function public\.ops_stats\(date, date\) from public, anon, authenticated;/);
+});
