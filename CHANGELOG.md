@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **ops-stats: goal metrics instead of all-time totals (`deploy/supabase/migrations/20261203_ops_stats_retention.sql`):** the owner's dashboard showed "problems solved" and "code submissions" as all-time totals, which barely move. They are replaced by "חזרו מהתקופה הקודמת" (signed-in users active in this range and the one before) and "ברצף חידון (2+ ימים)" (daily quizzes on two days in a row, compared with the previous range). The most-solved list stays. Checked read-only against the live data before the change. Test in `tests/ops-stats.test.js`.
+
 ### Fixed
 - **ops-stats undercounted active users in past weeks (`deploy/supabase/migrations/20261202_ops_stats_active.sql`):** "active in the period" counted users whose last activity ever fell in the range, so a user active in a week and again later dropped out of that week (22-28.11: 9 reported, 13 really active). It now counts any activity inside the range, including the synced solve days (`user_state.activeDays`) and sign-ins, and returns the previous period's active count. Checked against the live data before the change. Test in `tests/ops-stats.test.js`.
 
