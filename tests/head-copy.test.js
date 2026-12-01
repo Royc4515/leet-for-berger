@@ -21,7 +21,7 @@ const LANGS = ['en', 'he'];
 const clean = (s) => {
   assert.equal(typeof s, 'string');
   assert.ok(emCount(s) <= 1, `more than one highlight: ${s}`);
-  assert.doesNotMatch(s, /—/, 'em dash');
+  assert.doesNotMatch(s, /\u2014/, 'em dash');
   assert.doesNotMatch(s, /!/, 'exclamation mark');
   assert.doesNotMatch(s, /undefined|null|NaN/, s);
 };
