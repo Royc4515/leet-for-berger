@@ -66,12 +66,13 @@ test('every persisted lfb: key is user data or a known device preference', () =>
   // code themes (theme-boot.js, ui/theme.js).
   // lfb:map-view (Map or List) is a layout choice; lfb:counted:v1 is a sessionStorage memory of
   // the numbers browse pages counted up this session (ui/count-once.js), gone when the tab closes.
+  // lfb:celebrated:v1 is which completions this device has already burst for (ui/celebrate.js).
   // lfb:return-to is the route a sign-in started from, read once when the provider sends the user back.
   // lfb:nudges:v1 is which sign-in and reminders offers this device has shown (ui/nudges.js);
   // lfb:nudge-signin a per-tab flag for a sign-in such an offer started. lfb:site-lang is the site's
   // language (lang-boot.js), a device choice like the theme. lfb:feedback-after-signin is a per-tab
   // flag for a sign-in the feedback dialog started (ui/feedback.js), so the form opens on return.
-  const DEVICE_PREFS = ['lfb:lang', 'lfb:theme', 'lfb:code-theme', 'lfb:split:x', 'lfb:split:y', 'lfb:about-open', 'lfb:map-view', 'lfb:counted:v1', 'lfb:tours:v1', 'lfb:quiz-lang', 'lfb:return-to', 'lfb:nudges:v1', 'lfb:nudge-signin', 'lfb:site-lang', 'lfb:feedback-after-signin'];
+  const DEVICE_PREFS = ['lfb:lang', 'lfb:theme', 'lfb:code-theme', 'lfb:split:x', 'lfb:split:y', 'lfb:about-open', 'lfb:map-view', 'lfb:counted:v1', 'lfb:celebrated:v1', 'lfb:tours:v1', 'lfb:quiz-lang', 'lfb:return-to', 'lfb:nudges:v1', 'lfb:nudge-signin', 'lfb:site-lang', 'lfb:feedback-after-signin'];
   const files = [];
   const walk = (dir) => {
     for (const f of readdirSync(dir)) {
