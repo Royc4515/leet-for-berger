@@ -42,3 +42,13 @@ test('handler: an unset or short token closes the endpoint', async () => {
     assert.equal((await h(req('from=2026-11-01&to=2026-11-07', 'Bearer '))).status, 503);
   }
 });
+
+test('ops_stats counts users active inside the range, not by their last activity ever', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const sql = await readFile(new URL('../deploy/supabase/migrations/20261202_ops_stats_active.sql', import.meta.url), 'utf8');
+  // the 20261201 version counted `last_active` rows in the range, which undercounted every past week
+  assert.match(sql, /count\(distinct user_id\) from activity, b where at >= b\.s and at < b\.e\) as users_active,/);
+  assert.match(sql, /'previousActive', k\.users_active_prev/);
+  assert.match(sql, /activeDays/);
+  assert.doesNotMatch(sql, /from last_active, b where/);
+});

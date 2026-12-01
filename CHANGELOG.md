@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- **ops-stats undercounted active users in past weeks (`deploy/supabase/migrations/20261202_ops_stats_active.sql`):** "active in the period" counted users whose last activity ever fell in the range, so a user active in a week and again later dropped out of that week (22-28.11: 9 reported, 13 really active). It now counts any activity inside the range, including the synced solve days (`user_state.activeDays`) and sign-ins, and returns the previous period's active count. Checked against the live data before the change. Test in `tests/ops-stats.test.js`.
+
 ### Added (owner's central dashboard)
 - **ops-stats for the owner's central dashboard (`deploy/supabase/functions/ops-stats`, `deploy/supabase/migrations/20261201_ops_stats.sql`):** the private ops-hub shows all the owner's live sites and mails him one weekly report. `ops_stats(from, to)` (read-only, `security definer`, `service_role` only, because it lists emails) returns accounts (total, new, active), daily quiz results, solve days and solved problems from the synced progress in `user_state` (the `solves` and `submissions` tables are not written yet), push subscribers, feedback, and the account list. The Edge Function answers `GET ?from&to` with `Authorization: Bearer <OPS_STATS_TOKEN>` only; it closes itself (503) when the secret is unset or short. Pure logic in `core.js`, 4 tests in `tests/ops-stats.test.js`. Deploy steps: `docs/DEPLOY_AUTH.md` section 10.
 - **Anonymous visit counts (`index.html`, `privacy.html`):** on the live address only, the page loads the hub's cookieless counter (`t.js`, hash routes counted as pages). Never on localhost, so local runs and the e2e test stay network-free. `privacy.html` no longer says "no analytics": it says what is counted, how unique visitors are counted without an identifier, and that the developer sees totals and the account list.
