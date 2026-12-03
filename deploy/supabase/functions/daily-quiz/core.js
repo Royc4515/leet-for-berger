@@ -18,7 +18,7 @@
  * `choice` is the index of the chosen option in the question's AUTHORED order (the browser
  * shuffles options for display and maps the choice back), so scoring needs no shuffle here.
  */
-import { QUIZ_ROWS, DAILY_QUIZ_EPOCH, DAILY_QUIZ_SIZE, DAILY_LANG_CAP_SINCE, DAILY_LANG_CAP, DAILY_CAPPED_TOPICS } from './bank.js';
+import { QUIZ_ROWS, DAILY_QUIZ_EPOCH, DAILY_QUIZ_SIZE, DAILY_LANG_CAP_SINCE, DAILY_LANG_CAP, DAILY_CAPPED_TOPICS, DAILY_NO_REPEAT_SINCE, DAILY_REPEAT_GAP } from './bank.js';
 
 /** Rows shown per leaderboard; the caller's own row is added when it falls below. */
 export const BOARD_SIZE = 50;
@@ -61,32 +61,67 @@ function shuffled(list, rand) {
 }
 
 /**
- * The daily quiz ids for `day`, the same algorithm as dailyQuizIds in src/js/modes/quiz.js.
- * @param {string} day
+ * The daily quiz ids for `day`, the same algorithm as dailyQuizIds in src/js/modes/quiz.js:
+ * days before DAILY_NO_REPEAT_SINCE pick any question of a topic, later days rotate through a
+ * topic's least used questions, so their picks depend on every day since DAILY_QUIZ_EPOCH.
+ * @param {string} day a real day (isPlayableDay checks the input first)
  * @returns {string[]}
  */
 export function dailyIds(day) {
+  const n = dayNumber(day) - dayNumber(DAILY_QUIZ_EPOCH);
+  if (!(n >= 0) || day < DAILY_NO_REPEAT_SINCE) return pickDay(SORTED, day, null);
+  for (let i = HISTORY.picks.length; i <= n; i++) {
+    const d = dayFromNumber(dayNumber(DAILY_QUIZ_EPOCH) + i);
+    const ids = pickDay(SORTED, d, d < DAILY_NO_REPEAT_SINCE ? null : { count: HISTORY.count, last: HISTORY.last, today: i });
+    for (const id of ids) {
+      HISTORY.count.set(id, (HISTORY.count.get(id) ?? 0) + 1);
+      HISTORY.last.set(id, i);
+    }
+    HISTORY.picks.push(ids);
+  }
+  return HISTORY.picks[n];
+}
+
+/** The bank sorted by id: the picks must not depend on the order of the rows. */
+const SORTED = QUIZ_ROWS
+  .map(([id, topic, , , since, until]) => ({ id, topic, since, until }))
+  .sort((a, b) => (a.id < b.id ? -1 : 1));
+
+/** Every daily quiz worked out so far, from DAILY_QUIZ_EPOCH on, and how often and when each question was used. */
+const HISTORY = { picks: [], count: new Map(), last: new Map() };
+
+function pickDay(sorted, day, use) {
   const rand = mulberry32(hashString(`quiz:${day}`));
   // Only questions in the daily pool by `day` (since <= day) and not exited yet (day < until).
-  // don't touch / the pool filter, sort and language cap must match dailyQuizIds in src/js/modes/quiz.js
-  const sorted = QUIZ_ROWS
-    .filter((r) => r[4] <= day && (!r[5] || day < r[5]))
-    .map(([id, topic]) => ({ id, topic }))
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
-  const topics = shuffled([...new Set(sorted.map((q) => q.topic))].sort(), rand);
+  // don't touch / the pool filter, sort, language cap and rotation must match dailyQuizIds in src/js/modes/quiz.js
+  const pool = sorted.filter((r) => r.since <= day && (!r.until || day < r.until));
+  const topics = shuffled([...new Set(pool.map((q) => q.topic))].sort(), rand);
   const capLang = day >= DAILY_LANG_CAP_SINCE;
   let capped = 0;
   const picks = [];
   for (const t of topics) {
     if (picks.length === DAILY_QUIZ_SIZE) break;
     if (capLang && DAILY_CAPPED_TOPICS.has(t) && capped >= DAILY_LANG_CAP) continue;
-    const inTopic = sorted.filter((q) => q.topic === t);
-    picks.push(inTopic[Math.floor(rand() * inTopic.length)].id);
+    const inTopic = pool.filter((q) => q.topic === t);
+    const choices = use ? leastUsed(inTopic, use) : inTopic;
+    picks.push(choices[Math.floor(rand() * choices.length)].id);
     if (DAILY_CAPPED_TOPICS.has(t)) capped++;
   }
-  const rest = shuffled(sorted.filter((q) => !picks.includes(q.id)), rand);
+  const rest = shuffled(pool.filter((q) => !picks.includes(q.id)), rand);
+  if (use) rest.sort((a, b) => (use.count.get(a.id) ?? 0) - (use.count.get(b.id) ?? 0));
   while (picks.length < DAILY_QUIZ_SIZE && rest.length) picks.push(rest.shift().id);
   return picks;
+}
+
+function leastUsed(inTopic, use) {
+  const times = (q) => use.count.get(q.id) ?? 0;
+  const fewest = Math.min(...inTopic.map(times));
+  const least = inTopic.filter((q) => times(q) === fewest);
+  const lastDay = (q) => use.last.get(q.id) ?? -Infinity;
+  const rested = least.filter((q) => use.today - lastDay(q) > DAILY_REPEAT_GAP);
+  if (rested.length) return rested;
+  const oldest = Math.min(...least.map(lastDay));
+  return least.filter((q) => lastDay(q) === oldest);
 }
 
 const KEY = new Map(QUIZ_ROWS.map(([id, , answer, count]) => [id, { answer, count }]));

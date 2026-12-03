@@ -100,7 +100,9 @@ After any change to the question bank, `node scripts/content/build-quiz.mjs` reb
 `deploy/supabase/functions/daily-quiz/bank.js`; deploy the function again so the server's
 answers match the site. New questions join the daily quiz two days after that build
 (`content/quiz/daily-pool.json`), so the function only has to be deployed before then; a change
-to an existing question's answer must be deployed with the site.
+to an existing question's answer must be deployed with the site. A change to how the daily quiz picks its questions (`dailyQuizIds`, with a start day such
+as `DAILY_NO_REPEAT_SINCE`) must be deployed before that start day, or the server scores a
+different set of questions than the site shows.
 
 ## 8. Web Push reminders
 

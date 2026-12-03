@@ -52,6 +52,20 @@ export const DAILY_LANG_CAP_SINCE = '2026-11-26';
 export const DAILY_LANG_CAP = 1;
 
 /**
+ * First day the daily quiz rotates questions within a topic: a question comes back only after
+ * every other question of its topic in the pool has had its turn, so yesterday's question does
+ * not return today. Days before keep the picks they were played with.
+ */
+export const DAILY_NO_REPEAT_SINCE = '2026-12-07';
+
+/**
+ * From DAILY_NO_REPEAT_SINCE on, a question used within this many days is skipped while another
+ * equally used one of its topic is free (the turn of a topic's rotation, when every question
+ * has been used the same number of times).
+ */
+export const DAILY_REPEAT_GAP = 30;
+
+/**
  * Topics subject to DAILY_LANG_CAP: the four programming languages. `bits` stays in the
  * language group in the UI, but tests universal binary/number concepts and is exempt.
  * @type {Set<string>}
@@ -181,33 +195,117 @@ export function startDailyQuiz({ index, questions, day, now }) {
  * Only questions whose `since` day has come and whose `until` exit day has not come take part
  * (content/quiz/daily-pool.json and content/quiz/daily-exits.json), so adding or retiring a
  * question never changes a day already picked. From DAILY_LANG_CAP_SINCE on, at most
- * DAILY_LANG_CAP topics from DAILY_CAPPED_TOPICS can be picked in one day.
+ * DAILY_LANG_CAP topics from DAILY_CAPPED_TOPICS can be picked in one day. From
+ * DAILY_NO_REPEAT_SINCE on, the question within a topic is drawn from its least used ones
+ * since DAILY_QUIZ_EPOCH (see dailyQuizHistory).
  * @param {IndexEntry[]} index
  * @param {string} day "YYYY-MM-DD"
  * @returns {string[]}
  */
 export function dailyQuizIds(index, day) {
+  const n = dayOffset(day);
+  if (n === null || day < DAILY_NO_REPEAT_SINCE) return pickDailyDay(byId(index), day, null);
+  return dailyQuizHistory(index, n).picks[n];
+}
+
+/** @type {WeakMap<IndexEntry[], { sorted: IndexEntry[], picks: string[][], count: Map<string, number>, last: Map<string, number> }>} */
+const HISTORY = new WeakMap();
+
+/**
+ * Every daily quiz from DAILY_QUIZ_EPOCH through day number `n` (0 = the epoch), in order, with
+ * how often and when (last day number) each question was used. A day's picks depend on the days
+ * before it, so they are worked out forward and kept per index: the same index never recomputes
+ * a day, and the result is the same whichever day is asked for first.
+ * @param {IndexEntry[]} index
+ * @param {number} n
+ */
+function dailyQuizHistory(index, n) {
+  let h = HISTORY.get(index);
+  if (!h) {
+    h = { sorted: byId(index), picks: [], count: new Map(), last: new Map() };
+    HISTORY.set(index, h);
+  }
+  for (let i = h.picks.length; i <= n; i++) {
+    const day = dayAt(i);
+    const ids = pickDailyDay(h.sorted, day, day < DAILY_NO_REPEAT_SINCE ? null : { count: h.count, last: h.last, today: i });
+    for (const id of ids) {
+      h.count.set(id, (h.count.get(id) ?? 0) + 1);
+      h.last.set(id, i);
+    }
+    h.picks.push(ids);
+  }
+  return h;
+}
+
+/**
+ * One day's picks. `use` is null for days before DAILY_NO_REPEAT_SINCE (any question of the
+ * topic) and the usage so far after. The random draws are the same in both, so the topics of a
+ * day do not depend on the rotation.
+ * @param {IndexEntry[]} sorted the index sorted by id
+ * @param {string} day
+ * @param {{ count: Map<string, number>, last: Map<string, number>, today: number }|null} use
+ * @returns {string[]}
+ */
+function pickDailyDay(sorted, day, use) {
   const rand = mulberry32(hashString(`quiz:${day}`));
-  // Sorted first: the pick must not depend on the order questions were written in the file.
-  // don't touch / the pool filter, sort and language cap must match dailyIds in deploy/supabase/functions/daily-quiz/core.js
-  const sorted = index
-    .filter((q) => (!q.since || q.since <= day) && (!q.until || day < q.until))
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
-  const topics = shuffled([...new Set(sorted.map((q) => q.topic))].sort(), rand);
+  // don't touch / the pool filter, sort, language cap and rotation must match dailyIds in deploy/supabase/functions/daily-quiz/core.js
+  const pool = sorted.filter((q) => (!q.since || q.since <= day) && (!q.until || day < q.until));
+  const topics = shuffled([...new Set(pool.map((q) => q.topic))].sort(), rand);
   const capLang = day >= DAILY_LANG_CAP_SINCE;
   let capped = 0;
   const picks = [];
   for (const t of topics) {
     if (picks.length === DAILY_QUIZ_SIZE) break;
     if (capLang && DAILY_CAPPED_TOPICS.has(t) && capped >= DAILY_LANG_CAP) continue;
-    const inTopic = sorted.filter((q) => q.topic === t);
-    picks.push(inTopic[Math.floor(rand() * inTopic.length)].id);
+    const inTopic = pool.filter((q) => q.topic === t);
+    const choices = use ? leastUsed(inTopic, use) : inTopic;
+    picks.push(choices[Math.floor(rand() * choices.length)].id);
     if (DAILY_CAPPED_TOPICS.has(t)) capped++;
   }
-  // Fewer topics than slots: fill from the remaining questions.
-  const rest = shuffled(sorted.filter((q) => !picks.includes(q.id)), rand);
+  // Fewer topics than slots: fill from the remaining questions, least used first.
+  const rest = shuffled(pool.filter((q) => !picks.includes(q.id)), rand);
+  if (use) rest.sort((a, b) => (use.count.get(a.id) ?? 0) - (use.count.get(b.id) ?? 0));
   while (picks.length < DAILY_QUIZ_SIZE && rest.length) picks.push(rest.shift().id);
   return picks;
+}
+
+/**
+ * The questions of a topic used the fewest times, without those used in the last
+ * DAILY_REPEAT_GAP days. When every one of them was used that recently (a small topic at the
+ * turn of its rotation), the one used longest ago.
+ * @param {IndexEntry[]} inTopic
+ * @param {{ count: Map<string, number>, last: Map<string, number>, today: number }} use
+ * @returns {IndexEntry[]}
+ */
+function leastUsed(inTopic, use) {
+  const times = (q) => use.count.get(q.id) ?? 0;
+  const fewest = Math.min(...inTopic.map(times));
+  const least = inTopic.filter((q) => times(q) === fewest);
+  const lastDay = (q) => use.last.get(q.id) ?? -Infinity;
+  const rested = least.filter((q) => use.today - lastDay(q) > DAILY_REPEAT_GAP);
+  if (rested.length) return rested;
+  const oldest = Math.min(...least.map(lastDay));
+  return least.filter((q) => lastDay(q) === oldest);
+}
+
+/** A copy of the index sorted by id: the picks must not depend on the order questions were written in. */
+function byId(index) {
+  return [...index].sort((a, b) => (a.id < b.id ? -1 : 1));
+}
+
+const EPOCH_MS = Date.parse(`${DAILY_QUIZ_EPOCH}T00:00:00Z`);
+
+/** Day number of `day` counted from DAILY_QUIZ_EPOCH (0), or null for a day before it or not a real day. */
+function dayOffset(day) {
+  const ms = Date.parse(`${day}T00:00:00Z`);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !Number.isFinite(ms) || ms < EPOCH_MS) return null;
+  const n = Math.round((ms - EPOCH_MS) / 86400000);
+  return dayAt(n) === day ? n : null;
+}
+
+/** The "YYYY-MM-DD" day `n` days after DAILY_QUIZ_EPOCH (UTC calendar arithmetic, no time zones). */
+function dayAt(n) {
+  return new Date(EPOCH_MS + n * 86400000).toISOString().slice(0, 10);
 }
 
 /**

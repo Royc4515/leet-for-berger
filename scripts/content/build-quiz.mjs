@@ -38,6 +38,8 @@ import {
   DAILY_LANG_CAP_SINCE,
   DAILY_LANG_CAP,
   DAILY_CAPPED_TOPICS,
+  DAILY_NO_REPEAT_SINCE,
+  DAILY_REPEAT_GAP,
 } from '../../src/js/modes/quiz.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -290,6 +292,8 @@ export function buildOutputs(bank, since, until = new Map()) {
       `export const DAILY_LANG_CAP_SINCE = ${JSON.stringify(DAILY_LANG_CAP_SINCE)};`,
       `export const DAILY_LANG_CAP = ${DAILY_LANG_CAP};`,
       `export const DAILY_CAPPED_TOPICS = new Set(${JSON.stringify(cappedTopics)});`,
+      `export const DAILY_NO_REPEAT_SINCE = ${JSON.stringify(DAILY_NO_REPEAT_SINCE)};`,
+      `export const DAILY_REPEAT_GAP = ${DAILY_REPEAT_GAP};`,
       'export const QUIZ_ROWS = [',
       ...bank.map((q) => `  [${JSON.stringify(q.id)}, ${JSON.stringify(q.topic)}, ${q.answer}, ${q.options.length}, ${JSON.stringify(sinceOf(q.id))}, ${JSON.stringify(untilOf(q.id))}],`),
       '];',

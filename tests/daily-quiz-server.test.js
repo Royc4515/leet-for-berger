@@ -49,8 +49,8 @@ test('server bank cap constants match src/js/modes/quiz.js and use Sets', () => 
   assert.deepEqual([...SERVER_CAPPED_TOPICS].sort(), [...DAILY_CAPPED_TOPICS].sort());
 });
 
-test('the server picks the same daily questions as the browser, every day for over a year', () => {
-  for (let i = 0; i < 420; i++) {
+test('the server picks the same daily questions as the browser, every day for two years', () => {
+  for (let i = 0; i < 740; i++) {
     const day = addDays('2026-11-23', i);
     assert.deepEqual(dailyIds(day), dailyQuizIds(QUIZ_INDEX, day), day);
   }
