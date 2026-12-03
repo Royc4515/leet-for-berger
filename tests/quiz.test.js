@@ -18,6 +18,8 @@ import {
   DAILY_LANG_CAP_SINCE,
   DAILY_LANG_CAP,
   DAILY_CAPPED_TOPICS,
+  DAILY_NO_REPEAT_SINCE,
+  DAILY_REPEAT_GAP,
   dailyQuizNumber,
   shuffleOptions,
   pickIds,
@@ -460,6 +462,53 @@ test('from DAILY_LANG_CAP_SINCE on, 365 days pick at most one capped language to
     }
   }
   assert.ok(bitsWithCapped > 0, 'bits can appear alongside a capped programming-language topic');
+});
+
+// Picks as played, captured before the rotation existed: they must never change.
+const PLAYED_BEFORE_ROTATION = {
+  '2026-12-02': ['networking-http-status-429-rate-limit', 'javascript-this-borrowed-method', 'operating-systems-context-switch-hidden-cost', 'security-client-sent-total', 'design-patterns-observer-many-reactions'],
+  '2026-12-03': ['algorithms-subarray-sum-negatives', 'security-client-sent-total', 'java-constructor-param-shadows-field', 'oop-static-vs-instance-field', 'testing-shared-state-between-tests'],
+  '2026-12-04': ['javascript-busy-loop-delays-timer', 'operating-systems-user-mode-no-hardware', 'testing-fake-repository', 'design-patterns-adapter-third-party-api', 'security-least-privilege-db'],
+};
+
+test('daily quiz: days before DAILY_NO_REPEAT_SINCE keep the picks they were played with', () => {
+  assert.equal(DAILY_NO_REPEAT_SINCE, '2026-12-07');
+  for (const [day, ids] of Object.entries(PLAYED_BEFORE_ROTATION)) assert.deepEqual(dailyQuizIds(QUIZ_INDEX, day), ids, day);
+});
+
+test('daily quiz: from DAILY_NO_REPEAT_SINCE on, no question comes back within two weeks, for two years', () => {
+  const start = Date.parse(`${DAILY_NO_REPEAT_SINCE}T00:00:00Z`);
+  const last = new Map();
+  let longGaps = 0;
+  let repeats = 0;
+  for (let i = 0; i < 730; i++) {
+    const day = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    const ids = dailyQuizIds(QUIZ_INDEX, day);
+    assert.equal(new Set(ids).size, DAILY_QUIZ_SIZE, day);
+    for (const id of ids) {
+      if (last.has(id)) {
+        const gap = i - last.get(id);
+        assert.ok(gap > 14, `${day}: ${id} again after ${gap} days`);
+        repeats++;
+        if (gap > DAILY_REPEAT_GAP) longGaps++;
+      }
+      last.set(id, i);
+    }
+  }
+  // Only the smallest topics ever come back inside DAILY_REPEAT_GAP days.
+  assert.ok(longGaps / repeats > 0.9, `${longGaps} of ${repeats} repeats after more than ${DAILY_REPEAT_GAP} days`);
+});
+
+test('daily quiz: the rotation does not depend on which day is asked for first', () => {
+  const day = '2027-03-01';
+  const later = dailyQuizIds([...QUIZ_INDEX], day);
+  const fresh = [...QUIZ_INDEX];
+  for (let i = 0; i < 100; i++) dailyQuizIds(fresh, new Date(Date.parse('2026-11-23T00:00:00Z') + i * 86400000).toISOString().slice(0, 10));
+  assert.deepEqual(dailyQuizIds(fresh, day), later);
+  assert.deepEqual(dailyQuizIds([...QUIZ_INDEX].reverse(), day), later, 'independent of file order');
+  // A day that is not a real calendar day still gets five questions instead of looping forever.
+  assert.equal(dailyQuizIds(QUIZ_INDEX, '2027-02-31').length, DAILY_QUIZ_SIZE);
+  assert.equal(dailyQuizIds(QUIZ_INDEX, 'not-a-day').length, DAILY_QUIZ_SIZE);
 });
 
 test('daily quiz numbers start at 1', () => {
