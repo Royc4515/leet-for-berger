@@ -1140,7 +1140,8 @@ try {
       }
       // The author credit rides on the footer: on every browse page (and the privacy page), never in
       // the workspace; on a phone its links stay inside the viewport.
-      const credit = await page.evaluate(() => [...document.querySelectorAll('.site-links-credit a')].map((a) => { const b = a.getBoundingClientRect(); return { left: b.left, right: b.right }; }));
+      // Only what shows: accessibility.html carries a hidden footer for its other language.
+      const credit = await page.evaluate(() => [...document.querySelectorAll('.site-links-credit a')].filter((a) => a.getClientRects().length > 0).map((a) => { const b = a.getBoundingClientRect(); return { left: b.left, right: b.right }; }));
       const wantCredit = r.footer || r.name === '390-privacy' || r.name === '390-accessibility';
       if (credit.length !== (wantCredit ? 3 : 0)) throw new Error(`${r.url}: ${credit.length} author credit links at 390px`);
       if (credit.some((b) => b.left < 0 || b.right > innerWidth)) throw new Error(`${r.url}: author credit links leave the 390px viewport ${JSON.stringify(credit)}`);
