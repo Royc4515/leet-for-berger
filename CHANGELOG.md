@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (docs: competitor review and gap plan)
+- **PrepIL review (`docs/research/PREPIL_REVIEW.md`):** what prep-il.com ships (four role tracks, 75 algorithm problems, topic guides, JavaScript, UI, SQL and LLM challenges, an accessibility statement), read from its sitemap and one page of each kind, and how it compares with this site.
+- **Gap plan, stage F10 (`docs/GAP_PLAN.md`, `docs/PLAN.md`):** eight parts in order of value per PR (accessibility statement and axe checks, sitemap, topic guides, deeper walkthroughs, classic list collections, JavaScript challenges, then gated system design and UI challenges), with five owner decisions it waits on.
+
 ### Changed
 - **ops-stats: goal metrics instead of all-time totals (`deploy/supabase/migrations/20261203_ops_stats_retention.sql`):** the owner's dashboard showed "problems solved" and "code submissions" as all-time totals, which barely move. They are replaced by "חזרו מהתקופה הקודמת" (signed-in users active in this range and the one before) and "ברצף חידון (2+ ימים)" (daily quizzes on two days in a row, compared with the previous range). The most-solved list stays. Checked read-only against the live data before the change. Test in `tests/ops-stats.test.js`.
 

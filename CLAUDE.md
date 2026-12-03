@@ -93,7 +93,7 @@ src/js/ui/views/           dashboard, map, daily, workspace, path, companies, mo
 scripts/design/            capture-screens.mjs (before/after shots), perf-map.mjs (ADR 0010), perf-pages.mjs (browse pages: idle frames, scroll), social-preview.mjs
 tests/                     node --test unit tests + solutions.test.js (8-language verifier)
 e2e/smoke.mjs              Playwright smoke test
-docs/                      ARCHITECTURE, DESIGN, PROBLEM_FORMAT, ROADMAP, PLAN, DEPLOY_RUNNER, DEPLOY_AUTH, DEPLOY_GITHUB_SYNC, REPO_AUDIT, adr/, archive/ (finished plans), research/
+docs/                      ARCHITECTURE, DESIGN, PROBLEM_FORMAT, ROADMAP, PLAN, GAP_PLAN (stage F10, proposal), DEPLOY_RUNNER, DEPLOY_AUTH, DEPLOY_GITHUB_SYNC, REPO_AUDIT, adr/, archive/ (finished plans), research/
 ```
 
 Plan, stages and decision log: `docs/PLAN.md` (tick tasks there in the same PR). Deeper: `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (the Atlas design system: read it before any UI change). Any user-visible text: `docs/I18N.md` (every string in English and Hebrew, `tr()` / `tp()`). Adding a problem: `docs/PROBLEM_FORMAT.md` or `/add-problem`.
