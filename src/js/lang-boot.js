@@ -70,9 +70,13 @@
     b.type = 'button';
     b.className = text ? 'btn btn-ghost btn-sm lang-toggle' : 'btn btn-ghost btn-sm lang-toggle lang-toggle-short';
     b.lang = next.value;
-    b.textContent = text ? next.label : next.value === 'he' ? 'עב' : 'EN';
+    const mark = next.value === 'he' ? 'עב' : 'EN';
+    b.textContent = text ? next.label : mark;
     // The name says it in the language it switches to, and in this one, for a screen reader on either.
-    b.setAttribute('aria-label', next.value === 'he' ? 'עברית (Hebrew)' : 'English (אנגלית)');
+    // The short mark starts the name: someone using speech input says what they see (WCAG 2.5.3,
+    // axe "label-content-name-mismatch").
+    const full = next.value === 'he' ? 'עברית, Hebrew' : 'English, אנגלית';
+    b.setAttribute('aria-label', text ? full.replace(', ', ' (') + ')' : `${mark} (${full})`);
     b.title = b.getAttribute('aria-label');
     b.addEventListener('click', () => set(next.value));
     return b;

@@ -389,7 +389,7 @@ export function renderDashboard(root, { store }) {
     const q = filters.query.trim().toLowerCase();
     const pool = catalog.filter((p) => p.status === 'available' && state.problems[p.id]?.status !== 'solved' && (filters.difficulty === 'All' || p.difficulty === filters.difficulty) && (filters.topic === 'all' || p.topics.includes(filters.topic)) && (!q || p.title.toLowerCase().includes(q)));
     if (pool.length) location.hash = `#/problem/${pool[Math.floor(Math.random() * pool.length)].id}`;
-  }, 'aria-label': tp('Open a random unsolved problem', 'לפתוח בעיה אקראית שעוד לא נפתרה') }, h('span.hexmark', { 'aria-hidden': 'true' }), tp('Random', 'בעיה אקראית'), h('span.random-extra', {}, tp(' unsolved', ' שלא נפתרה')));
+  }, 'aria-label': tp('Open a random unsolved problem', 'לפתוח בעיה אקראית שלא נפתרה') }, h('span.hexmark', { 'aria-hidden': 'true' }), tp('Random', 'בעיה אקראית'), h('span.random-extra', {}, tp(' unsolved', ' שלא נפתרה')));
 
   function clearFilters() {
     filters.difficulty = 'All';

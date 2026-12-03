@@ -723,7 +723,7 @@ function renderInterviewReport(root) {
           {},
           again,
           h('a.btn.btn-secondary', { href: '#/' }, tp('Back to problems', 'לחזור לבעיות')),
-          shareButton({ name: tp('Share your interview score', 'לשתף את ציון הראיון'), get: (lang) => interviewShare({ score: a.score, band: Interview.bandLabel(a.band.band, lang), solved: a.solved, total: a.problems.length, lang }) }),
+          shareButton({ name: tp('Share your interview score', 'שיתוף ציון הראיון'), get: (lang) => interviewShare({ score: a.score, band: Interview.bandLabel(a.band.band, lang), solved: a.solved, total: a.problems.length, lang }) }),
         ),
       ),
       siteFooter(),

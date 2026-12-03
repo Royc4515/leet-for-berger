@@ -128,6 +128,14 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Part 5, guest home: a first visit sees a display headline rising word by word, the learning path as the one primary step and the 15-case judge preview lighting once (`src/js/ui/guest-home.js`, `src/js/data/guest-home.js`)
   - [x] Part 6, moments: Path's route line green up to your tier, drawn by the scroll where supported; a burst once when a tier, a topic or a company reaches 100% (`src/js/data/celebrate.js`, `src/js/ui/celebrate.js`)
   - [x] Part 7, docs and close: DESIGN.md (Page head, Guest home, State block, Motion rules), after shots and final perf, the plan archived
+- [ ] **F10. Gaps against PrepIL (proposal, 2026-12-03):** a review of prep-il.com (`docs/research/PREPIL_REVIEW.md`) found three gaps that matter: no prose that teaches a topic, short walkthroughs, and content a search engine cannot find. Plan in 8 parts; the owner decided D1 to D5 as recommended: `docs/GAP_PLAN.md`
+  - [x] Part 1, accessibility statement and axe checks in e2e
+  - [x] Part 2, sitemap on deploy (no robots.txt on a project site); the owner adds the site to Search Console
+  - [ ] Part 3, topic guides (26), linked from problems
+  - [ ] Part 4, deeper walkthroughs for the 131 essential problems
+  - [ ] Part 5, classic list collections and the Blind 75 gap (51 of 75 on the site)
+  - [ ] Part 6, JavaScript challenges with a virtual clock (ADR 0012)
+  - [ ] Parts 7 and 8, system design write-ups and UI challenges: gated by D1
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
 ### Deferred until there is a reason (decided 2026-11-19)
@@ -243,6 +251,7 @@ Every decision that changes direction goes here, newest first. Detailed technica
 | 2026-11-17 | 8 languages: Python, JS, TS, Java, C++, C, C#, Go | The common take-home languages; C added at the owner's request |
 | 2026-11-17 | PostgreSQL on Supabase as the database, git as the source of truth for content (ADR 0002) | Content managed in code and tested; the free plan is enough |
 | 2026-11-17 | Near-identical problems merged into families with versions by company | A real count of distinct problems, and practicing one problem in several wordings |
+| 2026-12-03 | F10 decisions (`docs/GAP_PLAN.md`): algorithms first, tracks decided after part 6; publish the accessibility statement with the feedback form as contact; a topic guide is not help but is hidden in timed sessions; JavaScript-only problems through ADR 0012; classic list names shown as collections | The owner took every recommendation |
 
 ## Open decisions
 

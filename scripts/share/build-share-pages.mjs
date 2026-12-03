@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes the preview pages behind shared links, with an image each (scripts/share/pages.mjs says
+ * Writes the preview pages behind shared links, with an image each, and the site's sitemap.xml (scripts/share/pages.mjs says
  * what each one holds; scripts/share/card.html draws the images). Runs on deploy
  * (.github/workflows/pages.yml) into the site being published, so the repository holds no copies.
  *
@@ -14,6 +14,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sharePages, pageHtml } from './pages.mjs';
+import { sitemapXml } from './sitemap.mjs';
 import { shareData } from './data.mjs';
 import { SITE_URL } from '../../src/js/config.js';
 
@@ -29,6 +30,9 @@ for (const p of pages) {
   writeFileSync(file, pageHtml(p, SITE));
 }
 console.log(`${pages.length} preview pages -> ${join(OUT, 's')}`);
+// The site's own pages for search engines (sitemap.mjs says why the previews are not in it).
+writeFileSync(join(OUT, 'sitemap.xml'), sitemapXml(SITE));
+console.log(`sitemap -> ${join(OUT, 'sitemap.xml')}`);
 
 if (args['no-images'] !== 'true') {
   const { chromium } = await import('playwright');
