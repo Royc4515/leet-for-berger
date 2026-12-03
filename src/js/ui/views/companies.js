@@ -60,7 +60,7 @@ function careersLink(company) {
   const href = company.careersIL ?? company.careers;
   if (!href) return null;
   const [text, label] = company.careersIL
-    ? [tp('Jobs in Israel', 'משרות בישראל'), tp(`${company.name} jobs in Israel (opens in a new tab)`, `משרות ב-${company.name} בישראל (נפתח בכרטיסייה חדשה)`)]
+    ? [tp('Jobs in Israel', 'משרות בישראל'), tp(`${company.name} jobs in Israel (opens in a new tab)`, `משרות בישראל ב-${company.name} (נפתח בכרטיסייה חדשה)`)]
     : [tp('Careers site', 'אתר הקריירה'), tp(`${company.name} careers site (opens in a new tab)`, `אתר הקריירה של ${company.name} (נפתח בכרטיסייה חדשה)`)];
   return h('a.btn.btn-secondary.btn-sm.company-careers', { href, target: '_blank', rel: 'noopener noreferrer', 'aria-label': label }, text, h('span.company-careers-arrow', { 'aria-hidden': 'true' }, '↗'));
 }
@@ -350,9 +350,10 @@ export function renderCompany(root, { store, slug }) {
           practice = h(
             'a.btn.btn-secondary.btn-sm.practice-link',
             // The visible word is short; the name says which problem, and whether it is a sibling version.
+            // It starts with the visible words, so voice control finds it (WCAG 2.5.3).
             {
               href: `#/problem/${r.practice.contentId}`,
-              'aria-label': r.similar ? tp(`Practice a similar version of ${name}`, `לתרגל גרסה דומה של ${name}`) : tp(`Practice ${name}`, `לתרגל את ${name}`),
+              'aria-label': r.similar ? tp(`Practice similar: a version of ${name}`, `לתרגל גרסה דומה של ${name}`) : tp(`Practice ${name}`, `לתרגל את ${name}`),
             },
             r.similar ? tp('Practice similar', 'לתרגל גרסה דומה') : tp('Practice', 'לתרגל'),
           );
@@ -474,7 +475,7 @@ export function renderCompany(root, { store, slug }) {
             // site (content/company-careers.json, checked by check-careers.mjs).
             careersLink(company),
             shareButton({
-              name: tp(`Share ${company.name}'s practice set`, `לשתף את רשימת התרגול של ${company.name}`),
+              name: tp(`Share ${company.name}'s practice set`, `שיתוף רשימת התרגול של ${company.name}`),
               get: (lang) => companyShare({ ...company, ...companyProgress(expandRows(sets, company), isSolvedIn(store.get())), lang }),
             }),
           ),

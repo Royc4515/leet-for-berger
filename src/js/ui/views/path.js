@@ -169,7 +169,7 @@ export function renderPath(root, { store }) {
           }),
           actions: [
             h('a.btn.btn-ghost.btn-sm', { href: nextTopic ? `#/map/${nextTopic.id}` : '#/map' }, tp('See it on the map', 'לראות במפה')),
-            shareButton({ name: tp('Share your learning path progress', 'לשתף את ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
+            shareButton({ name: tp('Share your learning path progress', 'שיתוף ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
           ],
         }),
         h(

@@ -8,6 +8,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { startServer } from '../scripts/serve.mjs';
 import { startFakeRunner } from './fake-runner.mjs';
 import { loadProblem } from '../src/js/problems/index.js';
@@ -1126,6 +1127,7 @@ try {
       { name: '390-battle', url: '#/battle', wait: '.pick-row', footer: true },
       { name: '390-about', url: '#/about', wait: '#builder', footer: true },
       { name: '390-privacy', url: 'privacy.html', wait: 'article.legal h1', footer: false },
+      { name: '390-accessibility', url: 'accessibility.html', wait: 'article.legal h1:visible', footer: false },
     ];
     for (const r of mobileRoutes) {
       await page.goto(`${BASE}${r.url}`);
@@ -1139,7 +1141,7 @@ try {
       // The author credit rides on the footer: on every browse page (and the privacy page), never in
       // the workspace; on a phone its links stay inside the viewport.
       const credit = await page.evaluate(() => [...document.querySelectorAll('.site-links-credit a')].map((a) => { const b = a.getBoundingClientRect(); return { left: b.left, right: b.right }; }));
-      const wantCredit = r.footer || r.name === '390-privacy';
+      const wantCredit = r.footer || r.name === '390-privacy' || r.name === '390-accessibility';
       if (credit.length !== (wantCredit ? 3 : 0)) throw new Error(`${r.url}: ${credit.length} author credit links at 390px`);
       if (credit.some((b) => b.left < 0 || b.right > innerWidth)) throw new Error(`${r.url}: author credit links leave the 390px viewport ${JSON.stringify(credit)}`);
       await shot(r.name);
@@ -1430,6 +1432,7 @@ try {
       { url: '#/interview', wait: '.company-option[data-slug="google"]', name: '390-touch-interview', startButton: 'Start interview' },
       { url: '#/battle', wait: '.pick-row', name: '390-touch-battle', startButton: 'Start race' },
       { url: 'privacy.html', wait: 'article.legal h1', name: '390-touch-privacy' },
+      { url: 'accessibility.html', wait: 'article.legal h1:visible', name: '390-touch-accessibility' },
       { url: '#/map', wait: '.map-svg .district', name: '390-touch-map' },
       { url: '#/daily', wait: '.cal-day', name: '390-touch-daily' },
       { url: '#/quiz', wait: '.quiz-topic', name: '390-touch-quiz' },
@@ -2234,6 +2237,108 @@ try {
     }
     await shot('20-privacy');
     await page.goto(`${BASE}#/`);
+  });
+
+  await check('accessibility statement: linked from the footer, the shared shell, one language at a time with the switch, Hebrew right to left', async () => {
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-tier');
+    await page.click('footer.site-links a:has-text("Accessibility")');
+    await page.waitForSelector('article.legal h1:visible');
+    const look = (p) =>
+      p.evaluate(() => {
+        const shown = (el) => el.getClientRects().length > 0;
+        return {
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          toggle: Boolean(document.getElementById('lang-toggle')),
+          h1: [...document.querySelectorAll('article.legal h1')].filter(shown).map((e) => e.textContent),
+          nav: [...document.querySelectorAll('.app-header .nav a')].map((a) => a.innerText.trim()),
+          footers: [...document.querySelectorAll('footer.site-links')].filter(shown).length,
+          credit: [...document.querySelectorAll('.site-links-credit a')].filter(shown).length,
+          skip: document.querySelector('a.skip-link')?.textContent.trim(),
+          tabLinks: document.querySelectorAll('.tab-bar a').length,
+        };
+      });
+    const en = await look(page);
+    if (en.lang !== 'en' || en.dir !== 'ltr' || !en.toggle || en.h1.join() !== 'Accessibility' || en.nav[0] !== 'Problems' || en.footers !== 1 || en.credit !== 3 || !en.skip.startsWith('Skip to content') || en.tabLinks !== 5) {
+      throw new Error(`accessibility.html in English: ${JSON.stringify(en)}`);
+    }
+    await expectText('article.legal', /Known limits/);
+    await shot('20-accessibility');
+    // The switch reloads the page in Hebrew: only the Hebrew copy shows, right to left.
+    await page.click('#lang-toggle');
+    await page.waitForFunction(() => document.documentElement.lang === 'he');
+    await page.waitForSelector('article.legal h1:visible');
+    const he = await look(page);
+    if (he.dir !== 'rtl' || he.h1.join() !== 'נגישות' || he.nav[0] !== 'בעיות' || he.footers !== 1 || he.credit !== 3) {
+      throw new Error(`accessibility.html in Hebrew: ${JSON.stringify(he)}`);
+    }
+    await shot('20-accessibility-he');
+    await page.evaluate(() => localStorage.setItem('lfb:site-lang', 'en'));
+    // The palette finds the statement, though it is not a hash route.
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-tier');
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('dialog.palette[open] .palette-input');
+    await page.keyboard.type('accessibility statement');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/accessibility\.html$/);
+    await page.waitForSelector('article.legal h1:visible');
+    await page.goto(`${BASE}#/`);
+  });
+
+  // axe-core on the main pages, both languages and both themes: no serious or critical WCAG 2.2 A/AA
+  // finding (docs/GAP_PLAN.md part 1). Contrast is also held token by token in design-tokens.test.js;
+  // this catches what tokens cannot (names, labels, roles, a colour pair nobody listed).
+  await check('accessibility: axe finds no serious or critical WCAG A/AA issue on the main pages, in English and Hebrew, Dark and Light', async () => {
+    const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+    const routes = [
+      ['#/', '.problem-table tbody tr a.problem-link'],
+      ['#/path', '.path-tier'],
+      ['#/companies', '.company-card'],
+      ['#/companies/google', '.problem-table tbody tr'],
+      ['#/map', '.map-canvas .district'],
+      ['#/modes', '.mode-card'],
+      ['#/quiz', '.quiz-topic'],
+      ['#/me', '.profile-page'],
+      ['#/about', '#builder'],
+      ['#/problem/pair-sum-target', '.monaco-editor'],
+      ['privacy.html', 'article.legal h1:visible'],
+      ['accessibility.html', 'article.legal h1:visible'],
+    ];
+    const found = [];
+    for (const lang of ['en', 'he']) {
+      for (const theme of ['dark', 'light']) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const ap = await ctx.newPage();
+        ap.on('console', (m) => m.type() === 'error' && errors.push(`console (axe ${lang} ${theme}): ${m.text()}`));
+        ap.on('pageerror', (e) => errors.push(`pageerror (axe ${lang} ${theme}): ${e.message}`));
+        await ap.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+        await ap.addInitScript(NUDGES_SPENT);
+        await ap.addInitScript(([l, t]) => {
+          window.LFB_REMOTE_RUNNER_URL = '';
+          window.LFB_SUPABASE_URL = '';
+          localStorage.setItem('lfb:site-lang', l);
+          localStorage.setItem('lfb:theme', t);
+        }, [lang, theme]);
+        for (const [route, wait] of routes) {
+          await ap.goto(`${BASE}${route}`);
+          await ap.waitForSelector(wait, { timeout: 30000 });
+          // Entrances and the route cross-fade finish first: axe reads colours mid-fade as low contrast.
+          await settled(ap);
+          await ap.waitForTimeout(700);
+          await ap.addScriptTag({ content: AXE });
+          const violations = await ap.evaluate(async () => {
+            const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] });
+            return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
+          });
+          for (const v of violations) found.push(`${lang}/${theme} ${route} ${v}`);
+        }
+        await ctx.close();
+      }
+    }
+    if (found.length) throw new Error(`axe: ${found.length} issues\n  ${found.join('\n  ')}`);
   });
 
   await check('author credit: the footer names who built the site with three safe external links, on browse pages and the privacy page, never in the workspace; the palette opens them in a new tab; both themes at laptop and phone width', async () => {

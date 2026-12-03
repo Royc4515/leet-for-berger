@@ -209,8 +209,8 @@ test('boot: a page without a header gets no button and still themes', () => {
   assert.equal(page.root.dataset.theme, 'dark');
 });
 
-test('both pages load the boot script in <head>, before the stylesheet', () => {
-  for (const file of ['index.html', 'privacy.html']) {
+test('every page loads the boot script in <head>, before the stylesheet', () => {
+  for (const file of ['index.html', 'privacy.html', 'accessibility.html']) {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     const script = html.indexOf('<script src="src/js/theme-boot.js"></script>');
     assert.ok(script > 0 && script < html.indexOf('</head>'), `${file} loads theme-boot.js in <head>`);

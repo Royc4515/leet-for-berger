@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="description" content="Accessibility statement for Leet-For-Berger: what the site does for keyboard, screen reader, zoom and reduced-motion users, how it is checked, its known limits, and how to report a problem." />
+    <meta name="author" content="Roy Carmelli" />
+    <title>Accessibility - Leet-For-Berger</title>
+    <link rel="icon" href="src/brand/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#100f0d" />
+    <!-- Before the stylesheet: sets the saved language and theme before the first paint. Both languages
+         are in the page; app.css shows the one in <html lang> ("Static pages"). -->
+    <script src="src/js/lang-boot.js"></script>
+    <script src="src/js/theme-boot.js"></script>
+    <link rel="stylesheet" href="src/css/app.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#view"><span data-copy="en">Skip to content</span><span data-copy="he" lang="he">דילוג לתוכן</span></a>
+    <header class="app-header">
+      <a class="brand" href="./#/" aria-label="Leet-For-Berger home">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 21.1 6.75v10.5L12 22.5 2.9 17.25V6.75Z" fill="#f3a93c"/><path d="M12 6.2 16.5 8.8v5.2L12 16.6 7.5 14V8.8Z" fill="#100f0d"/><path d="M12 9.3 13.8 10.35v2.1L12 13.5l-1.8-1.05v-2.1Z" fill="#f3a93c"/></svg>
+        <span class="brand-name">Leet<span>-For-</span>Berger</span>
+      </a>
+      <span id="header-title" class="header-title" aria-hidden="true"><span data-copy="en">Accessibility</span><span data-copy="he" lang="he">נגישות</span></span>
+      <nav class="nav" aria-label="Main">
+        <a href="./#/" data-nav="problems"><span data-copy="en">Problems</span><span data-copy="he" lang="he">בעיות</span></a>
+        <a href="./#/map" data-nav="map"><span data-copy="en">Map</span><span data-copy="he" lang="he">מפה</span></a>
+        <a href="./#/path" data-nav="path"><span data-copy="en">Path</span><span data-copy="he" lang="he">מסלול</span></a>
+        <a href="./#/companies" data-nav="companies"><span data-copy="en">Companies</span><span data-copy="he" lang="he">חברות</span></a>
+        <a href="./#/modes" data-nav="modes"><span data-copy="en">Modes</span><span data-copy="he" lang="he">אימונים</span></a>
+      </nav>
+      <div class="header-right">
+        <a class="btn btn-ghost btn-sm" href="./#/"><span data-copy="en">Back to site</span><span data-copy="he" lang="he">חזרה לאתר</span></a>
+      </div>
+    </header>
+    <main id="view" class="view" tabindex="-1">
+      <article class="page page-narrow legal">
+        <div data-copy="en">
+          <a class="back-link" href="./#/">Back to site</a>
+          <header class="page-head">
+            <h1>Accessibility</h1>
+            <p class="page-sub">Last updated: 2026-12-03</p>
+          </header>
+
+          <p>Leet-For-Berger is a free coding-practice site built by one developer. We want everyone to be able to practise on it, including people who use a keyboard only, a screen reader, zoom, voice control or reduced motion. We aim for level AA of the Web Content Accessibility Guidelines (WCAG) 2.1, the guidelines the Israeli Standard 5568 is based on. This page says what we do, how we check it, and what we know does not work well yet.</p>
+
+          <h2>What the site does</h2>
+          <ul>
+            <li>Every page works with the keyboard alone, with a visible focus ring, and starts with a "Skip to content" link.</li>
+            <li>Text has a contrast of at least 4.5:1 and control borders and the focus ring at least 3:1, in the Dark and Light themes alike. The editor also has a high-contrast code theme, High Contrast Berger, at 7:1 or more.</li>
+            <li>Text is never smaller than 12 pixels, and pages can be zoomed in the browser without losing content.</li>
+            <li>A state is never shown by colour alone: solved, tried and not started, difficulty and selected options all carry a word, a mark or an accessible name.</li>
+            <li>Pages use real headings, landmarks, buttons and links. Results, messages and the interview timer's five-minute warning are announced to screen readers.</li>
+            <li>When your device asks for reduced motion, animations and transitions stop moving; nothing is hidden.</li>
+            <li>On a touch screen, buttons and links are at least 44 pixels high.</li>
+            <li>The site is in English and Hebrew, right to left in Hebrew. Your choice, or your device's language, decides.</li>
+          </ul>
+
+          <h2>How we check it</h2>
+          <p>Automated checks run on every change: the colour contrast of every theme, and the axe accessibility engine on the main pages in both languages and both themes. Keyboard use and reduced motion are checked by the site's end-to-end tests. We have not yet tested the whole site with a screen reader from start to finish, so some problems may only show up there.</p>
+
+          <h2>Known limits</h2>
+          <ul>
+            <li><strong>The code editor</strong> (Monaco, from Microsoft) supports the keyboard and screen readers, but it uses Tab to indent code. To move focus out of the editor with Tab, press Ctrl+M (Ctrl+Shift+M on a Mac) to turn tab trapping off.</li>
+            <li><strong>The Map</strong> is a visual layout of topics and problems. Its hexes are keyboard reachable and named, and its side panel lists what they show as links; the Learning Path and the Problems list hold the same content as plain lists.</li>
+            <li><strong>Problems are in English only</strong>, also on the Hebrew site, as they are in a real interview.</li>
+            <li><strong>Timed sessions</strong> (the interview simulator, the mock online assessment and battles) cannot be paused or extended, because a time limit is what they practise. Every problem can also be solved in practice mode, with no time limit.</li>
+            <li><strong>Sign-in</strong> happens on Google's or GitHub's own pages, under their accessibility.</li>
+          </ul>
+
+          <h2>Tell us</h2>
+          <p>Found something that does not work for you, or have an idea? Email <a href="mailto:LeetForBerger@gmail.com">LeetForBerger@gmail.com</a> with the page's address, what happened, and the browser and any assistive technology you use. Signed-in users can also use "Send feedback" at the bottom of every page. We read every message.</p>
+
+          <p><a class="btn btn-secondary" href="./#/">Back to site</a></p>
+        </div>
+        <div data-copy="he" lang="he">
+          <a class="back-link" href="./#/">חזרה לאתר</a>
+          <header class="page-head">
+            <h1>נגישות</h1>
+            <p class="page-sub">עודכן לאחרונה: 2026-12-03</p>
+          </header>
+
+          <p>Leet-For-Berger הוא אתר חינמי לתרגול קוד שבנה מפתח אחד. אנחנו רוצים שכל אחד יוכל לתרגל בו, גם מי שמשתמש רק במקלדת, בקורא מסך, בהגדלה, בשליטה קולית או בהפחתת תנועה. היעד שלנו הוא רמה AA של הנחיות הנגישות לתוכן אינטרנט (WCAG) 2.1, ההנחיות שעליהן מבוסס התקן הישראלי ת"י 5568. בעמוד הזה כתוב מה אנחנו עושים, איך אנחנו בודקים את זה, ומה ידוע לנו שעוד לא עובד טוב.</p>
+
+          <h2>מה האתר עושה</h2>
+          <ul>
+            <li>כל עמוד עובד עם מקלדת בלבד, עם סימון פוקוס גלוי, ומתחיל בקישור "דילוג לתוכן".</li>
+            <li>ניגודיות הטקסט היא לפחות 4.5:1, וגבולות של פקדים וסימון הפוקוס לפחות 3:1, גם ב-Dark וגם ב-Light. לעורך יש גם צבעי קוד בניגודיות גבוהה, High Contrast Berger, ביחס של 7:1 ומעלה.</li>
+            <li>טקסט אף פעם לא קטן מ-12 פיקסלים, ואפשר להגדיל את העמודים בדפדפן בלי לאבד תוכן.</li>
+            <li>מצב אף פעם לא מוצג רק בצבע: נפתרה, ניסית ועוד לא התחלת, רמת קושי ואפשרויות שנבחרו מסומנים גם במילה, בסימן או בשם נגיש.</li>
+            <li>העמודים בנויים מכותרות, אזורים, כפתורים וקישורים אמיתיים. תוצאות, הודעות והתראת חמש הדקות של טיימר הראיון מוקראות לקוראי מסך.</li>
+            <li>כשהמכשיר מבקש הפחתת תנועה, אנימציות ומעברים מפסיקים לזוז; שום דבר לא מוסתר.</li>
+            <li>במסך מגע, כפתורים וקישורים הם בגובה 44 פיקסלים לפחות.</li>
+            <li>האתר באנגלית ובעברית, מימין לשמאל בעברית. הבחירה שלכם, או שפת המכשיר, קובעת.</li>
+          </ul>
+
+          <h2>איך אנחנו בודקים</h2>
+          <p>בדיקות אוטומטיות רצות על כל שינוי: הניגודיות של כל ערכת צבעים, ומנוע הנגישות axe על העמודים הראשיים בשתי השפות ובשני המראות. שימוש במקלדת והפחתת תנועה נבדקים בבדיקות הקצה לקצה של האתר. עוד לא בדקנו את כל האתר עם קורא מסך מתחילתו ועד סופו, ולכן ייתכנו בעיות שיתגלו רק שם.</p>
+
+          <h2>מגבלות ידועות</h2>
+          <ul>
+            <li><strong>עורך הקוד</strong> (Monaco, של Microsoft) תומך במקלדת ובקוראי מסך, אבל משתמש במקש Tab להזחת קוד. כדי לצאת מהעורך עם Tab, לחצו Ctrl+M (או Ctrl+Shift+M ב-Mac) כדי לכבות את לכידת ה-Tab.</li>
+            <li><strong>המפה</strong> היא תצוגה חזותית של נושאים ובעיות. אפשר להגיע לכל משושה במקלדת ולכל אחד יש שם, והחלונית שבצד מציגה את מה שהם מראים כקישורים; מסלול הלמידה ורשימת הבעיות מכילים את אותו תוכן כרשימות רגילות.</li>
+            <li><strong>הבעיות באנגלית בלבד</strong>, גם באתר בעברית, כמו בראיון אמיתי.</li>
+            <li><strong>סשנים עם זמן</strong> (סימולציית הראיון, מבחן OA מדומה וקרבות) אי אפשר לעצור או להאריך, כי מגבלת הזמן היא מה שמתרגלים בהם. כל בעיה אפשר לפתור גם בתרגול רגיל, בלי הגבלת זמן.</li>
+            <li><strong>ההתחברות</strong> נעשית בעמודים של Google או GitHub, לפי הנגישות שלהם.</li>
+          </ul>
+
+          <h2>ספרו לנו</h2>
+          <p>מצאתם משהו שלא עובד בשבילכם, או שיש לכם רעיון? כתבו ל-<a href="mailto:LeetForBerger@gmail.com">LeetForBerger@gmail.com</a> עם כתובת העמוד, מה קרה, והדפדפן והטכנולוגיה המסייעת שבהם אתם משתמשים. משתמשים מחוברים יכולים גם ללחוץ על "לשלוח פידבק" בתחתית כל עמוד. אנחנו קוראים כל הודעה.</p>
+
+          <p><a class="btn btn-secondary" href="./#/">חזרה לאתר</a></p>
+        </div>
+        <!-- The shared footer's brand and author credit, by hand in each language (src/js/ui/footer.js
+             siteFooter; tests/credit.test.js keeps the links in step). -->
+        <footer class="site-links" data-copy="en">
+          <span class="site-links-brand"><span class="hexmark solved" aria-hidden="true"></span><span class="site-links-copy">Leet-For-Berger</span></span>
+          <nav class="site-links-nav" aria-label="Footer">
+            <a href="./#/map">Map</a>
+            <a href="./#/daily">Daily</a>
+            <a href="./#/path">Path</a>
+            <a href="./#/about">About</a>
+            <a href="accessibility.html" aria-current="page">Accessibility</a>
+            <a href="privacy.html">Privacy Policy</a>
+          </nav>
+          <div class="site-links-credit">
+            <span>Built by <a href="https://roy-carmelli-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="Roy Carmelli's portfolio (opens in a new tab)" data-credit="portfolio">Roy Carmelli</a></span>
+            <a href="https://www.linkedin.com/in/roy-carmelli" target="_blank" rel="noopener noreferrer" aria-label="Roy Carmelli on LinkedIn (opens in a new tab)" data-credit="linkedin"><svg class="site-links-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.948 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="currentColor"/></svg>LinkedIn</a>
+            <a href="https://github.com/Royc4515" target="_blank" rel="noopener noreferrer" aria-label="Roy Carmelli on GitHub (opens in a new tab)" data-credit="github"><svg class="site-links-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg>GitHub</a>
+          </div>
+        </footer>
+        <footer class="site-links" data-copy="he" lang="he">
+          <span class="site-links-brand"><span class="hexmark solved" aria-hidden="true"></span><span class="site-links-copy">Leet-For-Berger</span></span>
+          <nav class="site-links-nav" aria-label="קישורים בתחתית העמוד">
+            <a href="./#/map">מפה</a>
+            <a href="./#/daily">האתגר היומי</a>
+            <a href="./#/path">מסלול</a>
+            <a href="./#/about">אודות</a>
+            <a href="accessibility.html" aria-current="page">נגישות</a>
+            <a href="privacy.html">מדיניות הפרטיות</a>
+          </nav>
+          <div class="site-links-credit">
+            <span>נבנה על ידי <a href="https://roy-carmelli-portfolio.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="תיק העבודות של Roy Carmelli (נפתח בכרטיסייה חדשה)" data-credit="portfolio">Roy Carmelli</a></span>
+            <a href="https://www.linkedin.com/in/roy-carmelli" target="_blank" rel="noopener noreferrer" aria-label="Roy Carmelli ב-LinkedIn (נפתח בכרטיסייה חדשה)" data-credit="linkedin"><svg class="site-links-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.948 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" fill="currentColor"/></svg>LinkedIn</a>
+            <a href="https://github.com/Royc4515" target="_blank" rel="noopener noreferrer" aria-label="Roy Carmelli ב-GitHub (נפתח בכרטיסייה חדשה)" data-credit="github"><svg class="site-links-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" fill="currentColor"/></svg>GitHub</a>
+          </div>
+        </footer>
+      </article>
+    </main>
+    <nav class="tab-bar" aria-label="Primary">
+      <a href="./#/" data-nav="problems">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" /></svg>
+        <span><span data-copy="en">Problems</span><span data-copy="he" lang="he">בעיות</span></span>
+      </a>
+      <a href="./#/map" data-nav="map">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5 12 5.8v4.6L8 12.7 4 10.4V5.8Z" /><path d="M16 3.5l4 2.3v4.6l-4 2.3-4-2.3V5.8Z" /><path d="M12 11.3l4 2.3v4.6l-4 2.3-4-2.3v-4.6Z" /></svg>
+        <span><span data-copy="en">Map</span><span data-copy="he" lang="he">מפה</span></span>
+      </a>
+      <a href="./#/path" data-nav="path">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5" /><path d="M8.5 19h8a3.5 3.5 0 0 0 0-7h-9a3.5 3.5 0 0 1 0-7H15" /><circle cx="18" cy="5" r="2.5" /></svg>
+        <span><span data-copy="en">Path</span><span data-copy="he" lang="he">מסלול</span></span>
+      </a>
+      <a href="./#/companies" data-nav="companies">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18" /><path d="M5 21V7l8-4v18" /><path d="M19 21V11l-6-4" /><path d="M9 9h.01M9 13h.01M9 17h.01" /></svg>
+        <span><span data-copy="en">Companies</span><span data-copy="he" lang="he">חברות</span></span>
+      </a>
+      <a href="./#/modes" data-nav="modes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 1.5" /><path d="M9 2h6M12 2v3" /></svg>
+        <span><span data-copy="en">Modes</span><span data-copy="he" lang="he">אימונים</span></span>
+      </a>
+    </nav>
+  </body>
+</html>

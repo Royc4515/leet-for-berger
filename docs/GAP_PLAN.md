@@ -27,9 +27,11 @@ bigger bets that depend on who the site is for.
   executor and reviewer, as in F8 and F9.
 - Each part is one PR (or one PR per wave) that passes `npm run check` and waits for the owner.
 
-## Owner decisions needed
+## Owner decisions
 
-| # | Decision | Recommendation | Blocks |
+All five decided by the owner on 2026-12-03, as recommended.
+
+| # | Decision | Decided | Blocks |
 |---|---|---|---|
 | D1 | Who the site is for: interviews in general (algorithms first), or tracks by role | General, algorithms first. Add JavaScript challenges (part 6) because they cost little and fit the runner; decide on tracks after part 6 | Parts 7 and 8 |
 | D2 | The accessibility statement: whether the regulations apply to this site, and which contact to publish | Publish the statement either way, with the feedback form as the contact. Whether the regulations apply is a legal question for the owner, not something this plan decides | Part 1 |
@@ -42,7 +44,7 @@ bigger bets that depend on who the site is for.
 | Part | What | Size | Depends on |
 |---|---|---|---|
 | 1 | Accessibility statement and automated checks | S, 1 PR | D2 |
-| 2 | Sitemap, robots.txt, indexing check | S, 1 PR | none |
+| 2 | Sitemap and indexing check | S, 1 PR | none |
 | 3 | Topic guides (26), linked from problems | L, 1 PR for the frame + waves | D3 |
 | 4 | Deeper walkthroughs for the 131 essential problems | L, waves of 20 | none |
 | 5 | Classic list collections and the Blind 75 gap | M, 1 PR + F2 waves | D5 |
@@ -57,7 +59,8 @@ bigger bets that depend on who the site is for.
   theme (including High Contrast Berger at 7:1), keyboard reach, a focus ring, `prefers-reduced-motion`
   (the e2e suite has a reduced-motion pass), state never shown by colour alone, right-to-left Hebrew.
   Known limits, named: Monaco with a screen reader (Ctrl+M releases Tab), the map canvas (its panel lists
-  the same items as links), the exam room in English only. Contact: the feedback form (D2).
+  the same items as links), the exam room in English only. Contact: the feedback form (D2), and the
+  site's public address for visitors who are not signed in (the form needs an account).
 - `axe-core` as a pinned devDependency, run by `e2e/smoke.mjs` on Problems, Path, Companies, a company,
   Map, Quiz, Profile, About and the workspace, in both languages and both site themes; fail on
   `serious` and `critical`. Fix what it finds in the same PR, or list it under known limits if it is a
@@ -68,13 +71,16 @@ bigger bets that depend on who the site is for.
 
 ### Part 2: sitemap and indexing
 
-- `sitemap.xml` and `robots.txt` written on deploy by `scripts/share/build-share-pages.mjs` from the same
-  page list (`SHARE_PAGES`), plus `privacy.html`, `accessibility.html` and the guides (part 3).
-- First check what Google does with an `s/` page: it forwards a person to the hash route at once, which a
-  crawler may treat as a redirect to the home page. If so, the `s/` pages stay previews for chats, and the
-  guides (part 3) become the first pages built to be indexed: full static HTML, not a forward.
-- Owner step: add the site to Google Search Console and submit the sitemap (`docs/DEPLOY_AUTH.md` or a
-  new short section in `README.md`).
+- `sitemap.xml` written on deploy by `scripts/share/build-share-pages.mjs` (`scripts/share/sitemap.mjs`,
+  `SITEMAP_PATHS`): the app, `privacy.html`, `accessibility.html`, and the guides when part 3 adds them.
+- The `s/` pages are not in it. Checked: each one forwards at once (`meta refresh` 0 and `location.replace`)
+  to a hash route, and a hash route is the home page to a crawler, so they stay previews for chats. The
+  guides (part 3) are the first pages built to be indexed: full static HTML, not a forward.
+- No `robots.txt`: on a project site (`royc4515.github.io/leet-for-berger/`) crawlers read it only at the
+  host root, which this repository does not publish. Search Console takes the sitemap directly.
+- Owner step: in Google Search Console, add a URL-prefix property for
+  `https://royc4515.github.io/leet-for-berger/` (verify with the HTML tag or file method), then submit
+  `sitemap.xml` under Sitemaps.
 - Done when: the sitemap is valid, Search Console reads it, and the plan records which pages got indexed
   after two weeks.
 
@@ -183,3 +189,6 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | Date | Note |
 |---|---|
 | 2026-12-03 | Plan proposed from the PrepIL review; waiting for D1 to D5 |
+| 2026-12-03 | D1 to D5 decided as recommended; parts 1 and 2 started |
+| 2026-12-03 | Part 1: `accessibility.html` (English and Hebrew, follows the site language), linked from every footer and the palette; axe-core 4.14.0 in `e2e/smoke.mjs` on 12 pages x 2 languages x 2 themes. Every finding fixed: Light `--bad` on a secondary button (4.37:1, now `#992d20`), and nine controls whose accessible name did not hold their visible words (WCAG 2.5.3: the language button, Hebrew share buttons, Jobs in Israel, the random problem, Practice similar, the About portfolio button) |
+| 2026-12-03 | Part 2: `sitemap.xml` on deploy; no `robots.txt` (ignored on a project site); `s/` pages stay out (redirects). Waiting on the owner's Search Console step |

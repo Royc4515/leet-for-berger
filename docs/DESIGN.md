@@ -119,7 +119,7 @@ Owner's request (2026-11-25): a light theme for the whole site, and code themes 
 | `--border` / `--border-strong` / `--border-control` | `#d6cdbe` / `#c3b7a3` / `#7f7462` | Control edges 3:1 or more |
 | `--text` / `--text-2` / `--muted` | `#201b14` / `#433b30` / `#5c5244` | Muted at least 4.5:1 on `--panel-3` |
 | `--accent` / `--accent-hover` / `--accent-ink` / `--accent-text` / `--focus` | `#b56d00` / `#c97e10` / `#1d1203` / `#7f4b00` / `#9a5a00` | Bright lamp with dark ink; darker amber as text and focus |
-| `--ok` / `--bad` / `--warn` / `--info` | `#17683c` / `#a93426` / `#7a5800` / `#28569e` | Darker, so they read as text on paper |
+| `--ok` / `--bad` / `--warn` / `--info` | `#17683c` / `#992d20` / `#7a5800` / `#28569e` | Darker, so they read as text on paper; `--bad` also on a secondary button and its hover (a destructive action) |
 | `--easy` / `--medium` / `--hard` | `#0a6a5f` / `#715800` / `#ad1f4d` | Same hues as dark |
 | `--hex-new` / `--hex-locked` / `--hex-tried` | `#d8cfbf` / `#e2dbcf` / `#d9634f` | |
 | Shadows | warm brown at 6% to 38% | Black shadows read as dirt on paper |

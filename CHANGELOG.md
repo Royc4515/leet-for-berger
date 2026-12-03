@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added (F10 parts 1 and 2: accessibility statement and sitemap)
+- **Accessibility statement (`accessibility.html`):** what the site does for keyboard, screen reader, zoom and reduced-motion users, how it is checked, its known limits (the editor's Tab key, the Map, English-only problems, timed sessions, third-party sign-in) and how to report a problem. In English and Hebrew in one static page that follows the site language and its switch (`data-copy`, a rule in `app.css`). Linked from the shared footer, the privacy footer and the palette. Tests in `tests/accessibility-page.test.js`, `tests/credit.test.js`, `tests/themes.test.js` and the e2e.
+- **axe checks in e2e:** `axe-core` 4.14.0 (pinned devDependency) runs on 12 pages in English and Hebrew, Dark and Light; any serious or critical WCAG A/AA finding fails the run. What it found on the first run is under Fixed.
+- **Sitemap (`scripts/share/sitemap.mjs`):** `sitemap.xml` with the app and its static pages, written on deploy. No `robots.txt`: crawlers ignore it below the host root. Test in `tests/sitemap.test.js`.
+
+### Fixed (found by axe)
+- **Light theme: "Delete progress on this device" was below 4.5:1** (`--bad` on a secondary button, 4.37:1). Light `--bad` is now `#992d20` (5.10:1 on the button, 4.56:1 on its hover); the pairs are in `tests/design-tokens.test.js`.
+- **The language button's name did not start with what it shows** ("עב", "EN"), so voice control could not find it by its label (WCAG 2.5.3). Its name is now "עב (עברית, Hebrew)" or "EN (English, אנגלית)". Test in `tests/i18n.test.js`.
+- **Other buttons whose names did not hold their visible words (WCAG 2.5.3):** Hebrew share buttons ("שיתוף" shown, "לשתף את..." named) now say "שיתוף ההתקדמות במסלול הלמידה" and so on; Hebrew "Jobs in Israel", the random-problem button and a company's "Practice similar" link name what they show; the About page's portfolio button reads "תיק העבודות" in Hebrew (`creditLinkLabel` in `src/js/data/credit.js`, test in `tests/credit.test.js`).
+
 ### Added (docs: competitor review and gap plan)
 - **PrepIL review (`docs/research/PREPIL_REVIEW.md`):** what prep-il.com ships (four role tracks, 75 algorithm problems, topic guides, JavaScript, UI, SQL and LLM challenges, an accessibility statement), read from its sitemap and one page of each kind, and how it compares with this site.
 - **Gap plan, stage F10 (`docs/GAP_PLAN.md`, `docs/PLAN.md`):** eight parts in order of value per PR (accessibility statement and axe checks, sitemap, topic guides, deeper walkthroughs, classic list collections, JavaScript challenges, then gated system design and UI challenges), with five owner decisions it waits on.
