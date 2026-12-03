@@ -107,6 +107,9 @@ export function monacoTheme(read, scheme) {
   const colors = Object.fromEntries(Object.entries(EDITOR_COLORS).map(([id, token]) => [id, read(token)]));
   // The scrollbar is the widget edge at 60% (#rrggbbaa): Monaco has no other way to take an alpha.
   colors['scrollbarSlider.background'] = `${read('--code-widget-border')}99`;
+  // Unused code (the starter's parameters, before any code is written) at full strength, not faded:
+  // Monaco's fade is colour alone and took light themes below 4.5:1 (axe). The alpha is the opacity.
+  colors['editorUnnecessaryCode.opacity'] = '#000000ff';
   return {
     base: scheme === 'light' ? 'vs' : 'vs-dark',
     inherit: true,

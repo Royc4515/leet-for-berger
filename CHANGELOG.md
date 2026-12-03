@@ -10,6 +10,7 @@
 ### Fixed (found by axe)
 - **Light theme: "Delete progress on this device" was below 4.5:1** (`--bad` on a secondary button, 4.37:1). Light `--bad` is now `#992d20` (5.10:1 on the button, 4.56:1 on its hover); the pairs are in `tests/design-tokens.test.js`.
 - **The language button's name did not start with what it shows** ("עב", "EN"), so voice control could not find it by its label (WCAG 2.5.3). Its name is now "עב (עברית, Hebrew)" or "EN (English, אנגלית)". Test in `tests/i18n.test.js`.
+- **Light code themes: unused code fell below 4.5:1.** Monaco faded the starter code's unused parameters; it now draws unused code at full strength in every code theme (`monacoTheme` in `src/js/data/themes.js`, test in `tests/themes.test.js`).
 - **Other buttons whose names did not hold their visible words (WCAG 2.5.3):** Hebrew share buttons ("שיתוף" shown, "לשתף את..." named) now say "שיתוף ההתקדמות במסלול הלמידה" and so on; Hebrew "Jobs in Israel", the random-problem button and a company's "Practice similar" link name what they show; the About page's portfolio button reads "תיק העבודות" in Hebrew (`creditLinkLabel` in `src/js/data/credit.js`, test in `tests/credit.test.js`).
 
 ### Added (docs: competitor review and gap plan)

@@ -2339,7 +2339,8 @@ try {
         await ctx.close();
       }
     }
-    if (found.length) throw new Error(`axe: ${found.length} issues\n  ${found.join('\n  ')}`);
+    // One line: check() prints only the first line of a failure, and CI is where this runs.
+    if (found.length) throw new Error(`axe: ${found.length} issues: ${found.join(' | ')}`);
   });
 
   await check('author credit: the footer names who built the site with three safe external links, on browse pages and the privacy page, never in the workspace; the palette opens them in a new tab; both themes at laptop and phone width', async () => {
