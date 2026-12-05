@@ -2289,6 +2289,51 @@ try {
     await page.goto(`${BASE}#/`);
   });
 
+  // Topic guides (docs/GAP_PLAN.md part 3): reached from the path, the map and a problem, they teach
+  // the patterns with code in one chosen language and list the topic's path problems.
+  await check('topic guide: opens from the path, switches code language, lists the path problems, and is linked from a problem', async () => {
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-guide a');
+    await page.click('.path-guide a[href="#/learn/arrays-hashing"]');
+    await page.waitForSelector('.guide-pattern');
+    await settled();
+    const g = await page.evaluate(() => ({
+      h1: document.querySelector('#view h1')?.textContent,
+      patterns: document.querySelectorAll('.guide-pattern').length,
+      shown: [...document.querySelectorAll('.guide-code:not([hidden])')].map((e) => e.dataset.lang),
+      problems: document.querySelectorAll('.guide-problems .path-row').length,
+      // Next up is the first row not solved (earlier steps solve some of these problems).
+      next: [...document.querySelectorAll('.guide-problems li')].findIndex((li) => li.classList.contains('is-next')),
+      firstOpen: [...document.querySelectorAll('.guide-problems .path-row')].findIndex((a) => !a.querySelector('.s-solved, .s-assisted')),
+    }));
+    if (g.h1 !== 'Arrays & Hashing' || g.patterns !== 9 || g.shown.length !== 9 || g.shown.some((l) => l !== 'js') || g.problems < 5 || g.next < 0 || g.next !== g.firstOpen) throw new Error(JSON.stringify(g));
+    await shot('21-guide');
+    // One switch sets every pattern's code, and the choice survives a reload.
+    await page.click('.guide-patterns .segmented-btn[data-value="py"]');
+    await page.reload();
+    await page.waitForSelector('.guide-pattern');
+    const shown = await page.$$eval('.guide-code:not([hidden])', (els) => els.map((e) => e.dataset.lang));
+    if (shown.length !== 9 || shown.some((l) => l !== 'py')) throw new Error(`after reload: ${JSON.stringify(shown)}`);
+    if ((await page.getAttribute('.guide-patterns .segmented-btn[data-value="py"]', 'aria-pressed')) !== 'true') throw new Error('the Python button is not pressed');
+    await page.evaluate(() => localStorage.setItem('lfb:guide-code', 'js'));
+    // SQL has one language: no switch, every snippet shown.
+    await page.goto(`${BASE}#/learn/sql`);
+    await expectText('#view h1', /^SQL$/);
+    await settled();
+    if (await page.$('.guide-patterns .segmented')) throw new Error('SQL guide shows a language switch');
+    if ((await page.$$('.guide-code:not([hidden])')).length !== 5) throw new Error('SQL snippets hidden');
+    // A topic without a guide yet says so and points at the map.
+    await page.goto(`${BASE}#/learn/two-pointers`);
+    await expectText('#view h1', /No guide for Two Pointers yet/);
+    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/two-pointers') throw new Error('no map link');
+    // A practice problem links its topic's guide; the map's topic panel does too.
+    await page.goto(`${BASE}#/problem/pair-sum-target`);
+    await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');
+    await page.goto(`${BASE}#/map/arrays-hashing`);
+    await page.waitForSelector('.brief-guide[href="#/learn/arrays-hashing"]');
+    await page.goto(`${BASE}#/`);
+  });
+
   // axe-core on the main pages, both languages and both themes: no serious or critical WCAG 2.2 A/AA
   // finding (docs/GAP_PLAN.md part 1). Contrast is also held token by token in design-tokens.test.js;
   // this catches what tokens cannot (names, labels, roles, a colour pair nobody listed).
@@ -2304,6 +2349,8 @@ try {
       ['#/quiz', '.quiz-topic'],
       ['#/me', '.profile-page'],
       ['#/about', '#builder'],
+      ['#/learn/arrays-hashing', '.guide-pattern'],
+      ['#/learn/sql', '.guide-pattern'],
       ['#/problem/pair-sum-target', '.monaco-editor'],
       ['privacy.html', 'article.legal h1:visible'],
       ['accessibility.html', 'article.legal h1:visible'],
@@ -3456,6 +3503,7 @@ try {
       ['#/battle', '.pick-row', null, '44-he-battle-setup'],
       ['#/quiz', '.quiz-topic', null, '44-he-quiz'],
       ['#/me', '.profile-section-title', null, '44-he-profile'],
+      ['#/learn/arrays-hashing', '.guide-pattern', 'Arrays & Hashing', '44-he-guide'],
     ]) {
       await hp.goto(`${BASE}${hash}`);
       await hp.waitForSelector(wait, { timeout: 30000 });

@@ -89,23 +89,29 @@ All five decided by the owner on 2026-12-03, as recommended.
 The biggest gap. One guide per taxonomy topic (26), each teaching the topic from zero to the first
 problem.
 
-- **Content:** `content/guides/<topic>.json`, English and Hebrew (terms in English, as in the quiz:
+- **Content:** `src/js/data/guides/<topic>.json`, one file with both languages and the code written
+  once, so the two languages cannot show different code and nothing needs a build step (the first
+  draft said `content/guides/`; changed in the first wave). English and Hebrew (terms in English, as in the quiz:
   `content/quiz/STYLE-HE.md`). Sections: why the topic exists (the problem it solves, with a one-line
   Big O reminder where it matters), the core idea, the patterns (one per taxonomy concept of the topic,
   each with a short snippet in JavaScript and Python), how to recognise the topic in a statement,
-  common mistakes, and the topic's problems in ladder order (generated from `taxonomy.js`, never typed).
+  common mistakes, and the topic's problems in ladder order (generated from the essential path, never typed).
+  SQL snippets are SQL instead, with a small schema they run on.
 - **Pure module:** `src/js/data/guides.js` (validation, section order, the problem list for a topic);
   `src/js/data/guide-loader.js` fetches one guide on demand, as the quiz does.
 - **Page:** `#/learn/<topic>`, a browse page (Hebrew on the Hebrew site), opened from the map's topic
-  panel, the path's topic headers and the palette. Static copies under `learn/<topic>.html` are built on
-  deploy for search engines (part 2), each linking into the app.
-- **Link from a problem:** in the workspace's "About this problem", "Topic: Arrays and hashing. Read the
-  guide" in English (the exam room stays English), opening the guide in its own page. Hidden in
-  interview, battle and mock OA (D3).
+  panel, the path's topic headers and the palette. Static copies under `learn/<topic>.html` and
+  `learn/<topic>.he.html` are built on deploy for search engines (part 2,
+  `scripts/share/guide-pages.mjs`), linked by `hreflang`, listed in the sitemap, each linking into the app.
+- **Link from a problem:** "Read the guide" in the workspace's map crumb (topic / subtopic), in English
+  (the exam room stays English), opening the guide in its own page. The crumb is drawn in practice
+  only, so the link is hidden in interview, battle and mock OA (D3).
 - **Tests:** every taxonomy topic has a guide in both languages; every concept of the topic has a pattern;
   every JavaScript snippet parses and every Python snippet compiles; no em dashes; the problem list matches
   the ladder. A test that the set of topics without a guide only shrinks, so waves can land one at a time.
-- **Waves:** the frame plus the 6 tier 0 topics in the first PR, then 5 topics a PR by tier.
+- **Waves:** the frame plus the tier 0 topics in the first PR (3: Arrays & Hashing, Math Basics, SQL;
+  the first draft said 6), then about 5 topics a PR by tier. Tier 1 next: Two Pointers, Matrix, Stack,
+  Prefix Sum, Sorting & Intervals, then Bit Manipulation and Recursion.
 - Done when: 26 guides in both languages, linked from every problem and from the map and path.
 
 ### Part 4: deeper walkthroughs
@@ -192,3 +198,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-03 | D1 to D5 decided as recommended; parts 1 and 2 started |
 | 2026-12-03 | Part 1: `accessibility.html` (English and Hebrew, follows the site language), linked from every footer and the palette; axe-core 4.14.0 in `e2e/smoke.mjs` on 12 pages x 2 languages x 2 themes. Every finding fixed: Light `--bad` on a secondary button (4.37:1, now `#992d20`), and nine controls whose accessible name did not hold their visible words (WCAG 2.5.3: the language button, Hebrew share buttons, Jobs in Israel, the random problem, Practice similar, the About portfolio button) |
 | 2026-12-03 | Part 2: `sitemap.xml` on deploy; no `robots.txt` (ignored on a project site); `s/` pages stay out (redirects). Waiting on the owner's Search Console step |
+| 2026-12-05 | Part 3, wave 1: the frame (`guides.js`, `guide-loader.js`, `#/learn/<topic>`, static `learn/*.html` in the sitemap) and the 3 tier 0 guides in English and Hebrew. Every snippet is parsed and run in the tests (JavaScript results checked, Python compiled, SQL run on its schema). Hebrew prose goes through `bidiSegments`, which now leaves a bracket a run does not close to the Hebrew sentence. axe found a 4.39:1 difficulty word on the path's highlighted row in Light (latent on `#/path`) and a 24px target; both fixed |

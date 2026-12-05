@@ -58,6 +58,7 @@ const routes = [
   [/^#\/map(?:\/([\w-]+)(?:\/([\w-]+)(?:\/([\w-]+))?)?)?$/, async (_, [, ...parts]) => { const m = await import('./ui/views/map.js'); return (root) => m.renderMap(root, { store, parts }); }, 'map', () => tr('Map', 'מפה'), true],
   [/^#\/daily$/, async () => { const m = await import('./ui/views/daily.js'); return (root) => m.renderDaily(root, { store }); }, 'problems', () => tr('Daily challenge', 'האתגר היומי'), true],
   [/^#\/path$/, async () => { const m = await import('./ui/views/path.js'); return (root) => m.renderPath(root, { store }); }, 'path', () => tr('Learning Path', 'מסלול הלמידה'), true],
+  [/^#\/learn\/([\w-]+)$/, async (_, [, topic]) => { const m = await import('./ui/views/learn.js'); return (root) => m.renderGuide(root, { store, topic }); }, 'path', () => tr('Guide', 'מדריך'), true],
   [/^#\/companies$/, async () => { const m = await import('./ui/views/companies.js'); return (root) => m.renderCompanies(root, { store }); }, 'companies', () => tr('Companies', 'חברות'), true],
   [/^#\/companies\/([\w-]+)$/, async (_, [, slug]) => { const m = await import('./ui/views/companies.js'); return (root) => m.renderCompany(root, { store, slug }); }, 'companies', () => tr('Companies', 'חברות'), true],
   [/^#\/modes$/, async () => { const m = await import('./ui/views/modes.js'); return (root) => m.renderModesHub(root); }, 'modes', () => tr('Modes', 'אימונים'), true],

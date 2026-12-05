@@ -1,0 +1,145 @@
+{
+ "topic": "sql",
+ "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, salary INTEGER NOT NULL, department_id INTEGER, manager_id INTEGER);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'Legal');\nINSERT INTO employees VALUES\n  (1, 'Noa', 30000, 1, NULL), (2, 'Avi', 22000, 1, 1), (3, 'Dana', 22000, 1, 1),\n  (4, 'Yoni', 18000, 2, 1), (5, 'Maya', 25000, 2, 4), (6, 'Eli', 15000, NULL, 4);",
+ "code": {
+  "select-filter": {
+   "sql": "-- Pick columns, keep matching rows, then order.\n-- NULL is never equal to anything: test it with IS NULL.\nSELECT name, salary\nFROM employees\nWHERE salary >= 20000 AND department_id IS NOT NULL\nORDER BY salary DESC, name;"
+  },
+  "joins": {
+   "sql": "-- INNER JOIN keeps only matches; LEFT JOIN keeps every employee,\n-- with NULL where no department matches.\nSELECT e.name, d.name AS department\nFROM employees e\nLEFT JOIN departments d ON d.id = e.department_id;\n\n-- A self join: each employee next to their manager.\nSELECT e.name, m.name AS manager\nFROM employees e\nJOIN employees m ON m.id = e.manager_id;"
+  },
+  "group-by-aggregation": {
+   "sql": "-- One row per group. WHERE filters rows before grouping,\n-- HAVING filters groups after.\nSELECT department_id, COUNT(*) AS people, AVG(salary) AS avg_salary\nFROM employees\nWHERE department_id IS NOT NULL\nGROUP BY department_id\nHAVING COUNT(*) >= 2;"
+  },
+  "subqueries": {
+   "sql": "-- A query inside a query: the highest salary below the top one.\n-- MAX over an empty set is NULL, so \"no second salary\" returns NULL, not zero rows.\nSELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n\n-- NOT EXISTS: departments with nobody in them.\nSELECT d.name\nFROM departments d\nWHERE NOT EXISTS (SELECT 1 FROM employees e WHERE e.department_id = d.id);"
+  },
+  "window-functions": {
+   "sql": "-- A window function computes over related rows without collapsing them.\n-- DENSE_RANK gives ties the same rank and leaves no gaps.\nSELECT name, department_id, salary,\n       DENSE_RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS rank_in_dept,\n       LAG(salary) OVER (ORDER BY id) AS previous_salary\nFROM employees;"
+  }
+ },
+ "en": {
+  "summary": "SQL asks for a result, not a procedure: which rows, which columns, grouped how. The site runs SQLite, so a few MySQL habits change.",
+  "why": [
+   "Data lives in tables, and many interviews (data, backend, analytics roles) include one or two SQL questions. They test whether you can turn a sentence like \"departments with at least two people, by average salary\" into one query.",
+   "SQL is declarative: you describe the result and the database plans how to get it. That is why the hard part is reading the question precisely, especially around missing values (`NULL`) and ties."
+  ],
+  "idea": [
+   "Read a query in the order the database runs it: `FROM` and `JOIN` build the rows, `WHERE` filters them, `GROUP BY` folds them into groups, `HAVING` filters groups, `SELECT` picks the columns, and `ORDER BY` sorts last.",
+   "Write it in the same order: first get the right rows, then the right groups, then the right columns. Check the result on a tiny example with a `NULL` and a tie in it."
+  ],
+  "patterns": {
+   "select-filter": {
+    "title": "SELECT and WHERE",
+    "body": [
+     "`SELECT` picks columns, `WHERE` keeps rows, `ORDER BY` sorts. Combine conditions with `AND` and `OR`, and add parentheses when you mix them.",
+     "`NULL` means unknown: `x = NULL` is never true. Use `IS NULL` and `IS NOT NULL`, and remember that `WHERE x <> 5` drops the rows where x is `NULL`."
+    ]
+   },
+   "joins": {
+    "title": "Joins",
+    "body": [
+     "`INNER JOIN` keeps rows that match on both sides. `LEFT JOIN` keeps every row of the left table and fills the right side with `NULL` when nothing matches: that is how you find what is missing (`WHERE right.id IS NULL`).",
+     "A table can join itself, with two aliases, for relations inside one table such as employee and manager."
+    ]
+   },
+   "group-by-aggregation": {
+    "title": "GROUP BY and aggregates",
+    "body": [
+     "`GROUP BY` folds rows that share a value into one, and aggregates (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) summarise each group. Every selected column must be grouped or aggregated.",
+     "`WHERE` runs before grouping and cannot use aggregates; `HAVING` runs after and can. `COUNT(*)` counts rows, `COUNT(col)` skips `NULL`s."
+    ]
+   },
+   "subqueries": {
+    "title": "Subqueries",
+    "body": [
+     "A subquery is a query used as a value, a list or a table. It answers \"compared with what?\": above the average, below the maximum, in the set of active ids.",
+     "`EXISTS` and `NOT EXISTS` test whether a related row is there. Prefer `NOT EXISTS` to `NOT IN` when the list can contain `NULL`: one `NULL` makes `NOT IN` match nothing."
+    ]
+   },
+   "window-functions": {
+    "title": "Window functions",
+    "body": [
+     "`OVER (PARTITION BY ... ORDER BY ...)` computes a value from related rows while keeping every row: a rank within a group, a running total, the previous row's value.",
+     "`ROW_NUMBER` numbers rows, `RANK` leaves gaps after ties, `DENSE_RANK` does not. `LAG` and `LEAD` read the row before or after, which solves \"consecutive\" questions."
+    ]
+   }
+  },
+  "recognise": [
+   "The question describes tables and asks for rows, a count or a ranking.",
+   "\"For each\" or \"per\" in the question: a `GROUP BY` or a `PARTITION BY`.",
+   "\"Who has no ...\" or \"which ... never\": a `LEFT JOIN` with `IS NULL`, or `NOT EXISTS`.",
+   "\"The second highest\", \"top three per group\", \"in a row\": a subquery or a window function.",
+   "Ties and missing values are mentioned, or the expected output shows `null`."
+  ],
+  "mistakes": [
+   "Comparing with `= NULL` instead of `IS NULL`.",
+   "Filtering on an aggregate in `WHERE` instead of `HAVING`.",
+   "Selecting a column that is neither grouped nor aggregated: SQLite returns an arbitrary row's value instead of an error.",
+   "Turning a `LEFT JOIN` into an inner join by filtering the right table in `WHERE`; put that condition in the `ON` clause instead.",
+   "Writing MySQL-only syntax: the site runs SQLite, which has no `IF()` (use `CASE WHEN`) and joins strings with `||`, not `CONCAT`."
+  ]
+ },
+ "he": {
+  "summary": "SQL מבקש תוצאה, לא תהליך: אילו שורות, אילו עמודות, ואיך לקבץ אותן. האתר מריץ SQLite, אז כמה הרגלים של MySQL משתנים.",
+  "why": [
+   "המידע נמצא בטבלאות, והרבה ראיונות (לתפקידי data, backend ואנליטיקה) כוללים שאלה או שתיים ב-SQL. הן בודקות אם אפשר להפוך משפט כמו \"מחלקות עם לפחות שני אנשים, לפי שכר ממוצע\" ל-query אחד.",
+   "SQL הוא דקלרטיבי: מתארים את התוצאה, ומסד הנתונים מתכנן איך להגיע אליה. לכן החלק הקשה הוא לקרוא את השאלה בדיוק, במיוחד סביב ערכים חסרים (`NULL`) ושוויונות."
+  ],
+  "idea": [
+   "קוראים query בסדר שבו מסד הנתונים מריץ אותו: `FROM` ו-`JOIN` בונים את השורות, `WHERE` מסנן אותן, `GROUP BY` מקפל אותן לקבוצות, `HAVING` מסנן קבוצות, `SELECT` בוחר עמודות, ו-`ORDER BY` ממיין בסוף.",
+   "כותבים באותו סדר: קודם השורות הנכונות, אחר כך הקבוצות הנכונות, ואז העמודות הנכונות. בודקים את התוצאה על דוגמה קטנה שיש בה `NULL` ושוויון."
+  ],
+  "patterns": {
+   "select-filter": {
+    "title": "SELECT and WHERE",
+    "body": [
+     "`SELECT` בוחר עמודות, `WHERE` משאיר שורות, `ORDER BY` ממיין. מחברים תנאים עם `AND` ו-`OR`, ומוסיפים סוגריים כשמערבבים ביניהם.",
+     "`NULL` אומר לא ידוע: `x = NULL` אף פעם לא נכון. משתמשים ב-`IS NULL` וב-`IS NOT NULL`, וזוכרים ש-`WHERE x <> 5` מפיל את השורות שבהן x הוא `NULL`."
+    ]
+   },
+   "joins": {
+    "title": "Joins",
+    "body": [
+     "`INNER JOIN` משאיר שורות שיש להן התאמה בשני הצדדים. `LEFT JOIN` משאיר כל שורה של הטבלה השמאלית וממלא את הצד הימני ב-`NULL` כשאין התאמה: כך מוצאים מה חסר (`WHERE right.id IS NULL`).",
+     "טבלה יכולה לעשות join לעצמה, עם שני aliases, בשביל יחסים בתוך טבלה אחת כמו עובד ומנהל."
+    ]
+   },
+   "group-by-aggregation": {
+    "title": "GROUP BY and aggregates",
+    "body": [
+     "`GROUP BY` מקפל שורות שחולקות ערך לשורה אחת, ו-aggregates (`COUNT`, `SUM`, `AVG`, `MIN`, `MAX`) מסכמים כל קבוצה. כל עמודה שנבחרת צריכה להיות בקיבוץ או בתוך aggregate.",
+     "`WHERE` רץ לפני הקיבוץ ולא יכול להשתמש ב-aggregates; `HAVING` רץ אחריו ויכול. `COUNT(*)` סופר שורות, `COUNT(col)` מדלג על `NULL`."
+    ]
+   },
+   "subqueries": {
+    "title": "Subqueries",
+    "body": [
+     "subquery הוא query שמשמש כערך, כרשימה או כטבלה. הוא עונה על \"ביחס למה?\": מעל הממוצע, מתחת למקסימום, בתוך קבוצת ה-ids הפעילים.",
+     "`EXISTS` ו-`NOT EXISTS` בודקים אם שורה קשורה קיימת. עדיף `NOT EXISTS` על פני `NOT IN` כשהרשימה יכולה להכיל `NULL`: `NULL` אחד גורם ל-`NOT IN` לא להתאים לשום דבר."
+    ]
+   },
+   "window-functions": {
+    "title": "Window functions",
+    "body": [
+     "`OVER (PARTITION BY ... ORDER BY ...)` מחשב ערך משורות קשורות ומשאיר כל שורה במקומה: דירוג בתוך קבוצה, סכום מצטבר, הערך של השורה הקודמת.",
+     "`ROW_NUMBER` ממספר שורות, `RANK` משאיר חורים אחרי שוויון, `DENSE_RANK` לא. `LAG` ו-`LEAD` קוראים את השורה שלפני או שאחרי, וזה פותר שאלות על \"ברצף\"."
+    ]
+   }
+  },
+  "recognise": [
+   "השאלה מתארת טבלאות ומבקשת שורות, ספירה או דירוג.",
+   "\"לכל\" או \"עבור כל\" בשאלה: `GROUP BY` או `PARTITION BY`.",
+   "\"מי שאין לו ...\" או \"איזה ... אף פעם לא\": `LEFT JOIN` עם `IS NULL`, או `NOT EXISTS`.",
+   "\"השני הכי גבוה\", \"שלושת הראשונים בכל קבוצה\", \"ברצף\": subquery או window function.",
+   "השאלה מזכירה שוויונות וערכים חסרים, או שהפלט המצופה מראה `null`."
+  ],
+  "mistakes": [
+   "להשוות עם `= NULL` במקום `IS NULL`.",
+   "לסנן לפי aggregate ב-`WHERE` במקום ב-`HAVING`.",
+   "לבחור עמודה שהיא לא בקיבוץ ולא בתוך aggregate: SQLite מחזיר ערך משורה שרירותית במקום שגיאה.",
+   "להפוך `LEFT JOIN` ל-inner join בטעות כשמסננים את הטבלה הימנית ב-`WHERE`; את התנאי הזה שמים ב-`ON`.",
+   "לכתוב תחביר של MySQL בלבד: האתר מריץ SQLite, שאין בו `IF()` (משתמשים ב-`CASE WHEN`), ושמחבר מחרוזות עם `||` ולא עם `CONCAT`."
+  ]
+ }
+}

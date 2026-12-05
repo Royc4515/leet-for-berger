@@ -32,6 +32,7 @@ import { startTour, startTourIfDue } from '../tour.js';
 import { loadPath } from '../../data/path-loader.js';
 import { pathProgress, conceptLabel } from '../../data/learning-path.js';
 import { TOPICS as TAXONOMY } from '../../data/taxonomy.js';
+import { hasGuide, guideHash } from '../../data/guides.js';
 import { shareButton } from '../share.js';
 import { problemShare, solveShare } from '../../data/share.js';
 
@@ -166,7 +167,7 @@ export function renderWorkspace(root, { problem, store, session = null }) {
         const p = placed?.[problem.id];
         const topic = p ? TAXONOMY.find((t) => t.id === p.topic) : null;
         if (disposed || !topic) return;
-        mount(crumb, h('a', { href: `#/map/${topic.id}` }, h('span.hexmark', { class: store.get().problems[problem.id]?.status === 'solved' ? 'solved' : 'new', 'aria-hidden': 'true' }), topic.title), p.concept ? h('span.crumb-sep', { 'aria-hidden': 'true' }, '/') : null, p.concept ? h('a', { href: `#/map/${topic.id}/${p.concept}/${problem.id}` }, conceptLabel(p.concept)) : null);
+        mount(crumb, h('a', { href: `#/map/${topic.id}` }, h('span.hexmark', { class: store.get().problems[problem.id]?.status === 'solved' ? 'solved' : 'new', 'aria-hidden': 'true' }), topic.title), p.concept ? h('span.crumb-sep', { 'aria-hidden': 'true' }, '/') : null, p.concept ? h('a', { href: `#/map/${topic.id}/${p.concept}/${problem.id}` }, conceptLabel(p.concept)) : null, hasGuide(topic.id) ? h('a.crumb-guide', { href: guideHash(topic.id) }, 'Read the guide') : null);
       })
       .catch(() => {});
   }
