@@ -43,6 +43,9 @@ test('monacoTheme maps every code token into Monaco\'s shape: base by scheme, ru
   for (const rule of dark.rules) assert.match(rule.foreground, /^[0-9a-f]{6}$/);
   assert.equal(dark.rules.find((r) => r.token === 'keyword').foreground, read('--code-keyword').slice(1));
   assert.equal(dark.rules.find((r) => r.token === 'comment').fontStyle, 'italic');
+  // Unused code is drawn at full strength in every scheme: Monaco's fade took the starter code's
+  // parameters below 4.5:1 in the light themes (axe, e2e).
+  for (const scheme of ['dark', 'light']) assert.equal(monacoTheme(read, scheme).colors['editorUnnecessaryCode.opacity'], '#000000ff', scheme);
 });
 
 /**
@@ -209,8 +212,8 @@ test('boot: a page without a header gets no button and still themes', () => {
   assert.equal(page.root.dataset.theme, 'dark');
 });
 
-test('both pages load the boot script in <head>, before the stylesheet', () => {
-  for (const file of ['index.html', 'privacy.html']) {
+test('every page loads the boot script in <head>, before the stylesheet', () => {
+  for (const file of ['index.html', 'privacy.html', 'accessibility.html']) {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     const script = html.indexOf('<script src="src/js/theme-boot.js"></script>');
     assert.ok(script > 0 && script < html.indexOf('</head>'), `${file} loads theme-boot.js in <head>`);

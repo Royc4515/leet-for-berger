@@ -236,6 +236,10 @@ for (const [name, vars] of Object.entries(THEMES)) {
     const pairs = [
       ...['--easy', '--medium', '--hard', '--ok', '--bad', '--warn', '--info', '--accent-text'].flatMap((fg) => ['--bg', '--panel', '--panel-2'].map((bg) => [fg, bg])),
       ['--accent-text', '--panel-3'],
+      // A destructive secondary button (Profile, "Delete progress on this device"): danger text on
+      // the button and on its hover (axe found 4.37:1 in the light theme).
+      ['--bad', '--panel-3'],
+      ['--bad', '--panel-hover'],
     ];
     for (const [fg, bg] of pairs) assert.ok(c(fg, bg) >= 4.5, `${fg} on ${bg} contrast ${c(fg, bg).toFixed(2)}:1 is below 4.5:1`);
   });

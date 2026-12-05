@@ -30,6 +30,8 @@ const pages = () => [
   { kind: 'page', id: 'quiz-board', label: tr('Quiz leaderboard', 'טבלת המובילים בחידון'), href: '#/quiz/board', keywords: 'scoreboard ranking daily weekly streak friends טבלה מובילים דירוג חברים רצף' },
   { kind: 'page', id: 'modes', label: tr('Modes', 'אימונים'), href: '#/modes', keywords: 'practice אימונים תרגול' },
   { kind: 'page', id: 'about', label: tr('About', 'אודות'), href: '#/about', keywords: 'about story berger who built team investors series credits roadmap vision אודות סיפור ברגר מי בנה חזון משקיעים' },
+  // A static page outside the hash router: it loads in place of the app.
+  { kind: 'page', id: 'accessibility', label: tr('Accessibility statement', 'הצהרת נגישות'), keywords: 'a11y accessibility screen reader keyboard contrast wcag 5568 נגישות קורא מסך מקלדת ניגודיות הצהרה', run: () => location.assign('accessibility.html') },
   // An action, not a page: main.js replays the guide of the page you are on.
   { kind: 'action', id: 'page-guide', label: tr('Guide for this page', 'הדרכה לעמוד הזה'), keywords: 'tour help walkthrough onboarding how explain הדרכה עזרה סיור הסבר', run: () => dispatchEvent(new CustomEvent('tour:open', { detail: 'page' })) },
   ...themePaletteItems(),

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { AUTHOR_NAME, AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName, authorPaletteItems } from '../src/js/data/credit.js';
+import { AUTHOR_NAME, AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName, creditLinkLabel, authorPaletteItems } from '../src/js/data/credit.js';
 import { searchPalette } from '../src/js/data/palette-search.js';
 
 const root = new URL('../', import.meta.url);
@@ -61,11 +61,18 @@ test('palette entries open the right page and are found by author, built by, por
   assert.ok(!searchPalette(all, '', 2).some((i) => i.kind === 'link'));
 });
 
-test('privacy.html carries the same credit markup as the shared footer', async () => {
-  const html = await read('privacy.html');
-  const credit = html.match(/<div class="site-links-credit">([\s\S]*?)<\/div>/)?.[1];
-  assert.ok(credit, 'privacy.html has a credit line');
-  assert.match(credit, /Built by/);
+/** Every credit line in a static page, with the language of its footer (accessibility.html has one per language). */
+const creditBlocks = (html) =>
+  [...html.matchAll(/<footer class="site-links"([^>]*)>[\s\S]*?<div class="site-links-credit">([\s\S]*?)<\/div>/g)].map((m) => ({ lang: /data-copy="he"/.test(m[1]) ? 'he' : 'en', credit: m[2] }));
+
+test('the static pages carry the same credit markup as the shared footer', async () => {
+  const blocks = [...creditBlocks(await read('privacy.html')).map((b) => ({ ...b, page: 'privacy.html' })), ...creditBlocks(await read('accessibility.html')).map((b) => ({ ...b, page: 'accessibility.html' }))];
+  assert.deepEqual(blocks.map((b) => `${b.page}:${b.lang}`), ['privacy.html:en', 'accessibility.html:en', 'accessibility.html:he']);
+  for (const { page, lang, credit } of blocks) checkCredit(credit, lang, page);
+});
+
+function checkCredit(credit, lang, page) {
+  assert.match(credit, lang === 'he' ? /נבנה על ידי/ : /Built by/, page);
   const anchors = [...credit.matchAll(/<a ([^>]*)>((?:<svg[\s\S]*?<\/svg>)?)([^<]*)<\/a>/g)];
   assert.equal(anchors.length, AUTHOR_LINKS.length);
   AUTHOR_LINKS.forEach((l, i) => {
@@ -79,14 +86,24 @@ test('privacy.html carries the same credit markup as the shared footer', async (
     assert.match(attrs, new RegExp(`href="${l.href.replace(/[.?]/g, '\\$&')}"`));
     assert.match(attrs, /target="_blank"/);
     assert.match(attrs, /rel="noopener noreferrer"/);
-    assert.ok(attrs.includes(`aria-label="${creditLinkName(l)}"`), `${l.id} accessible name`);
+    assert.ok(attrs.includes(`aria-label="${creditLinkName(l, lang)}"`), `${page} ${lang}: ${l.id} accessible name`);
     assert.ok(attrs.includes(`data-credit="${l.id}"`));
     assert.equal(text, i === 0 ? AUTHOR_NAME : l.label);
   });
+}
+
+test('every HTML shell names the author for crawlers', async () => {
+  for (const page of ['index.html', 'privacy.html', 'accessibility.html']) {
+    assert.match(await read(page), /<meta name="author" content="Roy Carmelli" \/>/, page);
+  }
 });
 
-test('both HTML shells name the author for crawlers', async () => {
-  for (const page of ['index.html', 'privacy.html']) {
-    assert.match(await read(page), /<meta name="author" content="Roy Carmelli" \/>/, page);
+test('every credit button label is in its accessible name, in both languages (WCAG 2.5.3, label in name)', () => {
+  assert.equal(creditLinkLabel(AUTHOR_LINKS[0], 'he'), 'תיק העבודות');
+  for (const lang of ['en', 'he']) {
+    for (const l of AUTHOR_LINKS) {
+      const label = creditLinkLabel(l, lang).toLowerCase();
+      assert.ok(creditLinkName(l, lang).toLowerCase().includes(label), `${lang} ${l.id}: "${creditLinkName(l, lang)}" holds "${label}"`);
+    }
   }
 });

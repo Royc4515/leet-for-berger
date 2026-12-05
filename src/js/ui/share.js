@@ -69,7 +69,9 @@ function readerLanguage() {
  * A share button. `get` is called on click with the reader's language, so the payload reflects
  * the page as it is then.
  * @param {{ get: (lang: 'en'|'he') => import('../data/share.js').SharePayload, label?: string, name: string, compact?: boolean }} opts
- *   label: visible text ("Share"); name: what is shared, for its accessible name ("Share this problem")
+ *   label: visible text ("Share"); name: what is shared, for its accessible name ("Share this problem").
+ *   Unless compact, the name starts with the label ("שיתוף ההתקדמות...", not "לשתף את..."): voice
+ *   control users say the word they see (WCAG 2.5.3).
  * @returns {HTMLButtonElement}
  */
 export function shareButton({ get, label = tp('Share', 'שיתוף'), name, compact = false }) {

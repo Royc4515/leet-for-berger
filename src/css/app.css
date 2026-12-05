@@ -227,7 +227,7 @@
   --focus: #9a5a00;
 
   --ok: #17683c;
-  --bad: #a93426;
+  --bad: #992d20;
   --bad-solid: #c63a2c;
   --bad-ink: #ffffff;
   --warn: #7a5800;
@@ -9392,8 +9392,16 @@ body.resizing-y * {
 }
 
 /* =========================================================================
-   Static pages (privacy)
+   Static pages (privacy, accessibility)
    ========================================================================= */
+/* A static page in both languages (accessibility.html) carries each text twice, marked data-copy;
+   lang-boot.js has set <html lang> before this sheet loads, so only the site language's copy is
+   ever painted and read. */
+html[lang='he'] [data-copy='en'],
+html:not([lang='he']) [data-copy='he'] {
+  display: none;
+}
+
 .legal h2 {
   margin: var(--s-6) 0 var(--s-2);
   font-size: var(--fs-xl);
