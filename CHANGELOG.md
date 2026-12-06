@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 4: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (80 of 131): binary search on answers and matrices, linked lists, greedy choices and the first trees, from Eating Speed to Best Tree Path.
+
+### Fixed (F10 part 4, wave 4)
+- Merged Median's walkthrough said its search uses O(log(m + n)) stack depth; the halving is a loop, so the extra space is O(1).
+- Matrix Search's "Why it works" described a lower-bound search with a final comparison; it now describes the plain binary search the reference and the trace use.
+
 ### Added (F10 part 4, wave 3: deeper walkthroughs)
 - **The four deeper sections for the next 20 essential problems** (60 of 131): prefix sums and difference arrays, intervals, bits, recursion, sliding windows and binary search, from Region Sum to Rotated Search.
 
