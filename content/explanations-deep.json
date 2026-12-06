@@ -7,6 +7,10 @@
     "green-products", "address-lookup", "repeated-emails", "runner-up-salary", "triple-repeat",
     "merge-sorted", "zeros-to-end", "zero-triplets", "rain-trap", "spiral-order",
     "rotate-grid", "zero-rows-cols", "life-step", "bracket-check", "asteroid-collision",
-    "min-stack", "warmer-days", "postfix-eval", "product-except-self", "subarray-sum-k"
+    "min-stack", "warmer-days", "postfix-eval", "product-except-self", "subarray-sum-k",
+    "region-sum", "range-bookings", "smaller-count", "largest-concat", "merge-ranges",
+    "meeting-room-minimizer", "lone-number", "bit-count", "add-without-plus", "visit-all-nodes",
+    "fibonacci-mod", "circle-elimination", "grammar-symbol", "vowel-window", "longest-distinct-window",
+    "covering-window", "window-maximums", "target-range", "mountain-peak", "rotated-search"
   ]
 }

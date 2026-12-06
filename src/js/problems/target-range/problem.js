@@ -130,6 +130,35 @@ export const problem = {
     <code>nums[l]</code>; comparing <code>l</code> with <code>r</code> avoids the read altogether and also
     covers the empty array. In fixed-width languages, <code>target + 1</code> stays in range here because
     <code>target &lt;= 10^9</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Scan left to right, record the first index equal to <code>target</code> and the last one. It is
+    correct and O(n): at <code>n = 10^5</code> that is 10^5 reads, fast for one call but not the
+    O(log n) asked for, and it wastes the sorted order. Binary searching once and walking outwards is
+    no better: on an array of 10^5 copies the walk is O(n) again.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,2,2,2,2,3]</code>, <code>target = 2</code>: first the lower bound of 2, then
+    of 3.</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>search</th><th>lo, hi</th><th>mid</th><th>nums[mid]</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>&gt;= 2</td><td>0, 6</td><td>3</td><td>2</td><td>2 &gt;= 2: hi = 3</td></tr>
+        <tr><td>&gt;= 2</td><td>0, 3</td><td>1</td><td>2</td><td>2 &gt;= 2: hi = 1</td></tr>
+        <tr><td>&gt;= 2</td><td>0, 1</td><td>0</td><td>1</td><td>1 &lt; 2: lo = 1, so l = 1</td></tr>
+        <tr><td>&gt;= 3</td><td>0, 6</td><td>3</td><td>2</td><td>2 &lt; 3: lo = 4</td></tr>
+        <tr><td>&gt;= 3</td><td>4, 6</td><td>5</td><td>3</td><td>3 &gt;= 3: hi = 5</td></tr>
+        <tr><td>&gt;= 3</td><td>4, 5</td><td>4</td><td>2</td><td>2 &lt; 3: lo = 5, so r = 5; answer <code>[1,4]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count the copies of <code>target</code>: it is <code>r - l</code>, the same two searches.</li>
+      <li>Values are floats or strings, so <code>target + 1</code> does not work: use an upper bound (first index with value <code>&gt; target</code>) instead.</li>
+      <li>Many queries on the same array: each stays O(log n), no preprocessing needed.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>One clean lower-bound helper reused twice instead of two hand-tuned searches, a stated loop
+    invariant (the first index <code>&gt;= target</code> stays in <code>[lo, hi]</code>), and the empty array and absent target
+    handled without reading past the end.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.
