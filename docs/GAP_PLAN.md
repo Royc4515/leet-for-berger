@@ -129,6 +129,8 @@ problem.
 - English only: problems stay English (`docs/I18N.md`).
 - Order: the 131 essential problems by tier, 20 a PR; company problems after, only if the owner wants.
 - Done when: all 131 essential problems are on the ratchet list.
+- Progress: the frame (sections, checks, `content/explanations-deep.json`, the trace table style) and
+  wave 1, the first 20 essential problems in path order.
 
 ### Part 5: classic list collections
 
@@ -142,8 +144,22 @@ problem.
   reason.
 - Progress: the collection filter is live (Blind 75, NeetCode 150, Top Interview 150, Codility Lessons;
   `neetcode-all` left out: 420 problems, too few here to be useful). Blind 75 today: 51 here, 8 as a close
-  version, 16 missing (fewer than the 24 first counted: families and `equivalent` cover the rest). Next:
-  each of the 16 gets an F2 slot or a stated reason.
+  version, 16 missing (fewer than the 24 first counted: families and `equivalent` cover the rest).
+- The 16, assessed 2026-12-06. Every one fits a signature we already have (arrays, strings, `TreeNode`,
+  `ListNode`, a class, edges as `int[][]`), so none waits on new engine work; Clone Graph counts as a close
+  version through Copy List with Random Pointer, and its graph-as-objects version stays in stage D.
+  Queue for one F2 wave, in this order:
+  1. Ship 3 of the 5 planned problems, which cover 3 of the 16: Mirror Check (Valid Palindrome, 125),
+     Grid Minimum Path (a close version of Unique Paths, 62), Lowest Shared Ancestor (a close version of
+     235).
+  2. Trees, easy and short: Same Tree (100), Invert Binary Tree (226), Subtree of Another Tree (572),
+     then Construct Binary Tree from Preorder and Inorder (105).
+  3. Graphs on edges: Number of Connected Components (323), Graph Valid Tree (261), Pacific Atlantic
+     Water Flow (417).
+  4. The rest: Combination Sum (39), Decode Ways (91), Reorder List (143), Add and Search Words (211),
+     Longest Repeating Character Replacement (424), Longest Common Subsequence (1143).
+  Part 5 is done with this queue on record (its done-when: each missing problem has a slot or a reason);
+  the wave itself runs as F2 content work.
 
 ### Part 6: JavaScript challenges
 
@@ -213,3 +229,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 3, wave 5: the 4 tier 4 guides (Heap / Priority Queue, Tries, Graphs, 2D Dynamic Programming), 19 patterns, each snippet run and checked in both languages, edge cases included (an empty input, an unreachable node, a self-loop, a start that is a dead end) |
 | 2026-12-06 | Part 3, wave 6: the 3 tier 5 guides (Union Find, Advanced Graphs, Range Queries), 11 patterns, each snippet run and checked in both languages. Part 3 done: 26 guides, 131 patterns |
 | 2026-12-06 | Part 5: the Collection filter on Problems (4 lists) from `lists` and the families; Blind 75 is 51 here, 8 close, 16 missing. A planned problem does not count as here |
+| 2026-12-06 | Part 5 done: the 16 missing Blind 75 problems assessed and queued for one F2 wave (none needs engine work). Part 4, wave 1: the deeper walkthrough frame and the first 20 essential problems |

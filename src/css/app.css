@@ -5394,6 +5394,42 @@ body.resizing-y * {
   font-size: var(--fs-sm);
 }
 
+/* Walkthrough trace (GAP_PLAN part 4): one visible test, step by step. Scrolls sideways on a phone
+   rather than squeezing its columns. */
+.statement h4 {
+  margin: var(--s-4) 0 var(--s-1-5);
+  color: var(--text);
+  font-size: var(--fs-md);
+}
+
+.statement ul {
+  margin: 0 0 var(--s-3);
+  padding-inline-start: var(--s-4);
+}
+
+.statement .trace {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin: 0 0 var(--s-3);
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.statement .trace th,
+.statement .trace td {
+  padding: var(--s-1) var(--s-2);
+  border-bottom: 1px solid var(--border);
+  text-align: start;
+  white-space: nowrap;
+}
+
+.statement .trace th {
+  color: var(--text);
+  font-weight: 600;
+}
+
 .block-title {
   margin: var(--s-5) 0 var(--s-2);
   font-size: var(--fs-lg);
