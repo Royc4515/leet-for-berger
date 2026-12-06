@@ -161,6 +161,9 @@ problem.
      Longest Repeating Character Replacement (424), Longest Common Subsequence (1143).
   Part 5 is done with this queue on record (its done-when: each missing problem has a slot or a reason);
   the wave itself runs as F2 content work.
+- The wave, in three PRs (5, 5, 6), as the owner chose. PR 1: Mirror Check, Grid Minimum Path, Lowest
+  Shared Ancestor, Twin Trees (Same Tree) and Tree Mirror (Invert Binary Tree). Blind 75: 54 here, 10 as
+  a close version, 11 missing.
 
 ### Part 6: JavaScript challenges
 
@@ -237,3 +240,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 4, wave 5: 100 of 131. Two older counts corrected (Rising Chain's and First Match Index's brute force step counts) |
 | 2026-12-06 | Part 4, wave 6: 120 of 131. Two older claims fixed (Coin Combos' 32-bit overflow claim, Edit Steps' row count) |
 | 2026-12-06 | Part 4 done: wave 7, the last 11 essential problems (131 of 131) |
+| 2026-12-06 | Blind 75 wave, PR 1 of 3: 5 problems, Blind 75 now 54 here, 10 close, 11 missing |
