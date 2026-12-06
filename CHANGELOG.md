@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (F2, Blind 75 wave, PR 2 of 3)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Subtree Match (is one tree a subtree of another), Tree From Orders (rebuild a tree from its preorder and inorder lists), Component Count (connected pieces of an undirected graph), Edge Tree Check (do the edges form one tree) and Two Ocean Flow (cells that drain to both oceans). Blind 75: 59 of 75 here, 10 more as a close version.
+
 ### Added (F2, Blind 75 wave, PR 1 of 3)
 - **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Mirror Check (two pointers over letters and digits), Grid Minimum Path (cheapest right-and-down path), Lowest Shared Ancestor (in a binary tree, targets by value), Twin Trees (are two trees identical) and Tree Mirror (swap every node's children). Blind 75: 54 of 75 here, 10 more as a close version.
 - `VERIFY_PROBLEMS=<id>,<id>` limits the solutions verifier to the named problems, for authoring one locally.

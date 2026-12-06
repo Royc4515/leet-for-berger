@@ -674,6 +674,11 @@
    "israel": "none",
    "tier": 3
   },
+  "Jump Trading": {
+   "israel": "none",
+   "tier": 1,
+   "unverified": true
+  },
   "Juspay": {
    "israel": "none",
    "tier": 3
