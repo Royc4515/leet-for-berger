@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 5: tier 4 guides)
+- **Four more topic guides, completing tier 4:** Heap / Priority Queue, Tries, Graphs and 2D Dynamic Programming, in English and Hebrew, with JavaScript and Python for all 19 patterns (among them a small binary heap for JavaScript, a running median on two heaps, word search on a grid guided by a trie, three-colour cycle detection, Kahn's topological sort, edit distance and burst balloons). 23 of 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Graphs guide; its "no guide yet" step moved to Union Find.
+
 ### Added (F10 part 3, wave 4: tier 3 guides)
 - **Five more topic guides, completing tier 3:** Trees, Backtracking, 1D Dynamic Programming, Data Structure Design and Advanced Strings, in English and Hebrew, with JavaScript and Python for all 26 patterns (among them a tree serializer and its inverse, N-Queens with column and diagonal sets, a 0/1 knapsack on one row, a randomized set, a frequency stack, KMP, a rolling hash and the Z-function). 19 of 26 topics now have a guide.
 - Tests: the e2e looks at the Hebrew Trees guide; its "no guide yet" step moved to Tries.
