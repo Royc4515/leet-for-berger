@@ -199,6 +199,36 @@ const JS_CHECKS = {
     'divide-and-conquer': ['JSON.stringify([mergeSort([5, 2, 4, 1, 3]), mergeSort([]), mergeSort([2, 1, 2])])', '[[1,2,3,4,5],[],[1,2,2]]'],
     'memoization-intro': ['[ways(5), ways(50)].join()', '8,20365011074'],
   },
+  'sliding-window': {
+    'fixed-window': ['maxSumOfK([2, 1, 5, 1, 3, 2], 3)', 9],
+    'variable-window': ['[shortestAtLeast([2, 3, 1, 2, 4, 3], 7), shortestAtLeast([1, 1], 5)].join()', '2,0'],
+    'window-frequency-map': ["[longestKDistinct('eceba', 2), longestKDistinct('aa', 1), longestKDistinct('', 2)].join()", '3,2,0'],
+    'monotonic-deque': ['JSON.stringify(windowMax([1, 3, -1, -3, 5, 3, 6, 7], 3))', '[3,3,5,5,6,7]'],
+  },
+  'binary-search': {
+    'classic-search': ['[indexOf([1, 3, 5, 7, 9], 7), indexOf([1, 3, 5, 7, 9], 4), indexOf([], 1)].join()', '3,-1,-1'],
+    'lower-upper-bound': ['[lowerBound([1, 2, 2, 2, 5], 2), lowerBound([1, 2, 2, 2, 5], 6), countOf([1, 2, 2, 2, 5], 2), countOf([1, 2, 2, 2, 5], 3)].join()', '1,5,3,0'],
+    'peak-finding': ['[findPeak([1, 3, 5, 4, 2]), findPeak([1, 2]), findPeak([7])].join()', '2,1,0'],
+    'rotated-array': ['[rotatedMin([4, 5, 6, 7, 0, 1, 2]), rotatedMin([1, 2, 3]), rotatedMin([2, 1])].join()', '0,1,1'],
+    'search-on-answer': ['[smallestDivisor([1, 2, 5, 9], 6), smallestDivisor([2, 3], 5)].join()', '5,1'],
+    'search-2d': ['[inMatrix([[1, 3, 5], [7, 9, 11]], 9), inMatrix([[1, 3, 5], [7, 9, 11]], 4), inMatrix([[1]], 1)].join()', 'true,false,true'],
+  },
+  'linked-list': {
+    'dummy-node-traversal': ['JSON.stringify([values(removeAll(list(6, 1, 6, 2), 6)), values(removeAll(list(7, 7), 7))])', '[[1,2],[]]'],
+    reversal: ['JSON.stringify([values(reverse(list(1, 2, 3))), values(reverse(null))])', '[[3,2,1],[]]'],
+    'fast-slow-cycle': ['(() => { const h = list(1, 2, 3, 4); h.next.next.next.next = h.next; return [hasCycle(h), hasCycle(list(1, 2, 3)), hasCycle(null)].join(); })()', 'true,false,false'],
+    'merge-lists': ['JSON.stringify([values(mergeSorted(list(1, 4, 6), list(2, 3, 7))), values(mergeSorted(null, list(1)))])', '[[1,2,3,4,6,7],[1]]'],
+    'list-restructuring': ['JSON.stringify([values(oddEven(list(1, 2, 3, 4, 5))), values(oddEven(list(1, 2)))])', '[[1,3,5,2,4],[1,2]]'],
+    'deep-copy': ['(() => { const a = { val: 1, next: null, random: null }; const b = { val: 2, next: null, random: null }; a.next = b; a.random = b; b.random = b; const c = copyRandom(a); return [c !== a, c.val, c.next.val, c.random === c.next, c.next.random === c.next, copyRandom(null)].join(); })()', 'true,1,2,true,true,'],
+    'cache-design': ['(() => { const c = new LRUCache(2); c.put(1, 1); c.put(2, 2); const r = [c.get(1)]; c.put(3, 3); r.push(c.get(2)); c.put(4, 4); r.push(c.get(1), c.get(3), c.get(4)); c.put(3, 30); r.push(c.get(3)); return r.join(); })()', '1,-1,-1,3,4,30'],
+  },
+  greedy: {
+    'local-choice': ['[profit([7, 1, 5, 3, 6, 4]), profit([5, 4, 3])].join()', '7,0'],
+    'greedy-construction': ["[smallestAfterRemoving('1432219', 3), smallestAfterRemoving('10200', 1), smallestAfterRemoving('10', 2), smallestAfterRemoving('12345', 2)].join()", '1219,200,0,123'],
+    'exchange-argument': ['[totalWait([3, 1, 2]), totalWait([])].join()', '4,0'],
+    'interval-scheduling': ['[maxMeetings([[1, 3], [2, 4], [3, 5], [6, 7]]), maxMeetings([[1, 10], [2, 3], [4, 5]])].join()', '3,2'],
+    'reach-extension': ['[minJumps([2, 3, 1, 1, 4]), minJumps([3, 2, 1, 0, 4]), minJumps([0])].join()', '2,-1,0'],
+  },
 };
 
 // The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
@@ -268,6 +298,36 @@ const PY_CHECKS = {
     'base-and-step': ['flatten([1, [2, [3, 4]], 5])', '[1, 2, 3, 4, 5]'],
     'divide-and-conquer': ['[merge_sort([5, 2, 4, 1, 3]), merge_sort([]), merge_sort([2, 1, 2])]', '[[1, 2, 3, 4, 5], [], [1, 2, 2]]'],
     'memoization-intro': ['[ways(5), ways(50)]', '[8, 20365011074]'],
+  },
+  'sliding-window': {
+    'fixed-window': ['max_sum_of_k([2, 1, 5, 1, 3, 2], 3)', '9'],
+    'variable-window': ['[shortest_at_least([2, 3, 1, 2, 4, 3], 7), shortest_at_least([1, 1], 5)]', '[2, 0]'],
+    'window-frequency-map': ["[longest_k_distinct('eceba', 2), longest_k_distinct('aa', 1), longest_k_distinct('', 2)]", '[3, 2, 0]'],
+    'monotonic-deque': ['window_max([1, 3, -1, -3, 5, 3, 6, 7], 3)', '[3, 3, 5, 5, 6, 7]'],
+  },
+  'binary-search': {
+    'classic-search': ['[index_of([1, 3, 5, 7, 9], 7), index_of([1, 3, 5, 7, 9], 4), index_of([], 1)]', '[3, -1, -1]'],
+    'lower-upper-bound': ['[lower_bound([1, 2, 2, 2, 5], 2), lower_bound([1, 2, 2, 2, 5], 6), count_of([1, 2, 2, 2, 5], 2), count_of([1, 2, 2, 2, 5], 3)]', '[1, 5, 3, 0]'],
+    'peak-finding': ['[find_peak([1, 3, 5, 4, 2]), find_peak([1, 2]), find_peak([7])]', '[2, 1, 0]'],
+    'rotated-array': ['[rotated_min([4, 5, 6, 7, 0, 1, 2]), rotated_min([1, 2, 3]), rotated_min([2, 1])]', '[0, 1, 1]'],
+    'search-on-answer': ['[smallest_divisor([1, 2, 5, 9], 6), smallest_divisor([2, 3], 5)]', '[5, 1]'],
+    'search-2d': ['[in_matrix([[1, 3, 5], [7, 9, 11]], 9), in_matrix([[1, 3, 5], [7, 9, 11]], 4), in_matrix([[1]], 1)]', '[true, false, true]'],
+  },
+  'linked-list': {
+    'dummy-node-traversal': ['[values(remove_all(build([6, 1, 6, 2]), 6)), values(remove_all(build([7, 7]), 7))]', '[[1, 2], []]'],
+    reversal: ['[values(reverse(build([1, 2, 3]))), values(reverse(None))]', '[[3, 2, 1], []]'],
+    'fast-slow-cycle': ['(h := build([1, 2, 3, 4]), setattr(h.next.next.next, "next", h.next), [has_cycle(h), has_cycle(build([1, 2, 3])), has_cycle(None)])[-1]', '[true, false, false]'],
+    'merge-lists': ['[values(merge_sorted(build([1, 4, 6]), build([2, 3, 7]))), values(merge_sorted(None, build([1])))]', '[[1, 2, 3, 4, 6, 7], [1]]'],
+    'list-restructuring': ['[values(odd_even(build([1, 2, 3, 4, 5]))), values(odd_even(build([1, 2])))]', '[[1, 3, 5, 2, 4], [1, 2]]'],
+    'deep-copy': ['(a := Node(1), b := Node(2), setattr(a, "next", b), setattr(a, "random", b), setattr(b, "random", b), c := copy_random(a), [c is not a, c.val, c.next.val, c.random is c.next, c.next.random is c.next, copy_random(None)])[-1]', '[true, 1, 2, true, true, null]'],
+    'cache-design': ['(c := LRUCache(2), c.put(1, 1), c.put(2, 2), g1 := c.get(1), c.put(3, 3), g2 := c.get(2), c.put(4, 4), r := [g1, g2, c.get(1), c.get(3), c.get(4)], c.put(3, 30), r + [c.get(3)])[-1]', '[1, -1, -1, 3, 4, 30]'],
+  },
+  greedy: {
+    'local-choice': ['[profit([7, 1, 5, 3, 6, 4]), profit([5, 4, 3])]', '[7, 0]'],
+    'greedy-construction': ["[smallest_after_removing('1432219', 3), smallest_after_removing('10200', 1), smallest_after_removing('10', 2), smallest_after_removing('12345', 2)]", '["1219", "200", "0", "123"]'],
+    'exchange-argument': ['[total_wait([3, 1, 2]), total_wait([])]', '[4, 0]'],
+    'interval-scheduling': ['[max_meetings([[1, 3], [2, 4], [3, 5], [6, 7]]), max_meetings([[1, 10], [2, 3], [4, 5]])]', '[3, 2]'],
+    'reach-extension': ['[min_jumps([2, 3, 1, 1, 4]), min_jumps([3, 2, 1, 0, 4]), min_jumps([0])]', '[2, -1, 0]'],
   },
 };
 

@@ -1,0 +1,149 @@
+{
+ "topic": "greedy",
+ "code": {
+  "local-choice": {
+   "js": "// Buy and sell any number of times (one share at a time): every rise between\n// two neighbouring days can be taken on its own, so the best total is their sum.\nfunction profit(prices) {\n  let total = 0;\n  for (let i = 1; i < prices.length; i++) total += Math.max(0, prices[i] - prices[i - 1]);\n  return total;\n}\n\nprofit([7, 1, 5, 3, 6, 4]); // 7: (5 - 1) + (6 - 3)",
+   "py": "# Buy and sell any number of times (one share at a time): every rise between\n# two neighbouring days can be taken on its own, so the best total is their sum.\ndef profit(prices):\n    return sum(max(0, b - a) for a, b in zip(prices, prices[1:]))\n\nprofit([7, 1, 5, 3, 6, 4])  # 7: (5 - 1) + (6 - 3)"
+  },
+  "greedy-construction": {
+   "js": "// Remove k digits to make the smallest number. Build it left to right: a digit that is\n// bigger than the next one should go first, because the earlier position weighs more.\nfunction smallestAfterRemoving(num, k) {\n  const out = [];\n  for (const d of num) {\n    while (k > 0 && out.length && out[out.length - 1] > d) {\n      out.pop();\n      k--;\n    }\n    out.push(d);\n  }\n  out.length -= k; // still digits to remove: the tail is the largest part\n  const s = out.join('').replace(/^0+/, '');\n  return s || '0';\n}\n\nsmallestAfterRemoving('1432219', 3); // \"1219\"",
+   "py": "# Remove k digits to make the smallest number. Build it left to right: a digit that is\n# bigger than the next one should go first, because the earlier position weighs more.\ndef smallest_after_removing(num, k):\n    out = []\n    for d in num:\n        while k and out and out[-1] > d:\n            out.pop()\n            k -= 1\n        out.append(d)\n    if k:\n        out = out[:-k]  # still digits to remove: the tail is the largest part\n    return ''.join(out).lstrip('0') or '0'\n\nsmallest_after_removing('1432219', 3)  # \"1219\""
+  },
+  "exchange-argument": {
+   "js": "// One worker, jobs of given lengths; minimise the total time jobs spend waiting.\n// Swapping a longer job ahead of a shorter one only adds waiting, so shortest first is optimal.\nfunction totalWait(lengths) {\n  const order = [...lengths].sort((a, b) => a - b);\n  let clock = 0;\n  let wait = 0;\n  for (const len of order) {\n    wait += clock;\n    clock += len;\n  }\n  return wait;\n}\n\ntotalWait([3, 1, 2]); // 4: waits 0, 1, 3",
+   "py": "# One worker, jobs of given lengths; minimise the total time jobs spend waiting.\n# Swapping a longer job ahead of a shorter one only adds waiting, so shortest first is optimal.\ndef total_wait(lengths):\n    clock = wait = 0\n    for length in sorted(lengths):\n        wait += clock\n        clock += length\n    return wait\n\ntotal_wait([3, 1, 2])  # 4: waits 0, 1, 3"
+  },
+  "interval-scheduling": {
+   "js": "// The most meetings in one room. Always take the meeting that ends first: it leaves\n// the most time for the rest. Touching ends ([1, 3] then [3, 5]) do not overlap here.\nfunction maxMeetings(meetings) {\n  const byEnd = [...meetings].sort((a, b) => a[1] - b[1]);\n  let count = 0;\n  let free = -Infinity;\n  for (const [start, end] of byEnd) {\n    if (start >= free) {\n      count++;\n      free = end;\n    }\n  }\n  return count;\n}\n\nmaxMeetings([[1, 3], [2, 4], [3, 5], [6, 7]]); // 3",
+   "py": "# The most meetings in one room. Always take the meeting that ends first: it leaves\n# the most time for the rest. Touching ends ([1, 3] then [3, 5]) do not overlap here.\ndef max_meetings(meetings):\n    count = 0\n    free = float('-inf')\n    for start, end in sorted(meetings, key=lambda m: m[1]):\n        if start >= free:\n            count += 1\n            free = end\n    return count\n\nmax_meetings([[1, 3], [2, 4], [3, 5], [6, 7]])  # 3"
+  },
+  "reach-extension": {
+   "js": "// nums[i] is the longest jump from i. Fewest jumps to the last index, or -1.\n// Think in rounds: every index reachable with j jumps extends how far j + 1 jumps reach.\nfunction minJumps(nums) {\n  let jumps = 0;\n  let end = 0; // the farthest index reachable with `jumps` jumps\n  let far = 0; // the farthest index reachable with one more\n  for (let i = 0; i < nums.length - 1; i++) {\n    far = Math.max(far, i + nums[i]);\n    if (i === end) {\n      if (far <= i) return -1; // stuck: nothing reaches past here\n      jumps++;\n      end = far;\n    }\n  }\n  return jumps;\n}\n\nminJumps([2, 3, 1, 1, 4]); // 2\nminJumps([3, 2, 1, 0, 4]); // -1",
+   "py": "# nums[i] is the longest jump from i. Fewest jumps to the last index, or -1.\n# Think in rounds: every index reachable with j jumps extends how far j + 1 jumps reach.\ndef min_jumps(nums):\n    jumps = end = far = 0\n    for i in range(len(nums) - 1):\n        far = max(far, i + nums[i])\n        if i == end:\n            if far <= i:\n                return -1  # stuck: nothing reaches past here\n            jumps += 1\n            end = far\n    return jumps\n\nmin_jumps([2, 3, 1, 1, 4])  # 2\nmin_jumps([3, 2, 1, 0, 4])  # -1"
+  }
+ },
+ "en": {
+  "summary": "A greedy algorithm builds the answer one step at a time, always taking the choice that looks best right now and never undoing it. When that is provably safe, it is the simplest and fastest solution there is.",
+  "why": [
+   "Greedy solutions are short, often a sort and one loop, and they run in O(n log n) or O(n) where a search over every choice would be exponential.",
+   "The catch is that greedy is often wrong, and a wrong greedy passes the examples. Interviews test both sides: finding the right greedy rule, and knowing why it holds or giving the counterexample that breaks it."
+  ],
+  "idea": [
+   "State the choice rule in one sentence (\"take the meeting that ends first\"), then try to break it on small inputs before writing code. If a counterexample appears quickly, the problem probably needs dynamic programming instead.",
+   "To trust a rule, use an exchange argument: take any optimal answer that differs from the greedy one, swap one of its choices for the greedy choice, and show it does not get worse. Repeat until the two are the same."
+  ],
+  "patterns": {
+   "local-choice": {
+    "title": "Local choice",
+    "body": [
+     "Some problems split into independent small decisions, and the best total is the sum of the best decision at each step: take every positive gain, skip every loss.",
+     "Check that a choice now does not limit later choices. If it does, the decisions are not independent and a simple sum is wrong."
+    ]
+   },
+   "greedy-construction": {
+    "title": "Greedy construction",
+    "body": [
+     "Build the result position by position and make each position as good as possible, because an earlier position outweighs everything after it: the first digit of a number, the first letter of a word.",
+     "A stack often holds the result so far, so a better candidate can still replace the last choices while that is allowed."
+    ]
+   },
+   "exchange-argument": {
+    "title": "Exchange argument",
+    "body": [
+     "Many greedy rules are an order: sort by a key, then go through once. The exchange argument proves the key: swapping two neighbours that break the order never improves the answer.",
+     "Sorting by a custom comparison (for example `a + b` against `b + a` for the largest concatenated number) comes from the same argument."
+    ]
+   },
+   "interval-scheduling": {
+    "title": "Interval scheduling",
+    "body": [
+     "To keep the most non-overlapping intervals, sort by end and take each interval that starts after the last one taken ends.",
+     "Sorting by start or by length looks reasonable and fails: one long early interval can block many short ones."
+    ]
+   },
+   "reach-extension": {
+    "title": "Reach extension",
+    "body": [
+     "When each position allows a move of up to some distance, track the farthest position reachable so far. If the index passes it, the end cannot be reached.",
+     "For the fewest jumps, count rounds: all positions within the current reach make one round, and the farthest they reach is the next round's boundary."
+    ]
+   }
+  },
+  "recognise": [
+   "Maximise or minimise a count or a total, and a simple rule looks like it should work.",
+   "Intervals, meetings, deadlines or jobs to order.",
+   "The answer is built from left to right and earlier positions matter more.",
+   "The limits are large (10^5) and the choices are many, so exploring all of them is impossible.",
+   "Jumps or reach along an array."
+  ],
+  "mistakes": [
+   "Trusting a greedy rule because it passes the examples. Test it on small cases against a brute force first.",
+   "Coins with arbitrary values: taking the largest coin first fails for coins 1, 3 and 4 with amount 6 (4 + 1 + 1, while 3 + 3 is two coins). That one needs dynamic programming.",
+   "Sorting intervals by start when the rule needs the end, or the other way around.",
+   "Getting touching intervals wrong: decide whether [1, 3] and [3, 5] overlap, and make the comparison match.",
+   "Leaving out the edge cases of a construction: leading zeros, digits left to remove at the end, an empty result."
+  ]
+ },
+ "he": {
+  "summary": "אלגוריתם greedy בונה את התשובה צעד אחר צעד, בוחר תמיד את מה שנראה הכי טוב ברגע זה, ואף פעם לא מבטל בחירה. כשזה בטוח באופן מוכח, זה הפתרון הפשוט והמהיר ביותר שיש.",
+  "why": [
+   "פתרונות greedy קצרים, הרבה פעמים מיון ולולאה אחת, והם רצים ב-O(n log n) או O(n), כשחיפוש על כל הבחירות היה אקספוננציאלי.",
+   "הבעיה היא ש-greedy הרבה פעמים שגוי, ו-greedy שגוי עובר את הדוגמאות. בראיונות בודקים את שני הצדדים: למצוא את כלל ה-greedy הנכון, ולדעת למה הוא נכון, או להביא דוגמה נגדית ששוברת אותו."
+  ],
+  "idea": [
+   "מנסחים את כלל הבחירה במשפט אחד (\"לוקחים את הפגישה שמסתיימת ראשונה\"), ומנסים לשבור אותו על קלטים קטנים לפני שכותבים קוד. אם דוגמה נגדית מופיעה מהר, הבעיה כנראה צריכה dynamic programming.",
+   "כדי לסמוך על כלל, משתמשים ב-exchange argument: לוקחים תשובה אופטימלית כלשהי ששונה מתשובת ה-greedy, מחליפים אחת מהבחירות שלה בבחירת ה-greedy, ומראים שהיא לא נעשית גרועה יותר. חוזרים על זה עד ששתיהן זהות."
+  ],
+  "patterns": {
+   "local-choice": {
+    "title": "Local choice",
+    "body": [
+     "יש בעיות שמתפרקות להחלטות קטנות ובלתי תלויות, והסכום הטוב ביותר הוא סכום ההחלטות הטובות בכל צעד: לוקחים כל רווח חיובי ומדלגים על כל הפסד.",
+     "בודקים שבחירה עכשיו לא מגבילה בחירות מאוחרות יותר. אם היא כן, ההחלטות לא בלתי תלויות, וסכום פשוט שגוי."
+    ]
+   },
+   "greedy-construction": {
+    "title": "Greedy construction",
+    "body": [
+     "בונים את התוצאה מיקום אחרי מיקום, ועושים כל מיקום טוב ככל האפשר, כי מיקום מוקדם שוקל יותר מכל מה שאחריו: הספרה הראשונה של מספר, האות הראשונה של מילה.",
+     "הרבה פעמים stack מחזיק את התוצאה עד כה, כך שמועמד טוב יותר עדיין יכול להחליף את הבחירות האחרונות כל עוד זה מותר."
+    ]
+   },
+   "exchange-argument": {
+    "title": "Exchange argument",
+    "body": [
+     "הרבה כללי greedy הם סדר: ממיינים לפי מפתח, ואז עוברים פעם אחת. ה-exchange argument מוכיח את המפתח: החלפה של שני שכנים ששוברים את הסדר אף פעם לא משפרת את התשובה.",
+     "מיון לפי השוואה מותאמת (למשל `a + b` מול `b + a` למספר המשורשר הגדול ביותר) נובע מאותו טיעון."
+    ]
+   },
+   "interval-scheduling": {
+    "title": "Interval scheduling",
+    "body": [
+     "כדי לשמור כמה שיותר intervals שלא חופפים, ממיינים לפי סוף, ולוקחים כל interval שמתחיל אחרי שהאחרון שנלקח הסתיים.",
+     "מיון לפי התחלה או לפי אורך נראה הגיוני ונכשל: interval ארוך ומוקדם אחד יכול לחסום הרבה קצרים."
+    ]
+   },
+   "reach-extension": {
+    "title": "Reach extension",
+    "body": [
+     "כשכל מיקום מאפשר להתקדם עד מרחק מסוים, עוקבים אחרי המיקום הרחוק ביותר שאפשר להגיע אליו עד כה. אם האינדקס עובר אותו, אי אפשר להגיע לסוף.",
+     "למספר הקפיצות המינימלי סופרים סבבים: כל המיקומים בטווח ההגעה הנוכחי הם סבב אחד, והמקום הרחוק ביותר שהם מגיעים אליו הוא הגבול של הסבב הבא."
+    ]
+   }
+  },
+  "recognise": [
+   "למקסם או למזער ספירה או סכום, וכלל פשוט נראה כאילו הוא אמור לעבוד.",
+   "intervals, פגישות, דדליינים או משימות שצריך לסדר.",
+   "התשובה נבנית משמאל לימין, ומיקומים מוקדמים חשובים יותר.",
+   "המגבלות גדולות (10^5) והבחירות רבות, כך שאי אפשר לבדוק את כולן.",
+   "קפיצות או טווח הגעה לאורך array."
+  ],
+  "mistakes": [
+   "לסמוך על כלל greedy כי הוא עובר את הדוגמאות. בודקים אותו קודם על מקרים קטנים מול brute force.",
+   "מטבעות עם ערכים שרירותיים: לקחת קודם את המטבע הגדול ביותר נכשל עם המטבעות 1, 3 ו-4 והסכום 6 (4 + 1 + 1, כש-3 + 3 הם שני מטבעות). זה דורש dynamic programming.",
+   "למיין intervals לפי התחלה כשהכלל צריך את הסוף, או להפך.",
+   "לטעות ב-intervals שנוגעים זה בזה: מחליטים אם [1, 3] ו-[3, 5] חופפים, ומתאימים את ההשוואה.",
+   "לשכוח את מקרי הקצה של בנייה: אפסים מובילים, ספרות שנשארו למחיקה בסוף, תוצאה ריקה."
+  ]
+ }
+}
