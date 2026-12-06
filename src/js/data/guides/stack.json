@@ -1,0 +1,149 @@
+{
+ "topic": "stack",
+ "code": {
+  "matching-brackets": {
+   "js": "// The most recent unmatched opener is the one a closer must match: a stack.\n// For each '(' find the index of its ')', or -1 if it is never closed.\nfunction matchIndex(s) {\n  const match = new Array(s.length).fill(-1);\n  const open = []; // indices of '(' still waiting\n  for (let i = 0; i < s.length; i++) {\n    if (s[i] === '(') open.push(i);\n    else if (s[i] === ')' && open.length) {\n      const j = open.pop();\n      match[j] = i;\n      match[i] = j;\n    }\n  }\n  return match;\n}\n\nmatchIndex('(()'); // [-1, 2, 1]",
+   "py": "# The most recent unmatched opener is the one a closer must match: a stack.\n# For each '(' find the index of its ')', or -1 if it is never closed.\ndef match_index(s):\n    match = [-1] * len(s)\n    open_ = []  # indices of '(' still waiting\n    for i, ch in enumerate(s):\n        if ch == '(':\n            open_.append(i)\n        elif ch == ')' and open_:\n            j = open_.pop()\n            match[j], match[i] = i, j\n    return match"
+  },
+  "simulation": {
+   "js": "// Simulate the text an editor would show: '#' is a backspace.\n// The stack is the text so far; a backspace pops the last character, if any.\nfunction typed(s) {\n  const out = [];\n  for (const ch of s) {\n    if (ch === '#') out.pop();\n    else out.push(ch);\n  }\n  return out.join('');\n}\n\ntyped('ab#c##d'); // 'd'",
+   "py": "# Simulate the text an editor would show: '#' is a backspace.\n# The stack is the text so far; a backspace pops the last character, if any.\ndef typed(s):\n    out = []\n    for ch in s:\n        if ch == '#':\n            if out:\n                out.pop()\n        else:\n            out.append(ch)\n    return ''.join(out)"
+  },
+  "auxiliary-stack-design": {
+   "js": "// A queue from two stacks: push onto `inbox`; take from `outbox`,\n// refilling it (which reverses the order) only when it is empty.\n// Each value moves at most twice, so every operation is O(1) amortised.\nclass StackQueue {\n  constructor() {\n    this.inbox = [];\n    this.outbox = [];\n  }\n  push(x) {\n    this.inbox.push(x);\n  }\n  pop() {\n    if (!this.outbox.length) while (this.inbox.length) this.outbox.push(this.inbox.pop());\n    return this.outbox.pop();\n  }\n}\n\nconst q = new StackQueue();\nq.push(1); q.push(2); q.pop(); // 1, first in, first out",
+   "py": "# A queue from two stacks: push onto `inbox`; take from `outbox`,\n# refilling it (which reverses the order) only when it is empty.\n# Each value moves at most twice, so every operation is O(1) amortised.\nclass StackQueue:\n    def __init__(self):\n        self.inbox, self.outbox = [], []\n\n    def push(self, x):\n        self.inbox.append(x)\n\n    def pop(self):\n        if not self.outbox:\n            while self.inbox:\n                self.outbox.append(self.inbox.pop())\n        return self.outbox.pop()"
+  },
+  "monotonic-stack": {
+   "js": "// For each value, the nearest smaller value to its left (or -1).\n// The stack keeps candidates in increasing order; anything >= the current value\n// can never be the answer for a later value, so it is popped. O(n) in total.\nfunction previousSmaller(nums) {\n  const out = [];\n  const stack = [];\n  for (const x of nums) {\n    while (stack.length && stack[stack.length - 1] >= x) stack.pop();\n    out.push(stack.length ? stack[stack.length - 1] : -1);\n    stack.push(x);\n  }\n  return out;\n}\n\npreviousSmaller([3, 1, 4, 2, 5]); // [-1, -1, 1, 1, 2]",
+   "py": "# For each value, the nearest smaller value to its left (or -1).\n# The stack keeps candidates in increasing order; anything >= the current value\n# can never be the answer for a later value, so it is popped. O(n) in total.\ndef previous_smaller(nums):\n    out, stack = [], []\n    for x in nums:\n        while stack and stack[-1] >= x:\n            stack.pop()\n        out.append(stack[-1] if stack else -1)\n        stack.append(x)\n    return out"
+  },
+  "expression-evaluation": {
+   "js": "// Evaluate digits with + and *, where * binds tighter: '2+3*4' is 14.\n// Keep the terms of the sum on a stack; a * folds into the last term at once.\nfunction evaluate(expr) {\n  const terms = [];\n  let op = '+';\n  let num = 0;\n  for (let i = 0; i <= expr.length; i++) {\n    const ch = expr[i];\n    if (ch >= '0' && ch <= '9') {\n      num = num * 10 + Number(ch);\n      continue;\n    }\n    if (op === '+') terms.push(num);\n    else terms.push(terms.pop() * num);\n    op = ch; // undefined after the end, which stops the loop\n    num = 0;\n  }\n  return terms.reduce((a, b) => a + b, 0);\n}\n\nevaluate('2+3*4'); // 14",
+   "py": "# Evaluate digits with + and *, where * binds tighter: '2+3*4' is 14.\n# Keep the terms of the sum on a stack; a * folds into the last term at once.\ndef evaluate(expr):\n    terms, op, num = [], '+', 0\n    for ch in expr + '+':  # a final '+' flushes the last number\n        if ch.isdigit():\n            num = num * 10 + int(ch)\n            continue\n        if op == '+':\n            terms.append(num)\n        else:\n            terms.append(terms.pop() * num)\n        op, num = ch, 0\n    return sum(terms)"
+  }
+ },
+ "en": {
+  "summary": "A stack gives back the last thing you put on it. Whenever the most recent unfinished item is the one that matters next, a stack keeps it on top in O(1).",
+  "why": [
+   "Brackets close in the reverse order they open. Undo removes the latest change first. A function call returns before the one that called it. Each of these is last in, first out, and a stack (a JavaScript array with `push` and `pop`, a Python list with `append` and `pop`) models it directly.",
+   "The less obvious use is the monotonic stack: it answers \"what is the next or previous larger value\" for every element in O(n) total, where the direct answer scans left or right from each element in O(n^2)."
+  ],
+  "idea": [
+   "Push what is still open or still waiting for an answer. When the current element resolves something, pop it and finish it. What is left at the end was never resolved.",
+   "Before writing code, say what one stack entry means (an index, a value, a pair) and what is true of the stack from bottom to top. That sentence usually is the solution."
+  ],
+  "patterns": {
+   "matching-brackets": {
+    "title": "Matching brackets",
+    "body": [
+     "Push each opener. On a closer, the top must be its partner; pop it. A closer with an empty stack, a wrong partner, or openers left at the end means unbalanced.",
+     "Push indices instead of characters when the answer is about positions: lengths of valid parts, or which brackets to remove."
+    ]
+   },
+   "simulation": {
+    "title": "Stack simulation",
+    "body": [
+     "Some processes are a stack in disguise: backspaces in typed text, `..` in a file path, items that cancel or collide with the previous one.",
+     "Process the input left to right, let each item interact with the top of the stack, and keep popping while the new item still wins."
+    ]
+   },
+   "auxiliary-stack-design": {
+    "title": "Design with extra stacks",
+    "body": [
+     "A second stack can carry extra information next to the first: the minimum so far at each level, so `getMin()` is O(1).",
+     "Two stacks can also build another structure: a queue, by reversing one stack into the other only when it is empty."
+    ]
+   },
+   "monotonic-stack": {
+    "title": "Monotonic stack",
+    "body": [
+     "Keep the stack sorted (increasing or decreasing). Before pushing a value, pop everything it breaks the order with; the popped items have just found their next larger or smaller value.",
+     "Every element is pushed once and popped at most once, so the whole scan is O(n) even with the inner `while`."
+    ]
+   },
+   "expression-evaluation": {
+    "title": "Expression evaluation",
+    "body": [
+     "In postfix notation (`3 4 +`), push numbers and let each operator pop its two operands and push the result.",
+     "In ordinary notation, a stack of pending values (and one of operators when there are parentheses) handles precedence: apply what binds tighter as soon as its right operand is known."
+    ]
+   }
+  },
+  "recognise": [
+   "Brackets, tags or anything else that opens and closes in nested order.",
+   "\"Next greater\", \"previous smaller\", \"how many days until\", or a span to the left.",
+   "Items that cancel, merge or collide with the one just before them.",
+   "An expression or a path to evaluate or simplify.",
+   "A data structure with an extra O(1) query (`getMin`) or built from another one."
+  ],
+  "mistakes": [
+   "Reading or popping the top of an empty stack: in JavaScript `pop()` returns `undefined` quietly, in Python it raises an error.",
+   "Forgetting to check that the stack is empty at the end, so `'(('` passes as balanced.",
+   "Choosing `>` where `>=` was needed in a monotonic stack (or the reverse), which changes how equal values are handled.",
+   "Pushing values when the answer needs distances or positions: push indices, the value is one lookup away.",
+   "Taking from the front of a list with `shift()` or `pop(0)`: that is O(n) per call, so use a stack's own end or a real queue."
+  ]
+ },
+ "he": {
+  "summary": "stack מחזיר את מה שהוכנס אליו אחרון. בכל פעם שהפריט הפתוח האחרון הוא זה שחשוב עכשיו, stack שומר אותו למעלה ב-O(1).",
+  "why": [
+   "סוגריים נסגרים בסדר הפוך לפתיחה. undo מבטל קודם את השינוי האחרון. קריאה לפונקציה חוזרת לפני הפונקציה שקראה לה. כל אחד מאלה הוא LIFO (last in, first out), ו-stack (array ב-JavaScript עם `push` ו-`pop`, list ב-Python עם `append` ו-`pop`) מייצג אותו ישירות.",
+   "השימוש הפחות צפוי הוא monotonic stack: הוא עונה על \"מה הערך הגדול הבא או הקודם\" לכל איבר ב-O(n) בסך הכל, כשהתשובה הישירה סורקת שמאלה או ימינה מכל איבר ב-O(n^2)."
+  ],
+  "idea": [
+   "דוחפים את מה שעדיין פתוח או עדיין מחכה לתשובה. כשהאיבר הנוכחי פותר משהו, מוציאים אותו ומסיימים אותו. מה שנשאר בסוף לא נפתר אף פעם.",
+   "לפני שכותבים קוד, מגדירים מה כל רשומה ב-stack מייצגת (index, ערך, זוג) ומה נכון לגבי ה-stack מלמטה למעלה. המשפט הזה הוא בדרך כלל הפתרון."
+  ],
+  "patterns": {
+   "matching-brackets": {
+    "title": "Matching brackets",
+    "body": [
+     "דוחפים כל סוגר פותח. בסוגר סוגר, הראש של ה-stack חייב להיות בן הזוג שלו, ומוציאים אותו. סוגר סוגר כשה-stack ריק, בן זוג לא נכון, או סוגרים פותחים שנשארו בסוף, אומרים שהביטוי לא מאוזן.",
+     "דוחפים indexים במקום תווים כשהתשובה עוסקת במיקומים: אורך של חלקים תקינים, או אילו סוגריים להסיר."
+    ]
+   },
+   "simulation": {
+    "title": "Stack simulation",
+    "body": [
+     "יש תהליכים שהם stack בתחפושת: backspace בטקסט מוקלד, `..` בנתיב קובץ, פריטים שמבטלים את הקודם או מתנגשים בו.",
+     "עוברים על הקלט משמאל לימין, נותנים לכל פריט להתמודד עם הראש של ה-stack, וממשיכים להוציא כל עוד הפריט החדש מנצח."
+    ]
+   },
+   "auxiliary-stack-design": {
+    "title": "Design with extra stacks",
+    "body": [
+     "stack שני יכול לשאת מידע נוסף ליד הראשון: המינימום עד עכשיו בכל קומה, כך ש-`getMin()` הוא O(1).",
+     "שני stacks יכולים גם לבנות מבנה אחר: queue, כשהופכים stack אחד לתוך השני רק כשהוא ריק."
+    ]
+   },
+   "monotonic-stack": {
+    "title": "Monotonic stack",
+    "body": [
+     "שומרים את ה-stack ממוין (עולה או יורד). לפני שדוחפים ערך, מוציאים כל מה שהוא שובר איתו את הסדר. הפריטים שיצאו מצאו עכשיו את הערך הגדול או הקטן הבא שלהם.",
+     "כל איבר נדחף פעם אחת ויוצא לכל היותר פעם אחת, ולכן כל הסריקה היא O(n) גם עם ה-`while` הפנימי."
+    ]
+   },
+   "expression-evaluation": {
+    "title": "Expression evaluation",
+    "body": [
+     "בכתיב postfix (`3 4 +`) דוחפים מספרים, וכל אופרטור מוציא את שני האופרנדים שלו ודוחף את התוצאה.",
+     "בכתיב הרגיל, stack של ערכים שמחכים (ועוד אחד של אופרטורים כשיש סוגריים) מטפל בקדימות: מבצעים את מה שקושר חזק יותר ברגע שהאופרנד הימני שלו ידוע."
+    ]
+   }
+  },
+  "recognise": [
+   "סוגריים, תגיות או כל דבר אחר שנפתח ונסגר בסדר מקונן.",
+   "\"הגדול הבא\", \"הקטן הקודם\", \"כמה ימים עד\", או טווח לשמאל.",
+   "פריטים שמבטלים, מתמזגים או מתנגשים בפריט שלפניהם.",
+   "ביטוי או נתיב שצריך לחשב או לפשט.",
+   "מבנה נתונים עם שאילתה נוספת ב-O(1) (`getMin`), או מבנה שבנוי ממבנה אחר."
+  ],
+  "mistakes": [
+   "לקרוא או להוציא את הראש של stack ריק: ב-JavaScript `pop()` מחזיר `undefined` בשקט, וב-Python זו שגיאה.",
+   "לשכוח לבדוק שה-stack ריק בסוף, וכך `'(('` עובר כמאוזן.",
+   "לבחור `>` כשהיה צריך `>=` ב-monotonic stack (או להפך), מה שמשנה את הטיפול בערכים שווים.",
+   "לדחוף ערכים כשהתשובה צריכה מרחקים או מיקומים: דוחפים indexים, והערך נמצא במרחק גישה אחת.",
+   "להוציא מתחילת רשימה עם `shift()` או `pop(0)`: זה O(n) לכל קריאה, ולכן משתמשים בקצה של ה-stack או ב-queue אמיתי."
+  ]
+ }
+}

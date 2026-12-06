@@ -26,7 +26,7 @@ import { bidiSegments } from './bidi.js';
  * Topics that have a guide, in the order they shipped. A topic joins when its file lands; the
  * test holds that every listed topic has a valid file and that the list never shrinks.
  */
-export const GUIDED_TOPICS = Object.freeze(['arrays-hashing', 'math-basics', 'sql']);
+export const GUIDED_TOPICS = Object.freeze(['arrays-hashing', 'math-basics', 'sql', 'two-pointers', 'matrix', 'stack', 'prefix-sum', 'sorting-intervals']);
 
 /** The guide's sections in page order, with their headings. `problems` is generated. */
 export const GUIDE_SECTIONS = Object.freeze([

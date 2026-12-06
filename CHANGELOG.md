@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 2: tier 1 guides)
+- **Five more topic guides:** Two Pointers, Matrix, Stack, Prefix Sum and Sorting & Intervals, in English and Hebrew, with JavaScript and Python for every pattern. 8 of 26 topics now have a guide.
+- Tests: every Python snippet is now run and its result checked, as the JavaScript ones already were (`tests/guides.test.js`); the e2e looks at the Hebrew Stack guide.
+
+### Fixed (F10 part 3, wave 2)
+- **Hebrew text with code: the full stop of a Hebrew sentence jumped into the English word that starts the next one** ("הפוך. undo" drew the dot on the wrong side). `bidiSegments` now leaves it to the Hebrew sentence.
+
 ### Added (F10 part 3, wave 1: topic guides)
 - **Topic guides (`#/learn/<topic>`, `src/js/ui/views/learn.js`):** a page per topic that teaches it before the first problem: why it exists, the core idea, one pattern per subtopic with code, how to recognise it, common mistakes, and the topic's learning-path problems in order with your progress. In the site language; one JavaScript / Python switch sets every snippet and is remembered on the device. The first three: Arrays & Hashing, Math Basics and SQL (SQL snippets run on a small schema shown in the guide). Content in `src/js/data/guides/<topic>.json` (both languages, code written once), checked by `validateGuide` in `src/js/data/guides.js`.
 - **Links to the guides:** each topic on the learning path, the map's topic panel, the palette ("Arrays & Hashing guide"), and "Read the guide" in a practice problem's map crumb (not in interview, battle or mock OA, D3).

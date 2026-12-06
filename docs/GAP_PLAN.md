@@ -110,8 +110,8 @@ problem.
   every JavaScript snippet parses and every Python snippet compiles; no em dashes; the problem list matches
   the ladder. A test that the set of topics without a guide only shrinks, so waves can land one at a time.
 - **Waves:** the frame plus the tier 0 topics in the first PR (3: Arrays & Hashing, Math Basics, SQL;
-  the first draft said 6), then about 5 topics a PR by tier. Tier 1 next: Two Pointers, Matrix, Stack,
-  Prefix Sum, Sorting & Intervals, then Bit Manipulation and Recursion.
+  the first draft said 6), then about 5 topics a PR by tier. Wave 2 (shipped): Two Pointers, Matrix,
+  Stack, Prefix Sum, Sorting & Intervals. Next: Bit Manipulation and Recursion, which close tier 1, then tier 2.
 - Done when: 26 guides in both languages, linked from every problem and from the map and path.
 
 ### Part 4: deeper walkthroughs
@@ -199,3 +199,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-03 | Part 1: `accessibility.html` (English and Hebrew, follows the site language), linked from every footer and the palette; axe-core 4.14.0 in `e2e/smoke.mjs` on 12 pages x 2 languages x 2 themes. Every finding fixed: Light `--bad` on a secondary button (4.37:1, now `#992d20`), and nine controls whose accessible name did not hold their visible words (WCAG 2.5.3: the language button, Hebrew share buttons, Jobs in Israel, the random problem, Practice similar, the About portfolio button) |
 | 2026-12-03 | Part 2: `sitemap.xml` on deploy; no `robots.txt` (ignored on a project site); `s/` pages stay out (redirects). Waiting on the owner's Search Console step |
 | 2026-12-05 | Part 3, wave 1: the frame (`guides.js`, `guide-loader.js`, `#/learn/<topic>`, static `learn/*.html` in the sitemap) and the 3 tier 0 guides in English and Hebrew. Every snippet is parsed and run in the tests (JavaScript results checked, Python compiled, SQL run on its schema). Hebrew prose goes through `bidiSegments`, which now leaves a bracket a run does not close to the Hebrew sentence. axe found a 4.39:1 difficulty word on the path's highlighted row in Light (latent on `#/path`) and a 24px target; both fixed |
+| 2026-12-06 | Part 3, wave 2: 5 tier 1 guides (Two Pointers, Matrix, Stack, Prefix Sum, Sorting & Intervals). Every Python snippet is now run and checked, not only compiled. The Hebrew Stack guide showed a sentence-ending full stop drawn after the English word that follows it; `bidiSegments` now keeps it with the Hebrew |

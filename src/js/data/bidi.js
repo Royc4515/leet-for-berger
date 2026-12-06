@@ -51,6 +51,12 @@ export function bidiSegments(text) {
       start += 1;
       run = run.slice(1);
     }
+    // "הפוך. undo": the full stop ends the Hebrew sentence before it; a "..." glued to a word is code.
+    const lead = run.match(/^[.,;:!?]+(?=\s)/);
+    if (lead) {
+      start += lead[0].length;
+      run = run.slice(lead[0].length);
+    }
     const body = run.replace(TRAIL, '');
     if (!body || !STRONG_LTR.test(body)) continue;
     push(s.slice(at, start), false);

@@ -73,3 +73,10 @@ test('a bracket a run does not close belongs to the Hebrew sentence', () => {
   // Balanced brackets inside a run are code and stay in it.
   assert.deepEqual(bidiSegments('קוראים ל-f(a[0]) פעם אחת').filter((s) => s.ltr).map((s) => s.text), ['f(a[0])']);
 });
+
+test('the full stop that ends a Hebrew sentence stays with it when English starts the next', () => {
+  const s = 'נסגרים בסדר הפוך. undo מבטל קודם, ...rest נשאר';
+  const segs = bidiSegments(s);
+  assert.deepEqual(segs.filter((x) => x.ltr).map((x) => x.text), ['undo', '...rest']);
+  assert.equal(segs.map((x) => x.text).join(''), s);
+});
