@@ -111,6 +111,33 @@ export const problem = {
     negative, and a loop that shifts right with sign extension or tests <code>n &gt; 0</code> never ends
     or stops early. That is why <code>n</code> arrives as a 64-bit integer; in JavaScript,
     <code>n &gt;&gt;&gt; 0</code> keeps the 32 bits unsigned.</p>
+    <h4>Brute force first</h4>
+    <p>Test every bit position: for <code>i</code> from 0 to 31, add <code>(n &gt;&gt; i) &amp; 1</code>.
+    It is correct and already cheap, O(32) per call, but it always does 32 steps even when only one bit
+    is set, as in <code>128</code>. Turning <code>n</code> into a binary string and counting
+    <code>'1'</code> characters also works but allocates a string each call. The
+    <code>n &amp; (n - 1)</code> loop does O(k) steps, one per 1 bit.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 11</code> (binary <code>1011</code>), the expected answer is <code>3</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>x</th><th>x - 1</th><th>x &amp; (x - 1)</th><th>count</th></tr></thead>
+      <tbody>
+        <tr><td>1011</td><td>1010</td><td>1010</td><td>1</td></tr>
+        <tr><td>1010</td><td>1001</td><td>1000</td><td>2</td></tr>
+        <tr><td>1000</td><td>0111</td><td>0000</td><td>3</td></tr>
+        <tr><td colspan="3">x is 0, return <code>3</code></td><td>3</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The function is called millions of times: use a 256-entry table of byte counts and sum four lookups, or the CPU's popcount instruction.</li>
+      <li>Return the count for every value from <code>0</code> to <code>m</code>: <code>bits[i] = bits[i &gt;&gt; 1] + (i &amp; 1)</code>, O(m).</li>
+      <li>Do it in a fixed number of steps with no loop: the SWAR trick adds neighbouring bit groups in parallel (pairs, nibbles, bytes).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you can explain why <code>n &amp; (n - 1)</code> clears exactly the lowest 1 bit, not just
+    recite it, and that you raise the signed 32-bit problem for values from <code>2^31</code> up before
+    it bites (an unsigned shift or a wider type).</p>
   `,
 
   signature: {
