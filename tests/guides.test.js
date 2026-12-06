@@ -130,8 +130,8 @@ test('guides: every SQL snippet runs on its schema (SQLite, as the site does)', 
   }
 });
 
-// Parsing is not enough: each snippet must do what its comment says. One call per pattern, in
-// JavaScript (the Python twins mirror them line for line and were checked the same way by hand).
+// Parsing is not enough: each snippet must do what its comment says. One call per pattern and
+// language, with the result the comment promises (PY_CHECKS below for Python).
 const JS_CHECKS = {
   'arrays-hashing': {
     'frequency-count': ["JSON.stringify([...counts(['a', 'b', 'a'])])", '[["a",2],["b",1]]'],
@@ -156,6 +156,118 @@ const JS_CHECKS = {
     combinatorics: ["choose(5, 2) + ',' + choose(10, 3)", '10,120'],
     geometry: ["cross([0, 0], [1, 0], [0, 1]) + ',' + dist2([0, 0], [3, 4])", '1,25'],
     'game-theory': ['[1, 2, 3, 4, 5, 8].map(firstPlayerWins).join()', 'true,true,true,false,true,false'],
+  },
+  'two-pointers': {
+    'opposite-ends': ['JSON.stringify([pairInSorted([1, 3, 4, 6, 9], 10), pairInSorted([1, 2], 10)])', '[[0,4],null]'],
+    'same-direction': ['(() => { const a = [1, 1, 2, 3, 3]; return JSON.stringify(a.slice(0, dedupeSorted(a))); })()', '[1,2,3]'],
+    'partition-in-place': ['JSON.stringify(evensFirst([3, 2, 5, 8, 6]))', '[2,8,6,3,5]'],
+    'sort-then-scan': ['pairsBelow([4, 1, 3, 2], 6)', 4],
+  },
+  matrix: {
+    'traversal-order': ['JSON.stringify(snake([[1, 2, 3], [4, 5, 6]]))', '[1,2,3,6,5,4]'],
+    'in-place-transform': ['JSON.stringify(transpose([[1, 2, 3], [4, 5, 6], [7, 8, 9]]))', '[[1,4,7],[2,5,8],[3,6,9]]'],
+    'in-place-marker': ['JSON.stringify(repeatedValues([[2, 1], [2, 4]]))', '[2]'],
+    'grid-simulation': ['JSON.stringify(spreadOnce([[0, 0, 0], [0, 1, 0], [0, 0, 0]]))', '[[0,1,0],[1,1,1],[0,1,0]]'],
+  },
+  stack: {
+    'matching-brackets': ["JSON.stringify(matchIndex('(()'))", '[-1,2,1]'],
+    simulation: ["typed('ab#c##d') + '|' + typed('##a')", 'd|a'],
+    'auxiliary-stack-design': ['(() => { const s = new StackQueue(); s.push(1); s.push(2); const a = s.pop(); s.push(3); return [a, s.pop(), s.pop()].join(); })()', '1,2,3'],
+    'monotonic-stack': ['JSON.stringify(previousSmaller([3, 1, 4, 2, 5]))', '[-1,-1,1,1,2]'],
+    'expression-evaluation': ["[evaluate('2+3*4'), evaluate('12*2+1'), evaluate('7')].join()", '14,25,7'],
+  },
+  'prefix-sum': {
+    'prefix-1d': ['sum(1, 2) + sum(0, 3) * 100', 1205],
+    'prefix-plus-hashmap': ['longestBalanced([0, 1, 1, 0, 1, 1])', 4],
+    'prefix-2d': ['bestSquare([[1, 2, 0], [3, 4, 0], [0, 0, 9]], 2)', 13],
+    'difference-array': ['mostLit(5, [[0, 2], [1, 3], [2, 2]])', 3],
+  },
+  'sorting-intervals': {
+    'custom-comparator': ["lineUp([{ name: 'Noa', height: 170 }, { name: 'Ari', height: 180 }, { name: 'Dan', height: 170 }]).map((p) => p.name).join()", 'Ari,Dan,Noa'],
+    'merge-intervals': ['coveredLength([[1, 4], [2, 3], [6, 8]])', 5],
+    'sweep-line': ['[busiestMoment([[1, 5], [2, 6], [5, 7]]), busiestMoment([[1, 2], [2, 3]])].join()', '2,1'],
+    'counting-bucket-sort': ['sortAges([30, 5, 30, 18]).join()', '5,18,30,30'],
+  },
+  'bit-manipulation': {
+    'xor-tricks': ['singleNumber([4, 1, 2, 1, 2])', 4],
+    'masks-and-shifts': ['[hasBit(5, 2), hasBit(5, 1), setBit(5, 1), clearBit(5, 0), toggleBit(5, 2)].join()', 'true,false,7,4,1'],
+    'counting-bits': ["ones(11) + '|' + countBits(5).join()", '3|0,1,1,2,1,2'],
+    'bitmask-subsets': ["subsets(['a', 'b', 'c']).map((s) => s.join('')).join()", ',a,b,ab,c,ac,bc,abc'],
+  },
+  recursion: {
+    'base-and-step': ['JSON.stringify(flatten([1, [2, [3, 4]], 5]))', '[1,2,3,4,5]'],
+    'divide-and-conquer': ['JSON.stringify([mergeSort([5, 2, 4, 1, 3]), mergeSort([]), mergeSort([2, 1, 2])])', '[[1,2,3,4,5],[],[1,2,2]]'],
+    'memoization-intro': ['[ways(5), ways(50)].join()', '8,20365011074'],
+  },
+};
+
+// The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
+const PY_CHECKS = {
+  'arrays-hashing': {
+    'frequency-count': ["counts(['a', 'b', 'a'])", '{"a": 2, "b": 1}'],
+    'hash-set-membership': ['first_repeat([1, 2, 3, 2])', '2'],
+    'complement-lookup': ['pair_with_sum([2, 7, 11, 15], 9)', '[0, 1]'],
+    'group-by-key': ["group_by_length(['a', 'bb', 'c'])", '[["a", "c"], ["bb"]]'],
+    'two-way-mapping': ["[same_shape('egg', 'add'), same_shape('ab', 'xx'), same_shape('foo', 'bar')]", '[true, false, false]'],
+    'in-place-indexing': ['missing_numbers([4, 3, 2, 7, 8, 2, 3, 1])', '[5, 6]'],
+    'string-processing': ["compress('aaab')", '"a3b1"'],
+    'array-simulation': ['rotate_right([1, 2, 3, 4, 5], 2)', '[4, 5, 1, 2, 3]'],
+    'encode-decode': ["decode(encode(['a#b', '', '12#']))", '["a#b", "", "12#"]'],
+  },
+  'math-basics': {
+    'digit-manipulation': ['reverse_digits(1234)', '4321'],
+    'number-conversion': ['to_base(10, 2) + to_base(255, 16) + to_base(0, 2)', '"1010ff0"'],
+    'big-number-arithmetic': ["[add_strings('999', '1'), add_strings('0', '0')]", '["1000", "0"]'],
+    'closed-form': ['missing_from_range([3, 0, 1])', '2'],
+    'modular-arithmetic': ['product_mod([10**9, 10**9])', String(10n ** 18n % 1000000007n)],
+    'gcd-lcm': ['[gcd(12, 18), lcm(4, 6)]', '[6, 12]'],
+    'prime-sieve': ['primes_below(20)', '[2, 3, 5, 7, 11, 13, 17, 19]'],
+    'fast-power': ['[pow_mod(2, 10, 1000), pow_mod(3, 200, 1000000007)]', `[24, ${3n ** 200n % 1000000007n}]`],
+    combinatorics: ['[choose(5, 2), choose(10, 3)]', '[10, 120]'],
+    geometry: ['[cross((0, 0), (1, 0), (0, 1)), dist2((0, 0), (3, 4))]', '[1, 25]'],
+    'game-theory': ['[first_player_wins(n) for n in (1, 2, 3, 4, 5, 8)]', '[true, true, true, false, true, false]'],
+  },
+  'two-pointers': {
+    'opposite-ends': ['[pair_in_sorted([1, 3, 4, 6, 9], 10), pair_in_sorted([1, 2], 10)]', '[[0, 4], null]'],
+    'same-direction': ['(lambda a: a[:dedupe_sorted(a)])([1, 1, 2, 3, 3])', '[1, 2, 3]'],
+    'partition-in-place': ['evens_first([3, 2, 5, 8, 6])', '[2, 8, 6, 3, 5]'],
+    'sort-then-scan': ['pairs_below([4, 1, 3, 2], 6)', '4'],
+  },
+  matrix: {
+    'traversal-order': ['snake([[1, 2, 3], [4, 5, 6]])', '[1, 2, 3, 6, 5, 4]'],
+    'in-place-transform': ['transpose([[1, 2, 3], [4, 5, 6], [7, 8, 9]])', '[[1, 4, 7], [2, 5, 8], [3, 6, 9]]'],
+    'in-place-marker': ['repeated_values([[2, 1], [2, 4]])', '[2]'],
+    'grid-simulation': ['spread_once([[0, 0, 0], [0, 1, 0], [0, 0, 0]])', '[[0, 1, 0], [1, 1, 1], [0, 1, 0]]'],
+  },
+  stack: {
+    'matching-brackets': ["match_index('(()')", '[-1, 2, 1]'],
+    simulation: ["[typed('ab#c##d'), typed('##a')]", '["d", "a"]'],
+    'auxiliary-stack-design': ['(lambda r: [r[2], r[4], r[5]])((lambda s: [s.push(1), s.push(2), s.pop(), s.push(3), s.pop(), s.pop()])(StackQueue()))', '[1, 2, 3]'],
+    'monotonic-stack': ['previous_smaller([3, 1, 4, 2, 5])', '[-1, -1, 1, 1, 2]'],
+    'expression-evaluation': ["[evaluate('2+3*4'), evaluate('12*2+1'), evaluate('7')]", '[14, 25, 7]'],
+  },
+  'prefix-sum': {
+    'prefix-1d': ['(lambda f: [f(1, 2), f(0, 3)])(range_sums([2, 4, 1, 5]))', '[5, 12]'],
+    'prefix-plus-hashmap': ['longest_balanced([0, 1, 1, 0, 1, 1])', '4'],
+    'prefix-2d': ['best_square([[1, 2, 0], [3, 4, 0], [0, 0, 9]], 2)', '13'],
+    'difference-array': ['most_lit(5, [[0, 2], [1, 3], [2, 2]])', '3'],
+  },
+  'sorting-intervals': {
+    'custom-comparator': ["[p['name'] for p in line_up([{'name': 'Noa', 'height': 170}, {'name': 'Ari', 'height': 180}, {'name': 'Dan', 'height': 170}])]", '["Ari", "Dan", "Noa"]'],
+    'merge-intervals': ['covered_length([[1, 4], [2, 3], [6, 8]])', '5'],
+    'sweep-line': ['[busiest_moment([[1, 5], [2, 6], [5, 7]]), busiest_moment([[1, 2], [2, 3]])]', '[2, 1]'],
+    'counting-bucket-sort': ['sort_ages([30, 5, 30, 18])', '[5, 18, 30, 30]'],
+  },
+  'bit-manipulation': {
+    'xor-tricks': ['single_number([4, 1, 2, 1, 2])', '4'],
+    'masks-and-shifts': ['[has_bit(5, 2), has_bit(5, 1), set_bit(5, 1), clear_bit(5, 0), toggle_bit(5, 2)]', '[true, false, 7, 4, 1]'],
+    'counting-bits': ['[ones(11), count_bits(5)]', '[3, [0, 1, 1, 2, 1, 2]]'],
+    'bitmask-subsets': ["[''.join(s) for s in subsets(['a', 'b', 'c'])]", '["", "a", "b", "ab", "c", "ac", "bc", "abc"]'],
+  },
+  recursion: {
+    'base-and-step': ['flatten([1, [2, [3, 4]], 5])', '[1, 2, 3, 4, 5]'],
+    'divide-and-conquer': ['[merge_sort([5, 2, 4, 1, 3]), merge_sort([]), merge_sort([2, 1, 2])]', '[[1, 2, 3, 4, 5], [], [1, 2, 2]]'],
+    'memoization-intro': ['[ways(5), ways(50)]', '[8, 20365011074]'],
   },
 };
 
@@ -196,4 +308,37 @@ test('proseRuns: English is one plain run; Hebrew isolates code with the words a
   // Joined back, the runs are the line without its backticks.
   assert.equal(he.flatMap((r) => r.parts.map((p) => p.text)).join(''), 'hash map (Map ב-JavaScript) עובד ב-O(1)');
   assert.throws(() => proseRuns('a `b', 'he'), /unbalanced/);
+});
+
+test('guides: each Python snippet computes what its comment says', (t) => {
+  const cases = [];
+  for (const topic of GUIDED_TOPICS) {
+    const g = readGuide(topic);
+    if (!Object.values(g.code).some((c) => c.py)) continue;
+    assert.deepEqual(Object.keys(PY_CHECKS[topic] ?? {}), Object.keys(g.code), `${topic}: one Python check per pattern`);
+    for (const [concept, [expr, want]] of Object.entries(PY_CHECKS[topic])) cases.push([`${topic}/${concept}`, g.code[concept].py, expr, want]);
+  }
+  if (spawnSync('python3', ['--version']).error) return t.skip('python3 is not installed');
+  // Each snippet runs in a fresh namespace; the result goes through JSON so tuples and lists compare alike.
+  const runner = [
+    'import json, sys',
+    'for name, src, expr, want in json.load(sys.stdin):',
+    '    env = {}',
+    '    exec(src, env)',
+    '    got = json.loads(json.dumps(eval(expr, env)))',
+    '    if got != json.loads(want):',
+    '        print(f"{name}: got {json.dumps(got)}, want {want}")',
+  ].join('\n');
+  const r = spawnSync('python3', ['-I', '-c', runner], { input: JSON.stringify(cases), encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim(), '', r.stdout);
+});
+
+test('proseRuns: inline code with no letters is still isolated left to right in Hebrew', () => {
+  // `>>>` inside a right-to-left run would be drawn mirrored, as `<<<`.
+  const runs = proseRuns('משתמשים ב-`>>>` או ב-`<=` כאן', 'he');
+  const code = runs.flatMap((r) => r.parts.filter((p) => p.code).map((p) => [p.text, r.ltr]));
+  assert.deepEqual(code, [['>>>', true], ['<=', true]]);
+  assert.equal(runs.flatMap((r) => r.parts.map((p) => (p.code ? `\`${p.text}\`` : p.text))).join(''), 'משתמשים ב-`>>>` או ב-`<=` כאן');
+  assert.equal(proseRuns('use `>>>` here', 'en').length, 1);
 });

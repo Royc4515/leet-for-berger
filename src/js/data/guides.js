@@ -26,7 +26,7 @@ import { bidiSegments } from './bidi.js';
  * Topics that have a guide, in the order they shipped. A topic joins when its file lands; the
  * test holds that every listed topic has a valid file and that the list never shrinks.
  */
-export const GUIDED_TOPICS = Object.freeze(['arrays-hashing', 'math-basics', 'sql']);
+export const GUIDED_TOPICS = Object.freeze(['arrays-hashing', 'math-basics', 'sql', 'two-pointers', 'matrix', 'stack', 'prefix-sum', 'sorting-intervals', 'bit-manipulation', 'recursion']);
 
 /** The guide's sections in page order, with their headings. `problems` is generated. */
 export const GUIDE_SECTIONS = Object.freeze([
@@ -104,7 +104,7 @@ export function proseRuns(text, lang) {
   inlineCode(text);
   const segments = lang === 'he' ? bidiSegments(text) : [{ text, ltr: false }];
   let inCode = false;
-  return segments.map((seg) => ({
+  const runs = segments.map((seg) => ({
     ltr: seg.ltr,
     parts: seg.text
       .split('`')
@@ -114,6 +114,20 @@ export function proseRuns(text, lang) {
       })
       .filter((p) => p.text !== ''),
   }));
+  if (lang !== 'he') return runs;
+  // Code with no letters (`>>>`, `<=`) is not a left-to-right run to bidiSegments, but drawn inside
+  // a right-to-left run its brackets and arrows are mirrored: give it its own isolate.
+  return runs.flatMap((run) =>
+    run.ltr || !run.parts.some((p) => p.code)
+      ? [run]
+      : run.parts.reduce((out, p) => {
+          const last = out[out.length - 1];
+          if (p.code) out.push({ ltr: true, parts: [p] });
+          else if (last && !last.ltr) last.parts.push(p);
+          else out.push({ ltr: false, parts: [p] });
+          return out;
+        }, []),
+  );
 }
 
 /**

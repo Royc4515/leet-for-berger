@@ -1,0 +1,131 @@
+{
+ "topic": "prefix-sum",
+ "code": {
+  "prefix-1d": {
+   "js": "// prefix[i] is the sum of the first i values, so any range sum is one subtraction.\n// O(n) to build, then O(1) per query instead of O(n).\nfunction rangeSums(nums) {\n  const prefix = [0];\n  for (const x of nums) prefix.push(prefix[prefix.length - 1] + x);\n  return (lo, hi) => prefix[hi + 1] - prefix[lo]; // sum of nums[lo..hi], both included\n}\n\nconst sum = rangeSums([2, 4, 1, 5]);\nsum(1, 2); // 5: 4 + 1",
+   "py": "# prefix[i] is the sum of the first i values, so any range sum is one subtraction.\n# O(n) to build, then O(1) per query instead of O(n).\nfrom itertools import accumulate\n\ndef range_sums(nums):\n    prefix = [0, *accumulate(nums)]\n    return lambda lo, hi: prefix[hi + 1] - prefix[lo]  # sum of nums[lo..hi], both included\n\ntotal = range_sums([2, 4, 1, 5])\ntotal(1, 2)  # 5: 4 + 1"
+  },
+  "prefix-plus-hashmap": {
+   "js": "// Longest subarray with as many 0s as 1s. Count +1 for a 1 and -1 for a 0:\n// a balanced subarray is one where the running total returns to an earlier value.\n// Remember where each total was first seen; the farthest repeat is the longest run.\nfunction longestBalanced(bits) {\n  const firstAt = new Map([[0, -1]]); // total 0 before the first element\n  let total = 0;\n  let best = 0;\n  for (let i = 0; i < bits.length; i++) {\n    total += bits[i] === 1 ? 1 : -1;\n    if (firstAt.has(total)) best = Math.max(best, i - firstAt.get(total));\n    else firstAt.set(total, i);\n  }\n  return best;\n}\n\nlongestBalanced([0, 1, 1, 0, 1, 1]); // 4: [0, 1, 1, 0]",
+   "py": "# Longest sublist with as many 0s as 1s. Count +1 for a 1 and -1 for a 0:\n# a balanced sublist is one where the running total returns to an earlier value.\n# Remember where each total was first seen; the farthest repeat is the longest run.\ndef longest_balanced(bits):\n    first_at = {0: -1}  # total 0 before the first element\n    total = best = 0\n    for i, b in enumerate(bits):\n        total += 1 if b == 1 else -1\n        if total in first_at:\n            best = max(best, i - first_at[total])\n        else:\n            first_at[total] = i\n    return best"
+  },
+  "prefix-2d": {
+   "js": "// P[r][c] is the sum of the rectangle above and left of (r, c), exclusive.\n// Any rectangle is then four lookups: add the corners, subtract the overlap once.\n// Here: the largest sum of any k x k square.\nfunction bestSquare(grid, k) {\n  const R = grid.length;\n  const C = grid[0].length;\n  const P = Array.from({ length: R + 1 }, () => new Array(C + 1).fill(0));\n  for (let r = 0; r < R; r++) {\n    for (let c = 0; c < C; c++) P[r + 1][c + 1] = grid[r][c] + P[r][c + 1] + P[r + 1][c] - P[r][c];\n  }\n  let best = -Infinity;\n  for (let r = k; r <= R; r++) {\n    for (let c = k; c <= C; c++) best = Math.max(best, P[r][c] - P[r - k][c] - P[r][c - k] + P[r - k][c - k]);\n  }\n  return best;\n}\n\nbestSquare([[1, 2, 0], [3, 4, 0], [0, 0, 9]], 2); // 13: the bottom-right square",
+   "py": "# P[r][c] is the sum of the rectangle above and left of (r, c), exclusive.\n# Any rectangle is then four lookups: add the corners, subtract the overlap once.\n# Here: the largest sum of any k x k square.\ndef best_square(grid, k):\n    R, C = len(grid), len(grid[0])\n    P = [[0] * (C + 1) for _ in range(R + 1)]\n    for r in range(R):\n        for c in range(C):\n            P[r + 1][c + 1] = grid[r][c] + P[r][c + 1] + P[r + 1][c] - P[r][c]\n    return max(\n        P[r][c] - P[r - k][c] - P[r][c - k] + P[r - k][c - k]\n        for r in range(k, R + 1)\n        for c in range(k, C + 1)\n    )"
+  },
+  "difference-array": {
+   "js": "// Many range updates, one read at the end: mark only where each range starts and ends.\n// diff[lo] += 1 and diff[hi + 1] -= 1; a running sum turns the marks back into values.\n// Here: n street positions, lamps lighting [lo, hi]; the most lamps on one position.\nfunction mostLit(n, lamps) {\n  const diff = new Array(n + 1).fill(0);\n  for (const [lo, hi] of lamps) {\n    diff[lo] += 1;\n    diff[hi + 1] -= 1;\n  }\n  let lit = 0;\n  let best = 0;\n  for (let i = 0; i < n; i++) {\n    lit += diff[i];\n    best = Math.max(best, lit);\n  }\n  return best;\n}\n\nmostLit(5, [[0, 2], [1, 3], [2, 2]]); // 3, at position 2",
+   "py": "# Many range updates, one read at the end: mark only where each range starts and ends.\n# diff[lo] += 1 and diff[hi + 1] -= 1; a running sum turns the marks back into values.\n# Here: n street positions, lamps lighting [lo, hi]; the most lamps on one position.\ndef most_lit(n, lamps):\n    diff = [0] * (n + 1)\n    for lo, hi in lamps:\n        diff[lo] += 1\n        diff[hi + 1] -= 1\n    lit = best = 0\n    for i in range(n):\n        lit += diff[i]\n        best = max(best, lit)\n    return best"
+  }
+ },
+ "en": {
+  "summary": "A prefix sum stores the running total of an array, so the sum of any range becomes one subtraction. Paired with a hash map, it finds subarrays with a given sum in one pass.",
+  "why": [
+   "Asking for the sum of a range again and again costs O(n) each time. With the running totals computed once, `prefix[hi + 1] - prefix[lo]` answers any range in O(1).",
+   "The same idea works in reverse (a difference array applies many range updates in O(1) each) and in two dimensions (any rectangle of a grid in four lookups). Problems about \"subarrays that sum to k\" look like they need every pair of ends, O(n^2), until a prefix sum and a hash map make them O(n)."
+  ],
+  "idea": [
+   "Define `prefix[0] = 0` and `prefix[i + 1] = prefix[i] + nums[i]`. The extra leading zero is what lets a range that starts at index 0 use the same formula as every other range.",
+   "A subarray from `j` to `i` sums to `k` exactly when `prefix[i + 1] - prefix[j] = k`. So for each end, the question is how many earlier totals equal `prefix[i + 1] - k`: a hash map lookup."
+  ],
+  "patterns": {
+   "prefix-1d": {
+    "title": "1D prefix sum",
+    "body": [
+     "Build the totals once, then answer range sums in O(1). The same shape works for products and counts, and for a running maximum from the left.",
+     "Two passes, one from each side, give \"everything except me\" style answers without division: the product of all values to the left times all values to the right."
+    ]
+   },
+   "prefix-plus-hashmap": {
+    "title": "Prefix sum + hash map",
+    "body": [
+     "Walk once with a running total. For each position, look up how many times (or where first) the total you need has appeared before, then record the current total.",
+     "Seed the map with total 0 before the first element; forgetting it misses every subarray that starts at index 0. The trick works with negative numbers, where a sliding window does not."
+    ]
+   },
+   "prefix-2d": {
+    "title": "2D prefix sum",
+    "body": [
+     "`P[r + 1][c + 1]` holds the sum of the rectangle from the top-left corner to `(r, c)`. Build it with inclusion and exclusion: the cell, plus above, plus left, minus the overlap counted twice.",
+     "A rectangle query is the same in reverse: bottom-right, minus above, minus left, plus the corner removed twice."
+    ]
+   },
+   "difference-array": {
+    "title": "Difference array",
+    "body": [
+     "To add `v` to every element in `[lo, hi]`, add `v` at `lo` and subtract it at `hi + 1`. After all updates, one running sum gives the final values.",
+     "It turns m range updates on n positions from O(m * n) into O(m + n). Make the array one longer than the data, so `hi + 1` is always a valid index."
+    ]
+   }
+  },
+  "recognise": [
+   "Many questions about sums of ranges of the same array.",
+   "\"Count the subarrays whose sum is k\" or \"the longest subarray with sum k\", especially with negative numbers.",
+   "Balanced counts (as many 0s as 1s) that turn into a running total of `+1` and `-1`.",
+   "A grid and many rectangle sums.",
+   "Many \"add to every element from l to r\" updates and one read at the end (bookings, flights, lamps)."
+  ],
+  "mistakes": [
+   "Building the prefix array without the leading 0, then special-casing ranges that start at 0, often wrongly.",
+   "Off by one in `prefix[hi + 1] - prefix[lo]` (using `prefix[hi]` drops the last element).",
+   "Forgetting to seed the hash map with total 0, which misses subarrays starting at index 0.",
+   "Recording the current total in the map before looking it up, so an empty subarray counts.",
+   "Overflow: sums of 10^5 values up to 10^9 do not fit in 32 bits, and JavaScript loses precision above 2^53."
+  ]
+ },
+ "he": {
+  "summary": "prefix sum שומר את הסכום המצטבר של array, כך שסכום של כל טווח הופך לחיסור אחד. יחד עם hash map הוא מוצא subarrays עם סכום נתון במעבר אחד.",
+  "why": [
+   "שאלה חוזרת על סכום של טווח עולה O(n) בכל פעם. כשהסכומים המצטברים מחושבים פעם אחת, `prefix[hi + 1] - prefix[lo]` עונה על כל טווח ב-O(1).",
+   "אותו רעיון עובד גם הפוך (difference array מחיל הרבה עדכוני טווח ב-O(1) כל אחד) וגם בשני ממדים (כל מלבן ב-grid בארבע גישות). בעיות על \"subarrays שמסתכמים ל-k\" נראות כאילו הן צריכות כל זוג של קצוות, O(n^2), עד ש-prefix sum ו-hash map הופכים אותן ל-O(n)."
+  ],
+  "idea": [
+   "מגדירים `prefix[0] = 0` ו-`prefix[i + 1] = prefix[i] + nums[i]`. האפס הנוסף בהתחלה הוא מה שמאפשר לטווח שמתחיל ב-index 0 להשתמש באותה נוסחה כמו כל טווח אחר.",
+   "subarray מ-`j` עד `i` מסתכם ל-`k` בדיוק כש-`prefix[i + 1] - prefix[j] = k`. לכן לכל קצה השאלה היא כמה סכומים קודמים שווים ל-`prefix[i + 1] - k`: חיפוש אחד ב-hash map."
+  ],
+  "patterns": {
+   "prefix-1d": {
+    "title": "1D prefix sum",
+    "body": [
+     "בונים את הסכומים פעם אחת, ואז עונים על סכומי טווחים ב-O(1). אותה צורה עובדת למכפלות ולספירות, וגם למקסימום מצטבר משמאל.",
+     "שני מעברים, אחד מכל צד, נותנים תשובות בסגנון \"הכל חוץ ממני\" בלי חילוק: המכפלה של כל הערכים משמאל כפול כל הערכים מימין."
+    ]
+   },
+   "prefix-plus-hashmap": {
+    "title": "Prefix sum + hash map",
+    "body": [
+     "עוברים פעם אחת עם סכום מצטבר. בכל מיקום בודקים כמה פעמים (או איפה לראשונה) הסכום הדרוש הופיע קודם, ואז רושמים את הסכום הנוכחי.",
+     "מאתחלים את ה-map עם סכום 0 לפני האיבר הראשון. בלי זה מפספסים כל subarray שמתחיל ב-index 0. הטריק עובד גם עם מספרים שליליים, שם sliding window לא עובד."
+    ]
+   },
+   "prefix-2d": {
+    "title": "2D prefix sum",
+    "body": [
+     "`P[r + 1][c + 1]` מחזיק את סכום המלבן מהפינה השמאלית העליונה עד `(r, c)`. בונים אותו בהכלה והדחה: התא, ועוד מה שמעליו, ועוד מה שמשמאלו, פחות החפיפה שנספרה פעמיים.",
+     "שאילתה על מלבן היא אותו דבר הפוך: הפינה הימנית התחתונה, פחות מה שמעל, פחות מה שמשמאל, ועוד הפינה שהורדה פעמיים."
+    ]
+   },
+   "difference-array": {
+    "title": "Difference array",
+    "body": [
+     "כדי להוסיף `v` לכל איבר ב-`[lo, hi]`, מוסיפים `v` ב-`lo` ומחסירים אותו ב-`hi + 1`. אחרי כל העדכונים, סכום מצטבר אחד נותן את הערכים הסופיים.",
+     "זה הופך m עדכוני טווח על n מקומות מ-O(m * n) ל-O(m + n). עושים את ה-array ארוך באחד מהנתונים, כך ש-`hi + 1` תמיד index תקין."
+    ]
+   }
+  },
+  "recognise": [
+   "הרבה שאלות על סכומים של טווחים באותו array.",
+   "\"לספור subarrays שהסכום שלהם k\" או \"ה-subarray הארוך ביותר עם סכום k\", במיוחד עם מספרים שליליים.",
+   "ספירות מאוזנות (כמה 0 כמו 1) שהופכות לסכום מצטבר של `+1` ו-`-1`.",
+   "grid והרבה סכומי מלבנים.",
+   "הרבה עדכונים של \"להוסיף לכל איבר מ-l עד r\" וקריאה אחת בסוף (הזמנות, טיסות, פנסים)."
+  ],
+  "mistakes": [
+   "לבנות את ה-prefix בלי ה-0 בהתחלה, ואז לטפל בנפרד בטווחים שמתחילים ב-0, הרבה פעמים לא נכון.",
+   "טעות של אחד ב-`prefix[hi + 1] - prefix[lo]` (שימוש ב-`prefix[hi]` מפיל את האיבר האחרון).",
+   "לשכוח לאתחל את ה-hash map עם סכום 0, וכך לפספס subarrays שמתחילים ב-index 0.",
+   "לרשום את הסכום הנוכחי ב-map לפני החיפוש, וכך subarray ריק נספר.",
+   "overflow: סכומים של 10^5 ערכים עד 10^9 לא נכנסים ב-32 ביט, ו-JavaScript מאבדת דיוק מעל 2^53."
+  ]
+ }
+}

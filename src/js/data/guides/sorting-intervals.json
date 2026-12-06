@@ -1,0 +1,131 @@
+{
+ "topic": "sorting-intervals",
+ "code": {
+  "custom-comparator": {
+   "js": "// A comparator returns a negative number when a goes first, positive when b does, 0 for a tie.\n// Taller first; on equal height, alphabetical by name.\nfunction lineUp(people) {\n  return [...people].sort((a, b) => b.height - a.height || a.name.localeCompare(b.name));\n}\n\nlineUp([{ name: 'Noa', height: 170 }, { name: 'Ari', height: 180 }, { name: 'Dan', height: 170 }]);\n// Ari (180), Dan (170), Noa (170)",
+   "py": "# Python sorts by a key instead of a comparator: a tuple compares field by field.\n# Taller first (negate the height); on equal height, alphabetical by name.\ndef line_up(people):\n    return sorted(people, key=lambda p: (-p['height'], p['name']))\n\n# When only a pairwise rule exists, wrap it: sorted(items, key=functools.cmp_to_key(cmp))"
+  },
+  "merge-intervals": {
+   "js": "// Sort by start; then each interval either overlaps the current block or starts a new one.\n// Here: how much of the line is covered, counting overlaps once.\nfunction coveredLength(intervals) {\n  const sorted = [...intervals].sort((a, b) => a[0] - b[0]);\n  let total = 0;\n  let start = -Infinity;\n  let end = -Infinity;\n  for (const [s, e] of sorted) {\n    if (s > end) {\n      if (end > start) total += end - start; // close the previous block\n      [start, end] = [s, e];\n    } else {\n      end = Math.max(end, e); // overlaps: extend, it may also sit fully inside\n    }\n  }\n  if (end > start) total += end - start;\n  return total;\n}\n\ncoveredLength([[1, 4], [2, 3], [6, 8]]); // 5: [1, 4] and [6, 8]",
+   "py": "# Sort by start; then each interval either overlaps the current block or starts a new one.\n# Here: how much of the line is covered, counting overlaps once.\ndef covered_length(intervals):\n    total = 0\n    start = end = float('-inf')\n    for s, e in sorted(intervals):\n        if s > end:\n            if end > start:\n                total += end - start  # close the previous block\n            start, end = s, e\n        else:\n            end = max(end, e)  # overlaps: extend, it may also sit fully inside\n    if end > start:\n        total += end - start\n    return total"
+  },
+  "sweep-line": {
+   "js": "// Turn each session [login, logout) into two events and walk them in time order.\n// At equal times the logout (-1) comes first, so back-to-back sessions do not overlap.\n// Returns the earliest moment with the most people online.\nfunction busiestMoment(sessions) {\n  const events = [];\n  for (const [s, e] of sessions) events.push([s, 1], [e, -1]);\n  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n  let online = 0;\n  let best = 0;\n  let when = null;\n  for (const [t, delta] of events) {\n    online += delta;\n    if (online > best) [best, when] = [online, t];\n  }\n  return when;\n}\n\nbusiestMoment([[1, 5], [2, 6], [5, 7]]); // 2: two people from 2 on, and the third arrives as the first leaves",
+   "py": "# Turn each session [login, logout) into two events and walk them in time order.\n# At equal times the logout (-1) comes first, so back-to-back sessions do not overlap.\n# Returns the earliest moment with the most people online.\ndef busiest_moment(sessions):\n    events = sorted([(s, 1) for s, _ in sessions] + [(e, -1) for _, e in sessions])\n    online = best = 0\n    when = None\n    for t, delta in events:  # tuples sort by time, then -1 before +1\n        online += delta\n        if online > best:\n            best, when = online, t\n    return when"
+  },
+  "counting-bucket-sort": {
+   "js": "// When values are small integers in a known range, count them instead of comparing:\n// O(n + range) instead of O(n log n). Here: ages from 0 to 120.\nfunction sortAges(ages) {\n  const count = new Array(121).fill(0);\n  for (const a of ages) count[a]++;\n  const out = [];\n  for (let age = 0; age <= 120; age++) {\n    for (let k = 0; k < count[age]; k++) out.push(age);\n  }\n  return out;\n}\n\nsortAges([30, 5, 30, 18]); // [5, 18, 30, 30]",
+   "py": "# When values are small integers in a known range, count them instead of comparing:\n# O(n + range) instead of O(n log n). Here: ages from 0 to 120.\ndef sort_ages(ages):\n    count = [0] * 121\n    for a in ages:\n        count[a] += 1\n    return [age for age in range(121) for _ in range(count[age])]"
+  }
+ },
+ "en": {
+  "summary": "Sorting puts related items next to each other. Once intervals are sorted by start, overlaps can be merged or counted in one pass; a custom order, or counting instead of comparing, solves the rest.",
+  "why": [
+   "Many problems get easy the moment the input is in the right order: overlapping meetings sit next to each other, equal values form runs, and \"the best next choice\" is simply the next element. Sorting costs O(n log n) once, which is usually far below the O(n^2) of comparing everything with everything.",
+   "Interval problems (meetings, bookings, ranges on a line) are a family of their own in interviews. Nearly all of them start the same way: sort by start time, or split each interval into a start event and an end event and sort those."
+  ],
+  "idea": [
+   "Decide what order makes the answer a single scan, then sort into that order. For intervals it is by start; for \"how many at once\" it is the events by time; for an arrangement it is whatever rule compares two items.",
+   "Know the cost: comparison sorting is O(n log n). When values are small integers in a known range, counting them is O(n + range) and beats it."
+  ],
+  "patterns": {
+   "custom-comparator": {
+    "title": "Custom comparator",
+    "body": [
+     "When the order is not plain numeric, define it: a comparator in JavaScript (negative, zero or positive), a key in Python (a tuple compares field by field).",
+     "Break ties explicitly, and make sure the rule is consistent: if a goes before b and b before c, then a goes before c. An inconsistent rule gives results that change with the input order."
+    ]
+   },
+   "merge-intervals": {
+    "title": "Merge intervals",
+    "body": [
+     "Sort by start. Keep the current merged block; each next interval either overlaps it (start no later than the block's end: extend the end with `max`) or begins a new block.",
+     "Decide whether touching intervals like `[1, 2]` and `[2, 3]` overlap. The statement says; it changes `<` to `<=`."
+    ]
+   },
+   "sweep-line": {
+    "title": "Sweep line",
+    "body": [
+     "Split each interval into a +1 event at its start and a -1 event at its end, sort the events by time, and keep a running count. The count at any moment is how many intervals are open.",
+     "At equal times, the order of events decides whether back-to-back intervals overlap: process ends before starts when they do not. A min-heap of end times is the other common way to get the same answer."
+    ]
+   },
+   "counting-bucket-sort": {
+    "title": "Counting and bucket sort",
+    "body": [
+     "With integer values in a small known range, an array of counts replaces comparisons: O(n + range).",
+     "Bucket sort generalises it: put items into buckets by a key (a frequency, a range of values) and read the buckets in order. \"Top k by frequency\" in O(n) is buckets indexed by count."
+    ]
+   }
+  },
+  "recognise": [
+   "Intervals, meetings, bookings or ranges on a line, with overlaps that matter.",
+   "\"How many at the same time\", \"minimum rooms\", \"the busiest moment\".",
+   "An order that is not plain numeric: by length, by a second field, or by which concatenation is larger.",
+   "Values in a small known range (ages, grades, letters) and a need to beat O(n log n).",
+   "The answer gets obvious once similar items are next to each other."
+  ],
+  "mistakes": [
+   "JavaScript's default `sort()` compares numbers as text; always pass `(a, b) => a - b` for numbers.",
+   "Sorting intervals by end when the merge expects start, or not sorting at all.",
+   "Merging by replacing the block's end with the new end instead of `max(end, e)`, which breaks when an interval sits fully inside another.",
+   "Handling equal start and end times in the wrong order in a sweep, which counts back-to-back meetings as overlapping.",
+   "Sorting the caller's array in place when the original order is still needed; copy first (`[...arr]`, `sorted()`)."
+  ]
+ },
+ "he": {
+  "summary": "מיון שם פריטים קשורים זה ליד זה. כש-intervals ממוינים לפי התחלה, אפשר למזג או לספור חפיפות במעבר אחד. סדר מותאם, או ספירה במקום השוואה, פותרים את השאר.",
+  "why": [
+   "הרבה בעיות הופכות לקלות ברגע שהקלט בסדר הנכון: פגישות חופפות יושבות זו ליד זו, ערכים שווים יוצרים רצפים, ו\"הבחירה הבאה הכי טובה\" היא פשוט האיבר הבא. מיון עולה O(n log n) פעם אחת, הרבה פחות מה-O(n^2) של השוואת הכל מול הכל.",
+   "בעיות intervals (פגישות, הזמנות, טווחים על ציר) הן משפחה בפני עצמה בראיונות. כמעט כולן מתחילות באותה דרך: ממיינים לפי זמן התחלה, או מפצלים כל interval לאירוע התחלה ולאירוע סיום וממיינים אותם."
+  ],
+  "idea": [
+   "מחליטים איזה סדר הופך את התשובה לסריקה אחת, ואז ממיינים לסדר הזה. ב-intervals זה לפי התחלה, ב\"כמה בו זמנית\" אלה האירועים לפי זמן, ובסידור זה הכלל שמשווה בין שני פריטים.",
+   "צריך לדעת את המחיר: מיון שמבוסס על השוואות הוא O(n log n). כשהערכים הם מספרים שלמים קטנים בטווח ידוע, ספירה שלהם היא O(n + range) ומנצחת אותו."
+  ],
+  "patterns": {
+   "custom-comparator": {
+    "title": "Custom comparator",
+    "body": [
+     "כשהסדר אינו מספרי פשוט, מגדירים אותו: comparator ב-JavaScript (שלילי, אפס או חיובי), key ב-Python (tuple שמשווה שדה אחרי שדה).",
+     "שוברים שוויון במפורש, ומוודאים שהכלל עקבי: אם a לפני b ו-b לפני c, אז a לפני c. כלל לא עקבי נותן תוצאות שמשתנות לפי סדר הקלט."
+    ]
+   },
+   "merge-intervals": {
+    "title": "Merge intervals",
+    "body": [
+     "ממיינים לפי התחלה. מחזיקים את הבלוק הממוזג הנוכחי, וכל interval הבא חופף לו (ההתחלה לא מאוחרת מהסוף של הבלוק: מאריכים את הסוף עם `max`) או פותח בלוק חדש.",
+     "צריך להחליט אם intervals שנוגעים זה בזה, כמו `[1, 2]` ו-`[2, 3]`, חופפים. הניסוח קובע, וזה משנה `<` ל-`<=`."
+    ]
+   },
+   "sweep-line": {
+    "title": "Sweep line",
+    "body": [
+     "מפצלים כל interval לאירוע +1 בהתחלה ולאירוע -1 בסוף, ממיינים את האירועים לפי זמן, ומחזיקים ספירה מצטברת. הספירה בכל רגע היא מספר ה-intervals הפתוחים.",
+     "בזמנים שווים, סדר האירועים קובע אם intervals צמודים חופפים: מעבדים סיומים לפני התחלות כשהם לא חופפים. min-heap של זמני סיום הוא הדרך הנפוצה השנייה לאותה תשובה."
+    ]
+   },
+   "counting-bucket-sort": {
+    "title": "Counting and bucket sort",
+    "body": [
+     "כשהערכים שלמים בטווח קטן וידוע, array של מונים מחליף השוואות: O(n + range).",
+     "bucket sort מכליל את זה: מכניסים פריטים לדליים לפי מפתח (תדירות, טווח ערכים) וקוראים את הדליים לפי הסדר. \"top k לפי תדירות\" ב-O(n) הוא דליים לפי ספירה."
+    ]
+   }
+  },
+  "recognise": [
+   "intervals, פגישות, הזמנות או טווחים על ציר, עם חפיפות שחשובות.",
+   "\"כמה בו זמנית\", \"מינימום חדרים\", \"הרגע העמוס ביותר\".",
+   "סדר שאינו מספרי פשוט: לפי אורך, לפי שדה שני, או לפי איזה חיבור של מחרוזות גדול יותר.",
+   "ערכים בטווח קטן וידוע (גילים, ציונים, אותיות) וצורך לנצח את O(n log n).",
+   "התשובה נהיית ברורה ברגע שפריטים דומים יושבים זה ליד זה."
+  ],
+  "mistakes": [
+   "`sort()` של JavaScript בלי פונקציה משווה מספרים כטקסט, ולכן תמיד מעבירים `(a, b) => a - b` למספרים.",
+   "למיין intervals לפי סוף כשהמיזוג מצפה להתחלה, או לא למיין בכלל.",
+   "למזג על ידי החלפת הסוף של הבלוק בסוף החדש במקום `max(end, e)`, מה שנשבר כש-interval יושב כולו בתוך אחר.",
+   "לטפל בסדר הלא נכון בזמני התחלה וסיום שווים ב-sweep, וכך לספור פגישות צמודות כחופפות.",
+   "למיין במקום את ה-array שהתקבל כשהסדר המקורי עוד נחוץ. מעתיקים קודם (`[...arr]`, `sorted()`)."
+  ]
+ }
+}
