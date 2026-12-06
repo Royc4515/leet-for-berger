@@ -32,7 +32,7 @@ Platform, practice modes and accounts are done. What limits the site now is how 
 |---|---|---|
 | Platform | Done: editor, 15 cases, 8 languages live, dashboard in 0.3 s (ADR 0008) | Small speed steps (F1) |
 | Practice | Done: paths, company practice by Israel hiring, mock OA, daily, weak spots, walkthroughs, battle vs bot, multiple-choice quiz with a daily quiz | Quiz progress sync across devices |
-| Content | 230 problems (131 essential + 99 more) | Company waves (F2), growth for all (F3) |
+| Content | 235 problems (131 essential + 104 more) | Company waves (F2), growth for all (F3) |
 | Accounts | Done: Google and GitHub sign-in, synced progress, GitHub sync of solutions | Owner check of GitHub sync |
 | AI mentor | Scripted hint ladder | Real LLM mentor (F4, needs a budget decision) |
 | Design | F6 Atlas redesign in progress (`docs/archive/F6_PLAN.md`, `docs/DESIGN.md`) | F5 done |
@@ -74,7 +74,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [ ] Wave 5: candidates from the wave 3 reserve list: Number of Divisible Substrings (Amdocs), Advantage Shuffle, Food Buckets and Invert Binary Tree (Palo Alto to 30/30), Time Needed to Rearrange a Binary String (Salesforce), Implement Router (Cisco), Min Operations to Make All Equal (IBM), Diagonal Traverse
   - [ ] Blind 75 wave (the 16 missing, GAP_PLAN part 5; three PRs of 5, 5 and 6)
     - [x] PR 1: Mirror Check, Grid Minimum Path, Lowest Shared Ancestor, Twin Trees, Tree Mirror; 225 -> 230. Blind 75: 54 here, 10 close, 11 missing
-    - [ ] PR 2: Subtree of Another Tree, Construct Tree from Preorder and Inorder, Connected Components, Graph Valid Tree, Pacific Atlantic Water Flow
+    - [x] PR 2: Subtree Match, Tree From Orders, Component Count, Edge Tree Check, Two Ocean Flow; 230 -> 235. Blind 75: 59 here, 10 close, 6 missing
     - [ ] PR 3: Combination Sum, Decode Ways, Reorder List, Add and Search Words, Longest Repeating Character Replacement, Longest Common Subsequence
 - [x] **F3. Growth measurement for every problem:** complexity feedback is a core promise. Targets start from the statement and the best known complexity, inputs from shared generators; new wave problems ship with it
   - [x] Step 1, tooling and the first batch: input helpers for the common shapes (`src/js/engine/growth-inputs.js`), a coverage report that suggests targets (`node scripts/content/growth-coverage.mjs`), one exclusion policy with reasons (`scripts/content/growth-exclusions.mjs`, docs/PROBLEM_FORMAT.md "Coverage and exclusions"), a test that every problem is covered, excluded or pending and that the pending list only shrinks, and the growth verifier moved to one worker thread per problem (no more 1.5 GB heap behind the timings). 20 problems added: Product Except Self, Rain Trap, Window Maximums, Double Inversions, Stone Smash, Flag Sort, Bracket Check, First Match Index, Squeeze Runs, Rot Spread, Edit Steps (`n^2`), Tree Height, BST Check, Best Tree Path, Reverse List, Merge Many Lists, Merge Ranges, Meeting Room Minimizer, Course Order, Recent Cache

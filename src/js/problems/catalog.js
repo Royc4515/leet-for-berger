@@ -232,6 +232,11 @@ export default [
   {"id":"grid-min-path","title":"Grid Minimum Path","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-mirror","title":"Tree Mirror","difficulty":"Easy","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"twin-trees","title":"Twin Trees","difficulty":"Easy","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"component-count","title":"Component Count","difficulty":"Medium","topics":["graphs"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"edge-tree-check","title":"Edge Tree Check","difficulty":"Medium","topics":["graphs"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"two-ocean-flow","title":"Two Ocean Flow","difficulty":"Medium","topics":["graphs"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"subtree-match","title":"Subtree Match","difficulty":"Easy","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"tree-from-orders","title":"Tree From Orders","difficulty":"Medium","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-level-sums","title":"Tree Level Sums","difficulty":"Easy","topics":["trees"],"status":"planned"},
   {"id":"k-closest-points","title":"K Closest Points (Heap)","difficulty":"Medium","topics":["arrays-strings"],"status":"planned"},
 ];
