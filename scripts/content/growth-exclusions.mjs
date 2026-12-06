@@ -62,6 +62,7 @@ export const GROWTH_EXCLUSIONS = {
   'balanced-pairs': { reason: 'output-bound', why: 'Catalan(n) strings, 58786 at n = 11' },
   'keypad-words': { reason: 'output-bound', why: 'up to 4^n words' },
   'subset-builder': { reason: 'output-bound', why: '2^n subsets' },
+  'sum-combos': { reason: 'output-bound', why: 'every combination is listed; time follows the answer count' },
   // backtracking
   'board-words': { reason: 'backtracking', why: 'time depends on the letters and the word list, O(cells * 3^length)' },
   'grid-word': { reason: 'backtracking', why: 'time depends on the letters, O(cells * 3^length)' },
