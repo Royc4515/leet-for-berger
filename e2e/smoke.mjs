@@ -241,11 +241,23 @@ try {
       missing: document.querySelector('.collection-missing summary')?.textContent,
       missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
     }));
-    if (blind.first !== '#/problem/pair-sum-target' || blind.classic !== '1. Two Sum' || !(blind.rows > 40 && blind.rows < 75) || !/^\d+ not here yet$/.test(blind.missing ?? '') || !blind.missingLinks) {
+    // Blind 75 is complete (65 here, 10 as a close version), so it shows no "not here yet" list.
+    if (blind.first !== '#/problem/pair-sum-target' || blind.classic !== '1. Two Sum' || !(blind.rows > 40 && blind.rows <= 75) || blind.missing !== undefined || blind.missingLinks) {
       throw new Error(`Blind 75 collection: ${JSON.stringify(blind)}`);
     }
-    await page.click('.collection-missing summary');
     await shot('01-dashboard-blind75');
+    // NeetCode 150 still has classic problems not here yet: they are listed by name, linked out.
+    await page.click('#dashboard-collections .chip:has-text("NeetCode 150")');
+    await expectText('.collection-toggle', /Collection: NeetCode 150/);
+    await expectText('.collection-summary', /^NeetCode 150: \d+ of 150 here, \d+ more as a close version$/);
+    await filled();
+    const neet = await page.evaluate(() => ({
+      missing: document.querySelector('.collection-missing summary')?.textContent,
+      missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
+    }));
+    if (!/^\d+ not here yet$/.test(neet.missing ?? '') || !neet.missingLinks) throw new Error(`NeetCode 150 collection: ${JSON.stringify(neet)}`);
+    await page.click('.collection-missing summary');
+    await shot('01-dashboard-neetcode150');
     await page.click('.filter-clear');
     await page.waitForSelector('.collection-info', { state: 'hidden' });
     if (await page.evaluate(() => document.querySelector('.collection-toggle').classList.contains('is-active'))) throw new Error('Clear filters kept the collection');
