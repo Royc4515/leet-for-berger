@@ -8,7 +8,8 @@
  * per shipped problem for the Problem Map, see src/js/data/problem-topics.js). Each company in the
  * sets carries its careers page from content/company-careers.json (scripts/content/check-careers.mjs),
  * and src/js/data/company-pages.json lists which companies have a page, by slug and alias, so a
- * problem's company chips can link to it without loading the sets.
+ * problem's company chips can link to it without loading the sets. src/js/data/collections.json holds the
+ * classic list collections (Blind 75 and others) the Problems page filters by (src/js/data/collections.js).
  *
  * Usage: node scripts/content/build-meta.mjs   (after build-index.mjs and complexity.mjs)
  */
@@ -23,6 +24,8 @@ import { applyCareers } from './careers-pick.mjs';
 import { buildPath } from '../../src/js/data/learning-path.js';
 import { TOPICS } from '../../src/js/data/taxonomy.js';
 import { buildProblemTopics } from '../../src/js/data/problem-topics.js';
+import { buildCollections } from '../../src/js/data/collections.js';
+import catalog from '../../src/js/problems/catalog.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
@@ -65,3 +68,13 @@ console.log(`${Object.keys(topicsOf).length} problems -> src/js/data/problem-top
 const path = buildPath(records, TOPICS);
 writeFileSync(join(ROOT, 'src/js/data/essential-path.json'), JSON.stringify(path, null, 1) + '\n');
 console.log(`${path.reduce((n, t) => n + t.topics.reduce((m, tp) => m + tp.problems.length, 0), 0)} essential problems in ${path.length} tiers -> src/js/data/essential-path.json`);
+
+// Only problems a visitor can open count as here; a planned one is still missing (or a close version).
+const shipped = new Set(catalog.filter((p) => p.status === 'available').map((p) => p.id));
+const collections = buildCollections(records, read('content/families.json').families, shipped);
+// One row per line, like the other generated files, so a newly shipped problem is a one-line diff.
+const collectionsBody = Object.entries(collections)
+  .map(([id, c]) => `${JSON.stringify(id)}: {"total": ${c.total},\n"rows": [\n${c.rows.map((r) => JSON.stringify(r)).join(',\n')}\n],\n"missing": [\n${c.missing.map((m) => JSON.stringify(m)).join(',\n')}\n]}`)
+  .join(',\n');
+writeFileSync(join(ROOT, 'src/js/data/collections.json'), `{\n${collectionsBody}\n}\n`);
+console.log(`${Object.keys(collections).length} collections -> src/js/data/collections.json`);

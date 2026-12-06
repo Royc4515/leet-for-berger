@@ -4550,7 +4550,8 @@ body.lockdown .toast-host {
   border-radius: var(--r-md);
 }
 
-.topic-toggle.is-active {
+.topic-toggle.is-active,
+.collection-toggle.is-active {
   color: var(--text);
   border-color: var(--accent);
   background: var(--accent-soft);
@@ -4566,6 +4567,47 @@ body.lockdown .toast-host {
 
 .filter-count {
   font-variant-numeric: tabular-nums;
+}
+
+/* Classic list collections (dashboard.js, GAP_PLAN part 5): the summary line, the missing list
+   behind a disclosure, and the classic name in small type under our title. */
+.collection-info {
+  display: grid;
+  gap: var(--s-1);
+}
+
+.collection-summary {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.collection-missing summary {
+  cursor: pointer;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+}
+
+.collection-missing-list {
+  columns: 16rem;
+  margin: var(--s-2) 0 0;
+  padding-inline-start: var(--s-4);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.collection-missing-list li {
+  break-inside: avoid;
+}
+
+.collection-missing-list a {
+  color: inherit;
+}
+
+.classic-name {
+  display: block;
+  margin-top: var(--s-half);
+  font-size: var(--fs-xs);
+  color: var(--muted);
 }
 
 /* Phone list paging (dashboard.js): Show more under the last row, with how many are shown. */
