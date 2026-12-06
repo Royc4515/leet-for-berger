@@ -112,8 +112,9 @@ problem.
 - **Waves:** the frame plus the tier 0 topics in the first PR (3: Arrays & Hashing, Math Basics, SQL;
   the first draft said 6), then about 5 topics a PR by tier. Wave 2: all of tier 1 (Two Pointers, Matrix,
   Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation, Recursion). Wave 3: tier 2 (Sliding Window,
-  Binary Search, Linked List, Greedy). Next: tier 3 (Trees, Backtracking, 1D Dynamic Programming, Data
-  Structure Design, Advanced Strings).
+  Binary Search, Linked List, Greedy). Wave 4: tier 3 (Trees, Backtracking, 1D Dynamic Programming,
+  Data Structure Design, Advanced Strings). Next: tier 4 (Heap / Priority Queue, Tries, Graphs, 2D Dynamic
+  Programming).
 - Done when: 26 guides in both languages, linked from every problem and from the map and path.
 
 ### Part 4: deeper walkthroughs
@@ -203,3 +204,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-05 | Part 3, wave 1: the frame (`guides.js`, `guide-loader.js`, `#/learn/<topic>`, static `learn/*.html` in the sitemap) and the 3 tier 0 guides in English and Hebrew. Every snippet is parsed and run in the tests (JavaScript results checked, Python compiled, SQL run on its schema). Hebrew prose goes through `bidiSegments`, which now leaves a bracket a run does not close to the Hebrew sentence. axe found a 4.39:1 difficulty word on the path's highlighted row in Light (latent on `#/path`) and a 24px target; both fixed |
 | 2026-12-06 | Part 3, wave 2: the 7 tier 1 guides (Two Pointers, Matrix, Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation, Recursion). Inline code with no letters (`>>>`) was drawn mirrored in Hebrew; `proseRuns` now isolates every code span. Every Python snippet is now run and checked, not only compiled. The Hebrew Stack guide showed a sentence-ending full stop drawn after the English word that follows it; `bidiSegments` now keeps it with the Hebrew |
 | 2026-12-06 | Part 3, wave 3: the 4 tier 2 guides (Sliding Window, Binary Search, Linked List, Greedy), 22 patterns, each snippet run and checked in both languages, edge cases included (empty input, a cycle, an unreachable end) |
+| 2026-12-06 | Part 3, wave 4: the 5 tier 3 guides (Trees, Backtracking, 1D Dynamic Programming, Data Structure Design, Advanced Strings), 26 patterns, each snippet run and checked in both languages; two Hebrew bidi fixes (a full stop after a bracket, an unpaired quote mark) |

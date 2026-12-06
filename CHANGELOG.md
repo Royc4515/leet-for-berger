@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 4: tier 3 guides)
+- **Five more topic guides, completing tier 3:** Trees, Backtracking, 1D Dynamic Programming, Data Structure Design and Advanced Strings, in English and Hebrew, with JavaScript and Python for all 26 patterns (among them a tree serializer and its inverse, N-Queens with column and diagonal sets, a 0/1 knapsack on one row, a randomized set, a frequency stack, KMP, a rolling hash and the Z-function). 19 of 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Trees guide; its "no guide yet" step moved to Tries.
+
+### Fixed (F10 part 3, wave 4)
+- **Hebrew text with code: a full stop after a closing bracket jumped into the English word after it** ("(עומק, טווח). post-order" drew ". post-order" as one run). `bidiSegments` now leaves sentence punctuation at the start of a run to the Hebrew sentence.
+- **Hebrew text with code: the quote mark that opens or closes a Hebrew quotation was drawn inside the code beside it** ('"dp[i] הוא', 'ב-array"'). An unpaired quote mark in a run now belongs to the sentence; a paired one (`f("a")`) stays with the code.
+
 ### Added (F10 part 3, wave 3: tier 2 guides)
 - **Four more topic guides, completing tier 2:** Sliding Window, Binary Search, Linked List and Greedy, in English and Hebrew, with JavaScript and Python for all 22 patterns (among them a monotonic deque, search on the answer, an LRU cache on a doubly linked list, and the exchange argument). 14 of 26 topics now have a guide.
 

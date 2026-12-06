@@ -229,6 +229,42 @@ const JS_CHECKS = {
     'interval-scheduling': ['[maxMeetings([[1, 3], [2, 4], [3, 5], [6, 7]]), maxMeetings([[1, 10], [2, 3], [4, 5]])].join()', '3,2'],
     'reach-extension': ['[minJumps([2, 3, 1, 1, 4]), minJumps([3, 2, 1, 0, 4]), minJumps([0])].join()', '2,-1,0'],
   },
+  trees: {
+    'dfs-traversal': ['JSON.stringify([inorder(node(4, node(2, node(1), node(3)), node(6))), inorder(null)])', '[[1,2,3,4,6],[]]'],
+    'bfs-level-order': ['JSON.stringify([levels(node(4, node(2, node(1), node(3)), node(6))), levels(null)])', '[[[4],[2,6],[1,3]],[]]'],
+    'bst-properties': ['[isValidBST(node(5, node(1), node(7, node(3), node(8)))), isValidBST(node(4, node(2, node(1), node(3)), node(6))), isValidBST(node(2, node(2))), isValidBST(null)].join()', 'false,true,false,true'],
+    'path-problems': ['JSON.stringify(pathsWithSum(node(5, node(4, node(11, node(7), node(2))), node(8, node(13), node(4, node(5), node(1)))), 22))', '[[5,4,11,2],[5,8,4,5]]'],
+    'tree-dp': ['[maxPathSum(node(-10, node(9), node(20, node(15), node(7)))), maxPathSum(node(-3)), maxPathSum(node(2, node(-1), node(3)))].join()', '42,-3,5'],
+    'construct-serialize': ["(() => { const t = node(1, node(2), node(3, node(4))); const s = serialize(t); return [s, serialize(deserialize(s)) === s, serialize(null), serialize(deserialize('#'))].join('|'); })()", '1,2,#,#,3,4,#,#,#|true|#|#'],
+  },
+  backtracking: {
+    subsets: ["subsets([1, 2, 3]).map((s) => s.join('')).join()", ',1,12,123,13,2,23,3'],
+    permutations: ["permutations([1, 2, 3]).map((p) => p.join('')).join()", '123,132,213,231,312,321'],
+    'combinations-with-pruning': ['JSON.stringify([combinationSum([2, 3, 6, 7], 7), combinationSum([2], 1)])', '[[[2,2,3],[7]],[]]'],
+    'constraint-search': ['[queens(1), queens(4), queens(6), queens(8)].join()', '1,2,4,92'],
+  },
+  'dp-1d': {
+    'linear-recurrence': ['[minCostClimb([10, 15, 20]), minCostClimb([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])].join()', '15,6'],
+    'take-or-skip': ['[rob([2, 7, 9, 3, 1]), rob([2, 1, 1, 2]), rob([])].join()', '12,4,0'],
+    'subarray-dp': ['[maxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]), maxSubarray([-3, -1, -2])].join()', '6,-1'],
+    'longest-increasing': ['[lisLength([10, 9, 2, 5, 3, 7, 101, 18]), lisLength([7, 7, 7]), lisLength([])].join()', '4,1,0'],
+    'knapsack-1d': ['[bestValue([1, 3, 4], [15, 20, 30], 4), bestValue([5], [10], 4)].join()', '35,0'],
+    'counting-dp': ["['226', '06', '11106', '10', '0'].map(decodeWays).join()", '3,0,2,1,0'],
+  },
+  design: {
+    'hash-structure-design': ['(() => { const m = new IntHashMap(7); m.put(1, 10); m.put(8, 80); m.put(1, 11); const r = [m.get(1), m.get(8), m.get(15)]; m.remove(1); r.push(m.get(1), m.get(8)); m.remove(99); return r.join(); })()', '11,80,-1,-1,80'],
+    'iterator-design': ['(() => { const it = new FlatIterator([[1, 1], 2, [], [1, [3]], [[]]]); const out = []; while (it.hasNext()) out.push(it.next()); return [out.join(), it.hasNext()].join("|"); })()', '1,1,2,1,3|false'],
+    'data-stream': ['(() => { const m = new MovingAverage(3); return [1, 10, 3, 5].map((v) => m.next(v).toFixed(2)).join(); })()', '1.00,5.50,4.67,6.00'],
+    'randomized-set': ['(() => { const s = new RandomizedSet(); const r = [s.insert(1), s.remove(2), s.insert(2), s.insert(2), s.remove(1), s.getRandom(), s.remove(2), s.insert(3), s.getRandom()]; return r.join(); })()', 'true,false,true,false,true,2,true,true,3'],
+    'time-keyed-store': ["(() => { const t = new TimeMap(); t.set('a', 'x', 1); t.set('a', 'y', 4); return [t.get('a', 0), t.get('a', 1), t.get('a', 3), t.get('a', 4), t.get('a', 9), t.get('b', 1)].join('|'); })()", '|x|x|y|y|'],
+    'composite-design': ['(() => { const f = new FreqStack(); [5, 7, 5, 7, 4, 5].forEach((v) => f.push(v)); return [f.pop(), f.pop(), f.pop(), f.pop()].join(); })()', '5,7,5,4'],
+  },
+  'strings-advanced': {
+    'expand-around-center': ["['babad', 'cbbd', 'a', 'forgeeksskeegfor'].map(longestPalindrome).join()", 'bab,bb,a,geeksskeeg'],
+    'prefix-function': ["JSON.stringify([findAll('abababa', 'aba'), findAll('aaaa', 'aa'), findAll('abc', 'd')])", '[[0,2,4],[0,1,2],[]]'],
+    'rolling-hash': ["[hasRepeat('banana', 3), hasRepeat('banana', 4), hasRepeat('abcd', 2), hasRepeat('aa', 1)].join()", 'true,false,false,true'],
+    'z-function': ["JSON.stringify([zArray('aabxaab'), zArray('aaaaa')])", '[[0,1,0,0,3,1,0],[0,4,3,2,1]]'],
+  },
 };
 
 // The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
@@ -328,6 +364,42 @@ const PY_CHECKS = {
     'exchange-argument': ['[total_wait([3, 1, 2]), total_wait([])]', '[4, 0]'],
     'interval-scheduling': ['[max_meetings([[1, 3], [2, 4], [3, 5], [6, 7]]), max_meetings([[1, 10], [2, 3], [4, 5]])]', '[3, 2]'],
     'reach-extension': ['[min_jumps([2, 3, 1, 1, 4]), min_jumps([3, 2, 1, 0, 4]), min_jumps([0])]', '[2, -1, 0]'],
+  },
+  trees: {
+    'dfs-traversal': ['[inorder(TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))), inorder(None)]', '[[1, 2, 3, 4, 6], []]'],
+    'bfs-level-order': ['[levels(TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))), levels(None)]', '[[[4], [2, 6], [1, 3]], []]'],
+    'bst-properties': ['[is_valid_bst(TreeNode(5, TreeNode(1), TreeNode(7, TreeNode(3), TreeNode(8)))), is_valid_bst(TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6))), is_valid_bst(TreeNode(2, TreeNode(2))), is_valid_bst(None)]', '[false, true, false, true]'],
+    'path-problems': ['paths_with_sum(TreeNode(5, TreeNode(4, TreeNode(11, TreeNode(7), TreeNode(2))), TreeNode(8, TreeNode(13), TreeNode(4, TreeNode(5), TreeNode(1)))), 22)', '[[5, 4, 11, 2], [5, 8, 4, 5]]'],
+    'tree-dp': ['[max_path_sum(TreeNode(-10, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7)))), max_path_sum(TreeNode(-3)), max_path_sum(TreeNode(2, TreeNode(-1), TreeNode(3)))]', '[42, -3, 5]'],
+    'construct-serialize': ["(t := serialize(TreeNode(1, TreeNode(2), TreeNode(3, TreeNode(4)))), [t, serialize(deserialize(t)) == t, serialize(None), serialize(deserialize('#'))])[-1]", '["1,2,#,#,3,4,#,#,#", true, "#", "#"]'],
+  },
+  backtracking: {
+    subsets: ["[''.join(map(str, s)) for s in subsets([1, 2, 3])]", '["", "1", "12", "123", "13", "2", "23", "3"]'],
+    permutations: ["[''.join(map(str, p)) for p in permutations([1, 2, 3])]", '["123", "132", "213", "231", "312", "321"]'],
+    'combinations-with-pruning': ['[combination_sum([2, 3, 6, 7], 7), combination_sum([2], 1)]', '[[[2, 2, 3], [7]], []]'],
+    'constraint-search': ['[queens(1), queens(4), queens(6), queens(8)]', '[1, 2, 4, 92]'],
+  },
+  'dp-1d': {
+    'linear-recurrence': ['[min_cost_climb([10, 15, 20]), min_cost_climb([1, 100, 1, 1, 1, 100, 1, 1, 100, 1])]', '[15, 6]'],
+    'take-or-skip': ['[rob([2, 7, 9, 3, 1]), rob([2, 1, 1, 2]), rob([])]', '[12, 4, 0]'],
+    'subarray-dp': ['[max_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]), max_subarray([-3, -1, -2])]', '[6, -1]'],
+    'longest-increasing': ['[lis_length([10, 9, 2, 5, 3, 7, 101, 18]), lis_length([7, 7, 7]), lis_length([])]', '[4, 1, 0]'],
+    'knapsack-1d': ['[best_value([1, 3, 4], [15, 20, 30], 4), best_value([5], [10], 4)]', '[35, 0]'],
+    'counting-dp': ["[decode_ways(s) for s in ('226', '06', '11106', '10', '0')]", '[3, 0, 2, 1, 0]'],
+  },
+  design: {
+    'hash-structure-design': ['(m := IntHashMap(7), m.put(1, 10), m.put(8, 80), m.put(1, 11), r := [m.get(1), m.get(8), m.get(15)], m.remove(1), r + [m.get(1), m.get(8)])[-1]', '[11, 80, -1, -1, 80]'],
+    'iterator-design': ['(it := FlatIterator([[1, 1], 2, [], [1, [3]], [[]]]), out := [], [out.append(it.next()) for _ in iter(it.has_next, False)], [out, it.has_next()])[-1]', '[[1, 1, 2, 1, 3], false]'],
+    'data-stream': ['(m := MovingAverage(3), [round(m.next(v), 2) for v in (1, 10, 3, 5)])[-1]', '[1, 5.5, 4.67, 6]'],
+    'randomized-set': ['(s := RandomizedSet(), [s.insert(1), s.remove(2), s.insert(2), s.insert(2), s.remove(1), s.get_random(), s.remove(2), s.insert(3), s.get_random()])[-1]', '[true, false, true, false, true, 2, true, true, 3]'],
+    'time-keyed-store': ["(t := TimeMap(), t.set('a', 'x', 1), t.set('a', 'y', 4), [t.get('a', 0), t.get('a', 1), t.get('a', 3), t.get('a', 4), t.get('a', 9), t.get('b', 1)])[-1]", '["", "x", "x", "y", "y", ""]'],
+    'composite-design': ['(f := FreqStack(), [f.push(v) for v in (5, 7, 5, 7, 4, 5)], [f.pop() for _ in range(4)])[-1]', '[5, 7, 5, 4]'],
+  },
+  'strings-advanced': {
+    'expand-around-center': ["[longest_palindrome(s) for s in ('babad', 'cbbd', 'a', 'forgeeksskeegfor')]", '["bab", "bb", "a", "geeksskeeg"]'],
+    'prefix-function': ["[find_all('abababa', 'aba'), find_all('aaaa', 'aa'), find_all('abc', 'd')]", '[[0, 2, 4], [0, 1, 2], []]'],
+    'rolling-hash': ["[has_repeat('banana', 3), has_repeat('banana', 4), has_repeat('abcd', 2), has_repeat('aa', 1)]", '[true, false, false, true]'],
+    'z-function': ["[z_array('aabxaab'), z_array('aaaaa')]", '[[0, 1, 0, 0, 3, 1, 0], [0, 4, 3, 2, 1]]'],
   },
 };
 
