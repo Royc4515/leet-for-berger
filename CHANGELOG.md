@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F2, Blind 75 wave, PR 1 of 3)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Mirror Check (two pointers over letters and digits), Grid Minimum Path (cheapest right-and-down path), Lowest Shared Ancestor (in a binary tree, targets by value), Twin Trees (are two trees identical) and Tree Mirror (swap every node's children). Blind 75: 54 of 75 here, 10 more as a close version.
+- `VERIFY_PROBLEMS=<id>,<id>` limits the solutions verifier to the named problems, for authoring one locally.
+
 ### Added (F10 part 4, wave 7: deeper walkthroughs, part 4 done)
 - **The four deeper sections for the last 11 essential problems** (131 of 131): union-find, shortest paths, spanning trees, Euler paths and divide and conquer, from Account Merge to Skyline Outline. Every essential problem now has a brute-force-first section, a traced example, follow-ups and what interviewers look for.
 
