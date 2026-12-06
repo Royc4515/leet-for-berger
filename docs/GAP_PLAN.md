@@ -140,6 +140,10 @@ problem.
   signature (stage D).
 - Done when: the collection is live and the Blind 75 is complete or each missing problem has a stated
   reason.
+- Progress: the collection filter is live (Blind 75, NeetCode 150, Top Interview 150, Codility Lessons;
+  `neetcode-all` left out: 420 problems, too few here to be useful). Blind 75 today: 51 here, 8 as a close
+  version, 16 missing (fewer than the 24 first counted: families and `equivalent` cover the rest). Next:
+  each of the 16 gets an F2 slot or a stated reason.
 
 ### Part 6: JavaScript challenges
 
@@ -208,3 +212,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 3, wave 4: the 5 tier 3 guides (Trees, Backtracking, 1D Dynamic Programming, Data Structure Design, Advanced Strings), 26 patterns, each snippet run and checked in both languages; two Hebrew bidi fixes (a full stop after a bracket, an unpaired quote mark) |
 | 2026-12-06 | Part 3, wave 5: the 4 tier 4 guides (Heap / Priority Queue, Tries, Graphs, 2D Dynamic Programming), 19 patterns, each snippet run and checked in both languages, edge cases included (an empty input, an unreachable node, a self-loop, a start that is a dead end) |
 | 2026-12-06 | Part 3, wave 6: the 3 tier 5 guides (Union Find, Advanced Graphs, Range Queries), 11 patterns, each snippet run and checked in both languages. Part 3 done: 26 guides, 131 patterns |
+| 2026-12-06 | Part 5: the Collection filter on Problems (4 lists) from `lists` and the families; Blind 75 is 51 here, 8 close, 16 missing. A planned problem does not count as here |

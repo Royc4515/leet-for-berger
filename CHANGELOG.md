@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F10 part 5: classic list collections)
+- **A Collection filter on Problems:** Blind 75, NeetCode 150, Top Interview 150 and Codility Lessons, beside Topic and in the same disclosure. A collection shows our problems in the list's own numbering, the classic name in small type under our title ("1. Two Sum", or "(close version)" when a family sibling stands in for it), a summary line ("Blind 75: 51 of 75 here, 8 more as a close version") and, behind a disclosure, the classic problems not here yet by name, linked to the original. Search also matches the classic names. Built at content time from the index's `lists` field and the families (`src/js/data/collections.js` into `collections.json` by `scripts/content/build-meta.mjs`); a planned problem does not count as here. The data loads only when a collection is picked.
+- Tests: unit tests for the builder (direct, equivalent on another platform, close version, planned, missing, order), a freshness test for `collections.json`; the e2e picks Blind 75 and checks its order, classic name, summary and missing list.
+
 ### Added (F10 part 3, wave 6: tier 5 guides; part 3 done)
 - **The last three topic guides, completing tier 5 and part 3:** Union Find, Advanced Graphs and Range Queries, in English and Hebrew, with JavaScript and Python for all 11 patterns (union-find with path halving and union by rank, offline queries sorted by a limit, Dijkstra, Bellman-Ford limited to k edges, Kruskal, DP on a DAG, 0-1 BFS, Hierholzer's Eulerian path, a Fenwick tree counting inversions, an iterative segment tree for range minimums). All 26 topics now have a guide.
 - Tests: the e2e looks at the Hebrew Range Queries guide; with no topic left without a guide, its "no guide" step now opens an unknown topic and expects "Not found" with a link to the map.

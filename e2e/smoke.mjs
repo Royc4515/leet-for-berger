@@ -225,6 +225,32 @@ try {
     if ((await page.evaluate(() => document.activeElement?.matches('input.dashboard-search'))) !== true) {
       throw new Error('Clear filters did not return focus to search input');
     }
+
+    // Collection (GAP_PLAN part 5): Blind 75 in its classic order, the classic name under ours,
+    // the summary line and the classic problems not here yet by name. Its data loads on the pick.
+    await page.click('.collection-toggle');
+    await page.waitForSelector('#dashboard-collections:not([hidden])');
+    await page.click('#dashboard-collections .chip:has-text("Blind 75")');
+    await expectText('.collection-toggle', /Collection: Blind 75/);
+    await expectText('.collection-summary', /^Blind 75: \d+ of 75 here, \d+ more as a close version$/);
+    await filled();
+    const blind = await page.evaluate(() => ({
+      first: document.querySelector('.dashboard-table tbody tr .problem-link')?.getAttribute('href'),
+      classic: document.querySelector('.dashboard-table tbody tr .classic-name')?.textContent,
+      rows: document.querySelectorAll('.dashboard-table tbody tr').length,
+      missing: document.querySelector('.collection-missing summary')?.textContent,
+      missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
+    }));
+    if (blind.first !== '#/problem/pair-sum-target' || blind.classic !== '1. Two Sum' || !(blind.rows > 40 && blind.rows < 75) || !/^\d+ not here yet$/.test(blind.missing ?? '') || !blind.missingLinks) {
+      throw new Error(`Blind 75 collection: ${JSON.stringify(blind)}`);
+    }
+    await page.click('.collection-missing summary');
+    await shot('01-dashboard-blind75');
+    await page.click('.filter-clear');
+    await page.waitForSelector('.collection-info', { state: 'hidden' });
+    if (await page.evaluate(() => document.querySelector('.collection-toggle').classList.contains('is-active'))) throw new Error('Clear filters kept the collection');
+    await filled();
+    if ((await page.locator('.dashboard-table tbody tr').count()) !== totalRows) throw new Error('Clear filters did not restore the full list after a collection');
   });
 
   await check('problem opens via full-row link with Monaco (vs-dark) and starter code, loading exactly its own module', async () => {
