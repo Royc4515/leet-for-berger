@@ -1,0 +1,167 @@
+{
+ "topic": "graphs",
+ "code": {
+  "grid-traversal": {
+   "js": "// Count islands of '1' in a grid (land joins up, down, left and right).\n// Each unvisited land cell starts a flood that marks its whole island; an explicit stack\n// avoids deep recursion on a large grid.\nfunction countIslands(grid) {\n  const g = grid.map((row) => [...row]); // a copy: the caller's grid stays as it was\n  let islands = 0;\n  for (let r = 0; r < g.length; r++) {\n    for (let c = 0; c < g[0].length; c++) {\n      if (g[r][c] !== '1') continue;\n      islands++;\n      const stack = [[r, c]];\n      g[r][c] = '0'; // mark when pushed, so no cell is pushed twice\n      while (stack.length) {\n        const [y, x] = stack.pop();\n        for (const [ny, nx] of [[y + 1, x], [y - 1, x], [y, x + 1], [y, x - 1]]) {\n          if (g[ny]?.[nx] === '1') { g[ny][nx] = '0'; stack.push([ny, nx]); }\n        }\n      }\n    }\n  }\n  return islands;\n}\n\ncountIslands(['1100', '1100', '0010', '0001']); // 3",
+   "py": "# Count islands of '1' in a grid (land joins up, down, left and right).\n# Each unvisited land cell starts a flood that marks its whole island; an explicit stack\n# avoids deep recursion on a large grid.\ndef count_islands(grid):\n    g = [list(row) for row in grid]  # a copy: the caller's grid stays as it was\n    rows, cols = len(g), len(g[0])\n    islands = 0\n    for r in range(rows):\n        for c in range(cols):\n            if g[r][c] != '1':\n                continue\n            islands += 1\n            stack = [(r, c)]\n            g[r][c] = '0'  # mark when pushed, so no cell is pushed twice\n            while stack:\n                y, x = stack.pop()\n                for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):\n                    if 0 <= ny < rows and 0 <= nx < cols and g[ny][nx] == '1':\n                        g[ny][nx] = '0'\n                        stack.append((ny, nx))\n    return islands\n\ncount_islands(['1100', '1100', '0010', '0001'])  # 3"
+  },
+  "adjacency-traversal": {
+   "js": "// Fewest edges from `from` to `to` in an undirected graph given as an edge list.\n// Build the adjacency list once; BFS then reaches nodes in order of distance.\nfunction shortestPath(n, edges, from, to) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }\n  const dist = new Array(n).fill(-1);\n  dist[from] = 0;\n  const queue = [from];\n  for (let head = 0; head < queue.length; head++) { // a moving head: shift() is O(n)\n    const u = queue[head];\n    if (u === to) return dist[u];\n    for (const v of adj[u]) {\n      if (dist[v] === -1) { dist[v] = dist[u] + 1; queue.push(v); }\n    }\n  }\n  return -1; // not reachable\n}\n\nshortestPath(6, [[0, 1], [1, 2], [0, 3], [3, 2], [4, 5]], 0, 2); // 2\nshortestPath(6, [[0, 1], [1, 2], [0, 3], [3, 2], [4, 5]], 0, 5); // -1",
+   "py": "from collections import deque\n\n# Fewest edges from `start` to `goal` in an undirected graph given as an edge list.\n# Build the adjacency list once; BFS then reaches nodes in order of distance.\ndef shortest_path(n, edges, start, goal):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n        adj[b].append(a)\n    dist = [-1] * n\n    dist[start] = 0\n    queue = deque([start])\n    while queue:\n        u = queue.popleft()\n        if u == goal:\n            return dist[u]\n        for v in adj[u]:\n            if dist[v] == -1:\n                dist[v] = dist[u] + 1\n                queue.append(v)\n    return -1  # not reachable\n\nshortest_path(6, [[0, 1], [1, 2], [0, 3], [3, 2], [4, 5]], 0, 2)  # 2"
+  },
+  "implicit-graph-bfs": {
+   "js": "// A 4-wheel lock starts at '0000'; one move turns one wheel up or down by one.\n// The states are never listed: BFS generates each state's 8 neighbours when it is reached.\nfunction openLock(deadends, target) {\n  const blocked = new Set(deadends);\n  if (blocked.has('0000')) return -1;\n  const seen = new Set(['0000']);\n  let level = ['0000'];\n  for (let moves = 0; level.length; moves++) {\n    const next = [];\n    for (const s of level) {\n      if (s === target) return moves;\n      for (let i = 0; i < 4; i++) {\n        for (const d of [1, 9]) { // +9 mod 10 is one step down\n          const t = s.slice(0, i) + ((+s[i] + d) % 10) + s.slice(i + 1);\n          if (!seen.has(t) && !blocked.has(t)) { seen.add(t); next.push(t); }\n        }\n      }\n    }\n    level = next;\n  }\n  return -1;\n}\n\nopenLock(['0201', '0101', '0102', '1212', '2002'], '0202'); // 6",
+   "py": "# A 4-wheel lock starts at '0000'; one move turns one wheel up or down by one.\n# The states are never listed: BFS generates each state's 8 neighbours when it is reached.\ndef open_lock(deadends, target):\n    blocked = set(deadends)\n    if '0000' in blocked:\n        return -1\n    seen = {'0000'}\n    level, moves = ['0000'], 0\n    while level:\n        nxt = []\n        for s in level:\n            if s == target:\n                return moves\n            for i in range(4):\n                for d in (1, 9):  # +9 mod 10 is one step down\n                    t = s[:i] + str((int(s[i]) + d) % 10) + s[i + 1:]\n                    if t not in seen and t not in blocked:\n                        seen.add(t)\n                        nxt.append(t)\n        level, moves = nxt, moves + 1\n    return -1\n\nopen_lock(['0201', '0101', '0102', '1212', '2002'], '0202')  # 6"
+  },
+  "cycle-detection": {
+   "js": "// Does a directed graph have a cycle? DFS with three colours: 0 = not seen,\n// 1 = on the current path, 2 = finished. An edge into a node still on the path closes a cycle.\nfunction hasCycle(n, edges) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [a, b] of edges) adj[a].push(b);\n  const colour = new Array(n).fill(0);\n  const visit = (u) => {\n    colour[u] = 1;\n    for (const v of adj[u]) {\n      if (colour[v] === 1) return true;\n      if (colour[v] === 0 && visit(v)) return true;\n    }\n    colour[u] = 2; // a finished node is safe: reaching it again proves nothing\n    return false;\n  };\n  for (let u = 0; u < n; u++) if (colour[u] === 0 && visit(u)) return true;\n  return false;\n}\n\nhasCycle(3, [[0, 1], [1, 2]]); // false\nhasCycle(3, [[0, 1], [1, 2], [2, 0]]); // true",
+   "py": "# Does a directed graph have a cycle? DFS with three colours: 0 = not seen,\n# 1 = on the current path, 2 = finished. An edge into a node still on the path closes a cycle.\ndef has_cycle(n, edges):\n    adj = [[] for _ in range(n)]\n    for a, b in edges:\n        adj[a].append(b)\n    colour = [0] * n\n\n    def visit(u):\n        colour[u] = 1\n        for v in adj[u]:\n            if colour[v] == 1:\n                return True\n            if colour[v] == 0 and visit(v):\n                return True\n        colour[u] = 2  # a finished node is safe: reaching it again proves nothing\n        return False\n\n    return any(colour[u] == 0 and visit(u) for u in range(n))\n\nhas_cycle(3, [[0, 1], [1, 2]])          # False\nhas_cycle(3, [[0, 1], [1, 2], [2, 0]])  # True"
+  },
+  "topological-sort": {
+   "js": "// Order the nodes so every edge a -> b puts a before b (Kahn's algorithm).\n// Start with the nodes nothing points to; removing one may free its neighbours.\nfunction topoOrder(n, edges) {\n  const adj = Array.from({ length: n }, () => []);\n  const indegree = new Array(n).fill(0);\n  for (const [a, b] of edges) { adj[a].push(b); indegree[b]++; }\n  const order = [];\n  for (let u = 0; u < n; u++) if (indegree[u] === 0) order.push(u);\n  for (let head = 0; head < order.length; head++) { // `order` doubles as the queue\n    for (const v of adj[order[head]]) if (--indegree[v] === 0) order.push(v);\n  }\n  return order.length === n ? order : []; // nodes left over sit on a cycle\n}\n\ntopoOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]); // [3, 1, 2, 0]\ntopoOrder(2, [[0, 1], [1, 0]]); // [] (a cycle)",
+   "py": "from collections import deque\n\n# Order the nodes so every edge a -> b puts a before b (Kahn's algorithm).\n# Start with the nodes nothing points to; removing one may free its neighbours.\ndef topo_order(n, edges):\n    adj = [[] for _ in range(n)]\n    indegree = [0] * n\n    for a, b in edges:\n        adj[a].append(b)\n        indegree[b] += 1\n    queue = deque(u for u in range(n) if indegree[u] == 0)\n    order = []\n    while queue:\n        u = queue.popleft()\n        order.append(u)\n        for v in adj[u]:\n            indegree[v] -= 1\n            if indegree[v] == 0:\n                queue.append(v)\n    return order if len(order) == n else []  # nodes left over sit on a cycle\n\ntopo_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]])  # [3, 1, 2, 0]"
+  },
+  "bipartite": {
+   "js": "// Can the nodes be split into two groups with every edge between the groups?\n// Colour each component by BFS, alternating; an edge between two equal colours means no.\nfunction isBipartite(adj) {\n  const colour = new Array(adj.length).fill(-1);\n  for (let s = 0; s < adj.length; s++) {\n    if (colour[s] !== -1) continue; // each component gets its own start\n    colour[s] = 0;\n    const queue = [s];\n    for (let head = 0; head < queue.length; head++) {\n      const u = queue[head];\n      for (const v of adj[u]) {\n        if (colour[v] === -1) { colour[v] = 1 - colour[u]; queue.push(v); }\n        else if (colour[v] === colour[u]) return false;\n      }\n    }\n  }\n  return true;\n}\n\nisBipartite([[1, 3], [0, 2], [1, 3], [0, 2]]); // true: a square\nisBipartite([[1, 2], [0, 2], [0, 1]]); // false: a triangle",
+   "py": "from collections import deque\n\n# Can the nodes be split into two groups with every edge between the groups?\n# Colour each component by BFS, alternating; an edge between two equal colours means no.\ndef is_bipartite(adj):\n    colour = [-1] * len(adj)\n    for s in range(len(adj)):\n        if colour[s] != -1:\n            continue  # each component gets its own start\n        colour[s] = 0\n        queue = deque([s])\n        while queue:\n            u = queue.popleft()\n            for v in adj[u]:\n                if colour[v] == -1:\n                    colour[v] = 1 - colour[u]\n                    queue.append(v)\n                elif colour[v] == colour[u]:\n                    return False\n    return True\n\nis_bipartite([[1, 3], [0, 2], [1, 3], [0, 2]])  # True: a square\nis_bipartite([[1, 2], [0, 2], [0, 1]])          # False: a triangle"
+  }
+ },
+ "en": {
+  "summary": "A graph is a set of nodes joined by edges: cities and roads, courses and prerequisites, cells of a grid, states of a puzzle. Most graph problems are a traversal (BFS or DFS) with the right bookkeeping: what counts as a neighbour, what is marked visited, and what is recorded on the way.",
+  "why": [
+   "Trees and linked lists are graphs with strict rules. Real data breaks those rules: a node can have many parents, paths can loop back, parts can be disconnected. Graph algorithms handle all of that.",
+   "Interviews hide graphs in grids, word puzzles, dependency lists and lock combinations. Recognising the graph and choosing BFS or DFS is most of the work."
+  ],
+  "idea": [
+   "Represent the graph as an adjacency list: for each node, the nodes it connects to. Build it once from an edge list, or generate the neighbours on the fly when the states are too many to list.",
+   "BFS explores in rings of equal distance, so it finds the fewest edges in an unweighted graph. DFS follows one path to its end before backing up, which suits connectivity, cycles and orderings. Both mark a node as visited the first time it is reached, so each node and edge is handled once: O(V + E)."
+  ],
+  "patterns": {
+   "grid-traversal": {
+    "title": "Grid traversal",
+    "body": [
+     "A grid is a graph whose nodes are cells and whose edges join neighbouring cells. A flood fill from each unvisited cell finds islands, regions and areas.",
+     "Mark a cell when it is pushed, not when it is popped, or the same cell can enter the stack or queue many times. An explicit stack avoids the recursion limit on large grids."
+    ]
+   },
+   "adjacency-traversal": {
+    "title": "Adjacency traversal",
+    "body": [
+     "Given an edge list, build the adjacency list first: an array of lists for numbered nodes, a map for named ones. For an undirected graph, add each edge both ways.",
+     "BFS from the source gives the distance to every node; running it from every unvisited node counts the connected components."
+    ]
+   },
+   "implicit-graph-bfs": {
+    "title": "Implicit graph BFS",
+    "body": [
+     "Sometimes the nodes are states (a lock combination, a word, a board position) and an edge is one legal move. The graph is never built: each state's neighbours are generated when it is reached.",
+     "BFS gives the fewest moves. Keep a seen set of states, check forbidden states before queueing, and process the queue level by level to count moves. Searching from both ends at once cuts the work further."
+    ]
+   },
+   "cycle-detection": {
+    "title": "Cycle detection",
+    "body": [
+     "In a directed graph, DFS with three states finds cycles: an edge to a node that is still on the current path closes a loop. A node that is fully finished is safe to reach again.",
+     "In an undirected graph, a cycle is an edge to a visited node other than the parent, or an edge whose two ends union-find already joined."
+    ]
+   },
+   "topological-sort": {
+    "title": "Topological sort",
+    "body": [
+     "A topological order lists the nodes of a directed graph so every edge points forward: tasks after their prerequisites. It exists exactly when there is no cycle.",
+     "Kahn's algorithm keeps the in-degree of each node and a queue of nodes with in-degree zero. If the output is shorter than the number of nodes, the rest sit on a cycle. The DFS version lists each node after its descendants and reverses the list."
+    ]
+   },
+   "bipartite": {
+    "title": "Bipartite check",
+    "body": [
+     "A graph is bipartite when its nodes split into two sides with every edge crossing between them, which is the same as having no odd cycle.",
+     "Colour by BFS or DFS, giving each neighbour the opposite colour; an edge between two nodes of the same colour proves the graph is not bipartite. Start again from every uncoloured node, since the graph may be disconnected."
+    ]
+   }
+  },
+  "recognise": [
+   "A grid where cells connect to their neighbours: islands, regions, the shortest walk.",
+   "Pairs of related items: friendships, prerequisites, flights, edges.",
+   "\"Fewest moves\" or \"shortest transformation\" from one state to another.",
+   "Dependencies that must be ordered, or a check that they are not circular.",
+   "Splitting items into two groups that never conflict inside a group."
+  ],
+  "mistakes": [
+   "Marking a node visited when it is popped instead of when it is queued, so it is queued many times.",
+   "Using DFS when the question asks for the fewest steps: only BFS guarantees that in an unweighted graph.",
+   "Adding an undirected edge in one direction only.",
+   "Starting only from node 0 and missing the other components.",
+   "Detecting a directed cycle with a plain visited set: a node finished on another branch is not a cycle."
+  ]
+ },
+ "he": {
+  "summary": "graph הוא קבוצה של nodes שמחוברים ב-edges: ערים וכבישים, קורסים ודרישות קדם, תאים של grid, מצבים של חידה. רוב בעיות ה-graph הן traversal (BFS או DFS) עם ההנהלה הנכונה: מה נחשב שכן, מה מסומן visited, ומה נרשם בדרך.",
+  "why": [
+   "עצים ו-linked lists הם graphs עם כללים קשוחים. נתונים אמיתיים שוברים את הכללים האלה: ל-node יכולים להיות הרבה הורים, מסלולים יכולים לחזור למקום שהיו בו, וחלקים יכולים להיות מנותקים. אלגוריתמים של graphs מטפלים בכל זה.",
+   "בראיונות graphs מתחבאים ב-grids, בחידות מילים, ברשימות תלויות ובצירופים של מנעול. לזהות את ה-graph ולבחור בין BFS ל-DFS זה רוב העבודה."
+  ],
+  "idea": [
+   "מייצגים את ה-graph כ-adjacency list: לכל node, ה-nodes שהוא מחובר אליהם. בונים אותה פעם אחת מרשימת edges, או מייצרים את השכנים תוך כדי כשיש יותר מדי מצבים כדי לרשום אותם.",
+   "BFS סורק בטבעות של מרחק שווה, ולכן מוצא את מספר ה-edges הקטן ביותר ב-graph בלי משקלים. DFS הולך במסלול אחד עד הסוף לפני שהוא חוזר, וזה מתאים לקישוריות, למעגלים ולסדרים. שניהם מסמנים node כ-visited בפעם הראשונה שמגיעים אליו, ולכן כל node ו-edge מטופלים פעם אחת: O(V + E)."
+  ],
+  "patterns": {
+   "grid-traversal": {
+    "title": "Grid traversal",
+    "body": [
+     "grid הוא graph שה-nodes שלו הם תאים וה-edges מחברים תאים שכנים. flood fill מכל תא שעוד לא בוקר מוצא איים, אזורים ושטחים.",
+     "מסמנים תא כשדוחפים אותו, לא כששולפים אותו, אחרת אותו תא יכול להיכנס ל-stack או ל-queue הרבה פעמים. stack מפורש חוסך את מגבלת הרקורסיה ב-grids גדולים."
+    ]
+   },
+   "adjacency-traversal": {
+    "title": "Adjacency traversal",
+    "body": [
+     "כשמקבלים רשימת edges, בונים קודם את ה-adjacency list: מערך של רשימות ל-nodes ממוספרים, map ל-nodes עם שמות. ב-graph לא מכוון מוסיפים כל edge בשני הכיוונים.",
+     "BFS מהמקור נותן את המרחק לכל node. הרצה שלו מכל node שעוד לא בוקר סופרת את רכיבי הקשירות."
+    ]
+   },
+   "implicit-graph-bfs": {
+    "title": "Implicit graph BFS",
+    "body": [
+     "לפעמים ה-nodes הם מצבים (צירוף של מנעול, מילה, מצב של לוח) ו-edge הוא מהלך חוקי אחד. ה-graph אף פעם לא נבנה: השכנים של כל מצב נוצרים כשמגיעים אליו.",
+     "BFS נותן את מספר המהלכים הקטן ביותר. שומרים set של מצבים שנראו, בודקים מצבים אסורים לפני שמכניסים ל-queue, ומעבדים את ה-queue רמה אחר רמה כדי לספור מהלכים. חיפוש משני הקצוות ביחד חוסך עוד עבודה."
+    ]
+   },
+   "cycle-detection": {
+    "title": "Cycle detection",
+    "body": [
+     "ב-graph מכוון, DFS עם שלושה מצבים מוצא מעגלים: edge ל-node שעדיין על המסלול הנוכחי סוגר לולאה. node שהסתיים לגמרי בטוח להגיע אליו שוב.",
+     "ב-graph לא מכוון, מעגל הוא edge ל-node שכבר בוקר ושהוא לא ההורה, או edge ששני הקצוות שלו כבר חוברו ב-union-find."
+    ]
+   },
+   "topological-sort": {
+    "title": "Topological sort",
+    "body": [
+     "סדר טופולוגי מסדר את ה-nodes של graph מכוון כך שכל edge מצביע קדימה: משימות אחרי דרישות הקדם שלהן. הוא קיים בדיוק כשאין מעגל.",
+     "האלגוריתם של Kahn שומר את ה-in-degree של כל node ו-queue של nodes עם in-degree אפס. אם הפלט קצר ממספר ה-nodes, השאר יושבים על מעגל. גרסת ה-DFS רושמת כל node אחרי הצאצאים שלו והופכת את הרשימה."
+    ]
+   },
+   "bipartite": {
+    "title": "Bipartite check",
+    "body": [
+     "graph הוא bipartite כשאפשר לחלק את ה-nodes לשני צדדים כך שכל edge חוצה ביניהם, וזה אותו דבר כמו שאין בו מעגל באורך אי-זוגי.",
+     "צובעים ב-BFS או ב-DFS, ונותנים לכל שכן את הצבע ההפוך. edge בין שני nodes באותו צבע מוכיח שה-graph לא bipartite. מתחילים מחדש מכל node שלא נצבע, כי ה-graph יכול להיות לא קשיר."
+    ]
+   }
+  },
+  "recognise": [
+   "grid שבו תאים מחוברים לשכנים שלהם: איים, אזורים, ההליכה הקצרה ביותר.",
+   "זוגות של פריטים קשורים: חברויות, דרישות קדם, טיסות, edges.",
+   "\"הכי מעט מהלכים\" או \"השינוי הקצר ביותר\" ממצב אחד לאחר.",
+   "תלויות שצריך לסדר, או לבדוק שהן לא מעגליות.",
+   "לחלק פריטים לשתי קבוצות שאף פעם לא מתנגשות בתוך קבוצה."
+  ],
+  "mistakes": [
+   "לסמן node כ-visited כששולפים אותו במקום כשמכניסים אותו ל-queue, כך שהוא נכנס הרבה פעמים.",
+   "להשתמש ב-DFS כשהשאלה מבקשת את מספר הצעדים הקטן ביותר: רק BFS מבטיח את זה ב-graph בלי משקלים.",
+   "להוסיף edge לא מכוון רק בכיוון אחד.",
+   "להתחיל רק מ-node 0 ולפספס את שאר רכיבי הקשירות.",
+   "לזהות מעגל ב-graph מכוון עם visited set רגיל: node שהסתיים בענף אחר הוא לא מעגל."
+  ]
+ }
+}

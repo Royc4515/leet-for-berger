@@ -113,8 +113,8 @@ problem.
   the first draft said 6), then about 5 topics a PR by tier. Wave 2: all of tier 1 (Two Pointers, Matrix,
   Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation, Recursion). Wave 3: tier 2 (Sliding Window,
   Binary Search, Linked List, Greedy). Wave 4: tier 3 (Trees, Backtracking, 1D Dynamic Programming,
-  Data Structure Design, Advanced Strings). Next: tier 4 (Heap / Priority Queue, Tries, Graphs, 2D Dynamic
-  Programming).
+  Data Structure Design, Advanced Strings). Wave 5: tier 4 (Heap / Priority Queue, Tries, Graphs, 2D
+  Dynamic Programming). Next: tier 5 (Union Find, Advanced Graphs, Range Queries), the last wave.
 - Done when: 26 guides in both languages, linked from every problem and from the map and path.
 
 ### Part 4: deeper walkthroughs
@@ -205,3 +205,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 3, wave 2: the 7 tier 1 guides (Two Pointers, Matrix, Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation, Recursion). Inline code with no letters (`>>>`) was drawn mirrored in Hebrew; `proseRuns` now isolates every code span. Every Python snippet is now run and checked, not only compiled. The Hebrew Stack guide showed a sentence-ending full stop drawn after the English word that follows it; `bidiSegments` now keeps it with the Hebrew |
 | 2026-12-06 | Part 3, wave 3: the 4 tier 2 guides (Sliding Window, Binary Search, Linked List, Greedy), 22 patterns, each snippet run and checked in both languages, edge cases included (empty input, a cycle, an unreachable end) |
 | 2026-12-06 | Part 3, wave 4: the 5 tier 3 guides (Trees, Backtracking, 1D Dynamic Programming, Data Structure Design, Advanced Strings), 26 patterns, each snippet run and checked in both languages; two Hebrew bidi fixes (a full stop after a bracket, an unpaired quote mark) |
+| 2026-12-06 | Part 3, wave 5: the 4 tier 4 guides (Heap / Priority Queue, Tries, Graphs, 2D Dynamic Programming), 19 patterns, each snippet run and checked in both languages, edge cases included (an empty input, an unreachable node, a self-loop, a start that is a dead end) |

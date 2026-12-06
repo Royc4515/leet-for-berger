@@ -2323,9 +2323,9 @@ try {
     if (await page.$('.guide-patterns .segmented')) throw new Error('SQL guide shows a language switch');
     if ((await page.$$('.guide-code:not([hidden])')).length !== 5) throw new Error('SQL snippets hidden');
     // A topic without a guide yet says so and points at the map.
-    await page.goto(`${BASE}#/learn/tries`);
-    await expectText('#view h1', /No guide for Tries yet/);
-    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/tries') throw new Error('no map link');
+    await page.goto(`${BASE}#/learn/union-find`);
+    await expectText('#view h1', /No guide for Union Find yet/);
+    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/union-find') throw new Error('no map link');
     // A practice problem links its topic's guide; the map's topic panel does too.
     await page.goto(`${BASE}#/problem/pair-sum-target`);
     await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');
@@ -3506,6 +3506,7 @@ try {
       ['#/learn/arrays-hashing', '.guide-pattern', 'Arrays & Hashing', '44-he-guide'],
       ['#/learn/bit-manipulation', '.guide-pattern', 'Bit Manipulation', '44-he-guide-bits'],
       ['#/learn/trees', '.guide-pattern', 'Trees', '44-he-guide-trees'],
+      ['#/learn/graphs', '.guide-pattern', 'Graphs', '44-he-guide-graphs'],
     ]) {
       await hp.goto(`${BASE}${hash}`);
       await hp.waitForSelector(wait, { timeout: 30000 });

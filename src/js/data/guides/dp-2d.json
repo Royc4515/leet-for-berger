@@ -1,0 +1,149 @@
+{
+ "topic": "dp-2d",
+ "code": {
+  "grid-paths": {
+   "js": "// Cheapest path from the top-left to the bottom-right, moving only right or down.\n// dp[r][c] = cost[r][c] + the cheaper of the cell above and the cell to the left.\nfunction minPathSum(grid) {\n  const rows = grid.length, cols = grid[0].length;\n  const dp = grid.map((row) => [...row]);\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (r === 0 && c === 0) continue;\n      const up = r > 0 ? dp[r - 1][c] : Infinity;\n      const left = c > 0 ? dp[r][c - 1] : Infinity;\n      dp[r][c] += Math.min(up, left);\n    }\n  }\n  return dp[rows - 1][cols - 1];\n}\n\nminPathSum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]); // 7: 1, 3, 1, 1, 1",
+   "py": "# Cheapest path from the top-left to the bottom-right, moving only right or down.\n# dp[r][c] = cost[r][c] + the cheaper of the cell above and the cell to the left.\ndef min_path_sum(grid):\n    rows, cols = len(grid), len(grid[0])\n    dp = [row[:] for row in grid]\n    for r in range(rows):\n        for c in range(cols):\n            if r == 0 and c == 0:\n                continue\n            up = dp[r - 1][c] if r > 0 else float('inf')\n            left = dp[r][c - 1] if c > 0 else float('inf')\n            dp[r][c] += min(up, left)\n    return dp[-1][-1]\n\nmin_path_sum([[1, 3, 1], [1, 5, 1], [4, 2, 1]])  # 7: 1, 3, 1, 1, 1"
+  },
+  "two-sequences": {
+   "js": "// Edit distance: the fewest inserts, deletes and replacements that turn a into b.\n// dp[i][j] answers it for the first i letters of a and the first j letters of b.\nfunction editDistance(a, b) {\n  const dp = Array.from({ length: a.length + 1 }, (_, i) =>\n    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),\n  ); // row 0 and column 0: turning a prefix into the empty string, or back\n  for (let i = 1; i <= a.length; i++) {\n    for (let j = 1; j <= b.length; j++) {\n      dp[i][j] = a[i - 1] === b[j - 1]\n        ? dp[i - 1][j - 1] // equal letters cost nothing\n        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]); // delete, insert, replace\n    }\n  }\n  return dp[a.length][b.length];\n}\n\neditDistance('horse', 'ros'); // 3",
+   "py": "# Edit distance: the fewest inserts, deletes and replacements that turn a into b.\n# dp[i][j] answers it for the first i letters of a and the first j letters of b.\ndef edit_distance(a, b):\n    dp = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]\n    for i in range(len(a) + 1):\n        dp[i][0] = i  # delete every letter\n    for j in range(len(b) + 1):\n        dp[0][j] = j  # insert every letter\n    for i in range(1, len(a) + 1):\n        for j in range(1, len(b) + 1):\n            if a[i - 1] == b[j - 1]:\n                dp[i][j] = dp[i - 1][j - 1]  # equal letters cost nothing\n            else:\n                dp[i][j] = 1 + min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1])  # delete, insert, replace\n    return dp[-1][-1]\n\nedit_distance('horse', 'ros')  # 3"
+  },
+  "knapsack-2d": {
+   "js": "// Ways to make `amount` from coins, each usable any number of times (order does not count).\n// ways[i][a] = ways using only the first i coins: skip coin i, or use it once more.\nfunction countWays(coins, amount) {\n  const ways = Array.from({ length: coins.length + 1 }, () => new Array(amount + 1).fill(0));\n  for (let i = 0; i <= coins.length; i++) ways[i][0] = 1; // amount 0: take nothing\n  for (let i = 1; i <= coins.length; i++) {\n    const coin = coins[i - 1];\n    for (let a = 1; a <= amount; a++) {\n      ways[i][a] = ways[i - 1][a] + (a >= coin ? ways[i][a - coin] : 0);\n    }\n  }\n  return ways[coins.length][amount];\n}\n\ncountWays([1, 2, 5], 5); // 4: 5, 2+2+1, 2+1+1+1, 1+1+1+1+1",
+   "py": "# Ways to make `amount` from coins, each usable any number of times (order does not count).\n# ways[i][a] = ways using only the first i coins: skip coin i, or use it once more.\ndef count_ways(coins, amount):\n    ways = [[0] * (amount + 1) for _ in range(len(coins) + 1)]\n    for i in range(len(coins) + 1):\n        ways[i][0] = 1  # amount 0: take nothing\n    for i in range(1, len(coins) + 1):\n        coin = coins[i - 1]\n        for a in range(1, amount + 1):\n            ways[i][a] = ways[i - 1][a] + (ways[i][a - coin] if a >= coin else 0)\n    return ways[-1][-1]\n\ncount_ways([1, 2, 5], 5)  # 4: 5, 2+2+1, 2+1+1+1, 1+1+1+1+1"
+  },
+  "interval-dp": {
+   "js": "// Burst balloons: bursting i earns left * nums[i] * right, with its current neighbours.\n// Choose the LAST balloon k burst inside (lo, hi): its neighbours are then lo and hi,\n// and the two sides are independent. Fill by interval length, short to long.\nfunction maxCoins(nums) {\n  const v = [1, ...nums, 1];\n  const n = v.length;\n  const dp = Array.from({ length: n }, () => new Array(n).fill(0)); // dp[lo][hi], both ends kept\n  for (let len = 2; len < n; len++) {\n    for (let lo = 0; lo + len < n; lo++) {\n      const hi = lo + len;\n      for (let k = lo + 1; k < hi; k++) {\n        dp[lo][hi] = Math.max(dp[lo][hi], dp[lo][k] + v[lo] * v[k] * v[hi] + dp[k][hi]);\n      }\n    }\n  }\n  return dp[0][n - 1];\n}\n\nmaxCoins([3, 1, 5, 8]); // 167",
+   "py": "# Burst balloons: bursting i earns left * nums[i] * right, with its current neighbours.\n# Choose the LAST balloon k burst inside (lo, hi): its neighbours are then lo and hi,\n# and the two sides are independent. Fill by interval length, short to long.\ndef max_coins(nums):\n    v = [1] + nums + [1]\n    n = len(v)\n    dp = [[0] * n for _ in range(n)]  # dp[lo][hi], both ends kept\n    for length in range(2, n):\n        for lo in range(n - length):\n            hi = lo + length\n            for k in range(lo + 1, hi):\n                dp[lo][hi] = max(dp[lo][hi], dp[lo][k] + v[lo] * v[k] * v[hi] + dp[k][hi])\n    return dp[0][n - 1]\n\nmax_coins([3, 1, 5, 8])  # 167"
+  },
+  "state-machine": {
+   "js": "// Stock trading with a one-day cooldown after each sale. Each day ends in one of three states:\n// holding a share, just sold (cooling down), or resting with none. Each state has its best profit.\nfunction maxProfit(prices) {\n  let hold = -Infinity, sold = 0, rest = 0;\n  for (const p of prices) {\n    const prevSold = sold;\n    sold = hold + p; // sell today\n    hold = Math.max(hold, rest - p); // keep holding, or buy (only from rest, not after a sale)\n    rest = Math.max(rest, prevSold); // the cooldown ends\n  }\n  return Math.max(sold, rest);\n}\n\nmaxProfit([1, 2, 3, 0, 2]); // 3: buy, sell, cooldown, buy, sell",
+   "py": "# Stock trading with a one-day cooldown after each sale. Each day ends in one of three states:\n# holding a share, just sold (cooling down), or resting with none. Each state has its best profit.\ndef max_profit(prices):\n    hold, sold, rest = float('-inf'), 0, 0\n    for p in prices:\n        hold, sold, rest = (\n            max(hold, rest - p),  # keep holding, or buy (only from rest, not after a sale)\n            hold + p,             # sell today\n            max(rest, sold),      # the cooldown ends\n        )\n    return max(sold, rest)\n\nmax_profit([1, 2, 3, 0, 2])  # 3: buy, sell, cooldown, buy, sell"
+  }
+ },
+ "en": {
+  "summary": "2D dynamic programming stores answers in a table indexed by two things: a row and a column of a grid, a position in each of two strings, an item and a capacity, the two ends of an interval, a day and a state. Each cell is built from cells already filled, and the order of filling is part of the design.",
+  "why": [
+   "Many problems have two independent dimensions of choice. Comparing two strings depends on how far into each one the comparison has got; a knapsack depends on which items are left and how much room is left. One index cannot describe the state.",
+   "These are some of the most common hard interview questions: edit distance, longest common subsequence, unique paths, coin change, stock trading with rules, burst balloons."
+  ],
+  "idea": [
+   "Define the state in words first: \"dp[i][j] is the edit distance between the first i letters of a and the first j letters of b\". Then the transition: which smaller states the answer comes from. Then the base cases: the empty prefix, the first row, an interval of length one.",
+   "Fill the table in an order where every cell's inputs are ready: row by row for grids and sequences, by increasing length for intervals. When a row needs only the previous row, keep two rows (or one) and memory drops from O(n * m) to O(m)."
+  ],
+  "patterns": {
+   "grid-paths": {
+    "title": "Grid paths",
+    "body": [
+     "When moves go only right and down, the best path to a cell comes from the cell above or the cell to its left: dp[r][c] = cell + min (or + sum, for counting paths).",
+     "The first row and the first column have one neighbour only. Obstacles set a cell to zero paths or infinite cost. When moves can go in all four directions, the order is no longer simple, and memoized DFS on an increasing path or a shortest-path algorithm replaces the table."
+    ]
+   },
+   "two-sequences": {
+    "title": "Two sequences",
+    "body": [
+     "dp[i][j] describes the first i items of one sequence and the first j of the other. If the last items match, the answer usually comes from dp[i - 1][j - 1]; if not, from dropping the last item of one side or the other.",
+     "Edit distance, longest common subsequence, interleaving strings and regular expression matching all follow this shape. Row 0 and column 0 hold the answers against an empty sequence."
+    ]
+   },
+   "knapsack-2d": {
+    "title": "Knapsack",
+    "body": [
+     "dp[i][c] is the best (or the number of ways) using the first i items with capacity or target c. Each item is either skipped, dp[i - 1][c], or taken, which adds its value and uses its weight.",
+     "For 0/1 items, taking reads the previous row; for unlimited items, it reads the same row. That is why the one-row version loops capacity downwards for 0/1 and upwards for unlimited. Counting combinations puts items in the outer loop, so each set is counted in one order."
+    ]
+   },
+   "interval-dp": {
+    "title": "Interval DP",
+    "body": [
+     "dp[lo][hi] is the answer for the part of the input between lo and hi. It is built from a split point k inside the interval, so shorter intervals must be filled first: loop by length.",
+     "The key is choosing what k means. In burst balloons, k is the last balloon burst, not the first, because then its neighbours are fixed and the two sides do not affect each other. The same idea solves matrix chain multiplication and palindrome partitioning."
+    ]
+   },
+   "state-machine": {
+    "title": "State machine DP",
+    "body": [
+     "When rules depend on what happened before (holding a share, cooling down, how many transactions are left), make that a second index: dp[day][state]. Each state lists the states it can come from.",
+     "Draw the states and arrows first; the code is then one line per arrow. Since a day needs only the day before, a few variables replace the table."
+    ]
+   }
+  },
+  "recognise": [
+   "Two strings or arrays compared position by position.",
+   "A grid walked from one corner to another with restricted moves.",
+   "Items to choose under a capacity, a target sum or a count.",
+   "\"Merge\", \"burst\" or \"cut\" a range, with a cost that depends on the neighbours.",
+   "Rules that depend on a mode: holding, cooldown, transactions left, the last action."
+  ],
+  "mistakes": [
+   "Writing the transition before defining the state in words: the indices then drift between off by one and wrong.",
+   "Forgetting the base row and column, or giving the empty prefix the wrong value.",
+   "Filling in an order where a cell reads one that is not ready yet, typically interval DP filled by lo instead of by length.",
+   "Compressing to one row and looping the capacity the wrong way, which turns a 0/1 knapsack into an unlimited one.",
+   "Counting permutations instead of combinations (or the reverse) by swapping the item and amount loops."
+  ]
+ },
+ "he": {
+  "summary": "dynamic programming דו-ממדי שומר תשובות בטבלה עם שני אינדקסים: שורה ועמודה של grid, מיקום בכל אחת משתי מחרוזות, פריט וקיבולת, שני הקצוות של interval, יום ומצב. כל תא נבנה מתאים שכבר מולאו, וסדר המילוי הוא חלק מהתכנון.",
+  "why": [
+   "בהרבה בעיות יש שני ממדים עצמאיים של בחירה. השוואה של שתי מחרוזות תלויה בכמה התקדמנו בכל אחת. knapsack תלוי באילו פריטים נשארו ובכמה מקום נשאר. אינדקס אחד לא מתאר את המצב.",
+   "אלה מהשאלות הקשות הנפוצות ביותר בראיונות: edit distance, longest common subsequence, unique paths, coin change, מסחר במניות עם כללים, burst balloons."
+  ],
+  "idea": [
+   "מגדירים קודם את המצב במילים: dp[i][j] הוא ה-edit distance בין i האותיות הראשונות של a לבין j האותיות הראשונות של b. אחר כך את המעבר: מאילו מצבים קטנים יותר התשובה מגיעה. אחר כך את מקרי הבסיס: ה-prefix הריק, השורה הראשונה, interval באורך אחד.",
+   "ממלאים את הטבלה בסדר שבו כל הקלטים של כל תא כבר מוכנים: שורה אחר שורה ב-grids וברצפים, לפי אורך עולה ב-intervals. כששורה צריכה רק את השורה הקודמת, שומרים שתי שורות (או אחת) והזיכרון יורד מ-O(n * m) ל-O(m)."
+  ],
+  "patterns": {
+   "grid-paths": {
+    "title": "Grid paths",
+    "body": [
+     "כשמהלכים הולכים רק ימינה ולמטה, המסלול הטוב ביותר לתא מגיע מהתא שמעליו או מהתא שמשמאלו: dp[r][c] = cell + min. בספירת מסלולים מחברים את שני השכנים במקום לבחור את הקטן.",
+     "לשורה הראשונה ולעמודה הראשונה יש רק שכן אחד. מכשולים הופכים תא לאפס מסלולים או לעלות אינסופית. כשמהלכים יכולים ללכת לארבעה כיוונים, הסדר כבר לא פשוט, ו-DFS עם memoization על מסלול עולה או אלגוריתם של מסלול קצר מחליפים את הטבלה."
+    ]
+   },
+   "two-sequences": {
+    "title": "Two sequences",
+    "body": [
+     "dp[i][j] מתאר את i הפריטים הראשונים של רצף אחד ואת j הראשונים של השני. אם הפריטים האחרונים שווים, התשובה מגיעה בדרך כלל מ-dp[i - 1][j - 1]. אם לא, מהשמטה של הפריט האחרון בצד אחד או בשני.",
+     "edit distance, longest common subsequence, שזירת מחרוזות והתאמה של regular expression הולכים כולם לפי הצורה הזו. שורה 0 ועמודה 0 מחזיקות את התשובות מול רצף ריק."
+    ]
+   },
+   "knapsack-2d": {
+    "title": "Knapsack",
+    "body": [
+     "dp[i][c] הוא הטוב ביותר (או מספר הדרכים) עם i הפריטים הראשונים וקיבולת או יעד c. כל פריט או שמדלגים עליו, dp[i - 1][c], או שלוקחים אותו, מה שמוסיף את הערך שלו ומנצל את המשקל שלו.",
+     "בפריטי 0/1, לקיחה קוראת את השורה הקודמת. בפריטים בלי הגבלה, היא קוראת את אותה שורה. לכן בגרסה עם שורה אחת הלולאה על הקיבולת יורדת ב-0/1 ועולה בלי הגבלה. בספירת צירופים הפריטים בלולאה החיצונית, כך שכל קבוצה נספרת בסדר אחד."
+    ]
+   },
+   "interval-dp": {
+    "title": "Interval DP",
+    "body": [
+     "dp[lo][hi] הוא התשובה לחלק של הקלט בין lo ל-hi. הוא נבנה מנקודת חיתוך k בתוך ה-interval, ולכן intervals קצרים חייבים להתמלא קודם: הלולאה היא לפי אורך.",
+     "העיקר הוא לבחור מה k אומר. ב-burst balloons, k הוא הבלון האחרון שמתפוצץ, לא הראשון, כי אז השכנים שלו קבועים ושני הצדדים לא משפיעים זה על זה. אותו רעיון פותר כפל שרשרת מטריצות וחלוקה לפלינדרומים."
+    ]
+   },
+   "state-machine": {
+    "title": "State machine DP",
+    "body": [
+     "כשהכללים תלויים במה שקרה קודם (מחזיקים מניה, בהמתנה, כמה עסקאות נשארו), הופכים את זה לאינדקס שני: dp[day][state]. כל מצב מפרט מאילו מצבים אפשר להגיע אליו.",
+     "מציירים קודם את המצבים ואת החיצים. הקוד הוא אז שורה אחת לכל חץ. מכיוון שיום צריך רק את היום הקודם, כמה משתנים מחליפים את הטבלה."
+    ]
+   }
+  },
+  "recognise": [
+   "שתי מחרוזות או שני מערכים שמשווים מיקום אחר מיקום.",
+   "grid שהולכים בו מפינה אחת לאחרת עם מהלכים מוגבלים.",
+   "פריטים לבחירה תחת קיבולת, סכום יעד או מספר.",
+   "למזג, לפוצץ או לחתוך טווח, בעלות שתלויה בשכנים.",
+   "כללים שתלויים במצב: מחזיקים, cooldown, עסקאות שנשארו, הפעולה האחרונה."
+  ],
+  "mistakes": [
+   "לכתוב את המעבר לפני שמגדירים את המצב במילים: האינדקסים זזים אז בין טעות של אחד לבין טעות גמורה.",
+   "לשכוח את שורת הבסיס ואת עמודת הבסיס, או לתת ל-prefix הריק ערך לא נכון.",
+   "למלא בסדר שבו תא קורא תא שעוד לא מוכן, בדרך כלל interval DP שממולא לפי lo במקום לפי אורך.",
+   "לדחוס לשורה אחת ולהריץ את הלולאה על הקיבולת בכיוון הלא נכון, מה שהופך knapsack של 0/1 לבלי הגבלה.",
+   "לספור פרמוטציות במקום צירופים (או הפוך) כשמחליפים בין הלולאה על הפריטים ללולאה על הסכום."
+  ]
+ }
+}

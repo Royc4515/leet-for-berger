@@ -265,6 +265,33 @@ const JS_CHECKS = {
     'rolling-hash': ["[hasRepeat('banana', 3), hasRepeat('banana', 4), hasRepeat('abcd', 2), hasRepeat('aa', 1)].join()", 'true,false,false,true'],
     'z-function': ["JSON.stringify([zArray('aabxaab'), zArray('aaaaa')])", '[[0,1,0,0,3,1,0],[0,4,3,2,1]]'],
   },
+  heap: {
+    'top-k': ['[kthLargest([3, 2, 1, 5, 6, 4], 2), kthLargest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4), kthLargest([7], 1)].join()', '5,4,7'],
+    'k-way-merge': ['JSON.stringify([mergeSorted([[1, 4, 7], [2, 5], [], [0, 9]]), mergeSorted([]), mergeSorted([[], []])])', '[[0,1,2,4,5,7,9],[],[]]'],
+    'greedy-with-heap': ["['aab', 'aaab', 'a', 'aaabbc', ''].map(rearrange).join('|')", 'aba||a|ababac|'],
+    'two-heaps': ['(() => { const f = new MedianFinder(); const r = []; for (const x of [5, 1, 9, 3, 3, 8]) { f.add(x); r.push(f.median()); } return r.join(); })()', '5,3,5,4,3,4'],
+    scheduling: ["[leastTime(['A', 'A', 'A', 'B', 'B', 'B'], 2), leastTime(['A', 'A', 'A', 'B', 'B', 'B'], 0), leastTime(['A', 'A', 'A', 'A', 'B', 'C', 'D', 'E', 'F', 'G'], 2), leastTime(['A'], 5)].join()", '8,6,10,1'],
+  },
+  tries: {
+    'insert-search': ["(() => { const tr = new Trie(); tr.insert('apple'); tr.insert('app'); const r = [tr.search('app'), tr.search('ap'), tr.startsWith('ap'), tr.startsWith('b'), tr.search('apple'), tr.search('apples'), tr.startsWith('')]; return r.join(); })()", 'true,false,true,false,true,false,true'],
+    'prefix-counting': ["(() => { const p = new PrefixCounter(); ['flower', 'flow', 'flight'].forEach((w) => p.insert(w)); const q = new PrefixCounter(); ['dog', 'racecar'].forEach((w) => q.insert(w)); const e = new PrefixCounter(); ['ab', 'abc'].forEach((w) => e.insert(w)); return [p.countPrefix('flo'), p.countPrefix('fl'), p.countPrefix('x'), p.countPrefix(''), p.sharedPrefix(), q.sharedPrefix(), e.sharedPrefix()].join('|'); })()", '2|3|0|3|fl||ab'],
+    'trie-guided-search': ["JSON.stringify([findWords([['o', 'a', 'a', 'n'], ['e', 't', 'a', 'e'], ['i', 'h', 'k', 'r'], ['i', 'f', 'l', 'v']], ['oath', 'pea', 'eat', 'rain']), findWords([['a', 'b'], ['c', 'd']], ['abcb', 'abdc', 'ab', 'ab']), findWords([['a']], ['a', 'aa'])])", '[["eat","oath"],["ab","abdc"],["a"]]'],
+  },
+  graphs: {
+    'grid-traversal': ["[countIslands(['1100', '1100', '0010', '0001']), countIslands(['111', '010', '111']), countIslands(['000']), countIslands(['101', '010', '101'])].join()", '3,1,0,5'],
+    'adjacency-traversal': ['(() => { const e = [[0, 1], [1, 2], [0, 3], [3, 2], [4, 5]]; return [shortestPath(6, e, 0, 2), shortestPath(6, e, 0, 5), shortestPath(6, e, 3, 3), shortestPath(6, e, 5, 4)].join(); })()', '2,-1,0,1'],
+    'implicit-graph-bfs': ["[openLock(['0201', '0101', '0102', '1212', '2002'], '0202'), openLock(['8888'], '0009'), openLock(['8887', '8889', '8878', '8898', '8788', '8988', '7888', '9888'], '8888'), openLock(['0000'], '8888'), openLock([], '0000')].join()", '6,1,-1,-1,0'],
+    'cycle-detection': ['[hasCycle(3, [[0, 1], [1, 2]]), hasCycle(3, [[0, 1], [1, 2], [2, 0]]), hasCycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]]), hasCycle(1, [[0, 0]]), hasCycle(2, [])].join()', 'false,true,false,true,false'],
+    'topological-sort': ['JSON.stringify([topoOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]), topoOrder(2, [[0, 1], [1, 0]]), topoOrder(3, [])])', '[[3,1,2,0],[],[0,1,2]]'],
+    bipartite: ['[isBipartite([[1, 3], [0, 2], [1, 3], [0, 2]]), isBipartite([[1, 2], [0, 2], [0, 1]]), isBipartite([[], [2], [1], [4, 5], [3, 5], [3, 4]]), isBipartite([[]])].join()', 'true,false,false,true'],
+  },
+  'dp-2d': {
+    'grid-paths': ['[minPathSum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), minPathSum([[1, 2, 3], [4, 5, 6]]), minPathSum([[7]])].join()', '7,12,7'],
+    'two-sequences': ["[editDistance('horse', 'ros'), editDistance('intention', 'execution'), editDistance('', 'abc'), editDistance('abc', ''), editDistance('same', 'same')].join()", '3,5,3,3,0'],
+    'knapsack-2d': ['[countWays([1, 2, 5], 5), countWays([2], 3), countWays([10], 10), countWays([3, 5], 0)].join()', '4,0,1,1'],
+    'interval-dp': ['[maxCoins([3, 1, 5, 8]), maxCoins([1, 5]), maxCoins([]), maxCoins([7])].join()', '167,10,0,7'],
+    'state-machine': ['[maxProfit([1, 2, 3, 0, 2]), maxProfit([1]), maxProfit([5, 4, 3]), maxProfit([1, 4, 2]), maxProfit([])].join()', '3,0,0,3,0'],
+  },
 };
 
 // The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
@@ -400,6 +427,33 @@ const PY_CHECKS = {
     'prefix-function': ["[find_all('abababa', 'aba'), find_all('aaaa', 'aa'), find_all('abc', 'd')]", '[[0, 2, 4], [0, 1, 2], []]'],
     'rolling-hash': ["[has_repeat('banana', 3), has_repeat('banana', 4), has_repeat('abcd', 2), has_repeat('aa', 1)]", '[true, false, false, true]'],
     'z-function': ["[z_array('aabxaab'), z_array('aaaaa')]", '[[0, 1, 0, 0, 3, 1, 0], [0, 4, 3, 2, 1]]'],
+  },
+  heap: {
+    'top-k': ['[kth_largest([3, 2, 1, 5, 6, 4], 2), kth_largest([3, 2, 3, 1, 2, 4, 5, 5, 6], 4), kth_largest([7], 1)]', '[5, 4, 7]'],
+    'k-way-merge': ['[merge_sorted([[1, 4, 7], [2, 5], [], [0, 9]]), merge_sorted([]), merge_sorted([[], []])]', '[[0, 1, 2, 4, 5, 7, 9], [], []]'],
+    'greedy-with-heap': ["[rearrange(s) for s in ('aab', 'aaab', 'a', 'aaabbc', '')]", '["aba", "", "a", "ababac", ""]'],
+    'two-heaps': ['(f := MedianFinder(), [(f.add(x), f.median())[1] for x in (5, 1, 9, 3, 3, 8)])[-1]', '[5, 3.0, 5, 4.0, 3, 4.0]'],
+    scheduling: ["[least_time(['A', 'A', 'A', 'B', 'B', 'B'], 2), least_time(['A', 'A', 'A', 'B', 'B', 'B'], 0), least_time(['A', 'A', 'A', 'A', 'B', 'C', 'D', 'E', 'F', 'G'], 2), least_time(['A'], 5)]", '[8, 6, 10, 1]'],
+  },
+  tries: {
+    'insert-search': ["(tr := Trie(), tr.insert('apple'), tr.insert('app'), [tr.search('app'), tr.search('ap'), tr.starts_with('ap'), tr.starts_with('b'), tr.search('apple'), tr.search('apples'), tr.starts_with('')])[-1]", '[true, false, true, false, true, false, true]'],
+    'prefix-counting': ["(p := PrefixCounter(), [p.insert(w) for w in ('flower', 'flow', 'flight')], q := PrefixCounter(), [q.insert(w) for w in ('dog', 'racecar')], e := PrefixCounter(), [e.insert(w) for w in ('ab', 'abc')], [p.count_prefix('flo'), p.count_prefix('fl'), p.count_prefix('x'), p.count_prefix(''), p.shared_prefix(), q.shared_prefix(), e.shared_prefix()])[-1]", '[2, 3, 0, 3, "fl", "", "ab"]'],
+    'trie-guided-search': ["[find_words([['o', 'a', 'a', 'n'], ['e', 't', 'a', 'e'], ['i', 'h', 'k', 'r'], ['i', 'f', 'l', 'v']], ['oath', 'pea', 'eat', 'rain']), find_words([['a', 'b'], ['c', 'd']], ['abcb', 'abdc', 'ab', 'ab']), find_words([['a']], ['a', 'aa'])]", '[["eat", "oath"], ["ab", "abdc"], ["a"]]'],
+  },
+  graphs: {
+    'grid-traversal': ["[count_islands(['1100', '1100', '0010', '0001']), count_islands(['111', '010', '111']), count_islands(['000']), count_islands(['101', '010', '101'])]", '[3, 1, 0, 5]'],
+    'adjacency-traversal': ['(e := [[0, 1], [1, 2], [0, 3], [3, 2], [4, 5]], [shortest_path(6, e, 0, 2), shortest_path(6, e, 0, 5), shortest_path(6, e, 3, 3), shortest_path(6, e, 5, 4)])[-1]', '[2, -1, 0, 1]'],
+    'implicit-graph-bfs': ["[open_lock(['0201', '0101', '0102', '1212', '2002'], '0202'), open_lock(['8888'], '0009'), open_lock(['8887', '8889', '8878', '8898', '8788', '8988', '7888', '9888'], '8888'), open_lock(['0000'], '8888'), open_lock([], '0000')]", '[6, 1, -1, -1, 0]'],
+    'cycle-detection': ['[has_cycle(3, [[0, 1], [1, 2]]), has_cycle(3, [[0, 1], [1, 2], [2, 0]]), has_cycle(4, [[0, 1], [0, 2], [1, 3], [2, 3]]), has_cycle(1, [[0, 0]]), has_cycle(2, [])]', '[false, true, false, true, false]'],
+    'topological-sort': ['[topo_order(4, [[1, 0], [2, 0], [3, 1], [3, 2]]), topo_order(2, [[0, 1], [1, 0]]), topo_order(3, [])]', '[[3, 1, 2, 0], [], [0, 1, 2]]'],
+    bipartite: ['[is_bipartite([[1, 3], [0, 2], [1, 3], [0, 2]]), is_bipartite([[1, 2], [0, 2], [0, 1]]), is_bipartite([[], [2], [1], [4, 5], [3, 5], [3, 4]]), is_bipartite([[]])]', '[true, false, false, true]'],
+  },
+  'dp-2d': {
+    'grid-paths': ['[min_path_sum([[1, 3, 1], [1, 5, 1], [4, 2, 1]]), min_path_sum([[1, 2, 3], [4, 5, 6]]), min_path_sum([[7]])]', '[7, 12, 7]'],
+    'two-sequences': ["[edit_distance('horse', 'ros'), edit_distance('intention', 'execution'), edit_distance('', 'abc'), edit_distance('abc', ''), edit_distance('same', 'same')]", '[3, 5, 3, 3, 0]'],
+    'knapsack-2d': ['[count_ways([1, 2, 5], 5), count_ways([2], 3), count_ways([10], 10), count_ways([3, 5], 0)]', '[4, 0, 1, 1]'],
+    'interval-dp': ['[max_coins([3, 1, 5, 8]), max_coins([1, 5]), max_coins([]), max_coins([7])]', '[167, 10, 0, 7]'],
+    'state-machine': ['[max_profit([1, 2, 3, 0, 2]), max_profit([1]), max_profit([5, 4, 3]), max_profit([1, 4, 2]), max_profit([])]', '[3, 0, 0, 3, 0]'],
   },
 };
 
