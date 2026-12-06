@@ -1,0 +1,221 @@
+{
+ "topic": "arrays-hashing",
+ "code": {
+  "frequency-count": {
+   "js": "// How often each value appears: one pass, O(n) time.\nfunction counts(items) {\n  const count = new Map();\n  for (const x of items) count.set(x, (count.get(x) ?? 0) + 1);\n  return count;\n}\n\ncounts(['a', 'b', 'a']); // Map { 'a' => 2, 'b' => 1 }",
+   "py": "# How often each value appears: one pass, O(n) time.\nfrom collections import Counter\n\ndef counts(items):\n    count = {}\n    for x in items:\n        count[x] = count.get(x, 0) + 1\n    return count\n\ncounts(['a', 'b', 'a'])  # {'a': 2, 'b': 1}, same as Counter(items)"
+  },
+  "hash-set-membership": {
+   "js": "// Have I seen this before? A Set answers in O(1) on average.\nfunction firstRepeat(items) {\n  const seen = new Set();\n  for (const x of items) {\n    if (seen.has(x)) return x;\n    seen.add(x);\n  }\n  return null;\n}",
+   "py": "# Have I seen this before? A set answers in O(1) on average.\ndef first_repeat(items):\n    seen = set()\n    for x in items:\n        if x in seen:\n            return x\n        seen.add(x)\n    return None"
+  },
+  "complement-lookup": {
+   "js": "// For each value, ask whether its partner already went by.\n// Two nested loops would be O(n^2); the map makes it O(n).\nfunction pairWithSum(nums, target) {\n  const indexOf = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (indexOf.has(need)) return [indexOf.get(need), i];\n    indexOf.set(nums[i], i);\n  }\n  return null;\n}",
+   "py": "# For each value, ask whether its partner already went by.\n# Two nested loops would be O(n^2); the dict makes it O(n).\ndef pair_with_sum(nums, target):\n    index_of = {}\n    for i, x in enumerate(nums):\n        need = target - x\n        if need in index_of:\n            return [index_of[need], i]\n        index_of[x] = i\n    return None"
+  },
+  "group-by-key": {
+   "js": "// Items that share a key land in one bucket. The key is the whole trick:\n// here, words with the same length.\nfunction groupByLength(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = w.length;\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}",
+   "py": "# Items that share a key land in one bucket. The key is the whole trick:\n# here, words with the same length.\nfrom collections import defaultdict\n\ndef group_by_length(words):\n    groups = defaultdict(list)\n    for w in words:\n        groups[len(w)].append(w)\n    return list(groups.values())"
+  },
+  "two-way-mapping": {
+   "js": "// A one-to-one match needs a map in each direction:\n// 'ab' -> 'xx' fails because b would map to x, which a already took.\nfunction sameShape(s, t) {\n  if (s.length !== t.length) return false;\n  const there = new Map();\n  const back = new Map();\n  for (let i = 0; i < s.length; i++) {\n    const a = s[i], b = t[i];\n    if ((there.get(a) ?? b) !== b || (back.get(b) ?? a) !== a) return false;\n    there.set(a, b);\n    back.set(b, a);\n  }\n  return true;\n}",
+   "py": "# A one-to-one match needs a map in each direction:\n# 'ab' -> 'xx' fails because b would map to x, which a already took.\ndef same_shape(s, t):\n    if len(s) != len(t):\n        return False\n    there, back = {}, {}\n    for a, b in zip(s, t):\n        if there.get(a, b) != b or back.get(b, a) != a:\n            return False\n        there[a] = b\n        back[b] = a\n    return True"
+  },
+  "in-place-indexing": {
+   "js": "// When the values are 1..n, the array can be its own hash table:\n// mark value v as seen by flipping the sign at index v - 1. O(1) extra space.\nfunction missingNumbers(nums) {\n  for (const x of nums) {\n    const i = Math.abs(x) - 1;\n    if (nums[i] > 0) nums[i] = -nums[i];\n  }\n  const missing = [];\n  for (let i = 0; i < nums.length; i++) if (nums[i] > 0) missing.push(i + 1);\n  return missing;\n}",
+   "py": "# When the values are 1..n, the list can be its own hash table:\n# mark value v as seen by flipping the sign at index v - 1. O(1) extra space.\ndef missing_numbers(nums):\n    for x in nums:\n        i = abs(x) - 1\n        if nums[i] > 0:\n            nums[i] = -nums[i]\n    return [i + 1 for i, x in enumerate(nums) if x > 0]"
+  },
+  "string-processing": {
+   "js": "// Strings are immutable: build the result in a list and join once.\n// Adding to a string in a loop can cost O(n^2) in total.\nfunction compress(s) {\n  const out = [];\n  for (let i = 0; i < s.length; ) {\n    let j = i;\n    while (j < s.length && s[j] === s[i]) j++;\n    out.push(s[i], String(j - i));\n    i = j;\n  }\n  return out.join('');\n}\n\ncompress('aaab'); // 'a3b1'",
+   "py": "# Strings are immutable: build the result in a list and join once.\n# Adding to a string in a loop can cost O(n^2) in total.\ndef compress(s):\n    out = []\n    i = 0\n    while i < len(s):\n        j = i\n        while j < len(s) and s[j] == s[i]:\n            j += 1\n        out.append(s[i] + str(j - i))\n        i = j\n    return ''.join(out)\n\ncompress('aaab')  # 'a3b1'"
+  },
+  "array-simulation": {
+   "js": "// Do exactly what the statement says, step by step, and keep the state small.\n// Here: rotate an array right by k with an extra array, O(n).\nfunction rotateRight(nums, k) {\n  const n = nums.length;\n  const out = new Array(n);\n  for (let i = 0; i < n; i++) out[(i + k) % n] = nums[i];\n  return out;\n}",
+   "py": "# Do exactly what the statement says, step by step, and keep the state small.\n# Here: rotate a list right by k with an extra list, O(n).\ndef rotate_right(nums, k):\n    n = len(nums)\n    out = [0] * n\n    for i, x in enumerate(nums):\n        out[(i + k) % n] = x\n    return out"
+  },
+  "encode-decode": {
+   "js": "// Join strings so that any string survives the round trip:\n// write each length first, so a separator inside a word cannot confuse the reader.\nconst encode = (words) => words.map((w) => `${w.length}#${w}`).join('');\n\nfunction decode(s) {\n  const words = [];\n  for (let i = 0; i < s.length; ) {\n    const hash = s.indexOf('#', i);\n    const len = Number(s.slice(i, hash));\n    words.push(s.slice(hash + 1, hash + 1 + len));\n    i = hash + 1 + len;\n  }\n  return words;\n}",
+   "py": "# Join strings so that any string survives the round trip:\n# write each length first, so a separator inside a word cannot confuse the reader.\ndef encode(words):\n    return ''.join(f'{len(w)}#{w}' for w in words)\n\ndef decode(s):\n    words, i = [], 0\n    while i < len(s):\n        h = s.index('#', i)\n        n = int(s[i:h])\n        words.append(s[h + 1:h + 1 + n])\n        i = h + 1 + n\n    return words"
+  }
+ },
+ "en": {
+  "summary": "Arrays hold values in order; hash maps and sets find a value in O(1) on average. Together they turn most \"search the whole list again\" loops into one pass.",
+  "why": [
+   "Most first-round interview problems start with a list and a question about its values: is there a repeat, which value appears most, which two add up to a target. The direct answer compares every value with every other, which is O(n^2): fine for 100 items, far too slow for 100,000.",
+   "A hash map (`Map` in JavaScript, `dict` in Python) and a hash set (`Set`, `set`) remember what you have seen and answer \"is it there\" in O(1) on average. Spending O(n) memory to drop the time from O(n^2) to O(n) is the trade this whole topic is about."
+  ],
+  "idea": [
+   "Walk the array once. At each value, ask the map or set a question about what came before, then record the current value for the values still to come.",
+   "Pick what to store by what you will need to ask later: a count (how many times), an index (where it was), a list (which items share it), or just presence (was it there). Most problems in this topic are that one choice."
+  ],
+  "patterns": {
+   "frequency-count": {
+    "title": "Frequency count",
+    "body": [
+     "Count how often each value appears, then answer from the counts: the most common value, whether two strings use the same letters, whether any value repeats.",
+     "When the values are small and known (26 lowercase letters), a fixed array of counts is faster and simpler than a map."
+    ]
+   },
+   "hash-set-membership": {
+    "title": "Set membership",
+    "body": [
+     "When you only need to know whether a value was seen, a set is enough. Adding and checking are O(1) on average.",
+     "A set can also answer questions about neighbours: with every value in a set, `x - 1` not being there tells you `x` starts a run."
+    ]
+   },
+   "complement-lookup": {
+    "title": "Complement lookup",
+    "body": [
+     "For each value, compute the partner it needs (`target - x`) and look it up among the values already seen. Store the value after the lookup, so an element never pairs with itself.",
+     "Store whatever the answer needs: the index when you must return positions, a count when you must count pairs."
+    ]
+   },
+   "group-by-key": {
+    "title": "Group by key",
+    "body": [
+     "Map each item to a key so that items that belong together get the same key, and collect them in a map from key to list.",
+     "Choosing the key is the problem: sorted letters, or a tuple of 26 counts, make every anagram of a word land in one group."
+    ]
+   },
+   "two-way-mapping": {
+    "title": "Two-way mapping",
+    "body": [
+     "A one-to-one correspondence needs two maps: from left to right and from right to left. One map catches \"a maps to two things\", the other catches \"two things map to b\".",
+     "Check both before writing either."
+    ]
+   },
+   "in-place-indexing": {
+    "title": "In-place indexing",
+    "body": [
+     "When values are guaranteed to fall in 1..n, index `v - 1` is a slot reserved for value `v`. Marking that slot (a sign flip, or swapping the value into place) records it without extra memory.",
+     "Interviewers ask for this after you solve it with a set: \"now in O(1) extra space\"."
+    ]
+   },
+   "string-processing": {
+    "title": "String processing",
+    "body": [
+     "Treat a string as an array of characters: index it, scan it with two indices, and build output in a list joined at the end.",
+     "Watch the edge cases strings bring: empty input, a single character, spaces at the ends, upper and lower case."
+    ]
+   },
+   "array-simulation": {
+    "title": "Simulation",
+    "body": [
+     "Some problems ask you to follow rules step by step. Write the loop the statement describes, keep only the state the next step needs, and check the stopping rule.",
+     "Look for a shortcut only after the plain simulation is correct: sometimes a formula replaces a loop that would run too long."
+    ]
+   },
+   "encode-decode": {
+    "title": "Encode and decode",
+    "body": [
+     "Turning a list of strings into one string and back must work for any content, including your separator. A length prefix (`5#hello`) makes the format unambiguous.",
+     "Escaping the separator also works, but length prefixes are easier to get right under interview pressure."
+    ]
+   }
+  },
+  "recognise": [
+   "The statement asks whether something exists, repeats, or appears most often.",
+   "You need \"the other value\" that completes a pair, and a sorted array is not given.",
+   "Items must be grouped or matched by a property (same letters, same pattern, same count).",
+   "A brute force with two nested loops works but the input can hold 10^5 values or more.",
+   "Values are promised to lie in a small range like 1..n, and the follow-up asks for O(1) extra space."
+  ],
+  "mistakes": [
+   "Storing the current value before looking for its complement, so a value pairs with itself.",
+   "Using a list where a set is needed: `includes` or `in` on a list is O(n), which brings back the O(n^2).",
+   "Using a mutable list as a map key in Python (it raises an error) or an array as a `Map` key in JavaScript (it compares by identity, not content). Use a string or a tuple.",
+   "Building a string with `+=` in a loop, which can cost O(n^2) in total.",
+   "Forgetting the empty input and the input with one element."
+  ]
+ },
+ "he": {
+  "summary": "array שומר ערכים לפי הסדר, ו-hash map או set מוצאים ערך ב-O(1) בממוצע. ביחד הם הופכים את רוב הלולאות של \"לחפש שוב בכל הרשימה\" למעבר אחד.",
+  "why": [
+   "רוב הבעיות בסבב הראשון של ראיון מתחילות ברשימה ובשאלה על הערכים שלה: האם יש ערך שחוזר, איזה ערך מופיע הכי הרבה, אילו שני ערכים מסתכמים ל-target. הפתרון הישיר משווה כל ערך לכל ערך אחר, וזה O(n^2): בסדר ל-100 פריטים, איטי מדי ל-100,000.",
+   "hash map (`Map` ב-JavaScript, `dict` ב-Python) ו-hash set (`Set`, `set`) זוכרים מה כבר ראינו ועונים על \"האם זה שם\" ב-O(1) בממוצע. לשלם O(n) זיכרון כדי להוריד את הזמן מ-O(n^2) ל-O(n): על ההחלפה הזאת בנוי כל הנושא."
+  ],
+  "idea": [
+   "עוברים על ה-array פעם אחת. בכל ערך שואלים את ה-map או ה-set שאלה על מה שהיה לפניו, ואז רושמים את הערך הנוכחי בשביל הערכים שעוד יבואו.",
+   "מה לשמור נקבע לפי מה שנצטרך לשאול אחר כך: מונה (כמה פעמים), index (איפה זה היה), רשימה (אילו פריטים חולקים את זה), או רק נוכחות (האם זה היה). רוב הבעיות בנושא הן הבחירה הזאת."
+  ],
+  "patterns": {
+   "frequency-count": {
+    "title": "Frequency count",
+    "body": [
+     "סופרים כמה פעמים כל ערך מופיע, ועונים מתוך הספירה: הערך הנפוץ ביותר, האם שתי מחרוזות משתמשות באותן אותיות, האם ערך כלשהו חוזר.",
+     "כשהערכים קטנים וידועים מראש (26 אותיות קטנות), array קבוע של מונים מהיר ופשוט יותר מ-map."
+    ]
+   },
+   "hash-set-membership": {
+    "title": "Set membership",
+    "body": [
+     "כשצריך לדעת רק אם ערך כבר הופיע, set מספיק. הוספה ובדיקה הן O(1) בממוצע.",
+     "set יכול לענות גם על שאלות על שכנים: כשכל הערכים ב-set, אם `x - 1` לא שם, `x` פותח רצף."
+    ]
+   },
+   "complement-lookup": {
+    "title": "Complement lookup",
+    "body": [
+     "לכל ערך מחשבים את בן הזוג שהוא צריך (`target - x`) ומחפשים אותו בין הערכים שכבר ראינו. שומרים את הערך אחרי החיפוש, כדי שאיבר לא יתחבר לעצמו.",
+     "שומרים את מה שהתשובה צריכה: את ה-index כשצריך להחזיר מיקומים, מונה כשצריך לספור זוגות."
+    ]
+   },
+   "group-by-key": {
+    "title": "Group by key",
+    "body": [
+     "ממפים כל פריט למפתח, כך שפריטים ששייכים יחד מקבלים אותו מפתח, ואוספים אותם ב-map ממפתח לרשימה.",
+     "הבחירה של המפתח היא הבעיה עצמה: אותיות ממוינות, או tuple של 26 מונים, שולחים כל anagram של מילה לאותה קבוצה."
+    ]
+   },
+   "two-way-mapping": {
+    "title": "Two-way mapping",
+    "body": [
+     "התאמה של אחד לאחד צריכה שני maps: משמאל לימין ומימין לשמאל. map אחד תופס \"a ממופה לשני דברים\", והשני תופס \"שני דברים ממופים ל-b\".",
+     "בודקים את שניהם לפני שכותבים לאחד מהם."
+    ]
+   },
+   "in-place-indexing": {
+    "title": "In-place indexing",
+    "body": [
+     "כשמובטח שהערכים בטווח 1..n, ה-index `v - 1` הוא מקום ששמור לערך `v`. סימון של המקום (היפוך סימן, או החלפה שמכניסה את הערך למקומו) רושם אותו בלי זיכרון נוסף.",
+     "מראיינים מבקשים את זה אחרי פתרון עם set: \"עכשיו ב-O(1) זיכרון נוסף\"."
+    ]
+   },
+   "string-processing": {
+    "title": "String processing",
+    "body": [
+     "מתייחסים למחרוזת כמו ל-array של תווים: ניגשים לפי index, סורקים עם שני indexים, ובונים את הפלט ברשימה שמחברים בסוף.",
+     "צריך לשים לב למקרי הקצה של מחרוזות: קלט ריק, תו אחד, רווחים בקצוות, אותיות גדולות וקטנות."
+    ]
+   },
+   "array-simulation": {
+    "title": "Simulation",
+    "body": [
+     "יש בעיות שמבקשות לבצע כללים צעד אחרי צעד. כותבים את הלולאה שהניסוח מתאר, שומרים רק את ה-state שהצעד הבא צריך, ובודקים את תנאי העצירה.",
+     "מחפשים קיצור דרך רק אחרי שהסימולציה הפשוטה נכונה: לפעמים נוסחה מחליפה לולאה שהייתה רצה יותר מדי זמן."
+    ]
+   },
+   "encode-decode": {
+    "title": "Encode and decode",
+    "body": [
+     "הפיכה של רשימת מחרוזות למחרוזת אחת ובחזרה צריכה לעבוד על כל תוכן, גם על התו המפריד שנבחר. קידומת אורך (`5#hello`) הופכת את הפורמט לחד-משמעי.",
+     "גם escaping של המפריד עובד, אבל קידומת אורך קל יותר לכתוב נכון תחת לחץ של ראיון."
+    ]
+   }
+  },
+  "recognise": [
+   "הניסוח שואל אם משהו קיים, חוזר, או מופיע הכי הרבה פעמים.",
+   "צריך את \"הערך השני\" שמשלים זוג, וה-array לא ממוין.",
+   "צריך לקבץ או להתאים פריטים לפי תכונה (אותן אותיות, אותה תבנית, אותה ספירה).",
+   "brute force עם שתי לולאות מקוננות עובד, אבל הקלט יכול להכיל 10^5 ערכים ויותר.",
+   "מובטח שהערכים בטווח קטן כמו 1..n, ושאלת ההמשך מבקשת O(1) זיכרון נוסף."
+  ],
+  "mistakes": [
+   "לשמור את הערך הנוכחי לפני שמחפשים את בן הזוג שלו, כך שערך מתחבר לעצמו.",
+   "להשתמש ברשימה כשצריך set: `includes` או `in` על רשימה הם O(n), וזה מחזיר את ה-O(n^2).",
+   "להשתמש ב-list כמפתח ב-Python (זה זורק שגיאה), או ב-array כמפתח של `Map` ב-JavaScript (ההשוואה לפי reference, לא לפי תוכן). משתמשים במחרוזת או ב-tuple.",
+   "לבנות מחרוזת עם `+=` בתוך לולאה, מה שיכול לעלות O(n^2) בסך הכל.",
+   "לשכוח את הקלט הריק ואת הקלט עם איבר אחד."
+  ]
+ }
+}

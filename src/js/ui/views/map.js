@@ -39,6 +39,7 @@ import { loadPath } from '../../data/path-loader.js';
 import { monogram } from '../../data/company-sets.js';
 import { loadProblemTopics, loadSets, loadLogoManifest, companyLogoByName, slugifyCompany } from '../../data/company-loader.js';
 import { reducedMotion } from '../motion.js';
+import { hasGuide, guideHash } from '../../data/guides.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const VIEW_KEY = 'lfb:map-view';
@@ -927,6 +928,9 @@ function mountMap(root, { store, placed, path, parts }) {
     return h('a.btn.btn-primary.btn-block.brief-cta', { href: `#/problem/${pid}` }, tp(`${started ? 'Continue' : 'Start'}: ${title}`, `${started ? 'להמשיך' : 'להתחיל'}: ${iso(title)}`));
   };
 
+  /** The topic's guide, when it has one: read it before the first problem. */
+  const guideLink = (st) => (hasGuide(st.id) ? h('a.btn.btn-ghost.btn-block.brief-guide', { href: guideHash(st.id) }, tp(`Read the ${st.title} guide`, `למדריך של ${iso(st.title)}`)) : null);
+
   function stateLine(st) {
     return h(`p.brief-state.is-${st.state}`, {}, h('strong', {}, `${stateWord(st.state)}. `), topicStateText(st, pageLang()));
   }
@@ -960,6 +964,7 @@ function mountMap(root, { store, placed, path, parts }) {
       stateLine(st),
       topicLinks(st),
       nextCta(st.next, st.solved || st.attempted),
+      guideLink(st),
       h('a.btn.btn-secondary.btn-block.brief-zoom', { href: mapLevelHash({ topic: st.id, concept: null, problem: null }) }, tp(`Zoom in: ${cs.length} subtopics`, `להתקרב: ${subtopicsHe(cs.length)}`)),
     );
   }
@@ -985,6 +990,7 @@ function mountMap(root, { store, placed, path, parts }) {
       stateLine(st),
       topicLinks(st),
       nextCta(st.next, st.solved || st.attempted),
+      guideLink(st),
       h(
         'ol.brief-concepts',
         { 'aria-label': tp(`${st.title} subtopics, in learning order`, `תתי-הנושאים של ${iso(st.title)}, בסדר הלמידה`) },

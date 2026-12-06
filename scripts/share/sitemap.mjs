@@ -3,7 +3,7 @@
  *
  * Only real documents are listed. Views behind a hash (#/map, #/problems/two-sum) are one URL to a
  * crawler, and the share pages under s/ redirect to them at once, so neither is a page of its own.
- * Static pages that are added later (topic guides, part 3) join SITEMAP_PATHS.
+ * The topic guides' static pages (guide-pages.mjs, part 3) are added by build-share-pages.mjs, which writes them.
  *
  * There is no robots.txt on purpose: on a project site (user.github.io/repo/) crawlers read it only
  * at the host root, which this repository does not own. Search Console takes the sitemap instead.

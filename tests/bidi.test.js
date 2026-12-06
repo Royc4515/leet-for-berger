@@ -48,3 +48,28 @@ test('segments always join back to the source, across the whole Hebrew bank', ()
   }
   assert.ok(checked > 1000);
 });
+
+test('an opening bracket before Hebrew words stays with the Hebrew', () => {
+  assert.deepEqual(bidiSegments('מונה, index (איפה זה היה), רשימה'), [
+    { text: 'מונה, ', ltr: false },
+    { text: 'index', ltr: true },
+    { text: ' (איפה זה היה), רשימה', ltr: false },
+  ]);
+  // A bracket closed inside the run is code, and stays.
+  assert.deepEqual(bidiSegments('ב-O(n) זמן'), [
+    { text: 'ב-', ltr: false },
+    { text: 'O(n)', ltr: true },
+    { text: ' זמן', ltr: false },
+  ]);
+});
+
+test('a bracket a run does not close belongs to the Hebrew sentence', () => {
+  const segs = bidiSegments('hash map (Map ב-JavaScript, dict ב-Python) ו-hash set');
+  assert.deepEqual(
+    segs.filter((s) => s.ltr).map((s) => s.text),
+    ['hash map', 'Map', 'JavaScript', 'dict', 'Python', 'hash set'],
+  );
+  assert.equal(segs.map((s) => s.text).join(''), 'hash map (Map ב-JavaScript, dict ב-Python) ו-hash set');
+  // Balanced brackets inside a run are code and stay in it.
+  assert.deepEqual(bidiSegments('קוראים ל-f(a[0]) פעם אחת').filter((s) => s.ltr).map((s) => s.text), ['f(a[0])']);
+});

@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 1: topic guides)
+- **Topic guides (`#/learn/<topic>`, `src/js/ui/views/learn.js`):** a page per topic that teaches it before the first problem: why it exists, the core idea, one pattern per subtopic with code, how to recognise it, common mistakes, and the topic's learning-path problems in order with your progress. In the site language; one JavaScript / Python switch sets every snippet and is remembered on the device. The first three: Arrays & Hashing, Math Basics and SQL (SQL snippets run on a small schema shown in the guide). Content in `src/js/data/guides/<topic>.json` (both languages, code written once), checked by `validateGuide` in `src/js/data/guides.js`.
+- **Links to the guides:** each topic on the learning path, the map's topic panel, the palette ("Arrays & Hashing guide"), and "Read the guide" in a practice problem's map crumb (not in interview, battle or mock OA, D3).
+- **Static guide pages for search engines (`scripts/share/guide-pages.mjs`):** `learn/<topic>.html` and `learn/<topic>.he.html` built on deploy with the same text, linked by `hreflang`, listed in `sitemap.xml`.
+- Tests: `tests/guides.test.js` (shape, both languages, every JavaScript snippet run and its result checked, every Python snippet compiled, every SQL snippet run), `tests/guide-pages.test.js`, `tests/bidi.test.js`, and an e2e step; axe now covers `#/learn/arrays-hashing` and `#/learn/sql`.
+
+### Fixed (F10 part 3)
+- **Hebrew text with code: a bracket around Hebrew words landed on the wrong side** when it sat next to English or code ("index (איפה זה היה)", "ב-Python) ו-"). `bidiSegments` (`src/js/data/bidi.js`) now leaves a bracket a run does not close to the Hebrew sentence; quiz questions get the same fix.
+- **Light theme: the difficulty word on the learning path's "Next up" row was 4.39:1** against the amber tint; it is drawn closer to the text colour there.
+
 ### Added (F10 parts 1 and 2: accessibility statement and sitemap)
 - **Accessibility statement (`accessibility.html`):** what the site does for keyboard, screen reader, zoom and reduced-motion users, how it is checked, its known limits (the editor's Tab key, the Map, English-only problems, timed sessions, third-party sign-in) and how to report a problem. In English and Hebrew in one static page that follows the site language and its switch (`data-copy`, a rule in `app.css`). Linked from the shared footer, the privacy footer and the palette. Tests in `tests/accessibility-page.test.js`, `tests/credit.test.js`, `tests/themes.test.js` and the e2e.
 - **axe checks in e2e:** `axe-core` 4.14.0 (pinned devDependency) runs on 12 pages in English and Hebrew, Dark and Light; any serious or critical WCAG A/AA finding fails the run. What it found on the first run is under Fixed.

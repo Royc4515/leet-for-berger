@@ -11,6 +11,7 @@ import { searchPalette } from '../data/palette-search.js';
 import { authorPaletteItems } from '../data/credit.js';
 import { availableEntries } from '../problems/index.js';
 import { TOPICS } from '../data/taxonomy.js';
+import { GUIDED_TOPICS, guideHash } from '../data/guides.js';
 import { loadSets, loadCompanyLogos, companyLogo } from '../data/company-loader.js';
 import { themePaletteItems } from './theme.js';
 
@@ -30,6 +31,11 @@ const pages = () => [
   { kind: 'page', id: 'quiz-board', label: tr('Quiz leaderboard', 'טבלת המובילים בחידון'), href: '#/quiz/board', keywords: 'scoreboard ranking daily weekly streak friends טבלה מובילים דירוג חברים רצף' },
   { kind: 'page', id: 'modes', label: tr('Modes', 'אימונים'), href: '#/modes', keywords: 'practice אימונים תרגול' },
   { kind: 'page', id: 'about', label: tr('About', 'אודות'), href: '#/about', keywords: 'about story berger who built team investors series credits roadmap vision אודות סיפור ברגר מי בנה חזון משקיעים' },
+  // Topic guides: found by the topic's name or by "guide", in either language.
+  ...GUIDED_TOPICS.map((id) => {
+    const title = TOPICS.find((t) => t.id === id)?.title ?? id;
+    return { kind: 'page', id: `guide-${id}`, label: tr(`${title} guide`, `מדריך ${title}`), href: guideHash(id), keywords: `guide learn tutorial explain ${id.replace(/-/g, ' ')} מדריך הסבר ללמוד` };
+  }),
   // A static page outside the hash router: it loads in place of the app.
   { kind: 'page', id: 'accessibility', label: tr('Accessibility statement', 'הצהרת נגישות'), keywords: 'a11y accessibility screen reader keyboard contrast wcag 5568 נגישות קורא מסך מקלדת ניגודיות הצהרה', run: () => location.assign('accessibility.html') },
   // An action, not a page: main.js replays the guide of the page you are on.
