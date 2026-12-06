@@ -217,6 +217,44 @@ export const problem = {
     such as <code>[1, [[]]]</code>: frames remain but no integer does. <code>hasNext</code> must
     settle on a real integer, and <code>next</code> should call it first instead of assuming the top
     is ready.</p>
+    <h4>Brute force first</h4>
+    <p>Flatten the whole list into an array in the constructor, then hand out its entries with an
+    index. It is correct and O(1) per call afterwards, but it does O(N) work and keeps O(N) memory
+    (up to 5 * 10^4 integers) before the first <code>next</code>, even if the caller stops after
+    one value. The worse version recomputes the flattening on every call, O(N) per call: about
+    10^5 calls times 5 * 10^4 integers is 5 * 10^9 steps. The lazy stack does only the work the
+    caller asks for, in O(depth) memory.</p>
+    <h4>Trace</h4>
+    <p>On <code>["NestedIterator","hasNext","hasNext","next","hasNext","hasNext","next","hasNext"]</code>
+    with arguments <code>[[[1,[],[2]]],[],[],[],[],[],[],[]]</code>, so the list is
+    <code>L = [1,[],[2]]</code>. Frames are written list@index, bottom to top:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>operation</th><th>stack after</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>NestedIterator(L)</td><td>L@0</td><td>null</td></tr>
+        <tr><td>hasNext()</td><td>L@0 (top item <code>1</code> is an integer)</td><td>true</td></tr>
+        <tr><td>hasNext()</td><td>L@0, unchanged</td><td>true</td></tr>
+        <tr><td>next()</td><td>L@1</td><td>1</td></tr>
+        <tr><td>hasNext()</td><td>L@3, [2]@0 (<code>[]</code> pushed and popped on the way)</td><td>true</td></tr>
+        <tr><td>hasNext()</td><td>L@3, [2]@0, unchanged</td><td>true</td></tr>
+        <tr><td>next()</td><td>L@3, [2]@1</td><td>2</td></tr>
+        <tr><td>hasNext()</td><td>empty (both frames finished and popped)</td><td>false</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,true,true,1,true,true,2,false]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Write it with a generator: a recursive <code>yield*</code> over sublists is lazy too, and
+      <code>hasNext</code> caches one look-ahead value.</li>
+      <li>Iterate a binary search tree in order with O(h) memory: the same idea, a stack of the left
+      spine, refilled from each popped node's right child.</li>
+      <li>Very deep nesting: the explicit stack never overflows the call stack, which a recursive
+      flatten can at depth 10^5.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you can turn the recursion into an explicit stack, make <code>hasNext</code> idempotent
+    (it settles on an integer but never consumes it), handle empty and trailing empty lists, and
+    explain why the cost is amortized O(1) per call rather than O(1) every time.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

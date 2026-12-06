@@ -108,6 +108,33 @@ export const problem = {
     <p>Empty input returns an empty list, not a list with one empty string. Starting the build from
     <code>[""]</code> gives <code>[""]</code> for no digits unless you check for that case
     first.</p>
+    <h4>Brute force first</h4>
+    <p>Try every lowercase string of length n and keep those where each letter sits on the key of its
+    digit. It is correct and already in dictionary order, but it is O(26^n * n): at n = 8 that is
+    about 2.1 * 10^11 candidates to keep at most 65,536. Building only from the letters each key
+    actually carries makes every step produce part of an answer.</p>
+    <h4>Trace</h4>
+    <p>On <code>digits = "23"</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>digit</th><th>letters</th><th>list after this digit</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td></td><td>[""]</td></tr>
+        <tr><td>2</td><td>abc</td><td>["a","b","c"]</td></tr>
+        <tr><td>3</td><td>def</td><td>["ad","ae","af","bd","be","bf","cd","ce","cf"]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Write it recursively: one call per digit, appending a letter and undoing it on the way back,
+      O(n) extra space beside the output.</li>
+      <li>Only words in a dictionary: walk a trie of the dictionary alongside the digits and drop a
+      prefix as soon as the trie has no such branch.</li>
+      <li>Just the count: multiply the letter counts of the digits, O(n), with no strings built.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you handle the empty input before anything else, explain why the order comes out sorted,
+    and say that O(4^n * n) is the size of the output, so no method is faster. A clean digit-to-letters
+    table instead of a long chain of conditions also helps.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

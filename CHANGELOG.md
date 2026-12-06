@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 5: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (100 of 131): backtracking, 1D dynamic programming, data structure design and advanced strings, from Tree Codec to DNA Repeats.
+
+### Fixed (F10 part 4, wave 5)
+- Rising Chain's Complexity said the pair DP takes 10^10 steps at n = 10^5; it compares each pair once, about 5 * 10^9.
+- First Match Index's Complexity said comparing at every position takes about 10^11 steps; the worst case here is about 6 * 10^10.
+
 ### Added (F10 part 4, wave 4: deeper walkthroughs)
 - **The four deeper sections for the next 20 essential problems** (80 of 131): binary search on answers and matrices, linked lists, greedy choices and the first trees, from Eating Speed to Best Tree Path.
 

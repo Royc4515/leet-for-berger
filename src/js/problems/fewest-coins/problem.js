@@ -119,6 +119,38 @@ export const problem = {
     <p>Marking unreachable amounts with the largest integer and then adding 1 overflows in
     fixed-width languages. Use <code>amount + 1</code> as the sentinel instead: no real answer needs
     that many coins, because every coin is worth at least 1.</p>
+    <h4>Brute force first</h4>
+    <p>Recurse on "which coin is last": <code>f(a) = 1 + min f(a - c)</code> with no memo. It is
+    correct, since it tries every ordered way to pay, but the same amounts are solved again and again:
+    with <code>k</code> coins and a smallest coin of 1 the tree is up to O(k^amount), and amount
+    reaches 10^4. There are only <code>amount + 1</code> distinct subproblems, so the table does
+    O(amount * k) work, about 1.2 * 10^5 steps here.</p>
+    <h4>Trace</h4>
+    <p>On <code>coins = [1,3,4]</code>, <code>amount = 6</code>, each candidate is
+    <code>coin: f[a - coin] + 1</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>a</th><th>candidates</th><th>f[a]</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>base case</td><td>0</td></tr>
+        <tr><td>1</td><td>1: 1</td><td>1</td></tr>
+        <tr><td>2</td><td>1: 2</td><td>2</td></tr>
+        <tr><td>3</td><td>1: 3, 3: 1</td><td>1</td></tr>
+        <tr><td>4</td><td>1: 2, 3: 2, 4: 1</td><td>1</td></tr>
+        <tr><td>5</td><td>1: 2, 3: 3, 4: 2</td><td>2</td></tr>
+        <tr><td>6</td><td>1: 3, 3: 2, 4: 3</td><td>2: return <code>2</code></td></tr>
+      </tbody>
+    </table>
+    <p>At <code>a = 6</code> the coin 4 leads to 3 coins (4 + 1 + 1); the coin 3 gives 2.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count the ways to pay instead: <code>ways[a] += ways[a - c]</code> with coins in the outer loop, so each combination is counted once, not once per order.</li>
+      <li>Return the coins used: store the last coin chosen for each amount and walk back from <code>amount</code>.</li>
+      <li>When is greedy safe? For canonical systems like <code>[1,5,10,25]</code>, but proving a system canonical is its own problem, so the DP is the safe default.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you break greedy with a concrete counterexample, define the state as the amount, pick a
+    safe sentinel, and handle <code>amount = 0</code> and unreachable totals. Explaining why the loop
+    order does not matter here, but does when counting ways, is a strong signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

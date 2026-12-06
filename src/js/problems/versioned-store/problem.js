@@ -233,6 +233,40 @@ export const problem = {
     <p>Searching for the first timestamp <code>&gt;= t</code> and stepping back one skips a version
     set exactly at <code>t</code>. Search for the first timestamp <code>&gt; t</code> instead, and
     remember the two empty cases: a key never set, and a time before its first version.</p>
+    <h4>Brute force first</h4>
+    <p>Keep one list of every <code>(key, value, timestamp)</code> ever set, and answer a
+    <code>get</code> by scanning it for that key's latest version at or before the time asked. It is
+    correct, but each <code>get</code> is O(n) in the number of sets: one key with 10^5 versions
+    queried 10^5 times is about 10^10 comparisons. Grouping by key in a hash map helps only when the
+    versions spread over many keys; the binary search is what removes the scan.</p>
+    <h4>Trace</h4>
+    <p>On <code>operations = ["TimeMap","set","set","get","get"]</code>,
+    <code>arguments = [[],["love","high",10],["love","low",20],["love",15],["love",25]]</code>;
+    <code>lo</code> ends as the number of versions with timestamp <code>&lt;= t</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>call</th><th>args</th><th>times / values of love after</th><th>search</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>TimeMap</td><td>[]</td><td>none</td><td></td><td>null</td></tr>
+        <tr><td>set</td><td>["love","high",10]</td><td>[10] / ["high"]</td><td>append</td><td>null</td></tr>
+        <tr><td>set</td><td>["love","low",20]</td><td>[10,20] / ["high","low"]</td><td>append</td><td>null</td></tr>
+        <tr><td>get</td><td>["love",15]</td><td>unchanged</td><td>mid 1: 20 &gt; 15, hi = 1; mid 0: 10 &lt;= 15, lo = 1</td><td>values[0] = "high"</td></tr>
+        <tr><td>get</td><td>["love",25]</td><td>unchanged</td><td>mid 1: 20 &lt;= 25, lo = 2</td><td>values[1] = "low"</td></tr>
+      </tbody>
+    </table>
+    <p>The results are <code>[null,null,null,"high","low"]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Set timestamps may arrive out of order: keep each key's versions in a balanced tree or
+      sorted map and use its floor lookup, O(log n) for both calls.</li>
+      <li>Memory is tight and old versions are rarely read: drop versions older than a retention
+      window, or compact runs where the value did not change.</li>
+      <li>Many readers and one writer: appends only touch the end of a list, so readers can search a
+      snapshot of its length without locking.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Noticing that strictly increasing timestamps make every list sorted for free, writing the
+    upper-bound search without an off-by-one at exactly time <code>t</code>, and covering both empty
+    cases (a key never set, a time before its first version) before being asked.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

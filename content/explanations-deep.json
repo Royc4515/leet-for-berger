@@ -15,6 +15,10 @@
     "eating-speed", "matrix-search", "merged-median", "reverse-list", "list-loop",
     "digit-list-sum", "shift-list", "random-link-copy", "recent-cache", "merge-many-lists",
     "cookie-match", "best-run-sum", "one-swap-max", "overlap-trim", "jump-reach",
-    "tree-height", "level-order", "kth-in-order", "tree-heist", "best-tree-path"
+    "tree-height", "level-order", "kth-in-order", "tree-heist", "best-tree-path",
+    "tree-codec", "subset-builder", "all-orderings", "keypad-words", "grid-word",
+    "stair-paths", "street-heist", "best-run-product", "rising-chain", "fewest-coins",
+    "good-string-count", "bucket-map", "nested-flatten", "hit-window", "random-pool",
+    "versioned-store", "frequent-cache", "first-match-index", "widest-palindrome", "dna-repeats"
   ]
 }

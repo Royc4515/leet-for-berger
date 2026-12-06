@@ -126,6 +126,40 @@ export const problem = {
     <p>Discovery order is the order of second occurrences, not the requested lexicographic order, so
     sort at the end. And a string shorter than 10 has no windows: the loop must not run, and the
     answer is an empty list.</p>
+    <h4>Brute force first</h4>
+    <p>Compare every window with every later window, and collect the ones that match. It is correct,
+    but with up to 10^5 windows that is about 5 * 10^9 pairs, each comparing up to 10 letters: O(n^2)
+    and far past the time limit. Hashing each window once replaces the inner loop with an O(1)
+    lookup.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "GTACGTACGTACGTAC"</code> (16 letters, so 7 windows):</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>i</th><th>window s[i..i+9]</th><th>count after</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>GTACGTACGT</td><td>1</td><td>first sighting</td></tr>
+        <tr><td>1</td><td>TACGTACGTA</td><td>1</td><td>first sighting</td></tr>
+        <tr><td>2</td><td>ACGTACGTAC</td><td>1</td><td>first sighting</td></tr>
+        <tr><td>3</td><td>CGTACGTACG</td><td>1</td><td>first sighting</td></tr>
+        <tr><td>4</td><td>GTACGTACGT</td><td>2</td><td>record</td></tr>
+        <tr><td>5</td><td>TACGTACGTA</td><td>2</td><td>record</td></tr>
+        <tr><td>6</td><td>ACGTACGTAC</td><td>2</td><td>record</td></tr>
+      </tbody>
+    </table>
+    <p>Recorded in the order GTAC..., TACG..., ACGT...; sorted, the answer is
+    <code>["ACGTACGTAC","GTACGTACGT","TACGTACGTA"]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Window length k as a parameter: a rolling hash (Rabin-Karp) keeps each step O(1), verifying
+      matches if collisions matter; 2 bits per letter fit in 64 bits up to k = 32.</li>
+      <li>Memory is tight: pack each window into 20 bits and use two bit arrays of 2^20 bits (seen,
+      reported), about 256 KB in total.</li>
+      <li>Report the most frequent window instead: keep the counts and take the maximum, still
+      O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Getting the window count right (<code>n - 9</code>, zero when <code>n &lt; 10</code>),
+    reporting each repeat once however often it occurs, and then offering the 2-bit encoding with a
+    rolling update as the step past string hashing.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

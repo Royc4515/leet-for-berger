@@ -135,11 +135,50 @@ export const problem = {
     <h4>Complexity</h4>
     <p>O(n + m) time and O(m) space: <code>k</code> rises at most once per text character, so its
     total drops are bounded by the same amount. Comparing the needle at every position is O(n * m),
-    about 10^11 steps on an all-<code>a</code> text with a needle that ends in <code>b</code>.</p>
+    about 6 * 10^10 steps on an all-<code>a</code> text with a needle that ends in <code>b</code>.</p>
     <h4>Pitfall</h4>
     <p>Falling back only once instead of looping. After a mismatch, <code>k</code> must keep falling
     back while the next character still does not match and <code>k &gt; 0</code>, both when building
     <code>fail</code> and when scanning; a single <code>if</code> misses shorter borders.</p>
+    <h4>Brute force first</h4>
+    <p>Try every start <code>i</code> and compare the needle character by character until a mismatch.
+    It is correct and is what many built-in searches do, but it is O(n * m): an all-<code>a</code>
+    text of 5 * 10^5 searched for 2.5 * 10^5 characters ending in <code>b</code> has about 2.5 * 10^5
+    starts, each matching almost the whole needle, around 6 * 10^10 comparisons.</p>
+    <h4>Trace</h4>
+    <p>On <code>haystack = "mississippi"</code>, <code>needle = "issip"</code>, with
+    <code>fail = [0,0,0,1,0]</code> (only <code>"issi"</code> has a border, <code>"i"</code>):</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>i</th><th>haystack[i]</th><th>k before</th><th>step</th><th>k after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>m</td><td>0</td><td>m != i</td><td>0</td></tr>
+        <tr><td>1</td><td>i</td><td>0</td><td>match</td><td>1</td></tr>
+        <tr><td>2</td><td>s</td><td>1</td><td>match</td><td>2</td></tr>
+        <tr><td>3</td><td>s</td><td>2</td><td>match</td><td>3</td></tr>
+        <tr><td>4</td><td>i</td><td>3</td><td>match</td><td>4</td></tr>
+        <tr><td>5</td><td>s</td><td>4</td><td>s != p: k = fail[3] = 1, then s matches</td><td>2</td></tr>
+        <tr><td>6</td><td>s</td><td>2</td><td>match</td><td>3</td></tr>
+        <tr><td>7</td><td>i</td><td>3</td><td>match</td><td>4</td></tr>
+        <tr><td>8</td><td>p</td><td>4</td><td>match, k = 5 = needle length</td><td>5</td></tr>
+      </tbody>
+    </table>
+    <p>The match ends at 8, so it starts at <code>8 - 5 + 1 = 4</code>: the answer is <code>4</code>.
+    At <code>i = 5</code> the text pointer did not move back; the border <code>"i"</code> carried the
+    match that starts at 4.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return every occurrence: on a full match, record it and set <code>k = fail[m - 1]</code> so
+      overlapping matches are found too.</li>
+      <li>Search for many needles at once: Aho-Corasick builds the same failure links over a trie, O(n
+      + total needle length + matches).</li>
+      <li>A simpler linear option: Rabin-Karp with a rolling hash, O(n + m) expected, verifying each
+      hash hit to rule out collisions.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming the O(n * m) worst case with a concrete input, explaining what <code>fail</code> means
+    in words before coding it, and using a <code>while</code> for the fallback. Being able to argue
+    the linear bound (the total of the drops is at most the total of the rises) is the strong
+    signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.
