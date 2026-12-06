@@ -142,6 +142,39 @@ export const problem = {
     <p>Ties go to the smaller start. Since <code>b</code> only grows, a later window of equal width
     starts later, so replace the answer only when the width is strictly smaller. Updating on
     <code>&lt;=</code> returns the wrong range.</p>
+    <h4>Brute force first</h4>
+    <p>Try every value <code>a</code> in any list as the start. For each list take its smallest value
+    <code>&gt;= a</code>; the largest of those is the best end <code>b</code> for that start. It is
+    correct because an optimal range starts at a value that occurs, but it touches all <code>k</code>
+    lists for each of the <code>N</code> starts: O(N * k), about 175,000 * 3,500 = 6 * 10^8 steps at
+    the limits, and more with a binary search per list.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [[1,5],[3,7]]</code>, the merged order is <code>1 (list 0), 3 (list 1),
+    5 (list 0), 7 (list 1)</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>b (list)</th><th>counts after adding</th><th>windows while covered</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>1 (0)</td><td>[1,0]</td><td>none, list 1 missing</td><td>none</td></tr>
+        <tr><td>3 (1)</td><td>[1,1]</td><td>[1, 3] width 2: new best; drop 1</td><td>[1,3]</td></tr>
+        <tr><td>5 (0)</td><td>[1,1]</td><td>[3, 5] width 2: not narrower; drop 3</td><td>[1,3]</td></tr>
+        <tr><td>7 (1)</td><td>[1,1]</td><td>[5, 7] width 2: not narrower; drop 5</td><td>[1,3]</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>[1,3]</code>: three windows of width 2, and the strict comparison keeps the
+    first.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Avoid the full sort: a min-heap with one pointer per list, advancing the list that owns the
+      minimum while tracking the maximum, O(N log k) time and O(k) space.</li>
+      <li>The lists arrive as streams too large to merge in memory: the heap version reads each list
+      sequentially and stops when one runs out.</li>
+      <li>Cover only <code>m</code> of the <code>k</code> lists: the same window, shrinking while
+      <code>covered &gt;= m</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Reframing the problem as a minimum window over the merged values (or the heap of k pointers),
+    stating why only occurring values need to be tried as ends, handling duplicates with a count per
+    list instead of a set, and getting the tie rule right with a strict comparison.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

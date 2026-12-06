@@ -129,6 +129,41 @@ export const problem = {
     <p>Dropping the <code>max</code> with the number of tasks. With many kinds the formula
     undercounts: <code>"AABBCCDD"</code> with <code>n = 1</code> gives <code>1 * 2 + 4 = 6</code>,
     yet 8 tasks need 8 slots.</p>
+    <h4>Brute force first</h4>
+    <p>Simulate the CPU slot by slot: in each slot run the available kind with the most tasks left, or
+    stay idle if every remaining kind is cooling down. That greedy is correct, but it costs O(answer *
+    26), and the answer itself can be huge: <code>10^5</code> copies of one letter with
+    <code>n = 100</code> take 10,099,900 slots, about 2.6 * 10^8 checks. Trying every order of the
+    tasks is far worse, factorial in the length. The frame formula needs only the counts.</p>
+    <h4>Trace</h4>
+    <p>On <code>tasks = "AAABBB"</code>, <code>n = 2</code>, counting first:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>task</th><th>counts</th><th>x (highest count)</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>A1</td><td>1</td></tr>
+        <tr><td>A</td><td>A2</td><td>2</td></tr>
+        <tr><td>A</td><td>A3</td><td>3</td></tr>
+        <tr><td>B</td><td>A3 B1</td><td>3</td></tr>
+        <tr><td>B</td><td>A3 B2</td><td>3</td></tr>
+        <tr><td>B</td><td>A3 B3</td><td>3</td></tr>
+        <tr><td>formula</td><td>2 kinds tie at 3</td><td>max(6, (3 - 1) * (2 + 1) + 2) = 8</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>8</code>: <code>A B idle A B idle A B</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Print an actual schedule, not just its length: run the heap simulation, or fill the frames
+      round-robin by count.</li>
+      <li>Tasks must run in the given order: walk the list and keep the last slot of each kind in a map,
+      jumping ahead to <code>last + n + 1</code> when needed, O(length).</li>
+      <li>Different cooldowns per kind: the closed form no longer holds; simulate with a heap of ready
+      times.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Seeing that only the counts matter, drawing the frames of the busiest kind to justify
+    <code>(x - 1) * (n + 1) + ties</code>, and remembering the <code>max</code> with the length for the
+    case with no idle slot. Testing a tie and a many-kinds case out loud shows the formula is understood,
+    not memorised.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

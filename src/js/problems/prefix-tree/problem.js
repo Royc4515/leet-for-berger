@@ -215,6 +215,39 @@ export const problem = {
     <p>Treating "the path exists" as "the word was inserted". After <code>insert("apple")</code>,
     <code>search("app")</code> is <code>false</code>; only <code>startsWith("app")</code> is
     <code>true</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Keep the inserted words in a list (or a hash set for <code>search</code>) and answer
+    <code>startsWith</code> by testing every stored word. It is correct, but a prefix check costs
+    O(W * p) for <code>W</code> words and a prefix of length <code>p</code>. With 5 * 10^4 words
+    and 5 * 10^4 prefix checks that is 2.5 * 10^9 word tests. The trie shares common prefixes, so a
+    check walks only the query's own letters.</p>
+    <h4>Trace</h4>
+    <p>Operations <code>["Trie","insert","search","search","startsWith","insert","search"]</code>
+    with arguments <code>[[],["apple"],["apple"],["app"],["app"],["app"],["app"]]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>operation</th><th>walk</th><th>nodes below root</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>Trie</td><td>root only</td><td>0</td><td>null</td></tr>
+        <tr><td>insert "apple"</td><td>create a, p, p, l, e; mark e</td><td>5</td><td>null</td></tr>
+        <tr><td>search "apple"</td><td>reach e, marked</td><td>5</td><td>true</td></tr>
+        <tr><td>search "app"</td><td>reach second p, not marked</td><td>5</td><td>false</td></tr>
+        <tr><td>startsWith "app"</td><td>reach second p, exists</td><td>5</td><td>true</td></tr>
+        <tr><td>insert "app"</td><td>no new nodes; mark second p</td><td>5</td><td>null</td></tr>
+        <tr><td>search "app"</td><td>reach second p, marked</td><td>5</td><td>true</td></tr>
+      </tbody>
+    </table>
+    <p>Results: <code>[null,null,true,false,true,null,true]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Delete a word: unmark its end node, then prune nodes on the way back up that have no children and no mark.</li>
+      <li>Count words with a given prefix: store a counter on each node, incremented on the way down during <code>insert</code>.</li>
+      <li>Memory is tight: a map per node instead of 26 slots, or a compressed trie that stores runs of single-child nodes as one edge.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clean node type with an explicit end mark, one shared walk helper behind both
+    <code>search</code> and <code>startsWith</code>, and the "app" inside "apple" case named before
+    it is tested. Being able to discuss the 26-slot array against a hash map per node, in memory and
+    speed, rounds it off.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

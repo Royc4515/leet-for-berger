@@ -185,6 +185,36 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>The graph may be disconnected: start a BFS from every node that is still uncolored, not only
     from node <code>0</code>. And avoid recursive DFS, since a path of 10^5 nodes overflows the stack.</p>
+    <h4>Brute force first</h4>
+    <p>Try every way to put each node on side A or B and check all edges for each: correct by
+    definition, but O(2^n * (V + E)). At n = 10^5 that is 2^100000 assignments, and even n = 40 is about
+    10^12. The insight is that one node's side forces its whole piece, so only one assignment per piece
+    needs checking.</p>
+    <h4>Trace</h4>
+    <p>On <code>graph = [[1,4],[0,2],[1,3],[2,4],[3,0]]</code> (a 5-cycle), BFS from node 0 colored A:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>u (color)</th><th>v</th><th>color of v</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0 (A)</td><td>1</td><td>none</td><td>color 1 B, queue</td></tr>
+        <tr><td>0 (A)</td><td>4</td><td>none</td><td>color 4 B, queue</td></tr>
+        <tr><td>1 (B)</td><td>0</td><td>A</td><td>fine</td></tr>
+        <tr><td>1 (B)</td><td>2</td><td>none</td><td>color 2 A, queue</td></tr>
+        <tr><td>4 (B)</td><td>3</td><td>none</td><td>color 3 A, queue</td></tr>
+        <tr><td>4 (B)</td><td>0</td><td>A</td><td>fine</td></tr>
+        <tr><td>2 (A)</td><td>1</td><td>B</td><td>fine</td></tr>
+        <tr><td>2 (A)</td><td>3</td><td>A</td><td>same color: return <code>false</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the two sides: the color array is the answer when the check passes.</li>
+      <li>Show the odd cycle as proof: keep BFS parents and join the two paths from the clashing edge up to their common ancestor.</li>
+      <li>Edges arrive one at a time: union-find with a parity bit per node answers each insertion in near O(1).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you restate it as two-coloring, remember the graph can be disconnected, and can say why a
+    clash means no split exists (the colors were forced, so it is an odd cycle), not just that the
+    code returns false.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

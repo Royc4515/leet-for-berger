@@ -147,6 +147,37 @@ export const problem = {
     <p>A recursive flood fill. One snake-shaped island can be about 45,000 cells deep, beyond the
     recursion limit in Python and the call stack in browsers. Use your own stack, and mark a cell as
     seen when you push it, not when you pop it, or cells enter the stack several times.</p>
+    <h4>Brute force first</h4>
+    <p>Find any unseen land cell by scanning from the top-left, flood its island, count it, and
+    start the scan over from the top. It is correct, since each round removes exactly one island,
+    but it is O(islands * rows * cols): a 300 x 300 checkerboard has 45,000 islands, so about
+    45,000 * 90,000 = 4 * 10^9 cell reads. Continuing the scan where it stopped makes it one pass.
+    The other naive version, a recursive flood fill, is already O(rows * cols) but fails on depth,
+    as above.</p>
+    <h4>Trace</h4>
+    <p>On <code>grid = ["11000","11000","00100","00011"]</code>, each row of the table is a scan
+    position that starts a new island (row, column), with the cells in the order the stack pops
+    them:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>start</th><th>cells popped</th><th>count</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0)</td><td>(0,0), (0,1), (1,1), (1,0)</td><td>1</td></tr>
+        <tr><td>(2,2)</td><td>(2,2)</td><td>2</td></tr>
+        <tr><td>(3,3)</td><td>(3,3), (3,4)</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <p>Every other land cell is already seen when the scan reaches it. Answer: <code>3</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Land is added one cell at a time and the count is asked after each: union-find over the cells, near O(1) per addition.</li>
+      <li>The size of the largest island: have each fill return how many cells it popped and keep the maximum.</li>
+      <li>The grid is too big for a seen array: overwrite land with <code>'0'</code> as you fill, if mutating the input is allowed.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A one-pass scan with a flood fill that marks cells when they are pushed, edge checks that
+    work on non-square grids, and an unprompted remark about recursion depth on a 300 x 300 grid,
+    with the switch to an explicit stack or a queue. Mentioning union-find as the dynamic version
+    shows range.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

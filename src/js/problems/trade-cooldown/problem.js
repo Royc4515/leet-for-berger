@@ -130,6 +130,35 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Summing every rising step is the answer without a rest day and is too high here. Update all
     three states from the previous day's values at once, not one after another.</p>
+    <h4>Brute force first</h4>
+    <p>Try every plan: on each day buy, sell or wait, as the rules allow, and keep the best profit. It is
+    correct because it lists every legal plan, but there are exponentially many, about O(2^n). Even the
+    better DP that, for each day, scans every earlier sale day is O(n^2): at 10^5 days that is about
+    5 * 10^9 steps. Three running numbers replace the scan.</p>
+    <h4>Trace</h4>
+    <p>On <code>prices = [1,2,3,0,2]</code>, the states at the end of each day:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>day</th><th>price</th><th>hold</th><th>sold</th><th>rest</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td>none</td><td>-Infinity</td><td>0</td><td>0</td></tr>
+        <tr><td>0</td><td>1</td><td>-1 (buy)</td><td>-Infinity</td><td>0</td></tr>
+        <tr><td>1</td><td>2</td><td>-1</td><td>1</td><td>0</td></tr>
+        <tr><td>2</td><td>3</td><td>-1</td><td>2</td><td>1</td></tr>
+        <tr><td>3</td><td>0</td><td>1 (buy from rest 1)</td><td>-1</td><td>2</td></tr>
+        <tr><td>4</td><td>2</td><td>1</td><td>3</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>max(sold, rest) = 3</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>A fee per trade instead of a rest day: two states, subtract the fee when selling.</li>
+      <li>At most <code>k</code> trades: keep a hold and a free state per trade count, O(n * k).</li>
+      <li>A rest of <code>d</code> days: buy from the free value of <code>d + 1</code> days ago, kept in a small ring buffer.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming the states and their transitions before coding, a state diagram if possible, and getting the
+    update order right so today's sale cannot feed today's buy. Saying why the answer ignores
+    <code>hold</code> on the last day is a good sign.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.
