@@ -292,6 +292,23 @@ const JS_CHECKS = {
     'interval-dp': ['[maxCoins([3, 1, 5, 8]), maxCoins([1, 5]), maxCoins([]), maxCoins([7])].join()', '167,10,0,7'],
     'state-machine': ['[maxProfit([1, 2, 3, 0, 2]), maxProfit([1]), maxProfit([5, 4, 3]), maxProfit([1, 4, 2]), maxProfit([])].join()', '3,0,0,3,0'],
   },
+  'union-find': {
+    connectivity: ['[countGroups(5, [[0, 1], [1, 2], [3, 4]]), countGroups(3, []), countGroups(1, []), countGroups(4, [[0, 1], [1, 0], [2, 3], [0, 3]])].join()', '2,3,1,1'],
+    'union-by-rank': ['JSON.stringify([extraEdge([[1, 2], [1, 3], [2, 3]]), extraEdge([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]])])', '[[2,3],[1,4]]'],
+    'offline-queries': ['JSON.stringify([limitedPaths(3, [[0, 1, 2], [1, 2, 4], [2, 0, 8], [1, 0, 16]], [[0, 1, 2], [0, 2, 5]]), limitedPaths(5, [[0, 1, 10], [1, 2, 5], [2, 3, 9], [3, 4, 13]], [[0, 4, 14], [1, 4, 13]]), limitedPaths(2, [], [[0, 1, 5], [1, 1, 1]])])', '[[false,true],[true,false],[false,true]]'],
+  },
+  'advanced-graphs': {
+    dijkstra: ["[shortestTimes(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]], 0), shortestTimes(3, [[0, 1, 5]], 0), shortestTimes(2, [[0, 1, 7], [0, 1, 2], [1, 0, 0]], 1)].map((d) => d.map((x) => (x === Infinity ? -1 : x)).join()).join('|')", '0,3,1,4|0,5,-1|0,0'],
+    'bounded-hops-shortest-path': ['(() => { const f = [[0, 1, 100], [1, 2, 100], [0, 2, 500]]; return [cheapestWithin(3, f, 0, 2, 1), cheapestWithin(3, f, 0, 2, 0), cheapestWithin(3, [[0, 1, 100]], 0, 2, 5), cheapestWithin(4, [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]], 0, 3, 1)].join(); })()', '200,500,-1,700'],
+    'minimum-spanning-tree': ['[connectCost([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]), connectCost([[3, 12], [-2, 5], [-4, 1]]), connectCost([[0, 0]])].join()', '20,18,0'],
+    'dag-dp': ['[finishTime(3, [[0, 2], [1, 2]], [3, 2, 5]), finishTime(5, [[0, 4], [1, 4], [2, 4], [2, 3], [3, 4]], [1, 2, 3, 4, 5]), finishTime(2, [], [4, 1])].join()', '8,12,4'],
+    'zero-one-bfs': ['[fewestRemovals([[0, 1, 1], [1, 1, 0], [1, 1, 0]]), fewestRemovals([[0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0]]), fewestRemovals([[0]]), fewestRemovals([[0, 1], [1, 0]])].join()', '2,0,0,1'],
+    'eulerian-path': ["[itinerary([['JFK', 'SFO'], ['JFK', 'ATL'], ['SFO', 'ATL'], ['ATL', 'JFK'], ['ATL', 'SFO']]), itinerary([['MUC', 'LHR'], ['JFK', 'MUC'], ['SFO', 'SJC'], ['LHR', 'SFO']]), itinerary([['JFK', 'KUL'], ['JFK', 'NRT'], ['NRT', 'JFK']])].map((r) => r.join(' ')).join('|')", 'JFK ATL JFK SFO ATL SFO|JFK MUC LHR SFO SJC|JFK NRT JFK KUL'],
+  },
+  'range-queries': {
+    'fenwick-tree': ['(() => { const f = new Fenwick(5); [1, 2, 3, 4, 5].forEach((v, i) => f.add(i, v)); f.add(2, 10); return [f.range(0, 4), f.range(2, 2), f.range(1, 3), f.prefix(0), countInversions([3, 1, 2, 5, 4]), countInversions([]), countInversions([2, 2, 1]), countInversions([5, 4, 3, 2, 1])].join(); })()', '25,13,19,0,3,0,2,10'],
+    'segment-tree': ['(() => { const t = new MinTree([5, 2, 8, 6, 3, 7]); const r = [t.min(2, 4), t.min(0, 5), t.min(0, 0)]; t.set(4, 9); t.set(1, 4); r.push(t.min(2, 4), t.min(0, 5), t.min(5, 5), new MinTree([7]).min(0, 0)); return r.join(); })()', '3,2,5,6,4,7,7'],
+  },
 };
 
 // The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
@@ -454,6 +471,23 @@ const PY_CHECKS = {
     'knapsack-2d': ['[count_ways([1, 2, 5], 5), count_ways([2], 3), count_ways([10], 10), count_ways([3, 5], 0)]', '[4, 0, 1, 1]'],
     'interval-dp': ['[max_coins([3, 1, 5, 8]), max_coins([1, 5]), max_coins([]), max_coins([7])]', '[167, 10, 0, 7]'],
     'state-machine': ['[max_profit([1, 2, 3, 0, 2]), max_profit([1]), max_profit([5, 4, 3]), max_profit([1, 4, 2]), max_profit([])]', '[3, 0, 0, 3, 0]'],
+  },
+  'union-find': {
+    connectivity: ['[count_groups(5, [[0, 1], [1, 2], [3, 4]]), count_groups(3, []), count_groups(1, []), count_groups(4, [[0, 1], [1, 0], [2, 3], [0, 3]])]', '[2, 3, 1, 1]'],
+    'union-by-rank': ['[extra_edge([[1, 2], [1, 3], [2, 3]]), extra_edge([[1, 2], [2, 3], [3, 4], [1, 4], [1, 5]])]', '[[2, 3], [1, 4]]'],
+    'offline-queries': ['[limited_paths(3, [[0, 1, 2], [1, 2, 4], [2, 0, 8], [1, 0, 16]], [[0, 1, 2], [0, 2, 5]]), limited_paths(5, [[0, 1, 10], [1, 2, 5], [2, 3, 9], [3, 4, 13]], [[0, 4, 14], [1, 4, 13]]), limited_paths(2, [], [[0, 1, 5], [1, 1, 1]])]', '[[false, true], [true, false], [false, true]]'],
+  },
+  'advanced-graphs': {
+    dijkstra: ["[[-1 if x == float('inf') else x for x in d] for d in (shortest_times(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]], 0), shortest_times(3, [[0, 1, 5]], 0), shortest_times(2, [[0, 1, 7], [0, 1, 2], [1, 0, 0]], 1))]", '[[0, 3, 1, 4], [0, 5, -1], [0, 0]]'],
+    'bounded-hops-shortest-path': ['(f := [[0, 1, 100], [1, 2, 100], [0, 2, 500]], [cheapest_within(3, f, 0, 2, 1), cheapest_within(3, f, 0, 2, 0), cheapest_within(3, [[0, 1, 100]], 0, 2, 5), cheapest_within(4, [[0, 1, 100], [1, 2, 100], [2, 0, 100], [1, 3, 600], [2, 3, 200]], 0, 3, 1)])[-1]', '[200, 500, -1, 700]'],
+    'minimum-spanning-tree': ['[connect_cost([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]), connect_cost([[3, 12], [-2, 5], [-4, 1]]), connect_cost([[0, 0]])]', '[20, 18, 0]'],
+    'dag-dp': ['[finish_time(3, [[0, 2], [1, 2]], [3, 2, 5]), finish_time(5, [[0, 4], [1, 4], [2, 4], [2, 3], [3, 4]], [1, 2, 3, 4, 5]), finish_time(2, [], [4, 1])]', '[8, 12, 4]'],
+    'zero-one-bfs': ['[fewest_removals([[0, 1, 1], [1, 1, 0], [1, 1, 0]]), fewest_removals([[0, 1, 0, 0, 0], [0, 1, 0, 1, 0], [0, 0, 0, 1, 0]]), fewest_removals([[0]]), fewest_removals([[0, 1], [1, 0]])]', '[2, 0, 0, 1]'],
+    'eulerian-path': ["[itinerary([['JFK', 'SFO'], ['JFK', 'ATL'], ['SFO', 'ATL'], ['ATL', 'JFK'], ['ATL', 'SFO']]), itinerary([['MUC', 'LHR'], ['JFK', 'MUC'], ['SFO', 'SJC'], ['LHR', 'SFO']]), itinerary([['JFK', 'KUL'], ['JFK', 'NRT'], ['NRT', 'JFK']])]", '[["JFK", "ATL", "JFK", "SFO", "ATL", "SFO"], ["JFK", "MUC", "LHR", "SFO", "SJC"], ["JFK", "NRT", "JFK", "KUL"]]'],
+  },
+  'range-queries': {
+    'fenwick-tree': ['(f := Fenwick(5), [f.add(i, v) for i, v in enumerate([1, 2, 3, 4, 5])], f.add(2, 10), [f.range(0, 4), f.range(2, 2), f.range(1, 3), f.prefix(0), count_inversions([3, 1, 2, 5, 4]), count_inversions([]), count_inversions([2, 2, 1]), count_inversions([5, 4, 3, 2, 1])])[-1]', '[25, 13, 19, 0, 3, 0, 2, 10]'],
+    'segment-tree': ['(t := MinTree([5, 2, 8, 6, 3, 7]), r := [t.min(2, 4), t.min(0, 5), t.min(0, 0)], t.set(4, 9), t.set(1, 4), r + [t.min(2, 4), t.min(0, 5), t.min(5, 5), MinTree([7]).min(0, 0)])[-1]', '[3, 2, 5, 6, 4, 7, 7]'],
   },
 };
 
