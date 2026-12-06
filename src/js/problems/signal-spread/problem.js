@@ -208,6 +208,37 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Plain BFS counts links, not time, and gives wrong arrival times. Return the maximum distance,
     not the sum, and remember links of weight <code>0</code> and parallel links between the same pair.</p>
+    <h4>Brute force first</h4>
+    <p>Bellman-Ford relaxes every link <code>n - 1</code> times; it is correct for non-negative and even
+    negative delays, but it is O(V * E), about 2 * 10^10 at 10^5 nodes and 2 * 10^5 links. Dijkstra
+    that scans an array for the closest unsettled node is O(V^2), about 10^10. The heap finds that node
+    in O(log V) instead.</p>
+    <h4>Trace</h4>
+    <p>On <code>times = [[1,2,4],[1,3,1],[3,2,1],[2,4,2]]</code>, <code>n = 4</code>, <code>k = 1</code>
+    (dist listed for nodes 1 to 4, <code>inf</code> for not reached):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>pop [time, node]</th><th>relax</th><th>dist after</th><th>heap after</th></tr></thead>
+      <tbody>
+        <tr><td>[0,1]</td><td>2 at 4, 3 at 1</td><td>[0,4,1,inf]</td><td>[1,3], [4,2]</td></tr>
+        <tr><td>[1,3]</td><td>2 at 2 (better than 4)</td><td>[0,2,1,inf]</td><td>[2,2], [4,2]</td></tr>
+        <tr><td>[2,2]</td><td>4 at 4</td><td>[0,2,1,4]</td><td>[4,2], [4,4]</td></tr>
+        <tr><td>[4,2]</td><td>stale: 4 &gt; dist 2, skip</td><td>[0,2,1,4]</td><td>[4,4]</td></tr>
+        <tr><td>[4,4]</td><td>no links out</td><td>[0,2,1,4]</td><td>empty</td></tr>
+      </tbody>
+    </table>
+    <p>Every node is reached; the largest time is <code>4</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Some delays are negative: Dijkstra is no longer safe; use Bellman-Ford, O(V * E), which also
+      detects a negative cycle.</li>
+      <li>Report the route to the last node: store each node's predecessor when its time improves and
+      walk back.</li>
+      <li>The graph is dense (E near V^2): the array version, O(V^2), beats the heap.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Recognising single-source shortest paths with non-negative weights, explaining why a popped node
+    is final, and handling stale heap entries. Good answers also cover the unreachable case and why
+    BFS by hop count fails.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

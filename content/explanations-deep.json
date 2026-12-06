@@ -19,6 +19,13 @@
     "tree-codec", "subset-builder", "all-orderings", "keypad-words", "grid-word",
     "stair-paths", "street-heist", "best-run-product", "rising-chain", "fewest-coins",
     "good-string-count", "bucket-map", "nested-flatten", "hit-window", "random-pool",
-    "versioned-store", "frequent-cache", "first-match-index", "widest-palindrome", "dna-repeats"
+    "versioned-store", "frequent-cache", "first-match-index", "widest-palindrome", "dna-repeats",
+    "prefix-score-sum", "kth-highest", "no-adjacent-repeat", "cooldown-tasks", "range-cover",
+    "median-stream", "shared-prefix", "prefix-tree", "board-words", "island-count",
+    "lock-steps", "course-check", "course-order", "two-color-check", "word-morph",
+    "edit-steps", "coin-combos", "trade-cooldown", "uphill-path", "balloon-pop",
+    "account-merge", "extra-link", "limited-paths", "signal-spread", "cheapest-route-k-stops",
+    "point-wiring", "course-finish-time", "obstacle-clearing", "ticket-itinerary", "double-inversions",
+    "skyline-outline"
   ]
 }

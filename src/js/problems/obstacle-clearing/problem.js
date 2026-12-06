@@ -170,6 +170,37 @@ export const problem = {
     <p>Do not mark a cell final when it is first pushed: a 0-cost route found later must still win.
     Moving only right and down misses routes that wind back, and plain BFS counts steps rather than
     obstacles. The start cell is empty and costs nothing.</p>
+    <h4>Brute force first</h4>
+    <p>Set every cell's cost to infinity except the start, then sweep the grid again and again, lowering
+    each cell to its cheapest neighbor plus its own value, until a sweep changes nothing. It is correct,
+    but on a snaking maze each sweep in row order moves the free route only one cell back against the
+    sweep direction, so the passes pile up: O((rows * cols)^2) in the worst case, up to 10^10 cell updates
+    at 10^5 cells. Searching in order of cost settles each cell once.</p>
+    <h4>Trace</h4>
+    <p>On <code>grid = [[0],[1],[1],[0]]</code>, a single column, cells as <code>(row, col)</code>:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>pop</th><th>cost</th><th>pushes</th><th>deque after</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0)</td><td>0</td><td>(1,0) obstacle, cost 1, to the back</td><td>[(1,0)]</td></tr>
+        <tr><td>(1,0)</td><td>1</td><td>(2,0) obstacle, cost 2, to the back</td><td>[(2,0)]</td></tr>
+        <tr><td>(2,0)</td><td>2</td><td>(3,0) empty, cost 2, to the front</td><td>[(3,0)]</td></tr>
+        <tr><td>(3,0)</td><td>2</td><td>-</td><td>[]</td></tr>
+      </tbody>
+    </table>
+    <p>The bottom-right cell settles at cost <code>2</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the cells to clear: store each cell's parent when its cost improves and walk back
+      from the corner.</li>
+      <li>Obstacles have different removal costs: weights are no longer 0 or 1, so use Dijkstra with a
+      heap, O(V log V).</li>
+      <li>You may remove at most <code>k</code> obstacles, find the shortest walk: BFS on states
+      <code>(cell, removals used)</code>, O(rows * cols * k).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you turn the grid into a 0/1-weighted graph, explain why the deque stays sorted, and
+    finalize a cell when it is popped, not when it is pushed. Naming Dijkstra as the safe fallback
+    and then improving it shows range.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

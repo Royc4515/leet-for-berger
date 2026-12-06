@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 7: deeper walkthroughs, part 4 done)
+- **The four deeper sections for the last 11 essential problems** (131 of 131): union-find, shortest paths, spanning trees, Euler paths and divide and conquer, from Account Merge to Skyline Outline. Every essential problem now has a brute-force-first section, a traced example, follow-ups and what interviewers look for.
+
+### Added (F10 part 4, wave 6: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (120 of 131): heaps, tries, graphs and 2D dynamic programming, from Prefix Score Sum to Balloon Pop.
+
+### Fixed (F10 part 4, wave 6)
+- Coin Combos said two values reduced modulo 10^9 + 7 can overflow a 32-bit sum; their sum is at most about 2 * 10^9, which fits. The Pitfall and the last hint now explain why the reduction must happen after every addition instead.
+- Edit Steps said its solution keeps one row; it keeps two, the previous and the current.
+
 ### Added (F10 part 4, wave 5: deeper walkthroughs)
 - **The four deeper sections for the next 20 essential problems** (100 of 131): backtracking, 1D dynamic programming, data structure design and advanced strings, from Tree Codec to DNA Repeats.
 

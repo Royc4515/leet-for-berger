@@ -123,6 +123,39 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Choosing the balloon popped <em>first</em> does not split the problem, because its neighbors
     change afterwards. Greedy rules such as popping the smallest first also fail.</p>
+    <h4>Brute force first</h4>
+    <p>Try every pop order and sum the coins. It is correct by definition, but there are n! orders:
+    already about 2.4 * 10^18 at 20 balloons, and 300 balloons is hopeless. Memoizing on the set of
+    balloons still standing cuts it to O(2^n) states, still far too many. The interval DP has only
+    about 300^2 / 2 = 4.5 * 10^4 intervals, and about 4.5 * 10^6 steps over all of them.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [3,1,5,8]</code>, padded to <code>arr = [1,3,1,5,8,1]</code>, shorter intervals
+    first (borders are indexes into <code>arr</code>):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>(i, j)</th><th>candidates k: value</th><th>f[i][j]</th></tr></thead>
+      <tbody>
+        <tr><td>(0, 2)</td><td>1: 1*3*1 = 3</td><td>3</td></tr>
+        <tr><td>(1, 3)</td><td>2: 3*1*5 = 15</td><td>15</td></tr>
+        <tr><td>(2, 4)</td><td>3: 1*5*8 = 40</td><td>40</td></tr>
+        <tr><td>(3, 5)</td><td>4: 5*8*1 = 40</td><td>40</td></tr>
+        <tr><td>(0, 3)</td><td>1: 30, 2: 8</td><td>30</td></tr>
+        <tr><td>(1, 4)</td><td>2: 64, 3: 135</td><td>135</td></tr>
+        <tr><td>(2, 5)</td><td>3: 45, 4: 48</td><td>48</td></tr>
+        <tr><td>(0, 4)</td><td>1: 159, 2: 51, 3: 70</td><td>159</td></tr>
+        <tr><td>(1, 5)</td><td>2: 51, 3: 70, 4: 159</td><td>159</td></tr>
+        <tr><td>(0, 5)</td><td>1: 162, 2: 52, 3: 75, 4: 167</td><td>167: return <code>167</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return a pop order: store the best <code>k</code> per interval and emit it after both sides, recursively.</li>
+      <li>The same "choose the last split" shape solves matrix chain multiplication and polygon triangulation.</li>
+      <li>Zeros can be popped up front: a 0 earns nothing itself and, left standing, only turns its neighbors' products into 0.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The switch from "first popped" to "last popped" with a reason (fixed neighbors), a subproblem named by
+    its two borders, and a fill order by interval length. Showing a greedy counterexample such as
+    <code>[2,4,8,4,2]</code> before reaching for DP shows good judgment.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

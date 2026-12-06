@@ -201,6 +201,39 @@ export const problem = {
     <p>Relaxing in place lets one round chain several flights listed in route order, breaking the stop
     limit. A plain Dijkstra on cost alone is also wrong: the cheapest way into a city may have used
     too many flights, while a pricier one with fewer flights still reaches <code>dst</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Depth-first search from <code>src</code>, following every flight while fewer than
+    <code>k + 1</code> have been used, and keep the cheapest arrival at <code>dst</code>. It is correct
+    because it tries every allowed route, but on a dense 100-city graph each city has about 99 outgoing
+    flights, so it visits up to O(99^(k + 1)) routes: already about 9 * 10^11 at <code>k = 5</code>.
+    Bellman-Ford shares the work: every route of <code>j</code> flights into a city collapses to one
+    number, the cheapest.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 4</code>, <code>flights = [[0,1,50],[1,2,50],[2,3,50],[1,3,300],[0,3,500]]</code>,
+    <code>src = 0</code>, <code>dst = 3</code>, <code>k = 1</code>, so two rounds:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>round</th><th>reads</th><th>improvements</th><th>dist after</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td>-</td><td>-</td><td>[0, inf, inf, inf]</td></tr>
+        <tr><td>1</td><td>[0, inf, inf, inf]</td><td>0 -&gt; 1 gives 50; 0 -&gt; 3 gives 500 (1 -&gt; 2 reads inf for city 1)</td><td>[0, 50, inf, 500]</td></tr>
+        <tr><td>2</td><td>[0, 50, inf, 500]</td><td>1 -&gt; 2 gives 100; 1 -&gt; 3 gives 350 (2 -&gt; 3 reads inf for city 2)</td><td>[0, 50, 100, 350]</td></tr>
+        <tr><td>done</td><td>-</td><td>-</td><td>dist[3] = 350</td></tr>
+      </tbody>
+    </table>
+    <p>Relaxing in place would let round 1 chain 0 -&gt; 1 -&gt; 2 -&gt; 3 and report 150, which needs
+    two stops.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Also return the route: keep, per round, the city each cost came from, and walk back from
+      <code>dst</code>.</li>
+      <li>Can Dijkstra work? Yes, on states <code>(city, flights used)</code>: O(n * k) states, and a
+      state is skipped only if a cheaper one with no more flights was already settled.</li>
+      <li>No stop limit: plain Dijkstra, since prices are positive, in O(E log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see why cheapest-first breaks under a hop limit, map "k stops" to <code>k + 1</code>
+    rounds without an off-by-one, and explain the copied array before being asked. Testing the 150 route
+    with <code>k = 1</code> out loud shows you understand the in-place trap.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

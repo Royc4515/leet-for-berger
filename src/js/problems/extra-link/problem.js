@@ -204,6 +204,35 @@ export const problem = {
     <p>Links can form a chain of 10^5 nodes. A union-find without union by size, and with a recursive
     <code>find</code>, builds a tree that deep and overflows the stack. Keep <code>find</code> iterative
     and attach the smaller tree under the larger.</p>
+    <h4>Brute force first</h4>
+    <p>Try each link from the last one backwards: remove it, then BFS from any node and check that all
+    <code>n</code> nodes are still reached. The first link that passes is the answer. It is correct,
+    but each check is O(n), so the whole thing is O(n^2): when the cycle closes early, as with a
+    triangle at the start of a 10^5-link chain, that is about 10^10 steps. Union-find answers "already
+    connected?" in near O(1) per link, in a single pass.</p>
+    <h4>Trace</h4>
+    <p>On <code>edges = [[2,3],[1,2],[1,3],[3,4]]</code> (parent and size indexed 0 to 4):</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>link</th><th>find(a), find(b)</th><th>step</th><th>parent after</th></tr></thead>
+      <tbody>
+        <tr><td>[2,3]</td><td>2, 3</td><td>different: 3 goes under 2</td><td>[0,1,2,2,4]</td></tr>
+        <tr><td>[1,2]</td><td>1, 2</td><td>different: 1 goes under the larger root 2</td><td>[0,2,2,2,4]</td></tr>
+        <tr><td>[1,3]</td><td>2, 2</td><td>same root: return [1,3]</td><td>unchanged</td></tr>
+      </tbody>
+    </table>
+    <p>The link <code>[3,4]</code> is never read: it comes after the cycle closed.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Links are directed and the graph was a rooted tree: also check for a node with two parents;
+      the answer is one of those two links or the cycle-closing link.</li>
+      <li>Return every link that could be removed: find the cycle (union-find finds one link, then a
+      path search between its ends gives the rest), O(n).</li>
+      <li>Links arrive one at a time: the same union-find reports the cycle the moment it closes.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear argument for why the first link with connected ends is also the last cycle link in the
+    input, not just code that happens to pass. Mentioning union by size and an iterative
+    <code>find</code> for a 10^5-long chain shows you think about worst-case depth.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

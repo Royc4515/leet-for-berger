@@ -133,6 +133,37 @@ export const problem = {
     <p>On a single repeated letter the total is n(n + 1) / 2, about 5 * 10^9 at n = 10^5, which
     overflows a 32-bit integer. Sum in 64 bits. Also count the whole string: the suffix at 0 scores
     <code>n</code>, while <code>z[0]</code> is left at 0.</p>
+    <h4>Brute force first</h4>
+    <p>For each start <code>i</code>, compare <code>s[i..]</code> with <code>s</code> letter by letter
+    until they differ. It is plainly correct, but a suffix can match for <code>n - i</code> letters, so
+    the total is O(n^2): on <code>n = 10^5</code> copies of one letter that is n(n + 1) / 2, about
+    5 * 10^9 comparisons, far past the time limit.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "babab"</code>, starting from <code>total = 5</code> for the whole string, with the
+    segment <code>[l, r] = [0, 0]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>suffix</th><th>inside [l, r]?</th><th>start</th><th>z[i]</th><th>[l, r] after</th><th>total</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>"abab"</td><td>no</td><td>0</td><td>0</td><td>[0, 0]</td><td>5</td></tr>
+        <tr><td>2</td><td>"bab"</td><td>no</td><td>0</td><td>3 (compared)</td><td>[2, 4]</td><td>8</td></tr>
+        <tr><td>3</td><td>"ab"</td><td>yes</td><td>min(2, z[1] = 0) = 0</td><td>0</td><td>[2, 4]</td><td>8</td></tr>
+        <tr><td>4</td><td>"b"</td><td>yes</td><td>min(1, z[2] = 3) = 1</td><td>1 (end of s)</td><td>[2, 4]</td><td>9</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>9</code>. At <code>i = 4</code> the copied value was enough: no letter was compared.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Find every occurrence of a pattern <code>p</code> in a text <code>t</code>: run the Z-function on
+      <code>p + "#" + t</code> and report positions where <code>z</code> equals <code>p.length</code>.</li>
+      <li>Return the scores themselves, not the sum: the <code>z</code> array is that list, with
+      <code>n</code> in slot 0.</li>
+      <li>Can the prefix function (KMP) do it? Yes, but converting failure links to <code>z</code> values
+      is fiddlier; the Z-function answers the question directly.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you recognise the sum of scores as the sum of the Z-array, explain why copying
+    <code>z[i - l]</code> is safe and must be capped at <code>r - i + 1</code>, argue the O(n) bound from
+    <code>r</code> only moving right, and choose a 64-bit total without being asked.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

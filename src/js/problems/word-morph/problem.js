@@ -189,6 +189,33 @@ export const problem = {
     <p>The count includes both ends, so a one-step change has length <code>2</code>. If
     <code>endWord</code> is not in the list, the answer is <code>0</code> even if it is one letter away.
     And <code>beginWord</code> need not be in the list.</p>
+    <h4>Brute force first</h4>
+    <p>Build the graph explicitly: compare every pair of words letter by letter, link those that differ
+    in one place, then BFS. It is correct, but building the edges is O(N^2 * L): at N = 2 * 10^4 and
+    L = 10 that is 2 * 10^8 pairs and up to 2 * 10^9 letter comparisons. Generating the 26 * L
+    variants of each word instead costs at most 2 * 10^4 * 10 * 26 = 5.2 * 10^6 set lookups.</p>
+    <h4>Trace</h4>
+    <p>On <code>beginWord = "cold"</code>, <code>endWord = "warm"</code>,
+    <code>wordList = ["cord","card","ward","warm","word","worm","wore"]</code>, level by level:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>length</th><th>expand</th><th>new words found</th><th>next frontier</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>cold</td><td>cord</td><td>[cord]</td></tr>
+        <tr><td>3</td><td>cord</td><td>word, card</td><td>[word, card]</td></tr>
+        <tr><td>4</td><td>word</td><td>ward, wore, worm</td><td>[ward, wore, worm]</td></tr>
+        <tr><td>4</td><td>card</td><td>none (ward already taken)</td><td>[ward, wore, worm]</td></tr>
+        <tr><td>5</td><td>ward</td><td>warm = endWord</td><td>return <code>5</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Speed it up: bidirectional BFS from both ends, expanding the smaller frontier, meets in the middle.</li>
+      <li>Return every shortest chain: BFS records each word's parents within the level, then a DFS from <code>endWord</code> walks them back.</li>
+      <li>Large alphabet: bucket words by wildcard patterns such as <code>c*ld</code> instead of trying every letter.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you model words as nodes, reject the all-pairs comparison by size, mark words visited when
+    they are queued (not when popped), and get the count right: words in the chain, not steps.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

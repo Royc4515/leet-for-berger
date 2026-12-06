@@ -192,6 +192,35 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>The comparison is strict: an edge whose length equals the limit is not usable. Also, return the
     answers in the original query order, not the sorted one.</p>
+    <h4>Brute force first</h4>
+    <p>Answer each query on its own: BFS from <code>p</code> using only edges shorter than its limit,
+    and check whether <code>q</code> is reached. It is correct, but each search is O(V + E), so all
+    queries cost O(Q * (V + E)): at 10^5 queries over 10^5 nodes and 10^5 edges that is about
+    2 * 10^10 steps. Sorting lets every query reuse the work of the queries with smaller limits.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 3</code>, <code>edgeList = [[0,1,2],[1,2,4],[2,0,8],[1,0,16]]</code>,
+    <code>queries = [[0,1,2],[0,2,5]]</code>. The edges are already sorted by length; the queries by
+    limit are in the order 0, 1:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>query</th><th>edges added (length &lt; limit)</th><th>parent after</th><th>answer</th></tr></thead>
+      <tbody>
+        <tr><td>0: [0,1,2]</td><td>none (2 is not &lt; 2)</td><td>[0,1,2]</td><td>0 and 1 apart: false</td></tr>
+        <tr><td>1: [0,2,5]</td><td>[0,1,2], [1,2,4]</td><td>[0,0,0]</td><td>0 and 2 joined: true</td></tr>
+      </tbody>
+    </table>
+    <p>Answers in input order: <code>[false,true]</code>. Edges of length 8 and 16 are never added.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Queries must be answered online, in the given order: build a minimum spanning forest, then
+      answer with the largest edge on the tree path (binary lifting), O(log V) per query.</li>
+      <li>The limit is inclusive: change <code>&lt;</code> to <code>&lt;=</code> in the sweep, nothing else.</li>
+      <li>Edges can also be deleted: union-find cannot undo cheaply; this needs offline divide and conquer
+      with a rollback union-find.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Noticing that a larger limit only adds edges, and turning that into an offline sweep where the
+    union-find only grows. Good answers keep the original query indexes, state the strict comparison
+    out loud, and give the per-query baseline cost before improving it.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.
