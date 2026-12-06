@@ -138,6 +138,33 @@ export const problem = {
     counts as sorted, and the range checks must include the endpoints that belong to each half. A slip
     there misses targets equal to <code>nums[0]</code>, the largest value, or the last value. Also test an
     array rotated by zero positions.</p>
+    <h4>Brute force first</h4>
+    <p>Scan every index and return the one holding <code>target</code>. Correct, O(n): 10^5 reads at the
+    largest size, quick once but not the O(log n) asked for. Another route is to find the rotation point
+    with one binary search and then binary search the correct sorted part; that is O(log n) too, just
+    two passes instead of one.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [4,5,6,7,0,1,2]</code>, <code>target = 0</code>. Once the range has shrunk, the
+    sorted-half test compares the range's own first value, <code>nums[lo]</code>, with
+    <code>nums[mid]</code>; on the first step that is the <code>nums[0]</code> above:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>lo, hi</th><th>mid</th><th>nums[mid]</th><th>sorted half</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0, 6</td><td>3</td><td>7</td><td>left (4 &lt;= 7)</td><td>0 not in [4, 7): lo = 4</td></tr>
+        <tr><td>4, 6</td><td>5</td><td>1</td><td>left (0 &lt;= 1)</td><td>0 in [0, 1): hi = 4</td></tr>
+        <tr><td>4, 4</td><td>4</td><td>0</td><td></td><td>match: return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Duplicates allowed: when <code>nums[lo] == nums[mid] == nums[hi]</code> you cannot tell which half is sorted, so shrink both ends by one; worst case O(n).</li>
+      <li>Return the rotation amount: binary search for the minimum by comparing <code>nums[mid]</code> with <code>nums[hi]</code>.</li>
+      <li>The rotation amount <code>k</code> is known: map logical index <code>i</code> to <code>(i + k) % n</code> and run a plain binary search.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The key claim stated first (one half is always sorted), range checks with the right strict and
+    non-strict ends, and test cases picked on purpose: the target at <code>lo</code>, at <code>mid</code>,
+    at the last index, and an array rotated by zero.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -121,6 +121,37 @@ export const problem = {
     value-only deque breaks easily on duplicate values. In JavaScript, popping the front with
     <code>Array.shift</code> is O(n) per call and quietly makes the whole scan quadratic; use a head
     index instead.</p>
+    <h4>Brute force first</h4>
+    <p>For each of the <code>n - k + 1</code> windows, scan its <code>k</code> values for the largest.
+    It is plainly correct and costs O(n * k). With <code>n = 10^5</code> and <code>k = n / 2</code>
+    that is about 2.5 * 10^9 comparisons, well past the limit. A heap of (value, index) pairs with lazy
+    removal gets O(n log n); the deque drops the log.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,3,-1,-3,5,3,6,7]</code>, <code>k = 3</code>, the deque holds indices (values
+    shown); here the front never needs to expire, case 4 shows that half:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>nums[i]</th><th>pops from back</th><th>deque (values)</th><th>output</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>none</td><td>[1]</td><td>window not full</td></tr>
+        <tr><td>1</td><td>3</td><td>1</td><td>[3]</td><td>window not full</td></tr>
+        <tr><td>2</td><td>-1</td><td>none</td><td>[3,-1]</td><td>3</td></tr>
+        <tr><td>3</td><td>-3</td><td>none</td><td>[3,-1,-3]</td><td>3</td></tr>
+        <tr><td>4</td><td>5</td><td>-3, -1, 3</td><td>[5]</td><td>5</td></tr>
+        <tr><td>5</td><td>3</td><td>none</td><td>[5,3]</td><td>5</td></tr>
+        <tr><td>6</td><td>6</td><td>3, 5</td><td>[6]</td><td>6</td></tr>
+        <tr><td>7</td><td>7</td><td>6</td><td>[7]</td><td>7, result <code>[3,3,5,5,6,7]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Window minimums: flip the comparison so the deque increases from front to back.</li>
+      <li>Values arrive as a stream: the same deque works online, one push and amortized O(1) pops per value.</li>
+      <li>The window median instead: two heaps with lazy deletion, O(n log k).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The dominance argument said out loud (a smaller, older value can never win again), indices in
+    the deque rather than values, and an amortized O(n) bound justified by "each index is pushed and
+    popped once", not by the loop shape.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

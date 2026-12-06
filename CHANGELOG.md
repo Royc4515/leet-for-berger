@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 3: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (60 of 131): prefix sums and difference arrays, intervals, bits, recursion, sliding windows and binary search, from Region Sum to Rotated Search.
+
+### Fixed (F10 part 4, wave 3)
+- Vowel Window's walkthrough said recounting every window costs about 5 * 10^9 checks; it is (n - k + 1) * k, about 2.5 * 10^9.
+- Longest Distinct Window: a test comment claimed its hidden tests stop the restart-from-every-index approach. With 95 printable characters no window passes 95, so that approach is O(95 * n) and passes; the comment and the walkthrough now say so.
+
 ### Added (F10 part 4, wave 2: deeper walkthroughs)
 - **The four deeper sections for the next 20 essential problems** (40 of 131), among them the five SQL problems, two pointers, matrices and stacks: Green Products, Address Lookup, Repeated Emails, Runner-up Salary, Triple Repeat, Merge Sorted, Zeros to End, Zero Triplets, Rain Trap, Spiral Order, Rotate Grid, Zero Rows and Columns, Life Step, Bracket Check, Asteroid Collision, Min Stack, Warmer Days, Postfix Eval, Product Except Self and Subarray Sum K.
 - Tests: an SQL trace lists every input row of its visible test as a row of the trace table and states the result rows; `tests/explanations.test.js` checks both.

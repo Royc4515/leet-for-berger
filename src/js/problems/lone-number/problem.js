@@ -130,6 +130,33 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Starting the accumulator at the first element and then also folding the whole array from index 0
     counts that element twice and cancels it. Start from <code>0</code>, or skip the first element.</p>
+    <h4>Brute force first</h4>
+    <p>For each value, scan the whole array and count its copies; return the one whose count is 1.
+    It is correct and uses O(1) space, but it is O(n^2) time: at n = 3 * 10^4 that is about 9 * 10^8
+    comparisons. A hash map of counts is O(n) time but O(n) memory, and sorting then checking
+    neighbours is O(n log n) and rewrites the input. XOR gets O(n) time and O(1) space at once.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [4,1,2,1,2]</code>, the expected answer is <code>4</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>v</th><th>v in binary</th><th>x after <code>x ^= v</code></th><th>x in binary</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><td>100</td><td>4</td><td>100</td></tr>
+        <tr><td>1</td><td>001</td><td>5</td><td>101</td></tr>
+        <tr><td>2</td><td>010</td><td>7</td><td>111</td></tr>
+        <tr><td>1</td><td>001</td><td>6</td><td>110</td></tr>
+        <tr><td>2</td><td>010</td><td>4</td><td>100: return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Every other value appears three times: count each bit position modulo 3 (or keep two masks, ones and twos), O(32n) time, O(1) space.</li>
+      <li>Two values appear once: XOR everything to get <code>a ^ b</code>, split the array on any set bit of it, and XOR each half.</li>
+      <li>The array is sorted: binary search on whether the pair at an even index is intact, O(log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you start from the hash map, notice the O(1) space requirement, and then justify XOR with
+    its properties (self-inverse, identity <code>0</code>, order-free) rather than as a memorised trick.
+    Mentioning that negative values work because XOR acts on bit patterns shows care.</p>
   `,
 
   signature: {
