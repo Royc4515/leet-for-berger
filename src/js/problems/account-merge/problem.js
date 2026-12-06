@@ -204,6 +204,39 @@ export const problem = {
     <p>Two people with the same name are different unless an email links them. The output order is by
     character code, so <code>"McDonald"</code> comes before <code>"Mcafee"</code>; a locale-aware
     comparison sorts them the other way.</p>
+    <h4>Brute force first</h4>
+    <p>Merge greedily: compare every pair of accounts, join two that share an email, and repeat passes
+    until nothing changes. It is correct, since a chain of shared emails eventually collapses, but one
+    pass is O(n^2 * L) for accounts of up to L emails: at 10^4 accounts that is about 5 * 10^7 pairs,
+    each checking up to 9 emails, and a shuffled chain of accounts can need many passes. Remembering
+    the first owner of each email replaces all the pair checks with one hash lookup per email.</p>
+    <h4>Trace</h4>
+    <p>On <code>accounts = [["Ann","a@x.com","b@x.com"],["Ann","c@x.com","d@x.com"],["Ann","b@x.com","c@x.com"]]</code>,
+    accounts 0, 1, 2:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>account</th><th>email</th><th>step</th><th>parent after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>a@x.com</td><td>new: owner 0</td><td>[0,1,2]</td></tr>
+        <tr><td>0</td><td>b@x.com</td><td>new: owner 0</td><td>[0,1,2]</td></tr>
+        <tr><td>1</td><td>c@x.com</td><td>new: owner 1</td><td>[0,1,2]</td></tr>
+        <tr><td>1</td><td>d@x.com</td><td>new: owner 1</td><td>[0,1,2]</td></tr>
+        <tr><td>2</td><td>b@x.com</td><td>owned by 0: root 2 joins root 0</td><td>[0,1,0]</td></tr>
+        <tr><td>2</td><td>c@x.com</td><td>owned by 1: root 0 joins root 1</td><td>[1,1,0]</td></tr>
+        <tr><td>group</td><td>all 4 emails</td><td>every owner has root 1; sort</td><td>[["Ann","a@x.com","b@x.com","c@x.com","d@x.com"]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Without union-find: build a graph from each email to the account's first email and run an
+      iterative DFS per component, same O(E log E).</li>
+      <li>Accounts arrive as a stream: union-find already works online; keep the owner map and union as
+      each account comes in.</li>
+      <li>Huge inputs: the sorting dominates, so if order is not required, return groups unsorted in O(E alpha).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you model accounts and emails as a graph, say why name equality is not a merge rule, and
+    reach union-find or DFS without pairwise comparison. Strong answers mention duplicate emails, a
+    merge that only happens through a third account, and the exact sort order.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

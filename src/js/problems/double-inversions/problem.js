@@ -133,6 +133,33 @@ export const problem = {
     <p><code>2 * nums[j]</code> overflows 32 bits for values near 2^31, and the count itself can reach about
     5 * 10^9: use 64-bit arithmetic for both. Negative values need no special case once the doubling is
     exact.</p>
+    <h4>Brute force first</h4>
+    <p>Check every pair <code>i &lt; j</code> and count those with <code>nums[i] &gt; 2 * nums[j]</code>
+    in 64-bit arithmetic. It is correct by definition, but it is O(n^2): at n = 10^5 that is about
+    5 * 10^9 comparisons, far past the time limit. Merge sort cuts it to O(n log n), about
+    1.7 * 10^6 steps.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [5,1,4,2]</code>, bottom-up: each row counts the cross pairs of two sorted runs,
+    then merges them.</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>width</th><th>left run</th><th>right run</th><th>cross pairs</th><th>merged</th><th>count</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>[5]</code></td><td><code>[1]</code></td><td>5 &gt; 2: 1</td><td><code>[1,5]</code></td><td>1</td></tr>
+        <tr><td>1</td><td><code>[4]</code></td><td><code>[2]</code></td><td>4 &gt; 4 fails: 0</td><td><code>[2,4]</code></td><td>1</td></tr>
+        <tr><td>2</td><td><code>[1,5]</code></td><td><code>[2,4]</code></td><td>x = 2: only 5 &gt; 4, 1; x = 4: none &gt; 8, 0</td><td><code>[1,2,4,5]</code></td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>2</code>: the pairs <code>(5, 1)</code> and <code>(5, 2)</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count classic inversions (<code>nums[i] &gt; nums[j]</code>): count during the merge itself, adding the rest of the left run each time a right value is taken.</li>
+      <li>Do it without merge sort: a Fenwick tree over the sorted distinct values; scan left to right, query how many seen values exceed <code>2 * x</code>, then add <code>x</code>. Also O(n log n).</li>
+      <li>Use a general factor <code>k</code>: the same sweep works for any <code>k &gt;= 0</code>, with the product in 64 bits.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why sorting each half keeps the cross pairs countable, count in a separate
+    sweep instead of reusing the merge's comparison, and spot both overflows (the doubling and the
+    count) before being asked.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -174,6 +174,38 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>A greedy walk without the "pop when stuck" rule can strand tickets. With up to 30,000 tickets, a
     recursive version goes too deep, so manage the stack yourself. Duplicate tickets must each be used.</p>
+    <h4>Brute force first</h4>
+    <p>Backtracking: from the current airport, try the unused tickets in sorted order, recurse, and
+    undo the ticket when the branch strands others. The first trip that uses all tickets is the
+    smallest, so it is correct. But a dead end can be discovered only near the end of a long branch,
+    and each failure is undone and retried, so the worst case is exponential in E. Even a lucky run
+    recurses once per ticket, 3 * 10^4 frames deep, past Python's limit and a browser's call stack.
+    Hierholzer never undoes a ticket: O(E log E).</p>
+    <h4>Trace</h4>
+    <p>On <code>tickets = [["JFK","AAA"],["JFK","BBB"],["BBB","JFK"]]</code>, the destination lists
+    are <code>JFK: [AAA, BBB]</code> and <code>BBB: [JFK]</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>step</th><th>action</th><th>stack</th><th>route (reversed)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>JFK: fly to AAA</td><td><code>["JFK","AAA"]</code></td><td><code>[]</code></td></tr>
+        <tr><td>2</td><td>AAA has no tickets: pop</td><td><code>["JFK"]</code></td><td><code>["AAA"]</code></td></tr>
+        <tr><td>3</td><td>JFK: fly to BBB</td><td><code>["JFK","BBB"]</code></td><td><code>["AAA"]</code></td></tr>
+        <tr><td>4</td><td>BBB: fly to JFK</td><td><code>["JFK","BBB","JFK"]</code></td><td><code>["AAA"]</code></td></tr>
+        <tr><td>5</td><td>JFK has none left: pop</td><td><code>["JFK","BBB"]</code></td><td><code>["AAA","JFK"]</code></td></tr>
+        <tr><td>6</td><td>BBB has none left: pop</td><td><code>["JFK"]</code></td><td><code>["AAA","JFK","BBB"]</code></td></tr>
+        <tr><td>7</td><td>JFK has none left: pop; reverse</td><td><code>[]</code></td><td><code>["JFK","BBB","JFK","AAA"]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>No guarantee that a trip exists: check that JFK has one more departure than arrivals (or equal, for a round trip), every other airport is balanced except one end, and the built route has E + 1 airports.</li>
+      <li>The start is not given: start at the airport with one more departure than arrival, or anywhere with tickets if all are balanced.</li>
+      <li>The trip must end back at JFK: that is an Eulerian circuit, which exists only when every airport has as many departures as arrivals; the same algorithm builds it.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see why the greedy walk fails (the <code>AAA</code> dead end), name the problem as an
+    Eulerian path instead of reaching for backtracking, explain why popping a stuck airport puts it
+    at the end, and replace recursion with an explicit stack because of the depth.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

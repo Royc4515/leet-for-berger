@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 7: deeper walkthroughs, part 4 done)
+- **The four deeper sections for the last 11 essential problems** (131 of 131): union-find, shortest paths, spanning trees, Euler paths and divide and conquer, from Account Merge to Skyline Outline. Every essential problem now has a brute-force-first section, a traced example, follow-ups and what interviewers look for.
+
 ### Added (F10 part 4, wave 6: deeper walkthroughs)
 - **The four deeper sections for the next 20 essential problems** (120 of 131): heaps, tries, graphs and 2D dynamic programming, from Prefix Score Sum to Balloon Pop.
 
