@@ -1,0 +1,167 @@
+{
+ "topic": "trees",
+ "code": {
+  "dfs-traversal": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// In-order without recursion: go left as far as possible, pushing nodes on the way,\n// then visit the top node and continue in its right subtree.\n// On a binary search tree this visits the values in sorted order.\nfunction inorder(root) {\n  const out = [];\n  const stack = [];\n  let cur = root;\n  while (cur || stack.length) {\n    while (cur) {\n      stack.push(cur);\n      cur = cur.left;\n    }\n    cur = stack.pop();\n    out.push(cur.val);\n    cur = cur.right;\n  }\n  return out;\n}\n\n//     4\n//   2   6\n//  1 3\ninorder(node(4, node(2, node(1), node(3)), node(6))); // [1, 2, 3, 4, 6]",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# In-order without recursion: go left as far as possible, pushing nodes on the way,\n# then visit the top node and continue in its right subtree.\n# On a binary search tree this visits the values in sorted order.\ndef inorder(root):\n    out, stack, cur = [], [], root\n    while cur or stack:\n        while cur:\n            stack.append(cur)\n            cur = cur.left\n        cur = stack.pop()\n        out.append(cur.val)\n        cur = cur.right\n    return out\n\n#     4\n#   2   6\n#  1 3\ninorder(TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6)))  # [1, 2, 3, 4, 6]"
+  },
+  "bfs-level-order": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// Level by level: the queue holds exactly one level at the start of each round,\n// so its length is the size of that level.\nfunction levels(root) {\n  const out = [];\n  let queue = root ? [root] : [];\n  while (queue.length) {\n    out.push(queue.map((n) => n.val));\n    queue = queue.flatMap((n) => [n.left, n.right].filter(Boolean));\n  }\n  return out;\n}\n\nlevels(node(4, node(2, node(1), node(3)), node(6))); // [[4], [2, 6], [1, 3]]",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# Level by level: the queue holds exactly one level at the start of each round,\n# so its length is the size of that level.\ndef levels(root):\n    out = []\n    level = [root] if root else []\n    while level:\n        out.append([n.val for n in level])\n        level = [child for n in level for child in (n.left, n.right) if child]\n    return out\n\nlevels(TreeNode(4, TreeNode(2, TreeNode(1), TreeNode(3)), TreeNode(6)))  # [[4], [2, 6], [1, 3]]"
+  },
+  "bst-properties": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// A binary search tree needs every value in the left subtree below the node, not only\n// the left child. Pass the allowed range down: going left lowers the upper bound.\nfunction isValidBST(root, low = -Infinity, high = Infinity) {\n  if (!root) return true;\n  if (root.val <= low || root.val >= high) return false;\n  return isValidBST(root.left, low, root.val) && isValidBST(root.right, root.val, high);\n}\n\nisValidBST(node(5, node(1), node(7, node(3), node(8)))); // false: 3 is right of 5",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# A binary search tree needs every value in the left subtree below the node, not only\n# the left child. Pass the allowed range down: going left lowers the upper bound.\ndef is_valid_bst(root, low=float('-inf'), high=float('inf')):\n    if not root:\n        return True\n    if not low < root.val < high:\n        return False\n    return is_valid_bst(root.left, low, root.val) and is_valid_bst(root.right, root.val, high)\n\nis_valid_bst(TreeNode(5, TreeNode(1), TreeNode(7, TreeNode(3), TreeNode(8))))  # False: 3 is right of 5"
+  },
+  "path-problems": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// Every root-to-leaf path whose values add up to target. One shared path array:\n// push on the way down, pop on the way back up, copy it when a leaf matches.\nfunction pathsWithSum(root, target) {\n  const out = [];\n  const path = [];\n  const walk = (n, left) => {\n    if (!n) return;\n    path.push(n.val);\n    if (!n.left && !n.right && left === n.val) out.push([...path]);\n    walk(n.left, left - n.val);\n    walk(n.right, left - n.val);\n    path.pop();\n  };\n  walk(root, target);\n  return out;\n}\n\npathsWithSum(node(5, node(4, node(11, node(7), node(2))), node(8, node(13), node(4, node(5), node(1)))), 22);\n// [[5, 4, 11, 2], [5, 8, 4, 5]]",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# Every root-to-leaf path whose values add up to target. One shared path list:\n# append on the way down, pop on the way back up, copy it when a leaf matches.\ndef paths_with_sum(root, target):\n    out, path = [], []\n\n    def walk(n, left):\n        if not n:\n            return\n        path.append(n.val)\n        if not n.left and not n.right and left == n.val:\n            out.append(path[:])\n        walk(n.left, left - n.val)\n        walk(n.right, left - n.val)\n        path.pop()\n\n    walk(root, target)\n    return out"
+  },
+  "tree-dp": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// The largest sum of any path (it may bend at one node). Each call returns the best\n// path going down from its node, which a parent can extend; the best path that\n// bends here (left + node + right) only updates the answer, it cannot be extended.\nfunction maxPathSum(root) {\n  let best = -Infinity;\n  const down = (n) => {\n    if (!n) return 0;\n    const left = Math.max(0, down(n.left)); // a negative branch is better left out\n    const right = Math.max(0, down(n.right));\n    best = Math.max(best, n.val + left + right);\n    return n.val + Math.max(left, right);\n  };\n  down(root);\n  return best;\n}\n\nmaxPathSum(node(-10, node(9), node(20, node(15), node(7)))); // 42: 15 + 20 + 7",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# The largest sum of any path (it may bend at one node). Each call returns the best\n# path going down from its node, which a parent can extend; the best path that\n# bends here (left + node + right) only updates the answer, it cannot be extended.\ndef max_path_sum(root):\n    best = float('-inf')\n\n    def down(n):\n        nonlocal best\n        if not n:\n            return 0\n        left = max(0, down(n.left))  # a negative branch is better left out\n        right = max(0, down(n.right))\n        best = max(best, n.val + left + right)\n        return n.val + max(left, right)\n\n    down(root)\n    return best\n\nmax_path_sum(TreeNode(-10, TreeNode(9), TreeNode(20, TreeNode(15), TreeNode(7))))  # 42: 15 + 20 + 7"
+  },
+  "construct-serialize": {
+   "js": "const node = (val, left = null, right = null) => ({ val, left, right });\n\n// Pre-order with a marker for every missing child is enough to rebuild the tree:\n// read the values back in the same order, and a \"#\" ends that branch.\nfunction serialize(root) {\n  const out = [];\n  const walk = (n) => {\n    if (!n) return out.push('#');\n    out.push(n.val);\n    walk(n.left);\n    walk(n.right);\n  };\n  walk(root);\n  return out.join(',');\n}\n\nfunction deserialize(text) {\n  const tokens = text.split(',');\n  let i = 0;\n  const build = () => {\n    const t = tokens[i++];\n    if (t === '#') return null;\n    const n = node(Number(t));\n    n.left = build();\n    n.right = build();\n    return n;\n  };\n  return build();\n}\n\nserialize(node(1, node(2), node(3, node(4)))); // \"1,2,#,#,3,4,#,#,#\"",
+   "py": "class TreeNode:\n    def __init__(self, val, left=None, right=None):\n        self.val, self.left, self.right = val, left, right\n\n# Pre-order with a marker for every missing child is enough to rebuild the tree:\n# read the values back in the same order, and a \"#\" ends that branch.\ndef serialize(root):\n    out = []\n\n    def walk(n):\n        if not n:\n            out.append('#')\n            return\n        out.append(str(n.val))\n        walk(n.left)\n        walk(n.right)\n\n    walk(root)\n    return ','.join(out)\n\ndef deserialize(text):\n    tokens = iter(text.split(','))\n\n    def build():\n        t = next(tokens)\n        if t == '#':\n            return None\n        n = TreeNode(int(t))\n        n.left = build()\n        n.right = build()\n        return n\n\n    return build()\n\nserialize(TreeNode(1, TreeNode(2), TreeNode(3, TreeNode(4))))  # \"1,2,#,#,3,4,#,#,#\""
+  }
+ },
+ "en": {
+  "summary": "A binary tree is a node with up to two children, each of them a tree. Almost every tree problem is one traversal, depth first or level by level, plus a decision about what each call returns.",
+  "why": [
+   "Trees are the most common data structure in interviews after arrays: file systems, the DOM, decision trees, search indexes. They are also where recursion stops being an exercise and becomes the natural way to write the code.",
+   "A small set of shapes solves most of them: a traversal order, a level-order queue, the binary search tree rule, and a function that returns one value up while recording another on the side."
+  ],
+  "idea": [
+   "Think of each subtree as its own problem. Ask what the function should return for a node if it already had the answers for its left and right subtrees. The base case is the empty tree.",
+   "Then choose the order. Pre-order works top-down, passing information to the children (a depth, a running sum, an allowed range). Post-order works bottom-up, combining the children's answers (a height, a size, a best path). Level order, with a queue, answers questions about depth or rows."
+  ],
+  "patterns": {
+   "dfs-traversal": {
+    "title": "DFS traversal",
+    "body": [
+     "Pre-order visits a node before its children, in-order between them, post-order after them. On a binary search tree, in-order gives the values in sorted order.",
+     "Recursion is shortest. An explicit stack does the same and avoids the stack limit on a tree that is a long chain."
+    ]
+   },
+   "bfs-level-order": {
+    "title": "BFS level order",
+    "body": [
+     "A queue visits nodes level by level. Process one whole level per round, and the questions about depth become easy: the right side view, the average of each level, the minimum depth.",
+     "The first leaf a BFS reaches is the shallowest one, so BFS can stop early where a DFS would have to visit the whole tree."
+    ]
+   },
+   "bst-properties": {
+    "title": "BST properties",
+    "body": [
+     "In a binary search tree every value in the left subtree is smaller than the node and every value in the right subtree is larger. Search, insert and the k-th smallest follow from that rule in O(height).",
+     "Check the rule with a range passed down, or with an in-order walk that must increase. Comparing each node only with its children misses violations deeper down."
+    ]
+   },
+   "path-problems": {
+    "title": "Path problems",
+    "body": [
+     "For root-to-leaf paths, pass the remaining target or the path so far down the tree, and check at the leaves.",
+     "Keep one path list and undo each step when returning, instead of copying the path into every call; copy only when recording an answer."
+    ]
+   },
+   "tree-dp": {
+    "title": "Tree DP",
+    "body": [
+     "Many questions need a value per subtree that the parent combines: height, size, diameter, the best path. Compute it in post-order, one call per node, O(n) in total.",
+     "When the answer is not the value returned upward (a diameter, a path that bends), return what the parent can use and keep the overall best in a variable outside the recursion."
+    ]
+   },
+   "construct-serialize": {
+    "title": "Construct and serialize",
+    "body": [
+     "A tree is rebuilt from pre-order plus in-order (the root splits the in-order list), or from one traversal that marks every missing child.",
+     "Write the serializer and the parser with the same traversal order, and test them on an empty tree and on a tree that is one long branch."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is the root of a tree (TreeNode).",
+   "The answer is about depth, height, levels or the left and right side.",
+   "Paths from the root, between two nodes, or with a given sum.",
+   "A binary search tree: validate, search, find the k-th smallest, convert.",
+   "Build a tree from traversals, or turn it into a string and back."
+  ],
+  "mistakes": [
+   "Checking a BST only against the direct children instead of the whole range.",
+   "Forgetting the empty tree, or treating a node with one child as a leaf.",
+   "Returning the overall answer from the recursion where the parent needs something else (the path that can still be extended).",
+   "Copying the path list in every call, which turns O(n) into O(n^2) on a long tree.",
+   "Deep recursion on a degenerate tree (a chain of 10^5 nodes): use an explicit stack or a queue."
+  ]
+ },
+ "he": {
+  "summary": "binary tree הוא צומת עם עד שני ילדים, שכל אחד מהם הוא עץ בעצמו. כמעט כל בעיה על עצים היא traversal אחד, לעומק או רמה אחרי רמה, ועוד החלטה מה כל קריאה מחזירה.",
+  "why": [
+   "עצים הם מבנה הנתונים הנפוץ ביותר בראיונות אחרי arrays: מערכות קבצים, ה-DOM, עצי החלטה, אינדקסים לחיפוש. זה גם המקום שבו רקורסיה מפסיקה להיות תרגיל והופכת לדרך הטבעית לכתוב את הקוד.",
+   "קבוצה קטנה של צורות פותרת את רובן: סדר traversal, תור לפי רמות, הכלל של binary search tree, ופונקציה שמחזירה ערך אחד למעלה ושומרת ערך אחר בצד."
+  ],
+  "idea": [
+   "חושבים על כל תת-עץ כעל בעיה בפני עצמה. שואלים מה הפונקציה צריכה להחזיר לצומת אם כבר היו לה התשובות של תת-העץ השמאלי והימני. ה-base case הוא העץ הריק.",
+   "אחר כך בוחרים סדר. pre-order עובד מלמעלה למטה ומעביר מידע לילדים (עומק, סכום רץ, טווח מותר). post-order עובד מלמטה למעלה ומחבר את התשובות של הילדים (גובה, גודל, המסלול הטוב ביותר). level order, עם תור, עונה על שאלות של עומק או שורות."
+  ],
+  "patterns": {
+   "dfs-traversal": {
+    "title": "DFS traversal",
+    "body": [
+     "pre-order מבקר בצומת לפני הילדים שלו, in-order ביניהם, ו-post-order אחריהם. ב-binary search tree, in-order נותן את הערכים בסדר ממוין.",
+     "רקורסיה היא הקצרה ביותר. stack מפורש עושה את אותו הדבר ונמנע ממגבלת ה-stack בעץ שהוא שרשרת ארוכה."
+    ]
+   },
+   "bfs-level-order": {
+    "title": "BFS level order",
+    "body": [
+     "תור מבקר בצמתים רמה אחרי רמה. מעבדים רמה שלמה בכל סבב, ואז שאלות על עומק נעשות קלות: המבט מצד ימין, הממוצע של כל רמה, העומק המינימלי.",
+     "העלה הראשון ש-BFS מגיע אליו הוא הרדוד ביותר, ולכן BFS יכול לעצור מוקדם, כש-DFS היה צריך לעבור על כל העץ."
+    ]
+   },
+   "bst-properties": {
+    "title": "BST properties",
+    "body": [
+     "ב-binary search tree כל ערך בתת-העץ השמאלי קטן מהצומת, וכל ערך בתת-העץ הימני גדול ממנו. חיפוש, הכנסה ומציאת האיבר ה-k בגודלו נובעים מהכלל הזה ב-O(height).",
+     "בודקים את הכלל עם טווח שעובר למטה, או עם מעבר in-order שחייב לעלות. השוואה של כל צומת רק לילדים שלו מפספסת הפרות עמוק יותר בעץ."
+    ]
+   },
+   "path-problems": {
+    "title": "Path problems",
+    "body": [
+     "במסלולים מהשורש לעלה, מעבירים למטה את היעד שנשאר או את המסלול עד כה, ובודקים בעלים.",
+     "מחזיקים רשימת מסלול אחת ומבטלים כל צעד בחזרה, במקום להעתיק את המסלול לכל קריאה. מעתיקים רק כשרושמים תשובה."
+    ]
+   },
+   "tree-dp": {
+    "title": "Tree DP",
+    "body": [
+     "הרבה שאלות צריכות ערך לכל תת-עץ שההורה מחבר: גובה, גודל, קוטר, המסלול הטוב ביותר. מחשבים אותו ב-post-order, קריאה אחת לכל צומת, O(n) בסך הכל.",
+     "כשהתשובה היא לא הערך שחוזר למעלה (קוטר, מסלול שמתכופף), מחזירים את מה שההורה יכול להשתמש בו, ושומרים את הטוב ביותר הכללי במשתנה מחוץ לרקורסיה."
+    ]
+   },
+   "construct-serialize": {
+    "title": "Construct and serialize",
+    "body": [
+     "אפשר לבנות עץ מחדש מ-pre-order ועוד in-order (השורש מפצל את רשימת ה-in-order), או מ-traversal אחד שמסמן כל ילד חסר.",
+     "כותבים את ה-serializer ואת ה-parser באותו סדר traversal, ובודקים אותם על עץ ריק ועל עץ שהוא ענף ארוך אחד."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט הוא השורש של עץ (TreeNode).",
+   "התשובה עוסקת בעומק, בגובה, ברמות, או בצד השמאלי והימני.",
+   "מסלולים מהשורש, בין שני צמתים, או עם סכום נתון.",
+   "binary search tree: לבדוק תקינות, לחפש, למצוא את האיבר ה-k בגודלו, להמיר.",
+   "לבנות עץ מ-traversals, או להפוך אותו למחרוזת ובחזרה."
+  ],
+  "mistakes": [
+   "לבדוק BST רק מול הילדים הישירים במקום מול כל הטווח.",
+   "לשכוח את העץ הריק, או להתייחס לצומת עם ילד אחד כאל עלה.",
+   "להחזיר מהרקורסיה את התשובה הכללית, כשההורה צריך משהו אחר (את המסלול שעוד אפשר להאריך).",
+   "להעתיק את רשימת המסלול בכל קריאה, מה שהופך O(n) ל-O(n^2) בעץ ארוך.",
+   "רקורסיה עמוקה על עץ מנוון (שרשרת של 10^5 צמתים): משתמשים ב-stack מפורש או בתור."
+  ]
+ }
+}

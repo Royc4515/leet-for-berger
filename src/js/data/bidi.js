@@ -36,7 +36,8 @@ export function bidiSegments(text) {
   };
   // Part of a run: its code in an isolate, the spaces at its edges left to the sentence.
   const pushRun = (t) => {
-    const m = t.match(/^(\s*)([\s\S]*?)(\s*)$/);
+    // "). post-order": punctuation that ends the Hebrew sentence before the run is the sentence's.
+    const m = t.match(/^((?:\s|[.,;:!?]+(?=\s))*)([\s\S]*?)(\s*)$/);
     push(m[1], false);
     if (STRONG_LTR.test(m[2])) push(m[2], true);
     else push(m[2], false);
@@ -125,5 +126,9 @@ function unbalanced(run) {
       else lone.push(i);
     }
   }
+  // An odd quote mark opens or closes a Hebrew quotation ('"dp[i] הוא', 'ב-array"'): the one at
+  // the run's start if there is one there, else the last.
+  const quotes = [...run].flatMap((ch, i) => (ch === '"' ? [i] : []));
+  if (quotes.length % 2 === 1) lone.push(quotes[0] === 0 ? 0 : quotes[quotes.length - 1]);
   return [...lone, ...open].sort((a, b) => a - b);
 }

@@ -80,3 +80,20 @@ test('the full stop that ends a Hebrew sentence stays with it when English start
   assert.deepEqual(segs.filter((x) => x.ltr).map((x) => x.text), ['undo', '...rest']);
   assert.equal(segs.map((x) => x.text).join(''), s);
 });
+
+test('a full stop after a closing bracket stays with the Hebrew sentence', () => {
+  const s = 'מידע לילדים (עומק, טווח). post-order עובד';
+  const segs = bidiSegments(s);
+  assert.deepEqual(segs.filter((x) => x.ltr).map((x) => x.text), ['post-order']);
+  assert.equal(segs.map((x) => x.text).join(''), s);
+});
+
+test('a quote mark that opens or closes a Hebrew quotation belongs to the sentence', () => {
+  const a = 'כותבים: "dp[i] הוא הסכום" ואז';
+  assert.deepEqual(bidiSegments(a).filter((x) => x.ltr).map((x) => x.text), ['dp[i]']);
+  const b = 'כותבים invariant (\"ה-map מחזיק כל ערך ב-array\") ובודקים';
+  assert.deepEqual(bidiSegments(b).filter((x) => x.ltr).map((x) => x.text), ['invariant', 'map', 'array']);
+  // A quoted string inside code keeps both of its quotes.
+  assert.deepEqual(bidiSegments('קוראים ל-f("a") פעם').filter((x) => x.ltr).map((x) => x.text), ['f("a")']);
+  for (const s of [a, b]) assert.equal(bidiSegments(s).map((x) => x.text).join(''), s);
+});
