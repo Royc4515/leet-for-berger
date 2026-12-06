@@ -188,6 +188,17 @@ const JS_CHECKS = {
     'sweep-line': ['[busiestMoment([[1, 5], [2, 6], [5, 7]]), busiestMoment([[1, 2], [2, 3]])].join()', '2,1'],
     'counting-bucket-sort': ['sortAges([30, 5, 30, 18]).join()', '5,18,30,30'],
   },
+  'bit-manipulation': {
+    'xor-tricks': ['singleNumber([4, 1, 2, 1, 2])', 4],
+    'masks-and-shifts': ['[hasBit(5, 2), hasBit(5, 1), setBit(5, 1), clearBit(5, 0), toggleBit(5, 2)].join()', 'true,false,7,4,1'],
+    'counting-bits': ["ones(11) + '|' + countBits(5).join()", '3|0,1,1,2,1,2'],
+    'bitmask-subsets': ["subsets(['a', 'b', 'c']).map((s) => s.join('')).join()", ',a,b,ab,c,ac,bc,abc'],
+  },
+  recursion: {
+    'base-and-step': ['JSON.stringify(flatten([1, [2, [3, 4]], 5]))', '[1,2,3,4,5]'],
+    'divide-and-conquer': ['JSON.stringify([mergeSort([5, 2, 4, 1, 3]), mergeSort([]), mergeSort([2, 1, 2])])', '[[1,2,3,4,5],[],[1,2,2]]'],
+    'memoization-intro': ['[ways(5), ways(50)].join()', '8,20365011074'],
+  },
 };
 
 // The same promises in Python: [expression, expected result as JSON]. Tuples compare as lists.
@@ -246,6 +257,17 @@ const PY_CHECKS = {
     'merge-intervals': ['covered_length([[1, 4], [2, 3], [6, 8]])', '5'],
     'sweep-line': ['[busiest_moment([[1, 5], [2, 6], [5, 7]]), busiest_moment([[1, 2], [2, 3]])]', '[2, 1]'],
     'counting-bucket-sort': ['sort_ages([30, 5, 30, 18])', '[5, 18, 30, 30]'],
+  },
+  'bit-manipulation': {
+    'xor-tricks': ['single_number([4, 1, 2, 1, 2])', '4'],
+    'masks-and-shifts': ['[has_bit(5, 2), has_bit(5, 1), set_bit(5, 1), clear_bit(5, 0), toggle_bit(5, 2)]', '[true, false, 7, 4, 1]'],
+    'counting-bits': ['[ones(11), count_bits(5)]', '[3, [0, 1, 1, 2, 1, 2]]'],
+    'bitmask-subsets': ["[''.join(s) for s in subsets(['a', 'b', 'c'])]", '["", "a", "b", "ab", "c", "ac", "bc", "abc"]'],
+  },
+  recursion: {
+    'base-and-step': ['flatten([1, [2, [3, 4]], 5])', '[1, 2, 3, 4, 5]'],
+    'divide-and-conquer': ['[merge_sort([5, 2, 4, 1, 3]), merge_sort([]), merge_sort([2, 1, 2])]', '[[1, 2, 3, 4, 5], [], [1, 2, 2]]'],
+    'memoization-intro': ['[ways(5), ways(50)]', '[8, 20365011074]'],
   },
 };
 
@@ -310,4 +332,13 @@ test('guides: each Python snippet computes what its comment says', (t) => {
   const r = spawnSync('python3', ['-I', '-c', runner], { input: JSON.stringify(cases), encoding: 'utf8' });
   assert.equal(r.status, 0, r.stderr);
   assert.equal(r.stdout.trim(), '', r.stdout);
+});
+
+test('proseRuns: inline code with no letters is still isolated left to right in Hebrew', () => {
+  // `>>>` inside a right-to-left run would be drawn mirrored, as `<<<`.
+  const runs = proseRuns('משתמשים ב-`>>>` או ב-`<=` כאן', 'he');
+  const code = runs.flatMap((r) => r.parts.filter((p) => p.code).map((p) => [p.text, r.ltr]));
+  assert.deepEqual(code, [['>>>', true], ['<=', true]]);
+  assert.equal(runs.flatMap((r) => r.parts.map((p) => (p.code ? `\`${p.text}\`` : p.text))).join(''), 'משתמשים ב-`>>>` או ב-`<=` כאן');
+  assert.equal(proseRuns('use `>>>` here', 'en').length, 1);
 });

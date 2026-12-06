@@ -2323,9 +2323,9 @@ try {
     if (await page.$('.guide-patterns .segmented')) throw new Error('SQL guide shows a language switch');
     if ((await page.$$('.guide-code:not([hidden])')).length !== 5) throw new Error('SQL snippets hidden');
     // A topic without a guide yet says so and points at the map.
-    await page.goto(`${BASE}#/learn/bit-manipulation`);
-    await expectText('#view h1', /No guide for Bit Manipulation yet/);
-    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/bit-manipulation') throw new Error('no map link');
+    await page.goto(`${BASE}#/learn/sliding-window`);
+    await expectText('#view h1', /No guide for Sliding Window yet/);
+    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/sliding-window') throw new Error('no map link');
     // A practice problem links its topic's guide; the map's topic panel does too.
     await page.goto(`${BASE}#/problem/pair-sum-target`);
     await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');
@@ -3504,10 +3504,13 @@ try {
       ['#/quiz', '.quiz-topic', null, '44-he-quiz'],
       ['#/me', '.profile-section-title', null, '44-he-profile'],
       ['#/learn/arrays-hashing', '.guide-pattern', 'Arrays & Hashing', '44-he-guide'],
-      ['#/learn/stack', '.guide-pattern', 'Stack', '44-he-guide-stack'],
+      ['#/learn/bit-manipulation', '.guide-pattern', 'Bit Manipulation', '44-he-guide-bits'],
     ]) {
       await hp.goto(`${BASE}${hash}`);
       await hp.waitForSelector(wait, { timeout: 30000 });
+      // Two guides in a row share the wait selector, so the old page can still be on screen: wait
+      // for the heading too (a miss falls through to the error below, with what was there).
+      if (h1) await hp.waitForFunction((t) => document.querySelector('#view h1')?.textContent.trim() === t, h1, { timeout: 15000 }).catch(() => {});
       const page = await look();
       // A company page's heading is the company's name, in English; the page around it is Hebrew.
       const hebrew = await hp.evaluate(() => /[\u0590-\u05FF]/.test(document.querySelector('#view .page-head, #view header, #view')?.textContent ?? ''));
