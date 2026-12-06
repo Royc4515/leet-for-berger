@@ -218,6 +218,39 @@ export const problem = {
     <p>The count overflows 32 bits: three multiplicities in the thousands multiply to about
     10^12, so use a 64-bit integer. Also check both sides and bounds-check <code>x - d</code> and
     <code>x + d</code>, since <code>d</code> can be negative.</p>
+    <h4>Brute force first</h4>
+    <p>For each <code>count</code>, scan every distinct stored point as the opposite diagonal
+    corner, keep it if it differs in both coordinates by the same nonzero amount, and multiply the
+    multiplicities of the three corners. It is correct, but O(m) per query for m stored points: with
+    25 000 adds then 25 000 counts that is about 6.25 * 10^8 checks. Trying every triple of points is
+    O(m^3) and hopeless. The column walk only touches the points that can share a side with the query.</p>
+    <h4>Trace</h4>
+    <p>On <code>operations = ["SquareCounter","add","add","add","count","count"]</code> and
+    <code>arguments = [[],[[2,2]],[[2,4]],[[4,2]],[[4,4]],[[0,0]]]</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>call</th><th>column of query</th><th>side d</th><th>left / right corners</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>SquareCounter()</td><td>-</td><td>-</td><td>-</td><td>null</td></tr>
+        <tr><td>add([2,2])</td><td>-</td><td>-</td><td>column 2: [2]</td><td>null</td></tr>
+        <tr><td>add([2,4])</td><td>-</td><td>-</td><td>column 2: [2, 4]</td><td>null</td></tr>
+        <tr><td>add([4,2])</td><td>-</td><td>-</td><td>column 4: [2]</td><td>null</td></tr>
+        <tr><td>count([4,4])</td><td>y2 = 2</td><td>-2</td><td>x2 = 6: 1 * 0 * 0; x2 = 2: 1 * 1 * 1</td><td>1</td></tr>
+        <tr><td>count([0,0])</td><td>empty</td><td>-</td><td>none</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,null,null,null,1,0]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count squares of any orientation: enumerate the diagonal corner instead and derive the other
+      two by rotating the vector, O(m) per query.</li>
+      <li>Coordinates up to 10^9: replace the grid with a hash map keyed by the pair, same complexity.</li>
+      <li>Support <code>remove</code>: decrement the multiplicity and leave the column list alone,
+      since a zero count contributes nothing.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you fix one corner and see that a second corner on the same line determines the square,
+    that you handle both sides and multiplicities, and that you size the answer (64 bits) and the
+    per-call cost instead of rescanning all points.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

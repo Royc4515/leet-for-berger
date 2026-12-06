@@ -125,6 +125,37 @@ export const problem = {
     lookahead with <code>i + 1 &lt; n</code>. Comparing with the previous symbol instead of the next
     one also works, but then you must undo the earlier addition, which is easy to get wrong by a
     factor of two.</p>
+    <h4>Brute force first</h4>
+    <p>Write every value from 1 to 3999 as a standard numeral and return the one equal to
+    <code>s</code>. It is correct because the standard form is unique, but it costs O(V * n) for
+    V = 3999 values of up to 15 symbols, about 6 * 10^4 steps per call, against at most 15 for the
+    scan. A closer naive version matches the 13 tokens (<code>CM</code> before <code>M</code>, and so
+    on) at each position, O(13 * n): fine here, but it hard-codes six pairs the comparison rule
+    already implies.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "MCMXCIV"</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>i</th><th>symbol</th><th>value</th><th>next</th><th>add</th><th>total</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>M</td><td>1000</td><td>C</td><td>+1000</td><td>1000</td></tr>
+        <tr><td>1</td><td>C</td><td>100</td><td>M</td><td>-100</td><td>900</td></tr>
+        <tr><td>2</td><td>M</td><td>1000</td><td>X</td><td>+1000</td><td>1900</td></tr>
+        <tr><td>3</td><td>X</td><td>10</td><td>C</td><td>-10</td><td>1890</td></tr>
+        <tr><td>4</td><td>C</td><td>100</td><td>I</td><td>+100</td><td>1990</td></tr>
+        <tr><td>5</td><td>I</td><td>1</td><td>V</td><td>-1</td><td>1989</td></tr>
+        <tr><td>6</td><td>V</td><td>5</td><td>none</td><td>+5</td><td>1994</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The reverse, integer to numeral: greedy over the 13 values from 1000 down to 1, including the six pairs.</li>
+      <li>Reject invalid input such as <code>IIII</code> or <code>IC</code>: check the standard form first, with a small state machine or a pattern per place value.</li>
+      <li>Scan right to left: keep the largest value seen so far and subtract any symbol smaller than it, no lookahead needed.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A single pass with a clear rule, stated before coding, and a lookahead that cannot read past the
+    end. Strong answers explain why comparing with the neighbour covers all six pairs, and name what
+    the code assumes (valid standard input) instead of silently accepting anything.</p>
   `,
 
   signature: {

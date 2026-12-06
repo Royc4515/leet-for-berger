@@ -1,1 +1,8 @@
-{ "problems": ["pair-sum-target"] }
+{
+  "problems": [
+    "pair-sum-target", "isomorphic-strings", "doubled-array", "ticket-queue", "top-k-frequent",
+    "longest-streak", "anagram-buckets", "string-codec", "justify-lines", "digit-palindrome",
+    "roman-numeral-value", "product-sign", "string-gcd", "stone-take-game", "string-multiply",
+    "good-digit-strings", "prime-count", "power-mod", "square-counter", "anagram-arrangements"
+  ]
+}

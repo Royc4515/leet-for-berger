@@ -76,7 +76,8 @@ export function explanationProblems(id, html, { visibleTests = [], deep = false 
     else if (!c) errs.push(`${id}: Trace names visible test ${m[1]}, which does not exist`);
     else {
       const t = textOf(trace).replace(/\s/g, '');
-      for (const v of [...c.args, c.expected]) if (!t.includes(compact(v))) errs.push(`${id}: Trace does not show ${compact(v)} from visible test ${m[1]}`);
+      // Both sides without whitespace: a table cell may wrap a value, and "too hot" holds a space.
+      for (const v of [...c.args, c.expected]) if (!t.includes(compact(v).replace(/\s/g, ''))) errs.push(`${id}: Trace does not show ${compact(v)} from visible test ${m[1]}`);
       if (!/<th[ >]/.test(trace)) errs.push(`${id}: the trace table needs a header row`);
     }
   }
@@ -107,6 +108,8 @@ test('the deeper sections: optional, in order, all four on the deep list; the tr
   assert.deepEqual(explanationProblems('a', base + trace(1, '<tr><td>[0, 1]</td></tr>'), { visibleTests: tests }), [], 'spaces inside a value do not matter');
   assert.match(explanationProblems('a', base + trace(1, '<tr><td>[1,0]</td></tr>'), { visibleTests: tests }).join(), /does not show \[0,1\]/);
   assert.match(explanationProblems('a', base + trace(2, ''), { visibleTests: tests }).join(), /does not exist/);
+  const spaced = [{ args: ['too hot'], expected: 18 }];
+  assert.deepEqual(explanationProblems('a', base + '<h4>Trace</h4><p>On "too hot".</p><table class="trace" data-case="1"><tr><th>i</th></tr><tr><td>18</td></tr></table>', { visibleTests: spaced }), [], 'a value with a space');
   assert.match(explanationProblems('a', base + '<h4>Trace</h4><p>no table</p>').join(), /needs <table/);
   assert.match(explanationProblems('a', base + '<h4>Follow-ups</h4><ul><li>x</li></ul><h4>Brute force first</h4><p>O(n^2)</p>').join(), /out of order/);
   assert.match(explanationProblems('a', base + '<h4>Brute force first</h4><p>slow</p>').join(), /needs its big-O/);

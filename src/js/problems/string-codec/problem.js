@@ -221,6 +221,36 @@ export const problem = {
     first <code>#</code> after the current index ends the length. A second trap is slicing the decoded
     prefix off the input on every step, which copies the rest each time and turns the decoder
     quadratic. Move an index instead.</p>
+    <h4>Brute force first</h4>
+    <p>The first idea, joining with a separator, is not slow but wrong: a string holding the
+    separator, or an empty string, cannot be told apart. The obvious correct decoder reads one frame,
+    then cuts it off with <code>s = s.slice(end)</code> and repeats. Each cut copies the unread rest,
+    so it is O(n * L) for n strings and total length L: at 10^4 strings and 10^5 characters that is
+    up to about 10^9 copied characters per call. Keeping an index instead makes it O(L).</p>
+    <h4>Trace</h4>
+    <p>Operations <code>["Codec","encode","decode"]</code> with arguments
+    <code>[[],[["a#b","12#",""]],["3#a#b3#12#0#"]]</code>. Encode writes the frames
+    <code>"3#a#b"</code>, <code>"3#12#"</code>, <code>"0#"</code> and joins them into
+    <code>"3#a#b3#12#0#"</code>. Decode of that string:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>i</th><th>first # at</th><th>length</th><th>copied</th><th>next i</th><th>list so far</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>3</td><td>"a#b"</td><td>5</td><td>["a#b"]</td></tr>
+        <tr><td>5</td><td>6</td><td>3</td><td>"12#"</td><td>10</td><td>["a#b","12#"]</td></tr>
+        <tr><td>10</td><td>11</td><td>0</td><td>""</td><td>12</td><td>["a#b","12#",""]</td></tr>
+      </tbody>
+    </table>
+    <p>Index 12 is the end of the input, so the calls return <code>[null,"3#a#b3#12#0#",["a#b","12#",""]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Binary data or huge strings: write the length as a fixed 4-byte integer instead of decimal digits plus <code>#</code>.</li>
+      <li>Use a separator anyway: escape it (for example <code>#</code> becomes <code>##</code>) and split on an unescaped one, still O(L) but easier to get wrong.</li>
+      <li>Stream decoding: keep reading the length digits until <code>#</code> arrives, then wait for exactly that many characters.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you break the separator idea yourself with a string that contains it or is empty, then
+    reach length framing. Strong answers decode with a moving index, not repeated slicing, and test a
+    string like <code>"12#"</code> whose content looks like a frame.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.
