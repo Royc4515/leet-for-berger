@@ -196,6 +196,41 @@ export const problem = {
     recording "the last value now lives at index <code>i</code>" writes the removed value straight
     back into the map. Move the last value only when the hole is not at the end, as the solution
     does.</p>
+    <h4>Brute force first</h4>
+    <p>Either structure alone is correct. A plain array makes <code>getRandom</code> O(1), but
+    <code>insert</code> must search for duplicates and <code>remove</code> must search and shift:
+    O(n) each. A built-in set makes those O(1), but <code>getRandom</code> has no k-th element, so
+    it copies the set to an array: O(n). With 10^5 inserts followed by 10^5 removals, or 10^5 picks
+    on a set of 10^5 values, either one does about 5 * 10^9 to 10^10 steps, O(n^2) over the run.</p>
+    <h4>Trace</h4>
+    <p>On <code>["RandomizedSet","remove","insert","insert","insert","remove","getRandom"]</code>
+    with arguments <code>[[],[3],[3],[4],[5],[4],[]]</code>:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>operation</th><th>values after</th><th>index after</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>RandomizedSet()</td><td>[]</td><td>{}</td><td>null</td></tr>
+        <tr><td>remove(3)</td><td>[]</td><td>{} (3 missing)</td><td>false</td></tr>
+        <tr><td>insert(3)</td><td>[3]</td><td>{3: 0}</td><td>true</td></tr>
+        <tr><td>insert(4)</td><td>[3,4]</td><td>{3: 0, 4: 1}</td><td>true</td></tr>
+        <tr><td>insert(5)</td><td>[3,4,5]</td><td>{3: 0, 4: 1, 5: 2}</td><td>true</td></tr>
+        <tr><td>remove(4)</td><td>[3,5] (5 moved into slot 1)</td><td>{3: 0, 5: 1}</td><td>true</td></tr>
+        <tr><td>getRandom()</td><td>unchanged</td><td>random index 0 or 1</td><td>3 or 5</td></tr>
+      </tbody>
+    </table>
+    <p>Expected output: <code>[null,false,true,true,true,true,null]</code> (the judge accepts any
+    current member where the pick is <code>null</code>).</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Allow duplicates: map each value to a set of its indices; removal takes any one index and
+      swaps with the last slot as before.</li>
+      <li>Weighted picks: prefix sums of the weights and a binary search, O(log n) per pick, or the
+      alias method for O(1) picks on a fixed set.</li>
+      <li>Pick k distinct members: a partial Fisher-Yates shuffle of the dense array, O(k).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see no single structure gives all three operations, pair a hash map with a dense
+    array, explain swap-with-last removal and the index update it needs, and catch the case where
+    the removed value is already last.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

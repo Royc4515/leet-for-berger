@@ -131,7 +131,7 @@ problem.
 - Done when: all 131 essential problems are on the ratchet list.
 - Progress: the frame (sections, checks, `content/explanations-deep.json`, the trace table style) and
   wave 1, the first 20 essential problems in path order. Wave 2: the next 20 (40 of 131), with the
-  five SQL problems, whose traces list every input row. Wave 3: 60 of 131. Wave 4: 80 of 131.
+  five SQL problems, whose traces list every input row. Wave 3: 60 of 131. Wave 4: 80 of 131. Wave 5: 100 of 131.
 
 ### Part 5: classic list collections
 
@@ -234,3 +234,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 4, wave 2: the next 20 essential problems (40 of 131), SQL traces by input row |
 | 2026-12-06 | Part 4, wave 3: 60 of 131. Writing them found two wrong claims in older text (a count in Vowel Window, a test comment in Longest Distinct Window), fixed |
 | 2026-12-06 | Part 4, wave 4: 80 of 131. Two more older claims fixed (Merged Median's space, Matrix Search's description of its search) |
+| 2026-12-06 | Part 4, wave 5: 100 of 131. Two older counts corrected (Rising Chain's and First Match Index's brute force step counts) |

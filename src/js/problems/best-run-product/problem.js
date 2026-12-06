@@ -158,6 +158,35 @@ export const problem = {
     <p>Compute both new values from the old pair. Updating the maximum first and then using it for the
     minimum mixes two steps. Products reach 10^15, so use a 64-bit integer, and start the answer at
     <code>nums[0]</code> since the run is non-empty.</p>
+    <h4>Brute force first</h4>
+    <p>Fix each start <code>i</code>, extend the run to the right while multiplying a running product,
+    and keep the largest. It is correct because it sees every run, but it is O(n^2) time: at
+    <code>n = 10^5</code> that is about 5 * 10^9 multiplications, far past the time limit.
+    Recomputing each run's product from scratch is worse, O(n^3).</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [2,-5,-2,-4,3]</code>, starting from <code>hi = lo = best = 2</code>:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>x</th><th>hi * x</th><th>lo * x</th><th>new hi</th><th>new lo</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>start</td><td>start</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>-5</td><td>-10</td><td>-10</td><td>-5</td><td>-10</td><td>2</td></tr>
+        <tr><td>-2</td><td>10</td><td>20</td><td>20</td><td>-2</td><td>20</td></tr>
+        <tr><td>-4</td><td>-80</td><td>8</td><td>8</td><td>-80</td><td>20</td></tr>
+        <tr><td>3</td><td>24</td><td>-240</td><td>24</td><td>-240</td><td>24: return <code>24</code></td></tr>
+      </tbody>
+    </table>
+    <p>At <code>-4</code> the old minimum <code>-2</code> becomes the new maximum <code>8</code>; that
+    is the run <code>[-2,-4]</code>, which <code>3</code> then extends to 24.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the run itself: store the start index next to <code>hi</code> and <code>lo</code>, and copy it when a value starts fresh.</li>
+      <li>Values are not bounded, so products overflow: compare sums of logarithms of absolute values and track signs, or use big integers.</li>
+      <li>A second view of the same answer: the best run is a prefix or a suffix of some zero-free stretch, so scanning prefix and suffix products both ways also works in O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why Kadane's single maximum fails for products, carry the minimum for the sign
+    flip, update both from the old pair, and test zeros, a lone negative and an odd count of negatives
+    out loud.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

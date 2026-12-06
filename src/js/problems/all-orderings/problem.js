@@ -136,6 +136,35 @@ export const problem = {
     <p>Undo the mark after the recursive call returns. Forgetting to release a value leaves it
     blocked for every later branch and silently drops orderings. Also copy the current ordering when
     you record it, instead of storing the array you keep overwriting.</p>
+    <h4>Brute force first</h4>
+    <p>Generate every sequence of n positions, each holding any of the n values, and keep those with no
+    repeated value. It is correct and comes out in order if the values are sorted, but it builds n^n
+    sequences to keep n!: at n = 8 that is 16,777,216 sequences, each checked in O(n), to keep 40,320,
+    O(n^n * n) time. The used-flags prune every branch the moment a value repeats.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [2,1]</code>, sorted to <code>[1,2]</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>position</th><th>place</th><th>current</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>[1]</td><td>mark 1 used</td></tr>
+        <tr><td>1</td><td>2</td><td>[1,2]</td><td>full: record [1,2]; release 2, then 1</td></tr>
+        <tr><td>0</td><td>2</td><td>[2]</td><td>mark 2 used</td></tr>
+        <tr><td>1</td><td>1</td><td>[2,1]</td><td>full: record [2,1]; release 1, then 2</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[1,2],[2,1]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The values may repeat: sort, and skip a value equal to its left neighbour when that
+      neighbour is not in use, so each distinct ordering appears once.</li>
+      <li>Only the next ordering after a given one: find the rightmost rise, swap with the next larger
+      value to its right, and reverse the tail, in O(n).</li>
+      <li>The k-th ordering directly: pick each position by dividing k by factorials, O(n^2).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name n! as the output size and so the lower bound, keep the used set and the current
+    ordering in step when you undo a choice, and explain why trying values in ascending order gives
+    lexicographic output without a final sort.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

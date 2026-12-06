@@ -112,6 +112,34 @@ export const problem = {
     <p>Comparing the sum of even positions with the sum of odd positions fails on inputs like
     <code>[2, 1, 1, 2]</code>, where the best plan skips two houses in a row. With up to 10^5 houses,
     keep it iterative: a recursive version runs out of stack.</p>
+    <h4>Brute force first</h4>
+    <p>Try every set of houses, skip the ones with two neighbors, and keep the best sum. It is correct
+    by definition, but there are 2^n sets, O(2^n * n) time; even the valid sets alone number about
+    1.618^n, already around 2.7 * 10^8 at <code>n = 40</code>, and n here is 10^5. Recursing on "take
+    or skip house <code>i</code>" without a memo is the same exponential search.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [2,7,9,3,1]</code>, with <code>prev</code> and <code>cur</code> before each
+    house:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>house</th><th>value</th><th>prev</th><th>cur</th><th>skip = cur</th><th>take = prev + value</th><th>new cur</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>2</td><td>0</td><td>0</td><td>0</td><td>2</td><td>2</td></tr>
+        <tr><td>1</td><td>7</td><td>0</td><td>2</td><td>2</td><td>7</td><td>7</td></tr>
+        <tr><td>2</td><td>9</td><td>2</td><td>7</td><td>7</td><td>11</td><td>11</td></tr>
+        <tr><td>3</td><td>3</td><td>7</td><td>11</td><td>11</td><td>10</td><td>11</td></tr>
+        <tr><td>4</td><td>1</td><td>11</td><td>11</td><td>11</td><td>12</td><td>12: return <code>12</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The houses form a circle: run the line version twice, once without the first house and once without the last, and take the larger.</li>
+      <li>Return which houses to take: keep the full <code>best</code> array and walk back from the end, taking house <code>i</code> when <code>best(i)</code> differs from <code>best(i - 1)</code>.</li>
+      <li>The houses form a binary tree: for each node return a pair (best with it taken, best with it skipped) from a post-order walk.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reject "evens or odds" with a counterexample, state the take-or-skip recurrence and
+    why it covers every plan, and shrink the table to two variables. Naming the circular version
+    unprompted is a strong signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

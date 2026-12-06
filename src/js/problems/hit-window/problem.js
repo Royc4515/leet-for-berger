@@ -188,6 +188,42 @@ export const problem = {
     <p>The boundary is off by one easily: a hit at <code>t - 300</code> no longer counts, a hit at
     <code>t - 299</code> still does. Searching for the first value <code>&gt;= t - 300</code> counts
     one second too many.</p>
+    <h4>Brute force first</h4>
+    <p>Store every hit and, on each <code>getHits</code>, scan all of them and count the ones inside
+    the window. It is correct, but O(n) per query: with 10^5 hits inside one window queried 10^5
+    times, that is 10^10 comparisons. Because hits arrive sorted, the scan can become one binary
+    search, O(log n), or the old hits can be dropped from the front of a queue for good, amortized
+    O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>["HitCounter","hit","hit","hit","getHits","hit","getHits","getHits"]</code> with
+    arguments <code>[[],[1],[2],[3],[4],[300],[300],[301]]</code>. For <code>getHits(t)</code> the
+    search looks for the first hit <code>&gt;= t - 299</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>operation</th><th>hits after</th><th>first index &gt;= t - 299</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>HitCounter()</td><td>[]</td><td>none</td><td>null</td></tr>
+        <tr><td>hit(1)</td><td>[1]</td><td>none</td><td>null</td></tr>
+        <tr><td>hit(2)</td><td>[1,2]</td><td>none</td><td>null</td></tr>
+        <tr><td>hit(3)</td><td>[1,2,3]</td><td>none</td><td>null</td></tr>
+        <tr><td>getHits(4)</td><td>unchanged</td><td>bound -295: index 0</td><td>3 - 0 = 3</td></tr>
+        <tr><td>hit(300)</td><td>[1,2,3,300]</td><td>none</td><td>null</td></tr>
+        <tr><td>getHits(300)</td><td>unchanged</td><td>bound 1: index 0</td><td>4 - 0 = 4</td></tr>
+        <tr><td>getHits(301)</td><td>unchanged</td><td>bound 2: index 1</td><td>4 - 1 = 3</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,null,null,null,3,null,4,3]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Memory must stay bounded: a ring of 300 slots, each holding its last timestamp and a count,
+      reset when the timestamp is stale. O(1) memory, O(300) per query.</li>
+      <li>Thousands of hits per second: store (timestamp, count) pairs instead of one entry per hit.</li>
+      <li>Many threads calling <code>hit</code>: a lock around the structure, or per-thread
+      counters summed at query time.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you use the "timestamps never decrease" guarantee instead of ignoring it, get the window
+    edge right (<code>t - 300</code> is out, <code>t - 299</code> is in), count repeated timestamps,
+    and discuss memory: an unbounded log versus a queue that forgets versus a fixed ring.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.
