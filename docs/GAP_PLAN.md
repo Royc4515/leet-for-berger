@@ -114,7 +114,8 @@ problem.
   Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation, Recursion). Wave 3: tier 2 (Sliding Window,
   Binary Search, Linked List, Greedy). Wave 4: tier 3 (Trees, Backtracking, 1D Dynamic Programming,
   Data Structure Design, Advanced Strings). Wave 5: tier 4 (Heap / Priority Queue, Tries, Graphs, 2D
-  Dynamic Programming). Next: tier 5 (Union Find, Advanced Graphs, Range Queries), the last wave.
+  Dynamic Programming). Wave 6: tier 5 (Union Find, Advanced Graphs, Range Queries). Part 3 is done:
+  26 of 26 guides, 2026-12-06.
 - Done when: 26 guides in both languages, linked from every problem and from the map and path.
 
 ### Part 4: deeper walkthroughs
@@ -206,3 +207,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 3, wave 3: the 4 tier 2 guides (Sliding Window, Binary Search, Linked List, Greedy), 22 patterns, each snippet run and checked in both languages, edge cases included (empty input, a cycle, an unreachable end) |
 | 2026-12-06 | Part 3, wave 4: the 5 tier 3 guides (Trees, Backtracking, 1D Dynamic Programming, Data Structure Design, Advanced Strings), 26 patterns, each snippet run and checked in both languages; two Hebrew bidi fixes (a full stop after a bracket, an unpaired quote mark) |
 | 2026-12-06 | Part 3, wave 5: the 4 tier 4 guides (Heap / Priority Queue, Tries, Graphs, 2D Dynamic Programming), 19 patterns, each snippet run and checked in both languages, edge cases included (an empty input, an unreachable node, a self-loop, a start that is a dead end) |
+| 2026-12-06 | Part 3, wave 6: the 3 tier 5 guides (Union Find, Advanced Graphs, Range Queries), 11 patterns, each snippet run and checked in both languages. Part 3 done: 26 guides, 131 patterns |

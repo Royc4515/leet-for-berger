@@ -1,0 +1,113 @@
+{
+ "topic": "union-find",
+ "code": {
+  "connectivity": {
+   "js": "// Union-find keeps disjoint groups: each item points toward a root that names its group.\n// find follows the pointers (and flattens the path on the way back); union joins two roots.\nclass DSU {\n  constructor(n) { this.parent = Array.from({ length: n }, (_, i) => i); this.groups = n; }\n  find(x) {\n    while (this.parent[x] !== x) {\n      this.parent[x] = this.parent[this.parent[x]]; // path halving: skip a level each step\n      x = this.parent[x];\n    }\n    return x;\n  }\n  union(a, b) {\n    const ra = this.find(a), rb = this.find(b);\n    if (ra === rb) return false; // already in one group\n    this.parent[ra] = rb;\n    this.groups--;\n    return true;\n  }\n}\n\n// How many groups do n people form, given who knows whom?\nfunction countGroups(n, pairs) {\n  const dsu = new DSU(n);\n  for (const [a, b] of pairs) dsu.union(a, b);\n  return dsu.groups;\n}\n\ncountGroups(5, [[0, 1], [1, 2], [3, 4]]); // 2",
+   "py": "# Union-find keeps disjoint groups: each item points toward a root that names its group.\n# find follows the pointers (and flattens the path on the way back); union joins two roots.\nclass DSU:\n    def __init__(self, n):\n        self.parent = list(range(n))\n        self.groups = n\n\n    def find(self, x):\n        while self.parent[x] != x:\n            self.parent[x] = self.parent[self.parent[x]]  # path halving: skip a level each step\n            x = self.parent[x]\n        return x\n\n    def union(self, a, b):\n        ra, rb = self.find(a), self.find(b)\n        if ra == rb:\n            return False  # already in one group\n        self.parent[ra] = rb\n        self.groups -= 1\n        return True\n\n# How many groups do n people form, given who knows whom?\ndef count_groups(n, pairs):\n    dsu = DSU(n)\n    for a, b in pairs:\n        dsu.union(a, b)\n    return dsu.groups\n\ncount_groups(5, [[0, 1], [1, 2], [3, 4]])  # 2"
+  },
+  "union-by-rank": {
+   "js": "// A tree with one extra edge: find the edge that closes the cycle (the last such one listed).\n// Union by rank hangs the shorter tree under the taller, so trees stay O(log n) deep\n// even without path compression; with both, each operation is close to O(1).\nfunction extraEdge(edges) {\n  const n = edges.length + 1;\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const rank = new Array(n).fill(0);\n  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));\n  for (const [a, b] of edges) {\n    let ra = find(a), rb = find(b);\n    if (ra === rb) return [a, b]; // both ends already connected: this edge makes the cycle\n    if (rank[ra] < rank[rb]) [ra, rb] = [rb, ra];\n    parent[rb] = ra; // the shorter tree goes under the taller\n    if (rank[ra] === rank[rb]) rank[ra]++;\n  }\n  return [];\n}\n\nextraEdge([[1, 2], [1, 3], [2, 3]]); // [2, 3]",
+   "py": "# A tree with one extra edge: find the edge that closes the cycle (the last such one listed).\n# Union by rank hangs the shorter tree under the taller, so trees stay O(log n) deep\n# even without path compression; with both, each operation is close to O(1).\ndef extra_edge(edges):\n    n = len(edges) + 1\n    parent = list(range(n))\n    rank = [0] * n\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            return [a, b]  # both ends already connected: this edge makes the cycle\n        if rank[ra] < rank[rb]:\n            ra, rb = rb, ra\n        parent[rb] = ra  # the shorter tree goes under the taller\n        if rank[ra] == rank[rb]:\n            rank[ra] += 1\n    return []\n\nextra_edge([[1, 2], [1, 3], [2, 3]])  # [2, 3]"
+  },
+  "offline-queries": {
+   "js": "// For each query [p, q, limit]: is there a path from p to q using only edges shorter than limit?\n// Answer the queries offline, sorted by limit: add edges in order of length, and each\n// query sees exactly the edges it allows. Answers go back in the original order.\nfunction limitedPaths(n, edges, queries) {\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));\n  const sortedEdges = [...edges].sort((x, y) => x[2] - y[2]);\n  const order = queries.map((_, i) => i).sort((i, j) => queries[i][2] - queries[j][2]);\n  const answer = new Array(queries.length);\n  let e = 0;\n  for (const i of order) {\n    const [p, q, limit] = queries[i];\n    while (e < sortedEdges.length && sortedEdges[e][2] < limit) {\n      const [a, b] = sortedEdges[e++];\n      parent[find(a)] = find(b);\n    }\n    answer[i] = find(p) === find(q);\n  }\n  return answer;\n}\n\nlimitedPaths(3, [[0, 1, 2], [1, 2, 4], [2, 0, 8], [1, 0, 16]], [[0, 1, 2], [0, 2, 5]]); // [false, true]",
+   "py": "# For each query [p, q, limit]: is there a path from p to q using only edges shorter than limit?\n# Answer the queries offline, sorted by limit: add edges in order of length, and each\n# query sees exactly the edges it allows. Answers go back in the original order.\ndef limited_paths(n, edges, queries):\n    parent = list(range(n))\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    sorted_edges = sorted(edges, key=lambda e: e[2])\n    answer = [False] * len(queries)\n    e = 0\n    for i in sorted(range(len(queries)), key=lambda i: queries[i][2]):\n        p, q, limit = queries[i]\n        while e < len(sorted_edges) and sorted_edges[e][2] < limit:\n            a, b, _ = sorted_edges[e]\n            parent[find(a)] = find(b)\n            e += 1\n        answer[i] = find(p) == find(q)\n    return answer\n\nlimited_paths(3, [[0, 1, 2], [1, 2, 4], [2, 0, 8], [1, 0, 16]], [[0, 1, 2], [0, 2, 5]])  # [False, True]"
+  }
+ },
+ "en": {
+  "summary": "Union-find (a disjoint set union) keeps items in groups that only ever merge. It answers \"are these two in the same group?\" and \"join these two groups\" in almost constant time, which makes it the tool for connectivity that grows edge by edge.",
+  "why": [
+   "BFS or DFS answers a connectivity question once, in O(V + E). When edges keep arriving and the question is asked after each one, running a traversal every time is too slow; union-find updates its answer as each edge lands.",
+   "It also powers Kruskal's minimum spanning tree, cycle checks in undirected graphs, merging accounts that share an email, and percolation-style simulations."
+  ],
+  "idea": [
+   "Every item has a parent pointer; a root points to itself and names the group. find walks up to the root, and union points one root at the other.",
+   "Two tricks keep the trees flat: path compression (point every node on a find path closer to the root) and union by rank or size (hang the smaller tree under the larger). Together they make each operation run in inverse Ackermann time, which is at most 4 or 5 for any input that fits in memory."
+  ],
+  "patterns": {
+   "connectivity": {
+    "title": "Connectivity",
+    "body": [
+     "Start with every item in its own group, union the two ends of each relation, and count the roots or compare finds. The number of groups drops by one on every successful union.",
+     "Items that are not numbers (emails, names) get an index from a map first; the groups are then collected by root at the end."
+    ]
+   },
+   "union-by-rank": {
+    "title": "Union by rank",
+    "body": [
+     "Rank is an upper bound on a tree's height. Hanging the lower-rank root under the higher one keeps every tree O(log n) deep; equal ranks raise the new root's rank by one. Union by size (count of items) works the same way and also tells the size of each group.",
+     "union returns whether two different groups were joined. A union that fails means the edge connects two nodes that were already connected: in an undirected graph, that edge closes a cycle."
+    ]
+   },
+   "offline-queries": {
+    "title": "Offline queries",
+    "body": [
+     "Union-find cannot split groups, so queries that depend on a threshold are answered offline: sort the queries and the edges by the threshold, add edges while they are under the current query's limit, then answer it.",
+     "Keep each query's original index so the answers can be returned in input order. The same idea answers \"when did these two first become connected?\" by processing edges in time order."
+    ]
+   }
+  },
+  "recognise": [
+   "Groups that merge over time and are never split.",
+   "\"Are a and b connected?\" asked many times while edges are being added.",
+   "The number of connected components, provinces, islands or friend circles.",
+   "An undirected edge that creates a cycle, or a graph that must stay a tree.",
+   "Queries with a threshold (a weight limit, a time) that can be sorted."
+  ],
+  "mistakes": [
+   "Comparing parent[a] and parent[b] instead of find(a) and find(b): only roots name a group.",
+   "Joining a and b themselves instead of their roots, which detaches part of a tree.",
+   "Skipping both path compression and union by rank, so a long chain makes each find O(n).",
+   "Using recursion for find on huge inputs without compression: the stack overflows on a long chain.",
+   "Trying to remove an edge: union-find only merges. Reverse the process (add edges backwards) or answer offline."
+  ]
+ },
+ "he": {
+  "summary": "union-find (או disjoint set union) מחזיק פריטים בקבוצות שרק מתאחדות. הוא עונה על השאלות אם שני פריטים באותה קבוצה ואיך לאחד שתי קבוצות בזמן כמעט קבוע, ולכן הוא הכלי לקישוריות שגדלה edge אחר edge.",
+  "why": [
+   "BFS או DFS עונים על שאלת קישוריות פעם אחת, ב-O(V + E). כש-edges ממשיכים להגיע והשאלה נשאלת אחרי כל אחד, להריץ traversal כל פעם איטי מדי. union-find מעדכן את התשובה עם כל edge שמגיע.",
+   "הוא גם מניע את ה-minimum spanning tree של Kruskal, בדיקות מעגל ב-graphs לא מכוונים, מיזוג חשבונות שחולקים אימייל, וסימולציות בסגנון percolation."
+  ],
+  "idea": [
+   "לכל פריט יש מצביע parent. שורש מצביע על עצמו ונותן לקבוצה את השם שלה. find עולה עד השורש, ו-union מפנה שורש אחד אל השני.",
+   "שני טריקים שומרים על העצים שטוחים: path compression (להפנות כל node במסלול של find קרוב יותר לשורש) ו-union by rank או size (לתלות את העץ הקטן מתחת לגדול). ביחד הם מריצים כל פעולה בזמן inverse Ackermann, שהוא לכל היותר 4 או 5 לכל קלט שנכנס לזיכרון."
+  ],
+  "patterns": {
+   "connectivity": {
+    "title": "Connectivity",
+    "body": [
+     "מתחילים עם כל פריט בקבוצה משלו, מאחדים את שני הקצוות של כל קשר, וסופרים שורשים או משווים תוצאות של find. מספר הקבוצות יורד באחד בכל union שמצליח.",
+     "פריטים שהם לא מספרים (אימיילים, שמות) מקבלים קודם אינדקס מ-map. בסוף אוספים את הקבוצות לפי שורש."
+    ]
+   },
+   "union-by-rank": {
+    "title": "Union by rank",
+    "body": [
+     "rank הוא חסם עליון לגובה של עץ. תליית השורש עם ה-rank הנמוך מתחת לגבוה שומרת כל עץ בעומק O(log n). כשה-ranks שווים, ה-rank של השורש החדש עולה באחד. union by size (מספר הפריטים) עובד באותה דרך וגם מגלה את הגודל של כל קבוצה.",
+     "union מחזיר אם אוחדו שתי קבוצות שונות. union שנכשל אומר שה-edge מחבר שני nodes שכבר היו מחוברים: ב-graph לא מכוון, ה-edge הזה סוגר מעגל."
+    ]
+   },
+   "offline-queries": {
+    "title": "Offline queries",
+    "body": [
+     "union-find לא יודע לפצל קבוצות, ולכן על שאילתות שתלויות בסף עונים offline: ממיינים את השאילתות ואת ה-edges לפי הסף, מוסיפים edges כל עוד הם מתחת לגבול של השאילתה הנוכחית, ואז עונים עליה.",
+     "שומרים את האינדקס המקורי של כל שאילתה כדי להחזיר את התשובות בסדר של הקלט. אותו רעיון עונה על השאלה מתי שני פריטים התחברו לראשונה, כשמעבדים את ה-edges לפי סדר הזמן."
+    ]
+   }
+  },
+  "recognise": [
+   "קבוצות שמתאחדות לאורך הזמן ואף פעם לא מתפצלות.",
+   "השאלה אם a ו-b מחוברים, שנשאלת הרבה פעמים בזמן ש-edges מתווספים.",
+   "מספר רכיבי הקשירות, המחוזות, האיים או מעגלי החברים.",
+   "edge לא מכוון שיוצר מעגל, או graph שחייב להישאר עץ.",
+   "שאילתות עם סף (גבול משקל, זמן) שאפשר למיין."
+  ],
+  "mistakes": [
+   "להשוות את parent[a] ל-parent[b] במקום את find(a) ל-find(b): רק שורשים נותנים שם לקבוצה.",
+   "לאחד את a ו-b עצמם במקום את השורשים שלהם, מה שמנתק חלק מעץ.",
+   "לוותר גם על path compression וגם על union by rank, כך ששרשרת ארוכה הופכת כל find ל-O(n).",
+   "להשתמש ברקורסיה ב-find על קלט ענק בלי compression: ה-stack מתפוצץ על שרשרת ארוכה.",
+   "לנסות להסיר edge: union-find רק מאחד. הופכים את התהליך (מוסיפים edges מהסוף להתחלה) או עונים offline."
+  ]
+ }
+}
