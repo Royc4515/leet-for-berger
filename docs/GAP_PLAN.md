@@ -130,7 +130,8 @@ problem.
 - Order: the 131 essential problems by tier, 20 a PR; company problems after, only if the owner wants.
 - Done when: all 131 essential problems are on the ratchet list.
 - Progress: the frame (sections, checks, `content/explanations-deep.json`, the trace table style) and
-  wave 1, the first 20 essential problems in path order.
+  wave 1, the first 20 essential problems in path order. Wave 2: the next 20 (40 of 131), with the
+  five SQL problems, whose traces list every input row.
 
 ### Part 5: classic list collections
 
@@ -230,3 +231,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 3, wave 6: the 3 tier 5 guides (Union Find, Advanced Graphs, Range Queries), 11 patterns, each snippet run and checked in both languages. Part 3 done: 26 guides, 131 patterns |
 | 2026-12-06 | Part 5: the Collection filter on Problems (4 lists) from `lists` and the families; Blind 75 is 51 here, 8 close, 16 missing. A planned problem does not count as here |
 | 2026-12-06 | Part 5 done: the 16 missing Blind 75 problems assessed and queued for one F2 wave (none needs engine work). Part 4, wave 1: the deeper walkthrough frame and the first 20 essential problems |
+| 2026-12-06 | Part 4, wave 2: the next 20 essential problems (40 of 131), SQL traces by input row |

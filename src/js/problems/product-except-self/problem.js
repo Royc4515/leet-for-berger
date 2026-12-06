@@ -157,6 +157,38 @@ export const problem = {
     division by zero at its own position, and with two zeros the total tells you nothing. In JavaScript
     a product of zero and a negative number is <code>-0</code>; the shipped solution normalizes it to
     <code>0</code>.</p>
+    <h4>Brute force first</h4>
+    <p>For each <code>i</code>, multiply every other element. It is correct by definition, but it is
+    O(n^2) time: at n = 10^5 that is about 10^10 multiplications. Dividing the total product is O(n)
+    but breaks on zeros, as the pitfall says. Prefix and suffix arrays fix both at O(n) extra space;
+    the two sweeps keep the speed and drop that space.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,2,3,4]</code>, the first sweep stores the left products, the second
+    multiplies in the running right product:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>nums[i]</th><th>left product (sweep 1)</th><th>right product (sweep 2)</th><th>answer[i]</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>1</td><td>24</td><td>24</td></tr>
+        <tr><td>1</td><td>2</td><td>1</td><td>12</td><td>12</td></tr>
+        <tr><td>2</td><td>3</td><td>2</td><td>4</td><td>8</td></tr>
+        <tr><td>3</td><td>4</td><td>6</td><td>1</td><td>6</td></tr>
+      </tbody>
+    </table>
+    <p>Sweep 2 runs from <code>i = 3</code> up to <code>i = 0</code>. Result:
+    <code>[24,12,8,6]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Division allowed: count the zeros. Two or more give all zeros; one gives the product of the
+      rest at its own position and zero elsewhere.</li>
+      <li>Products that overflow: answer modulo a prime, where the sweeps still work and division
+      would need modular inverses.</li>
+      <li>Product of every window of length <code>k</code>: the same prefix and suffix idea applied
+      per block of <code>k</code>, O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reject division because of zeros before being asked, explain the left times right
+    decomposition, and then reuse the output array so the extra space is O(1). Running
+    <code>[-1,1,0,-3,3]</code> in your head shows you handled the zero.</p>
   `,
 
   signature: {

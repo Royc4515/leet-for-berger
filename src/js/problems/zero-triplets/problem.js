@@ -137,6 +137,33 @@ export const problem = {
     <p>Duplicates. Skipping repeats of the fixed value but not of <code>lo</code> and <code>hi</code>
     after a match (or the reverse) prints the same triplet several times, for example on an array of
     zeros. In JavaScript, <code>sort()</code> without a comparator orders numbers as strings.</p>
+    <h4>Brute force first</h4>
+    <p>Try every triple <code>i &lt; j &lt; k</code>, keep those that sum to zero, sort each and drop
+    repeats with a set. It is correct but O(n^3): at n = 3000 that is about 4.5 * 10^9 triples, far past
+    the time limit. A hash set for the third value brings it to O(n^2) but makes duplicate handling
+    messier than the sorted scan.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [2,-2,1,0,1]</code>, sorted to <code>[-2,0,1,1,2]</code>:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>a[i]</th><th>lo, hi</th><th>a[lo] + a[hi]</th><th>sum</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>-2</td><td>1, 4</td><td>0 + 2</td><td>0</td><td>record [-2,0,2]; lo = 2, hi = 3</td></tr>
+        <tr><td>-2</td><td>2, 3</td><td>1 + 1</td><td>0</td><td>record [-2,1,1]; pointers cross</td></tr>
+        <tr><td>0</td><td>2, 4</td><td>1 + 2</td><td>3</td><td>too big: hi--</td></tr>
+        <tr><td>0</td><td>2, 3</td><td>1 + 1</td><td>2</td><td>too big: hi--, pointers meet</td></tr>
+        <tr><td>1</td><td></td><td></td><td></td><td>a[i] &gt; 0: stop</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[-2,0,2],[-2,1,1]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Closest sum to a target instead of zero: same scan, track the best absolute difference, O(n^2).</li>
+      <li>Four values: fix two, two pointers on the rest, O(n^3); in general k values cost O(n^(k-1)).</li>
+      <li>Count triplets with sum below a target: when <code>a[i] + a[lo] + a[hi]</code> is small enough, all <code>hi - lo</code> pairs count at once.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Reducing the problem to a sorted two-sum per fixed value, and a clean duplicate rule stated before
+    coding. Strong answers test an array of zeros and mention the early stop once <code>a[i] &gt; 0</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

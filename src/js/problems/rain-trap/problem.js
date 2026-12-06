@@ -130,6 +130,35 @@ export const problem = {
     <p>Overflow. The total can reach about 2 * 10^10, past the 32-bit range, so the accumulator must be
     a 64-bit integer (<code>long</code> in Java, <code>long long</code> in C and C++). The small
     examples never show it.</p>
+    <h4>Brute force first</h4>
+    <p>For every bar, scan left for the tallest wall and right for the tallest wall, and add
+    <code>min(maxLeft, maxRight) - heights[i]</code>. It follows the definition, so it is correct, but
+    it is O(n^2): at 2 * 10^5 bars that is about 4 * 10^10 steps. Precomputing both maximum arrays fixes
+    the time at O(n) and costs O(n) memory, which the two pointers then remove.</p>
+    <h4>Trace</h4>
+    <p>On <code>heights = [5,2,1,3,2,6]</code>, the right end <code>6</code> is never lower, so the left
+    pointer does all the moving:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>lo</th><th>hi</th><th>heights[lo]</th><th>leftMax</th><th>water added</th><th>total</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>5</td><td>5</td><td>5</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>5</td><td>2</td><td>5</td><td>3</td><td>3</td></tr>
+        <tr><td>2</td><td>5</td><td>1</td><td>5</td><td>4</td><td>7</td></tr>
+        <tr><td>3</td><td>5</td><td>3</td><td>5</td><td>2</td><td>9</td></tr>
+        <tr><td>4</td><td>5</td><td>2</td><td>5</td><td>3</td><td>12</td></tr>
+      </tbody>
+    </table>
+    <p>The pointers meet at bar 5, and the answer is <code>12</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Solve it with a stack: keep bars in decreasing height and fill each dip when a taller bar closes it, O(n).</li>
+      <li>A 2D height map: a min-heap flood from the border inward, O(mn log(mn)).</li>
+      <li>Water above each bar, not just the total: keep the per-bar amounts the two-pointer loop already computes.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Stating the per-bar formula first, then moving from O(n^2) to prefix maximum arrays to two
+    pointers, and explaining why the lower side's water is already final. Raising the 64-bit total
+    without being asked is a strong signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

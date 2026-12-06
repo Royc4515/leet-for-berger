@@ -76,8 +76,18 @@ export function explanationProblems(id, html, { visibleTests = [], deep = false 
     else if (!c) errs.push(`${id}: Trace names visible test ${m[1]}, which does not exist`);
     else {
       const t = textOf(trace).replace(/\s/g, '');
-      // Both sides without whitespace: a table cell may wrap a value, and "too hot" holds a space.
-      for (const v of [...c.args, c.expected]) if (!t.includes(compact(v).replace(/\s/g, ''))) errs.push(`${id}: Trace does not show ${compact(v)} from visible test ${m[1]}`);
+      const shows = (v) => t.includes(compact(v).replace(/\s/g, ''));
+      if (c.expected?.rows) {
+        // SQL (ADR 0003): the tables are rows, not prose. Every input row is a row of the trace
+        // table (its cells, in order), and the result rows appear as JSON.
+        const cellRows = [...trace.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<td>([\s\S]*?)<\/td>/g)].map((d) => textOf(d[1])));
+        const hasRow = (row) => cellRows.some((cells) => row.every((v, i) => cells[i] === String(v ?? 'null')));
+        for (const table of c.args) for (const row of table) if (!hasRow(row)) errs.push(`${id}: Trace table has no row ${compact(row)} from visible test ${m[1]}`);
+        if (!shows(c.expected.rows)) errs.push(`${id}: Trace does not show the result rows ${compact(c.expected.rows)} from visible test ${m[1]}`);
+      } else {
+        // Both sides without whitespace: a table cell may wrap a value, and "too hot" holds a space.
+        for (const v of [...c.args, c.expected]) if (!shows(v)) errs.push(`${id}: Trace does not show ${compact(v)} from visible test ${m[1]}`);
+      }
       if (!/<th[ >]/.test(trace)) errs.push(`${id}: the trace table needs a header row`);
     }
   }
@@ -111,6 +121,10 @@ test('the deeper sections: optional, in order, all four on the deep list; the tr
   const spaced = [{ args: ['too hot'], expected: 18 }];
   assert.deepEqual(explanationProblems('a', base + '<h4>Trace</h4><p>On "too hot".</p><table class="trace" data-case="1"><tr><th>i</th></tr><tr><td>18</td></tr></table>', { visibleTests: spaced }), [], 'a value with a space');
   assert.match(explanationProblems('a', base + '<h4>Trace</h4><p>no table</p>').join(), /needs <table/);
+  const sql = [{ args: [[[1, 'Y'], [2, null]]], expected: { columns: ['id'], rows: [[1]] } }];
+  const sqlTrace = (rows) => `<h4>Trace</h4><table class="trace" data-case="1"><tr><th>id</th><th>ok</th><th>kept?</th></tr>${rows}</table><p>Result: [[1]]</p>`;
+  assert.deepEqual(explanationProblems('a', base + sqlTrace('<tr><td>1</td><td>Y</td><td>yes</td></tr><tr><td>2</td><td>null</td><td>no</td></tr>'), { visibleTests: sql }), [], 'SQL: input rows as table rows, extra columns allowed');
+  assert.match(explanationProblems('a', base + sqlTrace('<tr><td>1</td><td>Y</td></tr>'), { visibleTests: sql }).join(), /no row \[2,null\]/);
   assert.match(explanationProblems('a', base + '<h4>Follow-ups</h4><ul><li>x</li></ul><h4>Brute force first</h4><p>O(n^2)</p>').join(), /out of order/);
   assert.match(explanationProblems('a', base + '<h4>Brute force first</h4><p>slow</p>').join(), /needs its big-O/);
   assert.match(explanationProblems('a', base, { deep: true }).join(), /needs all of/);

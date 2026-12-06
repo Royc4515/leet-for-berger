@@ -127,6 +127,34 @@ export const problem = {
     <p>Putting the count in <code>WHERE</code>, which runs before grouping and cannot see aggregates.
     A self-join on equal emails with different ids also finds the repeats, but an email on three rows
     then comes back several times unless you add <code>DISTINCT</code>.</p>
+    <h4>Brute force first</h4>
+    <p>A self-join: <code>SELECT DISTINCT a.email FROM Person a JOIN Person b ON a.email = b.email AND
+    a.id &lt;&gt; b.id</code>. It is correct, but without an index on <code>email</code> it compares
+    every pair of rows, O(n^2): about 10^8 comparisons at 10^4 rows. It also produces k(k - 1) pair rows
+    for an email on k rows before <code>DISTINCT</code> collapses them.</p>
+    <h4>Trace</h4>
+    <p><code>GROUP BY email</code> on visible test 4 puts each row in its email's group, then
+    <code>HAVING</code> keeps groups of size two or more:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>id</th><th>email</th><th>group size</th><th>group kept?</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>a@x.io</td><td>2</td><td>yes</td></tr>
+        <tr><td>2</td><td>b@x.io</td><td>2</td><td>yes</td></tr>
+        <tr><td>3</td><td>a@x.io</td><td>2</td><td>yes (same group as id 1)</td></tr>
+        <tr><td>4</td><td>b@x.io</td><td>2</td><td>yes (same group as id 2)</td></tr>
+        <tr><td>5</td><td>c@x.io</td><td>1</td><td>no</td></tr>
+      </tbody>
+    </table>
+    <p>Two groups survive, one output row each. Result: <code>[["a@x.io"],["b@x.io"]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Delete the duplicates, keeping the smallest id per email: <code>DELETE FROM Person WHERE id NOT IN (SELECT MIN(id) FROM Person GROUP BY email)</code>.</li>
+      <li>Emails may differ in case or spaces: group by <code>LOWER(TRIM(email))</code>, and say that this defeats a plain index on <code>email</code>.</li>
+      <li>Also return how many times each repeats: select <code>COUNT(*)</code> next to the email in the same grouped query.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reach for <code>GROUP BY</code> plus <code>HAVING</code> straight away, can explain why the
+    count cannot go in <code>WHERE</code>, and name the self-join's duplicate rows as its weakness.</p>
   `,
 
   signature,

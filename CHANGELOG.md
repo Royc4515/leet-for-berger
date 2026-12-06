@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 2: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (40 of 131), among them the five SQL problems, two pointers, matrices and stacks: Green Products, Address Lookup, Repeated Emails, Runner-up Salary, Triple Repeat, Merge Sorted, Zeros to End, Zero Triplets, Rain Trap, Spiral Order, Rotate Grid, Zero Rows and Columns, Life Step, Bracket Check, Asteroid Collision, Min Stack, Warmer Days, Postfix Eval, Product Except Self and Subarray Sum K.
+- Tests: an SQL trace lists every input row of its visible test as a row of the trace table and states the result rows; `tests/explanations.test.js` checks both.
+
 ### Added (F10 part 4, wave 1: deeper walkthroughs)
 - **Four more walkthrough sections for the first 20 essential problems:** Brute force first (the obvious approach and why it is too slow here), Trace (a table walking one visible test step by step), Follow-ups (what an interviewer asks next, with the answer) and What interviewers look for. They follow the current four, unlock with them after a solve, and are styled for a phone (the trace table scrolls sideways).
 - `content/explanations-deep.json`: the problems that have all eight sections. It only grows; part 4 is done when it holds all 131 essential problems.
