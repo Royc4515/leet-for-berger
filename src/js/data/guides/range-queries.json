@@ -1,0 +1,95 @@
+{
+ "topic": "range-queries",
+ "code": {
+  "fenwick-tree": {
+   "js": "// A Fenwick (binary indexed) tree: prefix sums with point updates, both O(log n).\n// tree[i] covers the last (i & -i) positions ending at i (1-based); i & -i is i's lowest set bit.\nclass Fenwick {\n  constructor(n) { this.tree = new Array(n + 1).fill(0); }\n  add(i, delta) { // position i (0-based) gains delta\n    for (i++; i < this.tree.length; i += i & -i) this.tree[i] += delta;\n  }\n  prefix(i) { // the sum of positions 0..i-1\n    let sum = 0;\n    for (; i > 0; i -= i & -i) sum += this.tree[i];\n    return sum;\n  }\n  range(lo, hi) { return this.prefix(hi + 1) - this.prefix(lo); } // lo..hi inclusive\n}\n\n// Inversions: pairs i < j with nums[i] > nums[j]. Walk from the right; for each value,\n// count the values already seen that are smaller. Values are first replaced by their rank.\nfunction countInversions(nums) {\n  const ranks = [...new Set(nums)].sort((a, b) => a - b);\n  const rank = new Map(ranks.map((v, i) => [v, i]));\n  const fw = new Fenwick(ranks.length);\n  let count = 0;\n  for (let i = nums.length - 1; i >= 0; i--) {\n    const r = rank.get(nums[i]);\n    count += fw.prefix(r); // seen values with a smaller rank\n    fw.add(r, 1);\n  }\n  return count;\n}\n\ncountInversions([3, 1, 2, 5, 4]); // 3: (3, 1), (3, 2), (5, 4)",
+   "py": "# A Fenwick (binary indexed) tree: prefix sums with point updates, both O(log n).\n# tree[i] covers the last (i & -i) positions ending at i (1-based); i & -i is i's lowest set bit.\nclass Fenwick:\n    def __init__(self, n):\n        self.tree = [0] * (n + 1)\n\n    def add(self, i, delta):  # position i (0-based) gains delta\n        i += 1\n        while i < len(self.tree):\n            self.tree[i] += delta\n            i += i & -i\n\n    def prefix(self, i):  # the sum of positions 0..i-1\n        total = 0\n        while i > 0:\n            total += self.tree[i]\n            i -= i & -i\n        return total\n\n    def range(self, lo, hi):  # lo..hi inclusive\n        return self.prefix(hi + 1) - self.prefix(lo)\n\n# Inversions: pairs i < j with nums[i] > nums[j]. Walk from the right; for each value,\n# count the values already seen that are smaller. Values are first replaced by their rank.\ndef count_inversions(nums):\n    rank = {v: i for i, v in enumerate(sorted(set(nums)))}\n    fw = Fenwick(len(rank))\n    count = 0\n    for x in reversed(nums):\n        count += fw.prefix(rank[x])  # seen values with a smaller rank\n        fw.add(rank[x], 1)\n    return count\n\ncount_inversions([3, 1, 2, 5, 4])  # 3: (3, 1), (3, 2), (5, 4)"
+  },
+  "segment-tree": {
+   "js": "// A segment tree: any associative operation over a range, with point updates, both O(log n).\n// Here the minimum, which prefix sums cannot do: a minimum cannot be \"subtracted\" back out.\n// Iterative layout: leaves at size..2*size-1, node i combines its children 2i and 2i + 1.\nclass MinTree {\n  constructor(values) {\n    this.size = values.length;\n    this.t = new Array(2 * this.size).fill(Infinity);\n    values.forEach((v, i) => { this.t[this.size + i] = v; });\n    for (let i = this.size - 1; i > 0; i--) this.t[i] = Math.min(this.t[2 * i], this.t[2 * i + 1]);\n  }\n  set(i, value) {\n    i += this.size;\n    this.t[i] = value;\n    for (i >>= 1; i > 0; i >>= 1) this.t[i] = Math.min(this.t[2 * i], this.t[2 * i + 1]);\n  }\n  min(lo, hi) { // lo..hi inclusive\n    let best = Infinity;\n    for (lo += this.size, hi += this.size + 1; lo < hi; lo >>= 1, hi >>= 1) {\n      if (lo & 1) best = Math.min(best, this.t[lo++]); // lo is a right child: take it, move on\n      if (hi & 1) best = Math.min(best, this.t[--hi]); // hi's left neighbour is a left child\n    }\n    return best;\n  }\n}\n\nconst mt = new MinTree([5, 2, 8, 6, 3, 7]);\nmt.min(2, 4); // 3\nmt.set(4, 9);\nmt.min(2, 4); // 6",
+   "py": "# A segment tree: any associative operation over a range, with point updates, both O(log n).\n# Here the minimum, which prefix sums cannot do: a minimum cannot be \"subtracted\" back out.\n# Iterative layout: leaves at size..2*size-1, node i combines its children 2i and 2i + 1.\nclass MinTree:\n    def __init__(self, values):\n        self.size = len(values)\n        self.t = [float('inf')] * self.size + list(values)\n        for i in range(self.size - 1, 0, -1):\n            self.t[i] = min(self.t[2 * i], self.t[2 * i + 1])\n\n    def set(self, i, value):\n        i += self.size\n        self.t[i] = value\n        i >>= 1\n        while i:\n            self.t[i] = min(self.t[2 * i], self.t[2 * i + 1])\n            i >>= 1\n\n    def min(self, lo, hi):  # lo..hi inclusive\n        best = float('inf')\n        lo, hi = lo + self.size, hi + self.size + 1\n        while lo < hi:\n            if lo & 1:  # lo is a right child: take it, move on\n                best = min(best, self.t[lo])\n                lo += 1\n            if hi & 1:  # hi's left neighbour is a left child\n                hi -= 1\n                best = min(best, self.t[hi])\n            lo >>= 1\n            hi >>= 1\n        return best\n\nmt = MinTree([5, 2, 8, 6, 3, 7])\nmt.min(2, 4)  # 3\nmt.set(4, 9)\nmt.min(2, 4)  # 6"
+  }
+ },
+ "en": {
+  "summary": "Range query structures answer questions about a slice of an array (a sum, a minimum, a count) while the array keeps changing. A Fenwick tree and a segment tree both do an update and a query in O(log n), where a plain array makes one of them O(n).",
+  "why": [
+   "A prefix sum array answers a range sum in O(1), but one change to the input forces an O(n) rebuild. A plain array updates in O(1) but sums a range in O(n). With many of both, either way is O(n * q).",
+   "These structures also count things by value: walk the array and keep a tree indexed by value, and \"how many earlier values are smaller?\" becomes a range query. That is how inversion counts, reverse pairs and rank queries are solved in O(n log n)."
+  ],
+  "idea": [
+   "Split the array into blocks whose sizes are powers of two, and store an answer per block. Any range is a union of O(log n) blocks, and any position belongs to O(log n) blocks, so both queries and updates touch O(log n) entries.",
+   "A Fenwick tree stores only what prefix sums need and works for operations that can be undone (sums, counts, XOR). A segment tree stores both halves of every block and works for any associative operation (minimum, maximum, gcd), at about twice the memory and code."
+  ],
+  "patterns": {
+   "fenwick-tree": {
+    "title": "Fenwick tree",
+    "body": [
+     "Index i (1-based) holds the sum of the i & -i positions ending at i. To update, add to i and move up with i += i & -i; to read a prefix, sum while moving down with i -= i & -i. A range is the difference of two prefixes.",
+     "Indexing by value counts elements: compress values to ranks, then for each element ask how many already-seen ranks are smaller or larger. Ten lines of code make it the fastest structure to write in an interview."
+    ]
+   },
+   "segment-tree": {
+    "title": "Segment tree",
+    "body": [
+     "Each node stores the answer for a range, and its two children split that range in half. A query combines the O(log n) nodes that cover the range exactly; an update changes a leaf and recomputes its ancestors.",
+     "The iterative version in the snippet keeps the leaves at the end of an array of size 2n. The recursive version is longer but supports lazy propagation: range updates (add 5 to every element from l to r) stored at a node and pushed down only when needed."
+    ]
+   }
+  },
+  "recognise": [
+   "Range sums, minimums or maximums, mixed with updates to single elements.",
+   "\"How many earlier elements are smaller (or larger)\", inversions, reverse pairs.",
+   "Counting the elements of a stream that fall in a value range.",
+   "Updates to whole ranges with queries between them (a segment tree with lazy propagation).",
+   "Intervals added over time with \"what is the maximum height here?\" questions, as in a skyline."
+  ],
+  "mistakes": [
+   "Mixing 0-based and 1-based indices in a Fenwick tree: index 0 makes i += i & -i loop forever.",
+   "Using a Fenwick tree for a minimum: it relies on subtracting prefixes, which a minimum cannot do.",
+   "Indexing by value without compressing first, so the tree has the size of the largest value.",
+   "Building the segment tree with too little room: the recursive layout needs up to 4n nodes.",
+   "Reaching for a tree when the array never changes: a prefix sum or a sparse table is simpler."
+  ]
+ },
+ "he": {
+  "summary": "מבני range query עונים על שאלות על חלק של מערך (סכום, מינימום, ספירה) בזמן שהמערך ממשיך להשתנות. Fenwick tree ו-segment tree עושים שניהם עדכון ושאילתה ב-O(log n), כשמערך רגיל הופך אחד מהם ל-O(n).",
+  "why": [
+   "מערך prefix sum עונה על סכום של טווח ב-O(1), אבל שינוי אחד בקלט מחייב בנייה מחדש ב-O(n). מערך רגיל מתעדכן ב-O(1) אבל סוכם טווח ב-O(n). כשיש הרבה משניהם, כל אחת מהדרכים היא O(n * q).",
+   "המבנים האלה גם סופרים לפי ערך: עוברים על המערך ושומרים עץ שהאינדקס שלו הוא הערך, והשאלה כמה ערכים מוקדמים קטנים יותר הופכת ל-range query. כך פותרים ספירת inversions, reverse pairs ושאילתות rank ב-O(n log n)."
+  ],
+  "idea": [
+   "מחלקים את המערך לבלוקים שהגדלים שלהם חזקות של 2, ושומרים תשובה לכל בלוק. כל טווח הוא איחוד של O(log n) בלוקים, וכל מיקום שייך ל-O(log n) בלוקים, ולכן גם שאילתות וגם עדכונים נוגעים ב-O(log n) רשומות.",
+   "Fenwick tree שומר רק את מה ש-prefix sums צריכים, ועובד לפעולות שאפשר לבטל (סכומים, ספירות, XOR). segment tree שומר את שני החצאים של כל בלוק, ועובד לכל פעולה אסוציאטיבית (מינימום, מקסימום, gcd), בערך פי שניים זיכרון וקוד."
+  ],
+  "patterns": {
+   "fenwick-tree": {
+    "title": "Fenwick tree",
+    "body": [
+     "אינדקס i (מ-1) מחזיק את הסכום של i & -i המיקומים שנגמרים ב-i. בעדכון מוסיפים ל-i ועולים עם i += i & -i. בקריאת prefix סוכמים ויורדים עם i -= i & -i. טווח הוא ההפרש בין שני prefixes.",
+     "אינדוקס לפי ערך סופר איברים: דוחסים ערכים ל-ranks, ואז לכל איבר שואלים כמה ranks שכבר נראו קטנים או גדולים ממנו. עשר שורות קוד הופכות אותו למבנה המהיר ביותר לכתיבה בראיון."
+    ]
+   },
+   "segment-tree": {
+    "title": "Segment tree",
+    "body": [
+     "כל node שומר את התשובה לטווח, ושני הילדים שלו מחלקים את הטווח לחצי. שאילתה מחברת את O(log n) ה-nodes שמכסים את הטווח בדיוק. עדכון משנה עלה ומחשב מחדש את האבות שלו.",
+     "הגרסה האיטרטיבית בקוד שומרת את העלים בסוף מערך בגודל 2n. הגרסה הרקורסיבית ארוכה יותר אבל תומכת ב-lazy propagation: עדכוני טווח (להוסיף 5 לכל איבר מ-l עד r) שנשמרים ב-node ונדחפים למטה רק כשצריך."
+    ]
+   }
+  },
+  "recognise": [
+   "סכומים, מינימום או מקסימום של טווחים, יחד עם עדכונים של איברים בודדים.",
+   "כמה איברים מוקדמים קטנים (או גדולים) יותר, inversions, reverse pairs.",
+   "לספור את האיברים של stream שנופלים בטווח ערכים.",
+   "עדכונים לטווחים שלמים עם שאילתות ביניהם (segment tree עם lazy propagation).",
+   "intervals שמתווספים לאורך הזמן עם שאלות על הגובה המקסימלי בנקודה, כמו ב-skyline."
+  ],
+  "mistakes": [
+   "לערבב אינדקסים מ-0 ומ-1 ב-Fenwick tree: אינדקס 0 גורם ל-i += i & -i לרוץ לנצח.",
+   "להשתמש ב-Fenwick tree למינימום: הוא נשען על חיסור prefixes, ומינימום לא מאפשר את זה.",
+   "לאנדקס לפי ערך בלי לדחוס קודם, כך שהעץ בגודל של הערך הגדול ביותר.",
+   "לבנות את ה-segment tree עם מעט מדי מקום: המבנה הרקורסיבי צריך עד 4n nodes.",
+   "להשתמש בעץ כשהמערך אף פעם לא משתנה: prefix sum או sparse table פשוטים יותר."
+  ]
+ }
+}

@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 6: tier 5 guides; part 3 done)
+- **The last three topic guides, completing tier 5 and part 3:** Union Find, Advanced Graphs and Range Queries, in English and Hebrew, with JavaScript and Python for all 11 patterns (union-find with path halving and union by rank, offline queries sorted by a limit, Dijkstra, Bellman-Ford limited to k edges, Kruskal, DP on a DAG, 0-1 BFS, Hierholzer's Eulerian path, a Fenwick tree counting inversions, an iterative segment tree for range minimums). All 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Range Queries guide; with no topic left without a guide, its "no guide" step now opens an unknown topic and expects "Not found" with a link to the map.
+
 ### Added (F10 part 3, wave 5: tier 4 guides)
 - **Four more topic guides, completing tier 4:** Heap / Priority Queue, Tries, Graphs and 2D Dynamic Programming, in English and Hebrew, with JavaScript and Python for all 19 patterns (among them a small binary heap for JavaScript, a running median on two heaps, word search on a grid guided by a trie, three-colour cycle detection, Kahn's topological sort, edit distance and burst balloons). 23 of 26 topics now have a guide.
 - Tests: the e2e looks at the Hebrew Graphs guide; its "no guide yet" step moved to Union Find.
