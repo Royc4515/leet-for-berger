@@ -1,0 +1,185 @@
+{
+ "topic": "linked-list",
+ "code": {
+  "dummy-node-traversal": {
+   "js": "const list = (...vals) => vals.reduceRight((next, val) => ({ val, next }), null);\nconst values = (node) => {\n  const out = [];\n  for (; node; node = node.next) out.push(node.val);\n  return out;\n};\n\n// A dummy node before the head means the head is no longer a special case:\n// removing it is the same as removing any other node.\nfunction removeAll(head, target) {\n  const dummy = { val: 0, next: head };\n  let prev = dummy;\n  while (prev.next) {\n    if (prev.next.val === target) prev.next = prev.next.next;\n    else prev = prev.next;\n  }\n  return dummy.next;\n}\n\nvalues(removeAll(list(6, 1, 6, 2), 6)); // [1, 2]",
+   "py": "class Node:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n\ndef values(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out\n\n# A dummy node before the head means the head is no longer a special case:\n# removing it is the same as removing any other node.\ndef remove_all(head, target):\n    dummy = Node(0, head)\n    prev = dummy\n    while prev.next:\n        if prev.next.val == target:\n            prev.next = prev.next.next\n        else:\n            prev = prev.next\n    return dummy.next\n\nvalues(remove_all(build([6, 1, 6, 2]), 6))  # [1, 2]"
+  },
+  "reversal": {
+   "js": "const list = (...vals) => vals.reduceRight((next, val) => ({ val, next }), null);\nconst values = (node) => {\n  const out = [];\n  for (; node; node = node.next) out.push(node.val);\n  return out;\n};\n\n// Three pointers: save next, point the current node back, step forward.\nfunction reverse(head) {\n  let prev = null;\n  let cur = head;\n  while (cur) {\n    const next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n  }\n  return prev;\n}\n\nvalues(reverse(list(1, 2, 3))); // [3, 2, 1]",
+   "py": "class Node:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n\ndef values(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out\n\n# Three pointers: save next, point the current node back, step forward.\ndef reverse(head):\n    prev, cur = None, head\n    while cur:\n        cur.next, prev, cur = prev, cur, cur.next\n    return prev\n\nvalues(reverse(build([1, 2, 3])))  # [3, 2, 1]"
+  },
+  "fast-slow-cycle": {
+   "js": "const list = (...vals) => vals.reduceRight((next, val) => ({ val, next }), null);\nconst values = (node) => {\n  const out = [];\n  for (; node; node = node.next) out.push(node.val);\n  return out;\n};\n\n// The fast pointer moves two steps for every one of the slow pointer.\n// On a cycle it laps the slow one and they meet; without one, fast reaches the end.\nfunction hasCycle(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next;\n    fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n\nhasCycle(list(1, 2, 3)); // false",
+   "py": "class Node:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n\ndef values(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out\n\n# The fast pointer moves two steps for every one of the slow pointer.\n# On a cycle it laps the slow one and they meet; without one, fast reaches the end.\ndef has_cycle(head):\n    slow = fast = head\n    while fast and fast.next:\n        slow = slow.next\n        fast = fast.next.next\n        if slow is fast:\n            return True\n    return False\n\nhas_cycle(build([1, 2, 3]))  # False"
+  },
+  "merge-lists": {
+   "js": "const list = (...vals) => vals.reduceRight((next, val) => ({ val, next }), null);\nconst values = (node) => {\n  const out = [];\n  for (; node; node = node.next) out.push(node.val);\n  return out;\n};\n\n// Merge two sorted lists by relinking their nodes: always take the smaller head.\nfunction mergeSorted(a, b) {\n  const dummy = { val: 0, next: null };\n  let tail = dummy;\n  while (a && b) {\n    if (a.val <= b.val) {\n      tail.next = a;\n      a = a.next;\n    } else {\n      tail.next = b;\n      b = b.next;\n    }\n    tail = tail.next;\n  }\n  tail.next = a ?? b; // one list may still have nodes; they are already sorted\n  return dummy.next;\n}\n\nvalues(mergeSorted(list(1, 4, 6), list(2, 3, 7))); // [1, 2, 3, 4, 6, 7]",
+   "py": "class Node:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n\ndef values(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out\n\n# Merge two sorted lists by relinking their nodes: always take the smaller head.\ndef merge_sorted(a, b):\n    dummy = tail = Node(0)\n    while a and b:\n        if a.val <= b.val:\n            tail.next, a = a, a.next\n        else:\n            tail.next, b = b, b.next\n        tail = tail.next\n    tail.next = a or b  # one list may still have nodes; they are already sorted\n    return dummy.next\n\nvalues(merge_sorted(build([1, 4, 6]), build([2, 3, 7])))  # [1, 2, 3, 4, 6, 7]"
+  },
+  "list-restructuring": {
+   "js": "const list = (...vals) => vals.reduceRight((next, val) => ({ val, next }), null);\nconst values = (node) => {\n  const out = [];\n  for (; node; node = node.next) out.push(node.val);\n  return out;\n};\n\n// Nodes at odd positions first, then the even ones, in O(1) extra space:\n// build two chains side by side and join them at the end.\nfunction oddEven(head) {\n  if (!head) return head;\n  let odd = head;\n  const evenHead = head.next;\n  let even = evenHead;\n  while (even && even.next) {\n    odd.next = even.next;\n    odd = odd.next;\n    even.next = odd.next;\n    even = even.next;\n  }\n  odd.next = evenHead;\n  return head;\n}\n\nvalues(oddEven(list(1, 2, 3, 4, 5))); // [1, 3, 5, 2, 4]",
+   "py": "class Node:\n    def __init__(self, val, next=None):\n        self.val, self.next = val, next\n\ndef build(vals):\n    head = None\n    for v in reversed(vals):\n        head = Node(v, head)\n    return head\n\ndef values(node):\n    out = []\n    while node:\n        out.append(node.val)\n        node = node.next\n    return out\n\n# Nodes at odd positions first, then the even ones, in O(1) extra space:\n# build two chains side by side and join them at the end.\ndef odd_even(head):\n    if not head:\n        return head\n    odd, even_head = head, head.next\n    even = even_head\n    while even and even.next:\n        odd.next = even.next\n        odd = odd.next\n        even.next = odd.next\n        even = even.next\n    odd.next = even_head\n    return head\n\nvalues(odd_even(build([1, 2, 3, 4, 5])))  # [1, 3, 5, 2, 4]"
+  },
+  "deep-copy": {
+   "js": "// Each node also has a random pointer to any node (or null). A map from old node\n// to its copy lets the second pass wire next and random to copies, not originals.\nfunction copyRandom(head) {\n  const copy = new Map([[null, null]]);\n  for (let n = head; n; n = n.next) copy.set(n, { val: n.val, next: null, random: null });\n  for (let n = head; n; n = n.next) {\n    copy.get(n).next = copy.get(n.next);\n    copy.get(n).random = copy.get(n.random);\n  }\n  return copy.get(head);\n}",
+   "py": "# Each node also has a random pointer to any node (or None). A dict from old node\n# to its copy lets the second pass wire next and random to copies, not originals.\nclass Node:\n    def __init__(self, val, next=None, random=None):\n        self.val, self.next, self.random = val, next, random\n\ndef copy_random(head):\n    copy = {None: None}\n    n = head\n    while n:\n        copy[n] = Node(n.val)\n        n = n.next\n    n = head\n    while n:\n        copy[n].next = copy[n.next]\n        copy[n].random = copy[n.random]\n        n = n.next\n    return copy[head]"
+  },
+  "cache-design": {
+   "js": "// LRU cache: a hash map finds a node in O(1); a doubly linked list keeps the order of use,\n// most recent next to the head. Two sentinel nodes mean no null checks at the ends.\nclass LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity;\n    this.map = new Map();\n    this.head = { prev: null, next: null };\n    this.tail = { prev: this.head, next: null };\n    this.head.next = this.tail;\n  }\n\n  unlink(node) {\n    node.prev.next = node.next;\n    node.next.prev = node.prev;\n  }\n\n  pushFront(node) {\n    node.prev = this.head;\n    node.next = this.head.next;\n    this.head.next.prev = node;\n    this.head.next = node;\n  }\n\n  get(key) {\n    const node = this.map.get(key);\n    if (!node) return -1;\n    this.unlink(node);\n    this.pushFront(node);\n    return node.value;\n  }\n\n  put(key, value) {\n    if (this.map.has(key)) this.unlink(this.map.get(key));\n    const node = { key, value, prev: null, next: null };\n    this.map.set(key, node);\n    this.pushFront(node);\n    if (this.map.size > this.capacity) {\n      const lru = this.tail.prev;\n      this.unlink(lru);\n      this.map.delete(lru.key);\n    }\n  }\n}",
+   "py": "# LRU cache: a hash map finds a node in O(1); a doubly linked list keeps the order of use,\n# most recent next to the head. Two sentinel nodes mean no None checks at the ends.\nclass _Node:\n    def __init__(self, key=None, value=None):\n        self.key, self.value = key, value\n        self.prev = self.next = None\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.map = {}\n        self.head, self.tail = _Node(), _Node()\n        self.head.next, self.tail.prev = self.tail, self.head\n\n    def _unlink(self, node):\n        node.prev.next, node.next.prev = node.next, node.prev\n\n    def _push_front(self, node):\n        node.prev, node.next = self.head, self.head.next\n        self.head.next.prev = node\n        self.head.next = node\n\n    def get(self, key):\n        node = self.map.get(key)\n        if node is None:\n            return -1\n        self._unlink(node)\n        self._push_front(node)\n        return node.value\n\n    def put(self, key, value):\n        if key in self.map:\n            self._unlink(self.map[key])\n        node = _Node(key, value)\n        self.map[key] = node\n        self._push_front(node)\n        if len(self.map) > self.capacity:\n            lru = self.tail.prev\n            self._unlink(lru)\n            del self.map[lru.key]"
+  }
+ },
+ "en": {
+  "summary": "A linked list is a chain of nodes, each pointing to the next. Problems on it are about moving pointers without losing a node: removing, reversing, merging and reordering, usually in O(1) extra space.",
+  "why": [
+   "Interviewers use linked lists to see careful pointer work: the algorithms are short, and a single line in the wrong order cuts the list and loses the rest of it.",
+   "The node-and-pointer model also comes back everywhere: in trees, in graphs, in an LRU cache, and in any structure that has to insert or remove in O(1) once it holds a reference."
+  ],
+  "idea": [
+   "Draw it. Before each pointer change, ask which node will still reach the rest of the list. Save `next` before overwriting `node.next`, and change pointers in an order that never leaves a node unreachable.",
+   "A list has no index: reaching the k-th node costs O(k), and there is no going back without a `prev` pointer. Many tricks exist to get around that: a dummy node, two pointers at different speeds, or reversing part of the list."
+  ],
+  "patterns": {
+   "dummy-node-traversal": {
+    "title": "Dummy node",
+    "body": [
+     "Put a dummy node before the head and work from it. Then deleting or inserting at the head is the same code as anywhere else, and the answer is `dummy.next`.",
+     "Stop with the pointer on the node before the one to change: in a singly linked list, that is the only node that can unlink it."
+    ]
+   },
+   "reversal": {
+    "title": "Reversal",
+    "body": [
+     "Keep `prev`, `cur` and `next`. Each step saves next, points cur back at prev, and moves both forward. At the end prev is the new head.",
+     "To reverse a part (positions left to right), walk to the node before it, reverse that stretch the same way, and reconnect both ends."
+    ]
+   },
+   "fast-slow-cycle": {
+    "title": "Fast and slow pointers",
+    "body": [
+     "One pointer moves one step, the other two. If they meet, there is a cycle. When fast reaches the end, slow is in the middle.",
+     "To find where a cycle starts: after they meet, move one pointer back to the head and advance both one step at a time; they meet at the start of the cycle."
+    ]
+   },
+   "merge-lists": {
+    "title": "Merging lists",
+    "body": [
+     "Merging two sorted lists relinks existing nodes, so it needs no new memory: take the smaller head, attach it to the tail, repeat, then attach the leftover list.",
+     "For k lists, merge them in pairs (O(N log k)) or keep their heads in a heap."
+    ]
+   },
+   "list-restructuring": {
+    "title": "Restructuring",
+    "body": [
+     "Reordering (odd then even, splitting around a value, folding the second half into the first) usually builds two or more chains and joins them at the end.",
+     "Many of these combine the earlier patterns: find the middle with fast and slow, reverse the second half, then merge."
+    ]
+   },
+   "deep-copy": {
+    "title": "Deep copy",
+    "body": [
+     "When nodes point to other nodes besides `next` (a random pointer, a graph edge), copy in two passes: create every copy first, then wire each pointer to the copy of its target.",
+     "A map from original to copy is the simple version. An O(1)-space version interleaves each copy right after its original and splits the lists at the end."
+    ]
+   },
+   "cache-design": {
+    "title": "Cache design",
+    "body": [
+     "An LRU cache needs O(1) lookup and O(1) move-to-front. A hash map alone has no order; a list alone has no fast lookup. Together, the map points at nodes of a doubly linked list.",
+     "On every get and put, move the node to the front. When the cache is over capacity, remove the node before the tail sentinel and delete its key from the map."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is the head of a list (ListNode).",
+   "Reverse, reorder, remove the n-th node from the end, or merge.",
+   "Find a cycle, the middle, or where two lists meet.",
+   "\"In O(1) extra space\" on a list problem.",
+   "A design question that needs O(1) lookup and O(1) reordering together."
+  ],
+  "mistakes": [
+   "Overwriting `node.next` before saving it, which loses the rest of the list.",
+   "Special-casing the head instead of using a dummy node, and missing the case where the head itself must change.",
+   "Checking `fast.next.next` without first checking `fast` and `fast.next`.",
+   "Forgetting to end a reordered list: the last node still points into the old order and creates a cycle.",
+   "In a deep copy, pointing a copy's random at an original node instead of its copy."
+  ]
+ },
+ "he": {
+  "summary": "linked list היא שרשרת של צמתים, שכל אחד מהם מצביע לבא. הבעיות עליה עוסקות בהזזת מצביעים בלי לאבד צומת: מחיקה, היפוך, מיזוג וסידור מחדש, בדרך כלל עם O(1) זיכרון נוסף.",
+  "why": [
+   "מראיינים משתמשים ב-linked lists כדי לראות עבודה זהירה עם מצביעים: האלגוריתמים קצרים, ושורה אחת בסדר הלא נכון חותכת את הרשימה ומאבדת את כל ההמשך.",
+   "מודל הצומת והמצביע חוזר גם בכל מקום אחר: בעצים, בגרפים, ב-LRU cache, ובכל מבנה שצריך להכניס או להוציא ב-O(1) כשיש כבר הפניה לצומת."
+  ],
+  "idea": [
+   "מציירים. לפני כל שינוי של מצביע שואלים איזה צומת עדיין יגיע לשאר הרשימה. שומרים את `next` לפני שדורסים את `node.next`, ומשנים מצביעים בסדר שאף פעם לא משאיר צומת שאי אפשר להגיע אליו.",
+   "לרשימה אין אינדקס: הגעה לצומת ה-k עולה O(k), ואין דרך לחזור אחורה בלי מצביע `prev`. יש הרבה טריקים לעקוף את זה: dummy node, שני מצביעים במהירויות שונות, או היפוך של חלק מהרשימה."
+  ],
+  "patterns": {
+   "dummy-node-traversal": {
+    "title": "Dummy node",
+    "body": [
+     "שמים dummy node לפני הראש ועובדים ממנו. כך מחיקה או הכנסה בראש הרשימה הן אותו קוד כמו בכל מקום אחר, והתשובה היא `dummy.next`.",
+     "עוצרים עם המצביע על הצומת שלפני הצומת שצריך לשנות: ב-singly linked list זה הצומת היחיד שיכול לנתק אותו."
+    ]
+   },
+   "reversal": {
+    "title": "Reversal",
+    "body": [
+     "מחזיקים `prev`, `cur` ו-`next`. בכל צעד שומרים את next, מפנים את cur אחורה ל-prev, ומקדמים את שניהם. בסוף prev הוא הראש החדש.",
+     "כדי להפוך חלק (מהמיקום left עד right), הולכים לצומת שלפניו, הופכים את הקטע באותה דרך, ומחברים מחדש את שני הקצוות."
+    ]
+   },
+   "fast-slow-cycle": {
+    "title": "Fast and slow pointers",
+    "body": [
+     "מצביע אחד זז צעד אחד, והשני שניים. אם הם נפגשים, יש מעגל. כשהמהיר מגיע לסוף, האיטי נמצא באמצע.",
+     "כדי למצוא איפה המעגל מתחיל: אחרי שהם נפגשים, מחזירים מצביע אחד לראש ומקדמים את שניהם צעד אחד בכל פעם. הם נפגשים בתחילת המעגל."
+    ]
+   },
+   "merge-lists": {
+    "title": "Merging lists",
+    "body": [
+     "מיזוג של שתי רשימות ממוינות מחבר מחדש צמתים קיימים, ולכן לא צריך זיכרון חדש: לוקחים את הראש הקטן יותר, מחברים אותו לזנב, חוזרים על זה, ובסוף מחברים את מה שנשאר.",
+     "ל-k רשימות ממזגים בזוגות (O(N log k)) או מחזיקים את הראשים שלהן ב-heap."
+    ]
+   },
+   "list-restructuring": {
+    "title": "Restructuring",
+    "body": [
+     "סידור מחדש (אי-זוגיים ואחר כך זוגיים, פיצול סביב ערך, קיפול החצי השני לתוך הראשון) בונה בדרך כלל שתי שרשראות או יותר ומחבר אותן בסוף.",
+     "הרבה מהבעיות האלה משלבות את הדפוסים הקודמים: מוצאים את האמצע עם fast ו-slow, הופכים את החצי השני, ואז ממזגים."
+    ]
+   },
+   "deep-copy": {
+    "title": "Deep copy",
+    "body": [
+     "כשצמתים מצביעים לצמתים אחרים מלבד `next` (מצביע random, קשת בגרף), מעתיקים בשני מעברים: קודם יוצרים את כל ההעתקים, ואחר כך מחברים כל מצביע להעתק של היעד שלו.",
+     "מפה מהמקור להעתק היא הגרסה הפשוטה. בגרסה עם O(1) זיכרון משלבים כל העתק מיד אחרי המקור שלו, ומפצלים את הרשימות בסוף."
+    ]
+   },
+   "cache-design": {
+    "title": "Cache design",
+    "body": [
+     "LRU cache צריך חיפוש ב-O(1) והעברה לראש ב-O(1). ל-hash map לבד אין סדר, ולרשימה לבד אין חיפוש מהיר. ביחד, ה-map מצביע על צמתים של doubly linked list.",
+     "בכל get ו-put מעבירים את הצומת לראש. כשה-cache עובר את הקיבולת, מוציאים את הצומת שלפני ה-sentinel של הזנב ומוחקים את המפתח שלו מה-map."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט הוא הראש של רשימה (ListNode).",
+   "להפוך, לסדר מחדש, למחוק את הצומת ה-n מהסוף, או למזג.",
+   "למצוא מעגל, את האמצע, או את המקום שבו שתי רשימות נפגשות.",
+   "\"עם O(1) זיכרון נוסף\" בבעיה על רשימה.",
+   "שאלת עיצוב שצריכה גם חיפוש ב-O(1) וגם סידור מחדש ב-O(1)."
+  ],
+  "mistakes": [
+   "לדרוס את `node.next` לפני ששומרים אותו, וכך לאבד את שאר הרשימה.",
+   "לטפל בראש כמקרה מיוחד במקום להשתמש ב-dummy node, ולפספס את המקרה שבו הראש עצמו צריך להשתנות.",
+   "לבדוק `fast.next.next` בלי לבדוק קודם את `fast` ואת `fast.next`.",
+   "לשכוח לסיים רשימה שסודרה מחדש: הצומת האחרון עדיין מצביע לסדר הישן ויוצר מעגל.",
+   "ב-deep copy, להפנות את ה-random של העתק לצומת מקורי במקום להעתק שלו."
+  ]
+ }
+}

@@ -2323,9 +2323,9 @@ try {
     if (await page.$('.guide-patterns .segmented')) throw new Error('SQL guide shows a language switch');
     if ((await page.$$('.guide-code:not([hidden])')).length !== 5) throw new Error('SQL snippets hidden');
     // A topic without a guide yet says so and points at the map.
-    await page.goto(`${BASE}#/learn/sliding-window`);
-    await expectText('#view h1', /No guide for Sliding Window yet/);
-    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/sliding-window') throw new Error('no map link');
+    await page.goto(`${BASE}#/learn/trees`);
+    await expectText('#view h1', /No guide for Trees yet/);
+    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map/trees') throw new Error('no map link');
     // A practice problem links its topic's guide; the map's topic panel does too.
     await page.goto(`${BASE}#/problem/pair-sum-target`);
     await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');

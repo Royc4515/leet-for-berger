@@ -1,0 +1,167 @@
+{
+ "topic": "binary-search",
+ "code": {
+  "classic-search": {
+   "js": "// Search [lo, hi] inclusive. Each step drops the half that cannot hold the target.\nfunction indexOf(sorted, target) {\n  let lo = 0;\n  let hi = sorted.length - 1;\n  while (lo <= hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (sorted[mid] === target) return mid;\n    if (sorted[mid] < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}\n\nindexOf([1, 3, 5, 7, 9], 7); // 3\nindexOf([1, 3, 5, 7, 9], 4); // -1",
+   "py": "# Search [lo, hi] inclusive. Each step drops the half that cannot hold the target.\ndef index_of(sorted_nums, target):\n    lo, hi = 0, len(sorted_nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if sorted_nums[mid] == target:\n            return mid\n        if sorted_nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nindex_of([1, 3, 5, 7, 9], 7)  # 3\nindex_of([1, 3, 5, 7, 9], 4)  # -1"
+  },
+  "lower-upper-bound": {
+   "js": "// The first index i with a[i] >= x, or a.length if there is none. The range is\n// half-open [lo, hi): hi = mid keeps mid as a candidate, so the loop ends on the answer.\nfunction lowerBound(a, x) {\n  let lo = 0;\n  let hi = a.length;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] < x) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}\n\n// For integers, how many equal x: the first >= x + 1 minus the first >= x.\nconst countOf = (a, x) => lowerBound(a, x + 1) - lowerBound(a, x);\n\nlowerBound([1, 2, 2, 2, 5], 2); // 1\ncountOf([1, 2, 2, 2, 5], 2); // 3",
+   "py": "# The first index i with a[i] >= x, or len(a) if there is none. The range is\n# half-open [lo, hi): hi = mid keeps mid as a candidate, so the loop ends on the answer.\n# (The standard library has it as bisect.bisect_left.)\ndef lower_bound(a, x):\n    lo, hi = 0, len(a)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\n# For integers, how many equal x: the first >= x + 1 minus the first >= x.\ndef count_of(a, x):\n    return lower_bound(a, x + 1) - lower_bound(a, x)\n\nlower_bound([1, 2, 2, 2, 5], 2)  # 1\ncount_of([1, 2, 2, 2, 5], 2)  # 3"
+  },
+  "peak-finding": {
+   "js": "// An index whose value is bigger than its neighbours (outside the array counts as lower).\n// If a[mid] < a[mid + 1], the slope goes up to the right, so a peak is there.\nfunction findPeak(a) {\n  let lo = 0;\n  let hi = a.length - 1;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] < a[mid + 1]) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}\n\nfindPeak([1, 3, 5, 4, 2]); // 2",
+   "py": "# An index whose value is bigger than its neighbours (outside the array counts as lower).\n# If a[mid] < a[mid + 1], the slope goes up to the right, so a peak is there.\ndef find_peak(a):\n    lo, hi = 0, len(a) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] < a[mid + 1]:\n            lo = mid + 1\n        else:\n            hi = mid\n    return lo\n\nfind_peak([1, 3, 5, 4, 2])  # 2"
+  },
+  "rotated-array": {
+   "js": "// A sorted array of distinct values, rotated: [4, 5, 6, 7, 0, 1, 2]. Compare mid with the\n// right end: if a[mid] > a[hi], the drop (and the minimum) is to the right of mid.\nfunction rotatedMin(a) {\n  let lo = 0;\n  let hi = a.length - 1;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] > a[hi]) lo = mid + 1;\n    else hi = mid;\n  }\n  return a[lo];\n}\n\nrotatedMin([4, 5, 6, 7, 0, 1, 2]); // 0",
+   "py": "# A sorted list of distinct values, rotated: [4, 5, 6, 7, 0, 1, 2]. Compare mid with the\n# right end: if a[mid] > a[hi], the drop (and the minimum) is to the right of mid.\ndef rotated_min(a):\n    lo, hi = 0, len(a) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if a[mid] > a[hi]:\n            lo = mid + 1\n        else:\n            hi = mid\n    return a[lo]\n\nrotated_min([4, 5, 6, 7, 0, 1, 2])  # 0"
+  },
+  "search-on-answer": {
+   "js": "// The smallest divisor d with sum(ceil(x / d)) <= limit. A bigger d never makes the sum\n// bigger, so \"d works\" is false, false, ..., true, true: search the first true.\nfunction smallestDivisor(nums, limit) {\n  const works = (d) => nums.reduce((s, x) => s + Math.ceil(x / d), 0) <= limit;\n  let lo = 1;\n  let hi = Math.max(...nums);\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (works(mid)) hi = mid;\n    else lo = mid + 1;\n  }\n  return lo;\n}\n\nsmallestDivisor([1, 2, 5, 9], 6); // 5",
+   "py": "# The smallest divisor d with sum(ceil(x / d)) <= limit. A bigger d never makes the sum\n# bigger, so \"d works\" is false, false, ..., true, true: search the first true.\ndef smallest_divisor(nums, limit):\n    def works(d):\n        return sum((x + d - 1) // d for x in nums) <= limit\n\n    lo, hi = 1, max(nums)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if works(mid):\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n\nsmallest_divisor([1, 2, 5, 9], 6)  # 5"
+  },
+  "search-2d": {
+   "js": "// Rows are sorted and each row starts after the previous one ends, so the grid\n// is one sorted list of R * C cells: index k is row floor(k / C), column k % C.\nfunction inMatrix(grid, target) {\n  const cols = grid[0].length;\n  let lo = 0;\n  let hi = grid.length * cols - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    const v = grid[Math.floor(mid / cols)][mid % cols];\n    if (v === target) return true;\n    if (v < target) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return false;\n}\n\ninMatrix([[1, 3, 5], [7, 9, 11]], 9); // true",
+   "py": "# Rows are sorted and each row starts after the previous one ends, so the grid\n# is one sorted list of R * C cells: index k is row k // C, column k % C.\ndef in_matrix(grid, target):\n    cols = len(grid[0])\n    lo, hi = 0, len(grid) * cols - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        r, c = divmod(mid, cols)\n        if grid[r][c] == target:\n            return True\n        if grid[r][c] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return False\n\nin_matrix([[1, 3, 5], [7, 9, 11]], 9)  # True"
+  }
+ },
+ "en": {
+  "summary": "Binary search halves a range at each step by asking one yes-or-no question about its middle. It finds a value in a sorted array in O(log n), and more generally the first point where a condition turns from false to true.",
+  "why": [
+   "A million sorted items take about 20 steps. That speed is the obvious use, but the bigger one in interviews is less obvious: searching over possible answers (a speed, a capacity, a size) when checking one candidate is easy and finding the best one directly is not.",
+   "It is also the topic with the most off-by-one bugs. A fixed template, used the same way every time, removes most of them."
+  ],
+  "idea": [
+   "Binary search needs a monotonic question: for every index (or candidate answer), the answer is false up to some point and true after it. Sorted order gives that for `a[i] >= x`, but any predicate with that shape works.",
+   "Pick one template and keep it. Inclusive `[lo, hi]` with `while (lo <= hi)` returns as soon as it finds an exact match. Half-open `[lo, hi)` with `while (lo < hi)` and `hi = mid` finds the first true, and ends with `lo == hi` on the answer."
+  ],
+  "patterns": {
+   "classic-search": {
+    "title": "Classic search",
+    "body": [
+     "Find a target in a sorted array: compare with the middle, keep the half that can still hold it, stop when the range is empty.",
+     "Compute the middle as `lo + (hi - lo) / 2` in languages with fixed-size integers, so `lo + hi` cannot overflow."
+    ]
+   },
+   "lower-upper-bound": {
+    "title": "Lower and upper bound",
+    "body": [
+     "Lower bound is the first index with a value `>= x`; upper bound is the first `> x`. Their difference is how many equal x, and lower bound is where x would be inserted.",
+     "With duplicates, this is the version to use: the classic search returns any matching index, not the first."
+    ]
+   },
+   "peak-finding": {
+    "title": "Peak finding",
+    "body": [
+     "The array is not sorted, but comparing `a[mid]` with `a[mid + 1]` still tells which side must contain a peak: walk uphill.",
+     "The same trick finds the top of a mountain array or the turning point of any function that rises and then falls."
+    ]
+   },
+   "rotated-array": {
+    "title": "Rotated array",
+    "body": [
+     "A sorted array rotated at an unknown point is two sorted runs. Comparing the middle with an end tells which run the middle is in.",
+     "To search for a target, first find which half is sorted, then check whether the target lies inside that half's range."
+    ]
+   },
+   "search-on-answer": {
+    "title": "Search on the answer",
+    "body": [
+     "When the question is \"the smallest x that works\" and a larger x never stops working, binary search over x itself, from the smallest to the largest possible answer.",
+     "Each step runs the check once, so the cost is O(check * log(range)). Set the bounds carefully: the low end must be possible, and the high end must surely work."
+    ]
+   },
+   "search-2d": {
+    "title": "Search in 2D",
+    "body": [
+     "If each row continues where the previous one ended, the grid is one sorted list: map index k to row `k / C`, column `k % C`.",
+     "If only rows and columns are sorted separately, start at the top-right corner instead: move left when the value is too big and down when it is too small, O(R + C)."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is sorted, or sorted and rotated.",
+   "The limits are large (10^9 values, 10^5 items) and O(n) per query is too slow.",
+   "\"The minimum x such that ...\" or \"the maximum x such that ...\", where a bigger x always helps or always hurts.",
+   "First or last position of a value, or how many times it appears in a sorted array.",
+   "A peak, a turning point, or the smallest element of a rotated array."
+  ],
+  "mistakes": [
+   "Mixing templates: `while (lo < hi)` with `hi = mid - 1`, or `while (lo <= hi)` with `hi = mid`, which skips the answer or loops forever.",
+   "`lo = mid` in a loop where mid rounds down: with two items left, mid equals lo and the range never shrinks.",
+   "Using the classic search when duplicates matter: it returns some match, not the first.",
+   "Bounds for search on the answer that do not contain it, for example starting `hi` at a value that does not work yet.",
+   "A check that is not monotonic, so halving discards the side that held the answer."
+  ]
+ },
+ "he": {
+  "summary": "binary search מחלק טווח לשניים בכל צעד, בעזרת שאלת כן או לא אחת על האמצע שלו. הוא מוצא ערך ב-array ממוין ב-O(log n), ובאופן כללי יותר את הנקודה הראשונה שבה תנאי הופך משקר לאמת.",
+  "why": [
+   "מיליון פריטים ממוינים דורשים בערך 20 צעדים. המהירות הזו היא השימוש הברור, אבל בראיונות השימוש הגדול יותר פחות ברור: חיפוש על פני תשובות אפשריות (מהירות, קיבולת, גודל), כשקל לבדוק מועמד אחד וקשה למצוא את הטוב ביותר ישירות.",
+   "זה גם הנושא עם הכי הרבה טעויות של אחד. תבנית קבועה, שמשתמשים בה באותה דרך בכל פעם, מעלימה את רובן."
+  ],
+  "idea": [
+   "binary search דורש שאלה מונוטונית: לכל אינדקס (או תשובה מועמדת), התשובה היא שקר עד נקודה מסוימת ואמת אחריה. מיון נותן את זה עבור `a[i] >= x`, אבל כל predicate עם הצורה הזו עובד.",
+   "בוחרים תבנית אחת ונשארים איתה. טווח סגור `[lo, hi]` עם `while (lo <= hi)` חוזר ברגע שהוא מוצא התאמה מדויקת. טווח חצי-פתוח `[lo, hi)` עם `while (lo < hi)` ו-`hi = mid` מוצא את האמת הראשונה, ומסתיים עם `lo == hi` על התשובה."
+  ],
+  "patterns": {
+   "classic-search": {
+    "title": "Classic search",
+    "body": [
+     "מוצאים ערך ב-array ממוין: משווים לאמצע, משאירים את החצי שעוד יכול להכיל אותו, ועוצרים כשהטווח ריק.",
+     "בשפות עם מספרים שלמים בגודל קבוע מחשבים את האמצע כ-`lo + (hi - lo) / 2`, כדי ש-`lo + hi` לא יגלוש."
+    ]
+   },
+   "lower-upper-bound": {
+    "title": "Lower and upper bound",
+    "body": [
+     "lower bound הוא האינדקס הראשון עם ערך `>= x`, ו-upper bound הוא הראשון עם `> x`. ההפרש ביניהם הוא כמה ערכים שווים ל-x, ו-lower bound הוא המקום שבו x היה נכנס.",
+     "כשיש כפילויות, זו הגרסה הנכונה: החיפוש הקלאסי מחזיר אינדקס תואם כלשהו, לא את הראשון."
+    ]
+   },
+   "peak-finding": {
+    "title": "Peak finding",
+    "body": [
+     "ה-array לא ממוין, אבל השוואה של `a[mid]` עם `a[mid + 1]` עדיין מראה באיזה צד חייבת להיות פסגה: הולכים בעלייה.",
+     "אותו טריק מוצא את ראש ההר ב-mountain array, או את נקודת המפנה של כל פונקציה שעולה ואחר כך יורדת."
+    ]
+   },
+   "rotated-array": {
+    "title": "Rotated array",
+    "body": [
+     "array ממוין שסובב בנקודה לא ידועה הוא שני רצפים ממוינים. השוואה של האמצע לאחד הקצוות מראה באיזה רצף האמצע נמצא.",
+     "כדי לחפש ערך, מוצאים קודם איזה חצי ממוין, ואז בודקים אם הערך נמצא בתוך הטווח של החצי הזה."
+    ]
+   },
+   "search-on-answer": {
+    "title": "Search on the answer",
+    "body": [
+     "כשהשאלה היא \"ה-x הקטן ביותר שעובד\", ו-x גדול יותר אף פעם לא מפסיק לעבוד, עושים binary search על x עצמו, מהתשובה הקטנה האפשרית עד הגדולה.",
+     "כל צעד מריץ את הבדיקה פעם אחת, ולכן העלות היא O(check * log(range)). קובעים את הגבולות בזהירות: הקצה התחתון חייב להיות אפשרי, והקצה העליון חייב לעבוד בוודאות."
+    ]
+   },
+   "search-2d": {
+    "title": "Search in 2D",
+    "body": [
+     "אם כל שורה ממשיכה מהמקום שבו הקודמת נגמרה, ה-grid הוא רשימה ממוינת אחת: אינדקס k עובר לשורה `k / C` ולעמודה `k % C`.",
+     "אם רק השורות והעמודות ממוינות כל אחת לחוד, מתחילים דווקא בפינה הימנית העליונה: זזים שמאלה כשהערך גדול מדי ולמטה כשהוא קטן מדי, O(R + C)."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט ממוין, או ממוין ומסובב.",
+   "המגבלות גדולות (ערכים עד 10^9, עד 10^5 פריטים) ו-O(n) לכל שאילתה איטי מדי.",
+   "\"ה-x המינימלי כך ש...\" או \"ה-x המקסימלי כך ש...\", כש-x גדול יותר תמיד עוזר או תמיד מזיק.",
+   "המיקום הראשון או האחרון של ערך, או כמה פעמים הוא מופיע ב-array ממוין.",
+   "פסגה, נקודת מפנה, או האיבר הקטן ביותר ב-array מסובב."
+  ],
+  "mistakes": [
+   "לערבב תבניות: `while (lo < hi)` עם `hi = mid - 1`, או `while (lo <= hi)` עם `hi = mid`, מה שמדלג על התשובה או נתקע בלולאה אינסופית.",
+   "`lo = mid` בלולאה שבה mid מעוגל כלפי מטה: כשנשארים שני פריטים, mid שווה ל-lo והטווח לא מצטמצם.",
+   "להשתמש בחיפוש הקלאסי כשכפילויות חשובות: הוא מחזיר התאמה כלשהי, לא את הראשונה.",
+   "גבולות לחיפוש על התשובה שלא מכילים אותה, למשל `hi` התחלתי שעדיין לא עובד.",
+   "בדיקה שאינה מונוטונית, כך שהחלוקה לשניים זורקת את הצד שהכיל את התשובה."
+  ]
+ }
+}

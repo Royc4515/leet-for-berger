@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Added (F10 part 3, wave 3: tier 2 guides)
+- **Four more topic guides, completing tier 2:** Sliding Window, Binary Search, Linked List and Greedy, in English and Hebrew, with JavaScript and Python for all 22 patterns (among them a monotonic deque, search on the answer, an LRU cache on a doubly linked list, and the exchange argument). 14 of 26 topics now have a guide.
+
 ### Added (F10 part 3, wave 2: tier 1 guides)
 - **Seven more topic guides, completing tier 1:** Two Pointers, Matrix, Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation and Recursion, in English and Hebrew, with JavaScript and Python for every pattern. 10 of 26 topics now have a guide.
 - Tests: every Python snippet is now run and its result checked, as the JavaScript ones already were (`tests/guides.test.js`); the e2e looks at the Hebrew Stack guide.
