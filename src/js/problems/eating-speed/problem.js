@@ -131,6 +131,34 @@ export const problem = {
     <p>Overflow in the hour count. At speed 1, 10^4 piles of 10^9 need 10^13 hours, far past 32 bits, and a
     wrapped sum can look small enough and pick a speed that is too slow. Sum in 64 bits, and compute the
     ceiling with integers as <code>(pile + k - 1) / k</code> rather than through floats.</p>
+    <h4>Brute force first</h4>
+    <p>Try <code>k = 1, 2, 3, ...</code> and return the first speed whose hour total fits in
+    <code>h</code>. It is correct because the first fitting speed is the smallest, but each try costs
+    O(n) and the answer can be as large as the biggest pile, so it is O(n * M): with 10^4 piles and
+    M = 10^9 that is up to 10^13 pile divisions. Binary search needs about 30 tries instead.</p>
+    <h4>Trace</h4>
+    <p>On <code>piles = [3,6,7,11]</code>, <code>h = 8</code>, searching <code>k</code> in
+    <code>[1, 11]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>lo</th><th>hi</th><th>mid</th><th>hours at mid</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>11</td><td>6</td><td>1 + 1 + 2 + 2 = 6</td><td>6 &lt;= 8: hi = 6</td></tr>
+        <tr><td>1</td><td>6</td><td>3</td><td>1 + 2 + 3 + 4 = 10</td><td>10 &gt; 8: lo = 4</td></tr>
+        <tr><td>4</td><td>6</td><td>5</td><td>1 + 2 + 2 + 3 = 8</td><td>8 &lt;= 8: hi = 5</td></tr>
+        <tr><td>4</td><td>5</td><td>4</td><td>1 + 2 + 2 + 3 = 8</td><td>8 &lt;= 8: hi = 4</td></tr>
+        <tr><td>4</td><td>4</td><td></td><td></td><td>lo == hi: return 4</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Ship packages in order within D days, smallest capacity: same search, with a greedy day count as the check.</li>
+      <li>Tighten the lower bound: <code>ceil(sum / h)</code> is a valid start and can save a few steps.</li>
+      <li>Split an array into k parts minimizing the largest sum: binary search the answer again, with a greedy split as the check.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you spot the monotone yes/no question and search the answer space rather than the input,
+    that you justify both bounds (1 and the largest pile), and that you size the hour sum before
+    picking an integer type.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

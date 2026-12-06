@@ -106,6 +106,32 @@ export const problem = {
     <p>Overwriting <code>head.next</code> before saving it loses the rest of the list. The recursive
     version is the other trap: 10^5 nested calls overflow the default call stack in several languages,
     so keep it iterative.</p>
+    <h4>Brute force first</h4>
+    <p>Copy the values into an array, then walk the list again writing them back in reverse. It
+    gives the right values in O(n) time but uses O(n) extra space and rewrites values instead of
+    links. Rewiring without saving anything, by walking to the tail and moving it to the front each
+    time, costs O(n^2): about 5 * 10^9 steps at 10^5 nodes.</p>
+    <h4>Trace</h4>
+    <p>On <code>head = [1,2,3,4,5]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>cur</th><th>next saved</th><th>cur.next becomes</th><th>reversed part (prev)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>2</td><td>null</td><td>1</td></tr>
+        <tr><td>2</td><td>3</td><td>1</td><td>2 -&gt; 1</td></tr>
+        <tr><td>3</td><td>4</td><td>2</td><td>3 -&gt; 2 -&gt; 1</td></tr>
+        <tr><td>4</td><td>5</td><td>3</td><td>4 -&gt; 3 -&gt; 2 -&gt; 1</td></tr>
+        <tr><td>5</td><td>null</td><td>4</td><td>5 -&gt; 4 -&gt; 3 -&gt; 2 -&gt; 1: return <code>[5,4,3,2,1]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Reverse only positions <code>left</code> to <code>right</code>: walk to the node before <code>left</code>, reverse that stretch, reconnect both ends.</li>
+      <li>Reverse in groups of k: reverse each full group the same way and leave a short tail as it is.</li>
+      <li>Is the list a palindrome in O(1) space: find the middle with fast and slow pointers, reverse the second half, compare.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Clean pointer order (save next, flip, advance) written without hesitation, a check on the empty
+    and one-node lists, and knowing why the recursive version is risky on 10^5 nodes.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

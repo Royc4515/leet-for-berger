@@ -126,10 +126,10 @@ export const problem = {
     integer division, without copying anything.</p>
     <h4>Why it works</h4>
     <p>Each row is sorted and each row starts above the previous row's last value, so the row-by-row order
-    is non-decreasing. The search finds the first position whose value is <code>&gt;= target</code>; if
-    the target is anywhere in the matrix, that position holds it, so one final comparison answers the
-    question. A target that falls in the gap between two rows lands on the next row's first value and
-    correctly fails.</p>
+    is non-decreasing, and an ordinary binary search over positions <code>0</code> to
+    <code>m * n - 1</code> is correct. It returns as soon as a middle cell equals the target; a smaller
+    middle value moves <code>lo</code> past it, a larger one moves <code>hi</code> below it. If the range
+    empties, the target is nowhere, including a target that falls in the gap between two rows.</p>
     <h4>Complexity</h4>
     <p>O(log(m * n)) time, about 17 steps for a 300 x 300 matrix. O(1) space. Scanning every cell is
     O(m * n).</p>
@@ -138,6 +138,32 @@ export const problem = {
     square matrix both work, so the bug only shows up on single-row, single-column or other non-square
     shapes. In JavaScript, use <code>Math.floor(i / n)</code>, since <code>/</code> alone gives a
     fraction.</p>
+    <h4>Brute force first</h4>
+    <p>Scan every cell and compare it with <code>target</code>. It is correct and ignores the order
+    entirely, which is its waste: O(m * n), up to 90,000 comparisons on a 300 x 300 matrix, against
+    about 17 for one binary search. A middle ground, binary searching each row, is O(m log n),
+    still about 2,500 steps.</p>
+    <h4>Trace</h4>
+    <p>On <code>matrix = [[1,3,5,7],[10,11,16,20]]</code>, <code>target = 8</code>, with
+    <code>n = 4</code> columns and positions 0 to 7:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>lo</th><th>hi</th><th>mid</th><th>cell (mid / 4, mid % 4)</th><th>value</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>7</td><td>3</td><td>(0, 3)</td><td>7</td><td>7 &lt; 8: lo = 4</td></tr>
+        <tr><td>4</td><td>7</td><td>5</td><td>(1, 1)</td><td>11</td><td>11 &gt; 8: hi = 4</td></tr>
+        <tr><td>4</td><td>4</td><td>4</td><td>(1, 0)</td><td>10</td><td>10 &gt; 8: hi = 3</td></tr>
+        <tr><td>4</td><td>3</td><td></td><td></td><td></td><td>lo &gt; hi: return <code>false</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Rows and columns are each sorted, but a row may start below the previous row's end: start at the top-right corner and step left or down, O(m + n).</li>
+      <li>Return the position instead of a boolean: return <code>(mid / n, mid % n)</code> on a hit.</li>
+      <li>Count how many cells are below <code>target</code>: the lower bound position is that count.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the matrix as one sorted list without building it, convert indices with the
+    column count, and test a non-square shape and a target that falls in the gap between two rows.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

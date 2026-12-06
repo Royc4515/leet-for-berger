@@ -135,6 +135,31 @@ export const problem = {
     <p>The level boundaries. A single queue without noting its size at the start of each round mixes
     two depths into one group. Read the length first, or build the next level as a separate list.
     An empty tree returns <code>[]</code>, not <code>[[]]</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Compute the height h, then for each depth <code>d</code> run a fresh DFS that collects only
+    the nodes at depth <code>d</code>, left subtree first. It is correct, but each pass walks the top
+    of the tree again: O(n * h). With no height cap here, a 10^4-node chain costs about 5 * 10^7 node
+    visits instead of 10^4.</p>
+    <h4>Trace</h4>
+    <p>On <code>root = [3,9,20,null,null,15,7]</code>, one row per round:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>round</th><th>current level</th><th>recorded</th><th>next level (children, left first)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>3</td><td>[3]</td><td>9, 20</td></tr>
+        <tr><td>2</td><td>9, 20</td><td>[9,20]</td><td>15, 7</td></tr>
+        <tr><td>3</td><td>15, 7</td><td>[15,7]</td><td>empty: return [[3],[9,20],[15,7]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Zigzag order: the same rounds, reversing every second recorded level.</li>
+      <li>Right side view: keep only the last value of each level.</li>
+      <li>Recursive version: DFS carrying the depth, appending to <code>out[depth]</code>, left child before right.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A queue (or level array) with a clear level boundary, children added left before right, and
+    the empty tree handled as <code>[]</code>. Naming O(w) space, and noting that shifting from the
+    front of a plain array can be O(n) per pop in some languages, shows care.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

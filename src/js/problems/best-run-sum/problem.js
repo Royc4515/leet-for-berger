@@ -108,6 +108,42 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>The run must be non-empty. Starting the answer at <code>0</code> returns 0 for an
     all-negative array; start it at <code>nums[0]</code> so the answer is a real element.</p>
+    <h4>Brute force first</h4>
+    <p>Fix every start <code>i</code>, extend the end <code>j</code> to the right with a running
+    sum, and keep the maximum. It checks every run, so it is correct, but it is O(n^2): about
+    5 * 10^9 additions at n = 10^5, far past the time limit. Recomputing each run's sum from
+    scratch would even be O(n^3). Kadane's scan keeps only the best run ending at each index.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [-2,1,-3,4,-1,2,1,-5,4]</code>, where <code>run</code> is the best sum of a
+    run ending at <code>i</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>nums[i]</th><th>run before</th><th>run = max(run, 0) + nums[i]</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>-2</td><td>-</td><td>-2 (start)</td><td>-2</td></tr>
+        <tr><td>1</td><td>1</td><td>-2</td><td>1 (restart)</td><td>1</td></tr>
+        <tr><td>2</td><td>-3</td><td>1</td><td>-2</td><td>1</td></tr>
+        <tr><td>3</td><td>4</td><td>-2</td><td>4 (restart)</td><td>4</td></tr>
+        <tr><td>4</td><td>-1</td><td>4</td><td>3</td><td>4</td></tr>
+        <tr><td>5</td><td>2</td><td>3</td><td>5</td><td>5</td></tr>
+        <tr><td>6</td><td>1</td><td>5</td><td>6</td><td>6</td></tr>
+        <tr><td>7</td><td>-5</td><td>6</td><td>1</td><td>6</td></tr>
+        <tr><td>8</td><td>4</td><td>1</td><td>5</td><td>6</td></tr>
+      </tbody>
+    </table>
+    <p>Return <code>6</code>, the run <code>[4,-1,2,1]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the run's bounds too: remember the index where the current run restarted and copy
+      it whenever <code>best</code> improves.</li>
+      <li>The array is circular: the answer is the larger of the plain maximum and the total minus
+      the minimum run, unless every value is negative.</li>
+      <li>Answer many range queries: a segment tree storing prefix, suffix, total and best per node,
+      O(log n) per query.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear statement of the state, "best run ending here", and why a negative prefix is
+    dropped. Testing an all-negative array such as <code>[-3,-1,-2]</code> out loud shows you know
+    the run is non-empty.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

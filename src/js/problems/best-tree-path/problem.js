@@ -179,6 +179,34 @@ export const problem = {
     <p>Two mistakes are common. The value returned to the parent must use one side only, since a
     path cannot fork. And the answer must start at the root's value or minus infinity, not 0,
     because in an all-negative tree the best path is the single largest node.</p>
+    <h4>Brute force first</h4>
+    <p>For every pair of nodes, walk the path between them and add it up, keeping the best. It is
+    correct, but there are about n^2 / 2 pairs, 4.5 * 10^8 at n = 3 * 10^4, each walking up to 2h =
+    1000 nodes: O(n^2 * h). Trying each node as the bend and rescanning its subtrees for the best
+    chains is O(n * h), still repeated work that one post-order pass avoids.</p>
+    <h4>Trace</h4>
+    <p>On <code>root = [-10,9,20,null,null,15,7]</code>, children before parents:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>node</th><th>left chain</th><th>right chain</th><th>bend here</th><th>best</th><th>returns up</th></tr></thead>
+      <tbody>
+        <tr><td>9</td><td>0</td><td>0</td><td>9</td><td>9</td><td>9</td></tr>
+        <tr><td>15</td><td>0</td><td>0</td><td>15</td><td>15</td><td>15</td></tr>
+        <tr><td>7</td><td>0</td><td>0</td><td>7</td><td>15</td><td>7</td></tr>
+        <tr><td>20</td><td>15</td><td>7</td><td>42</td><td>42</td><td>35</td></tr>
+        <tr><td>-10</td><td>9</td><td>35</td><td>34</td><td>42</td><td>25</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>42</code>, the path 15, 20, 7, which never touches the root.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the path itself: remember the bend node and which child chains it used.</li>
+      <li>Count edges instead of values (the tree's diameter): the same pattern with every value 1.</li>
+      <li>Paths must start at the root and go down: no bend, just the best downward chain from the root.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The split between what a node returns (one side only) and what it records (both sides), the
+    clamp of negative chains to 0, and a starting best of minus infinity, checked out loud on an
+    all-negative tree like <code>[-3]</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

@@ -160,6 +160,32 @@ export const problem = {
     <p>The counter must be shared across the whole walk. Passing it by value into each recursive
     call means every subtree counts from its own copy and never reaches <code>k</code>. Also count
     from 1, not 0.</p>
+    <h4>Brute force first</h4>
+    <p>Collect every value with any traversal, sort, and return index <code>k - 1</code>. It is
+    correct and, at n = 10^4, about 1.3 * 10^5 comparisons, so it runs, but it is O(n log n) time and
+    O(n) space and ignores the BST order. An in-order walk is already sorted, and stopping at the
+    <code>k</code>-th node skips the rest: when <code>k = 1</code> it only descends the left spine, a few
+    dozen nodes on a random tree instead of 10^4.</p>
+    <h4>Trace</h4>
+    <p>On <code>root = [5,3,6,2,4,null,null,1]</code>, <code>k = 3</code>, with the explicit stack:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>step</th><th>stack after going left</th><th>pop</th><th>k left</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>[5,3,2,1]</td><td>1</td><td>2</td></tr>
+        <tr><td>2</td><td>[5,3,2]</td><td>2</td><td>1</td></tr>
+        <tr><td>3</td><td>[5,3]</td><td>3</td><td>0: return 3</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Many queries while the tree changes: store each node's subtree size, then descend by sizes in O(h).</li>
+      <li>The k-th largest: walk in reverse in-order (right, node, left).</li>
+      <li>O(1) extra space: Morris traversal threads the tree temporarily instead of using a stack.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you say in-order of a BST is sorted before coding, stop early rather than collect
+    everything, keep one shared counter, and count from 1. Stating O(h + k) instead of O(n) shows you
+    know why stopping matters.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it
