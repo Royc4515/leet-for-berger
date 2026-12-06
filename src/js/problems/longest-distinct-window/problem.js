@@ -53,8 +53,9 @@ const visible = [
 ];
 
 // Hidden tests: the left edge must never move backwards ("abba", "tmmzuxt"), spaces and symbols
-// count as characters, the whole string distinct, and 10^5 characters where the O(n^2) "restart
-// from every index" approach is far too slow on a large alphabet.
+// count as characters, the whole string distinct, and 10^5 characters. With 95 printable characters
+// no window passes 95, so "restart from every index" is O(95 * n) and passes too; these tests catch
+// the O(n^3) check-every-substring approach, not that one (the walkthrough says so).
 const hiddenArgs = [
   ['a'],
   ['abba'],
@@ -122,6 +123,34 @@ export const problem = {
     character. That index may already be left of the window, as with the second <code>a</code> in
     <code>"abba"</code>, so take <code>max(l, last + 1)</code> or the window moves backwards. Also return
     <code>0</code> for the empty string.</p>
+    <h4>Brute force first</h4>
+    <p>Check every substring for repeats: O(n^2) substrings, each checked in up to O(n), so O(n^3), on
+    the order of 10^15 steps at <code>n = 10^5</code>. The better naive version starts at every index
+    and extends with a set until the first repeat. With an unbounded alphabet that is O(n^2), about
+    5 * 10^9 steps. Here no window can exceed 95 characters, so it is O(95 * n) and actually runs,
+    but it still re-reads the same characters up to 95 times and breaks as soon as the alphabet grows.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "dvdf"</code>, with <code>last</code> holding each character's latest index:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>r</th><th>s[r]</th><th>last seen</th><th>left</th><th>window</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>d</td><td>none</td><td>0</td><td>d</td><td>1</td></tr>
+        <tr><td>1</td><td>v</td><td>none</td><td>0</td><td>dv</td><td>2</td></tr>
+        <tr><td>2</td><td>d</td><td>0 (inside), left = 1</td><td>1</td><td>vd</td><td>2</td></tr>
+        <tr><td>3</td><td>f</td><td>none</td><td>1</td><td>vdf</td><td>3: return <code>3</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the substring itself: remember <code>left</code> whenever <code>best</code> improves.</li>
+      <li>At most <code>m</code> distinct characters instead of none repeated: keep counts per character
+      and shrink while the number of distinct ones exceeds <code>m</code>, O(n).</li>
+      <li>Full Unicode input: swap the 128-slot table for a hash map keyed by code point; the scan stays O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Arriving at the window invariant (no repeats in <code>s[l..r]</code>) and stating it, then the
+    jump with <code>max(l, last + 1)</code>. Walking through <code>"abba"</code> out loud is the clearest
+    proof that you saw the backward-moving edge.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

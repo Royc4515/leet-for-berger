@@ -137,6 +137,33 @@ export const problem = {
     can swallow the next one: <code>[1, 10]</code> followed by <code>[2, 3]</code> must stay <code>[1,
     10]</code>. Using <code>&lt;</code> instead of <code>&lt;=</code> keeps touching ranges like
     <code>[1, 4]</code> and <code>[4, 5]</code> apart.</p>
+    <h4>Brute force first</h4>
+    <p>Repeatedly look for any two ranges that overlap, replace them with their union, and stop when a
+    full pass merges nothing. It is correct, because overlapping groups end up as one range each, but
+    every pass compares all pairs, O(n^2), and many passes may be needed, up to O(n^3) in total. Even a
+    single pass over all pairs at n = 10^5 is about 5 * 10^9 comparisons. Sorting first means each
+    range only needs comparing with the one being built.</p>
+    <h4>Trace</h4>
+    <p>On <code>intervals = [[1,3],[2,6],[8,10],[15,18]]</code>, already sorted by start:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>range</th><th>last merged</th><th>test</th><th>output after</th></tr></thead>
+      <tbody>
+        <tr><td>[1,3]</td><td>none</td><td>start a range</td><td>[[1,3]]</td></tr>
+        <tr><td>[2,6]</td><td>[1,3]</td><td>2 &lt;= 3: end = max(3, 6)</td><td>[[1,6]]</td></tr>
+        <tr><td>[8,10]</td><td>[1,6]</td><td>8 &gt; 6: new range</td><td>[[1,6],[8,10]]</td></tr>
+        <tr><td>[15,18]</td><td>[8,10]</td><td>15 &gt; 10: new range</td><td>[[1,6],[8,10],[15,18]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Insert one new range into a list that is already sorted and merged: copy the ranges before it, merge the overlapping run, copy the rest, O(n).</li>
+      <li>Ranges arrive one at a time and the merged set is queried in between: keep the merged ranges in a balanced tree keyed by start, O(log n) per insert plus the ranges it absorbs.</li>
+      <li>Find the minimum number of meeting rooms instead: sort the starts and the ends separately and sweep both, counting rooms in use.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you sort before anything else and say why the sweep then only needs the last merged range,
+    that the merged end uses <code>max</code>, and that you settle with the interviewer whether
+    touching ranges such as <code>[1,4]</code> and <code>[4,5]</code> merge.</p>
   `,
 
   signature: {

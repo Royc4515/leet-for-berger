@@ -132,6 +132,33 @@ export const problem = {
     <p>Mixing 1-based flight numbers with 0-based indexes. Putting the minus mark at index <code>last -
     1</code> ends every booking one flight early, and sizing the array <code>n</code> instead of <code>n
     + 1</code> runs past the end when a booking ends on the last flight.</p>
+    <h4>Brute force first</h4>
+    <p>Start with an array of <code>n</code> zeros and, for each booking, add <code>seats</code> to
+    every flight from <code>first</code> to <code>last</code>. It is correct and obvious, but a booking
+    can cover all <code>n</code> flights, so the cost is O(n * b): 10^5 bookings over 10^5 flights is
+    about 10^10 additions. The difference array touches only the two ends of each range.</p>
+    <h4>Trace</h4>
+    <p>On <code>bookings = [[1,2,10],[2,3,20],[2,5,25]]</code>, <code>n = 5</code>, with
+    <code>diff</code> of length 6:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>step</th><th>marks</th><th>diff after</th></tr></thead>
+      <tbody>
+        <tr><td>booking [1,2,10]</td><td>diff[0] += 10, diff[2] -= 10</td><td>[10,0,-10,0,0,0]</td></tr>
+        <tr><td>booking [2,3,20]</td><td>diff[1] += 20, diff[3] -= 20</td><td>[10,20,-10,-20,0,0]</td></tr>
+        <tr><td>booking [2,5,25]</td><td>diff[1] += 25, diff[5] -= 25</td><td>[10,45,-10,-20,0,-25]</td></tr>
+        <tr><td>running sum of diff[0..4]</td><td>10, 10+45, 55-10, 45-20, 25+0</td><td>[10,55,45,25,25]</td></tr>
+      </tbody>
+    </table>
+    <p>The minus mark of the last booking lands in <code>diff[5]</code>, the spare slot that is never read.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Queries for one flight arrive between bookings: a Fenwick tree over the difference array gives O(log n) per update and per query.</li>
+      <li>The flights form a grid and bookings are rectangles: a 2D difference array with four marks per rectangle, then a 2D prefix sum.</li>
+      <li>Flight numbers go up to 10^9: sort the 2b boundary points and sweep them instead of allocating an array.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the totals only change at range boundaries, explain why the minus mark goes one
+    slot past <code>last</code>, and handle the 1-based to 0-based shift without a bounds check.</p>
   `,
 
   signature: {

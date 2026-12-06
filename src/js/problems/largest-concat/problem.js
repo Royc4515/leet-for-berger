@@ -125,6 +125,35 @@ export const problem = {
     <code>10</code>) and by string (<code>3</code> must come before <code>30</code>, but <code>34</code>
     before <code>3</code>). And an input of all zeros would give <code>"000"</code>: if the first sorted
     string is <code>"0"</code>, the answer is <code>"0"</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Try every ordering, join each one, and keep the largest string. It is correct, since it checks
+    every candidate, but there are n! orderings, each costing O(n * L) to build: 10 values already
+    give 3.6 * 10^6 orderings, and at n = 100 the count is about 9 * 10^157. The pairwise rule
+    replaces the search with one O(n log n) sort.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [3,30,34,5,9]</code>, inserting each string into a list kept in comparator order
+    (a sort with the same rule gives the same list):</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>insert</th><th>comparisons</th><th>list after</th></tr></thead>
+      <tbody>
+        <tr><td>"3"</td><td>none</td><td>["3"]</td></tr>
+        <tr><td>"30"</td><td>"330" &gt; "303": stays after "3"</td><td>["3","30"]</td></tr>
+        <tr><td>"34"</td><td>"343" &gt; "334": goes before "3"</td><td>["34","3","30"]</td></tr>
+        <tr><td>"5"</td><td>"534" &gt; "345": goes first</td><td>["5","34","3","30"]</td></tr>
+        <tr><td>"9"</td><td>"95" &gt; "59": goes first</td><td>["9","5","34","3","30"]</td></tr>
+      </tbody>
+    </table>
+    <p>The first string is not <code>"0"</code>, so the answer is the join, <code>"9534330"</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Prove the comparator is transitive: <code>a + b &gt; b + a</code> means <code>a / (10^|a| - 1) &gt; b / (10^|b| - 1)</code>, an order on real numbers.</li>
+      <li>Return the smallest number instead: reverse the rule, then strip leading zeros, keeping one if all are zero.</li>
+      <li>Avoid building strings in each comparison: compare <code>a * 10^|b| + b</code> with <code>b * 10^|a| + a</code> in unsigned 64-bit integers (up to about 10^19 at values of 10^9, past the signed limit).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you break the naive orders with counterexamples like <code>9</code> and <code>10</code>,
+    or <code>3</code>, <code>30</code> and <code>34</code>, before writing code, give a reason the
+    pairwise rule is safe to sort with, and remember the all-zeros case.</p>
   `,
 
   signature: {
