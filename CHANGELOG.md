@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F2, Blind 75 wave, PR 3 of 3)
+- **Six new problems**, each with 15 cases and solutions in all 8 languages: Sum Combos (every combination that sums to a target, values reusable), Digit Decodings (ways to read a digit string as letters, modulo 10^9 + 7 at length 10^5), List Weave (reorder a list first, last, second, second last), Wildcard Dictionary (a word store whose searches may hold dots), Repaint Window (longest one-letter window after at most k changes) and Shared Subsequence (longest common subsequence). Every one but Sum Combos has a growth check; Sum Combos is output-bound and listed in the growth exclusions. Blind 75: all 75 on the site, 65 here and 10 as a close version.
+- Seven companies from the new problems' metadata in `content/israel-hiring.json`, as unchecked defaults.
+
 ### Added (F2, Blind 75 wave, PR 2 of 3)
 - **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Subtree Match (is one tree a subtree of another), Tree From Orders (rebuild a tree from its preorder and inorder lists), Component Count (connected pieces of an undirected graph), Edge Tree Check (do the edges form one tree) and Two Ocean Flow (cells that drain to both oceans). Blind 75: 59 of 75 here, 10 more as a close version.
 

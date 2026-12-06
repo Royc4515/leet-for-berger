@@ -300,6 +300,11 @@
    "tier": 2,
    "source": "https://en.globes.co.il/en/article-1001392736"
   },
+  "Commvault": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Compass": {
    "israel": "none",
    "tier": 2,
@@ -321,6 +326,11 @@
   "Coursera": {
    "israel": "none",
    "tier": 3
+  },
+  "CRED": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Criteo": {
    "israel": "none",
@@ -580,6 +590,11 @@
    "israel": "none",
    "tier": 3
   },
+  "HPE": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
   "Htc": {
    "israel": "none",
    "tier": 3
@@ -677,6 +692,11 @@
   "Jump Trading": {
    "israel": "none",
    "tier": 1,
+   "unverified": true
+  },
+  "Juniper Networks": {
+   "israel": "none",
+   "tier": 2,
    "unverified": true
   },
   "Juspay": {
@@ -917,6 +937,11 @@
    "tier": 3,
    "unverified": true
   },
+  "Optum": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Oracle": {
    "israel": "present",
    "tier": 2,
@@ -974,6 +999,11 @@
    "tier": 2,
    "unverified": true
   },
+  "PayU": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "PhonePe": {
    "israel": "none",
    "tier": 2,
@@ -1009,6 +1039,11 @@
   "Publicis Sapient": {
    "israel": "none",
    "tier": 3
+  },
+  "Pure": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Pure Storage": {
    "israel": "none",

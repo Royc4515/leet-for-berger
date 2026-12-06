@@ -32,7 +32,7 @@ Platform, practice modes and accounts are done. What limits the site now is how 
 |---|---|---|
 | Platform | Done: editor, 15 cases, 8 languages live, dashboard in 0.3 s (ADR 0008) | Small speed steps (F1) |
 | Practice | Done: paths, company practice by Israel hiring, mock OA, daily, weak spots, walkthroughs, battle vs bot, multiple-choice quiz with a daily quiz | Quiz progress sync across devices |
-| Content | 235 problems (131 essential + 104 more) | Company waves (F2), growth for all (F3) |
+| Content | 241 problems (131 essential + 110 more) | Company waves (F2), growth for all (F3) |
 | Accounts | Done: Google and GitHub sign-in, synced progress, GitHub sync of solutions | Owner check of GitHub sync |
 | AI mentor | Scripted hint ladder | Real LLM mentor (F4, needs a budget decision) |
 | Design | F6 Atlas redesign in progress (`docs/archive/F6_PLAN.md`, `docs/DESIGN.md`) | F5 done |
@@ -72,10 +72,10 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
     - [x] Group C (Claude): Collinear Max, Most Events, Stone Halving, Sparse Dot, Bit Tally; 210 -> 215. Nvidia top 60: 57 -> 60 (all of it)
     - [x] Group D (Antigravity): Smallest Positive Gap, Sorted List Dedupe, List Midpoint, Bit Sum Subarrays, Largest Ones Square; 220 -> 225
   - [ ] Wave 5: candidates from the wave 3 reserve list: Number of Divisible Substrings (Amdocs), Advantage Shuffle, Food Buckets and Invert Binary Tree (Palo Alto to 30/30), Time Needed to Rearrange a Binary String (Salesforce), Implement Router (Cisco), Min Operations to Make All Equal (IBM), Diagonal Traverse
-  - [ ] Blind 75 wave (the 16 missing, GAP_PLAN part 5; three PRs of 5, 5 and 6)
+  - [x] Blind 75 wave (the 16 missing, GAP_PLAN part 5; three PRs of 5, 5 and 6)
     - [x] PR 1: Mirror Check, Grid Minimum Path, Lowest Shared Ancestor, Twin Trees, Tree Mirror; 225 -> 230. Blind 75: 54 here, 10 close, 11 missing
     - [x] PR 2: Subtree Match, Tree From Orders, Component Count, Edge Tree Check, Two Ocean Flow; 230 -> 235. Blind 75: 59 here, 10 close, 6 missing
-    - [ ] PR 3: Combination Sum, Decode Ways, Reorder List, Add and Search Words, Longest Repeating Character Replacement, Longest Common Subsequence
+    - [x] PR 3: Sum Combos (Combination Sum), Digit Decodings (Decode Ways), List Weave (Reorder List), Wildcard Dictionary (Add and Search Words), Repaint Window (Longest Repeating Character Replacement), Shared Subsequence (Longest Common Subsequence); 235 -> 241. Blind 75: 65 here, 10 close, 0 missing
 - [x] **F3. Growth measurement for every problem:** complexity feedback is a core promise. Targets start from the statement and the best known complexity, inputs from shared generators; new wave problems ship with it
   - [x] Step 1, tooling and the first batch: input helpers for the common shapes (`src/js/engine/growth-inputs.js`), a coverage report that suggests targets (`node scripts/content/growth-coverage.mjs`), one exclusion policy with reasons (`scripts/content/growth-exclusions.mjs`, docs/PROBLEM_FORMAT.md "Coverage and exclusions"), a test that every problem is covered, excluded or pending and that the pending list only shrinks, and the growth verifier moved to one worker thread per problem (no more 1.5 GB heap behind the timings). 20 problems added: Product Except Self, Rain Trap, Window Maximums, Double Inversions, Stone Smash, Flag Sort, Bracket Check, First Match Index, Squeeze Runs, Rot Spread, Edit Steps (`n^2`), Tree Height, BST Check, Best Tree Path, Reverse List, Merge Many Lists, Merge Ranges, Meeting Room Minimizer, Course Order, Recent Cache
   - [x] Batches A to D (PRs #29, #30 and this one): every shape tried; 98 more problems covered. Two CI rules came out of it and are in the batch brief: the top 3 sizes take at least 3 ms on a dev machine (GitHub's runner is about 3x faster), and no single doubling in the judged window may grow more than about 2.6x (cache and allocation bends sit lower on CI). A spec that passes only on a retry does not ship

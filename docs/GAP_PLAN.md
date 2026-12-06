@@ -164,7 +164,9 @@ problem.
 - The wave, in three PRs (5, 5, 6), as the owner chose. PR 1: Mirror Check, Grid Minimum Path, Lowest
   Shared Ancestor, Twin Trees (Same Tree) and Tree Mirror (Invert Binary Tree). Blind 75: 54 here, 10 as
   a close version, 11 missing. PR 2: Subtree Match, Tree From Orders, Component Count, Edge Tree Check (Graph Valid Tree) and
-  Two Ocean Flow. Blind 75: 59 here, 10 close, 6 missing.
+  Two Ocean Flow. Blind 75: 59 here, 10 close, 6 missing. PR 3: Sum Combos, Digit Decodings, List Weave,
+  Wildcard Dictionary, Repaint Window and Shared Subsequence. Blind 75: 65 here, 10 close, 0 missing;
+  the wave is done.
 
 ### Part 6: JavaScript challenges
 
@@ -215,7 +217,7 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 |---|---|---|
 | Topics with a guide | 0 of 26 | 26 of 26 |
 | Essential problems with the deep walkthrough | 0 of 131 | 131 of 131 |
-| Blind 75 on the site | 51 of 75 | 75, or a stated reason per missing problem |
+| Blind 75 on the site | 75 of 75 (65 here, 10 as a close version) | 75, or a stated reason per missing problem |
 | axe serious or critical findings on the listed routes | not measured | 0 |
 | Pages in Google's index | not measured | measured two weeks after part 2, then after each guide wave |
 
@@ -243,3 +245,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Part 4 done: wave 7, the last 11 essential problems (131 of 131) |
 | 2026-12-06 | Blind 75 wave, PR 1 of 3: 5 problems, Blind 75 now 54 here, 10 close, 11 missing |
 | 2026-12-06 | Blind 75 wave, PR 2 of 3: 5 problems, Blind 75 now 59 here, 10 close, 6 missing |
+| 2026-12-06 | Blind 75 wave, PR 3 of 3: 6 problems, Blind 75 now 65 here, 10 close, 0 missing. NeetCode 150: 105 here, 24 close, 21 missing |
