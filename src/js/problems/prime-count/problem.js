@@ -106,6 +106,38 @@ export const problem = {
     counts, and for <code>n</code> of 0, 1 or 2 the answer is <code>0</code>. Allocating the array
     before that check, or indexing <code>[0]</code> and <code>[1]</code> of an empty array, breaks the
     smallest inputs.</p>
+    <h4>Brute force first</h4>
+    <p>Test each <code>k</code> from 2 to <code>n - 1</code> by trial division up to
+    <code>sqrt(k)</code> and count the ones with no divisor. It is correct, but it is about
+    O(n * sqrt(n)) in the worst case: at n = 5 * 10^6 it does about 6.5 * 10^8 divisions, since each of
+    the 348 513 primes there needs up to 2236 of them. The sieve replaces all of that with
+    simple writes to a flag array.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 10</code>, the answer is <code>4</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>p</th><th>marked?</th><th>count</th><th>crossed out</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>no</td><td>1</td><td>4, 6, 8</td></tr>
+        <tr><td>3</td><td>no</td><td>2</td><td>9</td></tr>
+        <tr><td>4</td><td>yes</td><td>2</td><td>skip</td></tr>
+        <tr><td>5</td><td>no</td><td>3</td><td>none (25 &gt;= 10)</td></tr>
+        <tr><td>6</td><td>yes</td><td>3</td><td>skip</td></tr>
+        <tr><td>7</td><td>no</td><td>4</td><td>none (49 &gt;= 10)</td></tr>
+        <tr><td>8</td><td>yes</td><td>4</td><td>skip</td></tr>
+        <tr><td>9</td><td>yes</td><td>4</td><td>skip; return 4</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Halve the memory: store only odd numbers, or pack the flags into bits.</li>
+      <li>n is 10^10 and memory is tight: a segmented sieve processes blocks of size sqrt(n) using the
+      primes up to sqrt(n).</li>
+      <li>Answer many queries "primes below n": sieve once to the maximum and keep a prefix count.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you state the trial-division cost before coding, explain why crossing out starts at
+    <code>p * p</code> and why the outer loop can stop at <code>sqrt(n)</code>, and that you get the
+    strict bound right for <code>n</code> of 0, 1, 2 and for prime <code>n</code>.</p>
   `,
 
   signature: {

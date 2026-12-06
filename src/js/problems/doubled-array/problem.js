@@ -108,6 +108,33 @@ export const problem = {
     <p>Appending to <code>nums</code> while looping over it. In a language whose loop re-reads the
     length on every step, the loop chases its own tail and never ends, and the input is mutated
     even when it does stop. Allocate the result once instead.</p>
+    <h4>Brute force first</h4>
+    <p>The naive version starts from an empty list and appends <code>nums[i]</code> for every
+    <code>i</code>, then loops again and appends them all a second time. It is correct and already
+    O(n), about 2000 writes at n = 1000. What it wastes is the growing: a dynamic list may reallocate
+    and copy several times on the way to <code>2n</code>, and rebuilding with
+    <code>ans = ans + [x]</code> copies the whole list on each step, O(n^2), about 2 * 10^6 copies.
+    Allocating <code>2n</code> slots up front writes each slot exactly once.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,2,1]</code>, so <code>n = 3</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>nums[i]</th><th>writes</th><th>out after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>1</td><td>out[0], out[3]</td><td>[1,_,_,1,_,_]</td></tr>
+        <tr><td>1</td><td>2</td><td>out[1], out[4]</td><td>[1,2,_,1,2,_]</td></tr>
+        <tr><td>2</td><td>1</td><td>out[2], out[5]</td><td>[1,2,1,1,2,1]</td></tr>
+        <tr><td>end</td><td></td><td></td><td>return <code>[1,2,1,1,2,1]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Concatenate <code>m</code> copies: allocate <code>m * n</code> and write <code>out[j * n + i] = nums[i]</code>.</li>
+      <li>Do it in place when the buffer already has room for <code>2n</code>: copy <code>nums[i]</code> into slot <code>i + n</code>; the first half stays as it is.</li>
+      <li>Interleave instead (<code>a, a, b, b</code>): write <code>nums[i]</code> to <code>2i</code> and <code>2i + 1</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clean index formula and a single allocation of the right size, plus noticing that appending
+    to the list you are looping over is a bug, not a shortcut.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -215,6 +215,41 @@ export const problem = {
     <p>Keeping one variable for the current minimum. When that element is popped, the next smallest
     value is lost and finding it again takes a full scan. The trick of storing differences from the
     minimum instead of pairs can overflow near the ends of the 32-bit range.</p>
+    <h4>Brute force first</h4>
+    <p>Keep a plain stack and let <code>getMin</code> scan every entry. It is correct, since the scan
+    sees exactly what is on the stack, but <code>getMin</code> becomes O(n). With 10^5 calls, about
+    5 * 10^4 pushes followed by 5 * 10^4 <code>getMin</code> calls costs around 2.5 * 10^9 reads,
+    O(n^2) overall. The pairs pay O(n) extra memory to make every call O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>["MinStack","push","push","push","getMin","pop","top","getMin"]</code> with arguments
+    <code>[[],[-2],[0],[-3],[],[],[],[]]</code>, the stack listed bottom to top as
+    <code>[value, min]</code> pairs:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>operation</th><th>stack after</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>MinStack()</td><td>empty</td><td>null</td></tr>
+        <tr><td>push(-2)</td><td>[-2,-2]</td><td>null</td></tr>
+        <tr><td>push(0)</td><td>[-2,-2] [0,-2]</td><td>null</td></tr>
+        <tr><td>push(-3)</td><td>[-2,-2] [0,-2] [-3,-3]</td><td>null</td></tr>
+        <tr><td>getMin()</td><td>unchanged</td><td>-3</td></tr>
+        <tr><td>pop()</td><td>[-2,-2] [0,-2]</td><td>null</td></tr>
+        <tr><td>top()</td><td>unchanged</td><td>0</td></tr>
+        <tr><td>getMin()</td><td>unchanged</td><td>-2</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,null,null,null,-3,null,0,-2]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Save memory when the minimum rarely changes: keep a second stack of minimums and push to it
+      only when the new value is <code>&lt;=</code> its top; pop it when the popped value equals it.</li>
+      <li>A max stack that can also remove the maximum: a doubly linked list plus a sorted map of
+      values to nodes, O(log n) per call.</li>
+      <li>A queue with <code>getMin</code>: build it from two min stacks, amortized O(1).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why a single minimum variable fails on <code>pop</code>, and why a snapshot
+    per entry stays valid (nothing below the top ever changes). Handling duplicate minimums correctly
+    in the two-stack version, with <code>&lt;=</code>, is the usual separator.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

@@ -135,6 +135,35 @@ export const problem = {
     <p>Returning the gcd prefix without the concatenation check. For <code>"AB"</code> and
     <code>"CD"</code> the gcd of the lengths is 2, yet no string divides both, so the answer must be
     <code>""</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Try every length <code>k</code> from <code>min(m, n)</code> down to 1, and check whether the
+    prefix of length <code>k</code> repeated fills both strings. The first length that works is the
+    longest divisor, so it is correct. Each check reads both strings, so it is
+    O(min(m, n) * (m + n)) time: at 10^5 characters each, about 2 * 10^10 character comparisons.
+    Skipping lengths that do not divide both <code>m</code> and <code>n</code> already cuts it to at most
+    128 checks; the concatenation test removes the search entirely.</p>
+    <h4>Trace</h4>
+    <p>On <code>str1 = "ABABAB"</code>, <code>str2 = "ABAB"</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>step</th><th>values</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>str1 + str2</td><td>"ABABABABAB"</td><td></td></tr>
+        <tr><td>str2 + str1</td><td>"ABABABABAB"</td><td>equal: a divisor exists</td></tr>
+        <tr><td>gcd(6, 4)</td><td>6 % 4 = 2</td><td>continue with (4, 2)</td></tr>
+        <tr><td>gcd(4, 2)</td><td>4 % 2 = 0</td><td>gcd is 2</td></tr>
+        <tr><td>prefix</td><td>str1.slice(0, 2)</td><td>return <code>"AB"</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Avoid building the concatenations: compare <code>str1[i]</code> with <code>str2[i % n]</code> and the other way, O(m + n) time and O(1) extra space.</li>
+      <li>The common divisor of many strings: fold the same test and gcd across the list.</li>
+      <li>The smallest repeating unit of one string: a KMP failure function gives it as <code>n - fail[n - 1]</code> when that length divides <code>n</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you can argue both directions of the concatenation test rather than just quote it, and
+    explain why the divisor length must divide both lengths. A case like <code>"AB"</code> and
+    <code>"CD"</code> shows you know the gcd alone is not enough.</p>
   `,
 
   signature: {

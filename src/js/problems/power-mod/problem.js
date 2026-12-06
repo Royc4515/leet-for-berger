@@ -128,6 +128,35 @@ export const problem = {
     and is not exact in a double, so use 64-bit integers or BigInt. Reduce <code>x</code> modulo
     <code>p</code> before the first square, and do not shift a 64-bit <code>n</code> with 32-bit
     operators.</p>
+    <h4>Brute force first</h4>
+    <p>Start from <code>1</code> and multiply by <code>x</code> modulo p, <code>n</code> times. It is
+    correct because reducing after each step keeps the same remainder, but it is O(n): at n = 10^18
+    that is 10^18 multiplications, centuries of work. Squaring needs about 60 steps instead.</p>
+    <h4>Trace</h4>
+    <p>On <code>x = 2</code>, <code>n = 10</code> (binary <code>1010</code>), the answer is
+    <code>1024</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>n left</th><th>low bit</th><th>base</th><th>result after</th><th>base squared</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>0</td><td>2</td><td>1</td><td>4</td></tr>
+        <tr><td>5</td><td>1</td><td>4</td><td>1 * 4 = 4</td><td>16</td></tr>
+        <tr><td>2</td><td>0</td><td>16</td><td>4</td><td>256</td></tr>
+        <tr><td>1</td><td>1</td><td>256</td><td>4 * 256 = 1024</td><td>65536</td></tr>
+      </tbody>
+    </table>
+    <p>Then <code>n</code> is 0 and the loop returns <code>1024</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Write it recursively: <code>x^n = (x^(n/2))^2</code>, times <code>x</code> when n is odd,
+      with O(log n) stack depth.</li>
+      <li>Modular inverse of <code>a</code> modulo a prime p: <code>a^(p-2)</code> with the same
+      function (Fermat).</li>
+      <li>Fibonacci number <code>n</code> for n near 10^18: square a 2 by 2 matrix the same way.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the bits of <code>n</code> driving the loop, size every product (two residues near
+    10^9 need 64 bits) without being asked, and check <code>n = 0</code> and <code>x = 0</code> and
+    an <code>x</code> larger than p.</p>
   `,
 
   signature: {

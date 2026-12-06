@@ -2,6 +2,18 @@
 
 ## [Unreleased]
 
+### Added (F10 part 4, wave 2: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (40 of 131), among them the five SQL problems, two pointers, matrices and stacks: Green Products, Address Lookup, Repeated Emails, Runner-up Salary, Triple Repeat, Merge Sorted, Zeros to End, Zero Triplets, Rain Trap, Spiral Order, Rotate Grid, Zero Rows and Columns, Life Step, Bracket Check, Asteroid Collision, Min Stack, Warmer Days, Postfix Eval, Product Except Self and Subarray Sum K.
+- Tests: an SQL trace lists every input row of its visible test as a row of the trace table and states the result rows; `tests/explanations.test.js` checks both.
+
+### Added (F10 part 4, wave 1: deeper walkthroughs)
+- **Four more walkthrough sections for the first 20 essential problems:** Brute force first (the obvious approach and why it is too slow here), Trace (a table walking one visible test step by step), Follow-ups (what an interviewer asks next, with the answer) and What interviewers look for. They follow the current four, unlock with them after a solve, and are styled for a phone (the trace table scrolls sideways).
+- `content/explanations-deep.json`: the problems that have all eight sections. It only grows; part 4 is done when it holds all 131 essential problems.
+- Tests: `tests/explanations.test.js` checks the optional sections' order, the brute force's big-O, the follow-ups list, and that each trace names a visible test (`data-case`) and shows its arguments and expected value, so a trace cannot drift from the data.
+
+### Changed (F10 part 5)
+- The 16 Blind 75 problems not on the site yet are assessed and queued for one content wave (`docs/GAP_PLAN.md` part 5); part 5 is done.
+
 ### Added (F10 part 5: classic list collections)
 - **A Collection filter on Problems:** Blind 75, NeetCode 150, Top Interview 150 and Codility Lessons, beside Topic and in the same disclosure. A collection shows our problems in the list's own numbering, the classic name in small type under our title ("1. Two Sum", or "(close version)" when a family sibling stands in for it), a summary line ("Blind 75: 51 of 75 here, 8 more as a close version") and, behind a disclosure, the classic problems not here yet by name, linked to the original. Search also matches the classic names. Built at content time from the index's `lists` field and the families (`src/js/data/collections.js` into `collections.json` by `scripts/content/build-meta.mjs`); a planned problem does not count as here. The data loads only when a collection is picked.
 - Tests: unit tests for the builder (direct, equivalent on another platform, close version, planned, missing, order), a freshness test for `collections.json`; the e2e picks Blind 75 and checks its order, classic name, summary and missing list.

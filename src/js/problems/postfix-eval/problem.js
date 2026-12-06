@@ -183,6 +183,36 @@ export const problem = {
     gives <code>-4</code> instead of <code>-3</code>; divide the absolute values and restore the sign.
     Two other slips: swapping the operands of <code>-</code> or <code>/</code>, and spotting operators
     by their first character, which treats <code>"-3"</code> as a minus sign.</p>
+    <h4>Brute force first</h4>
+    <p>Find the first operator, replace it and its two operands with the result, and start over. Each
+    rewrite is valid because the first operator always follows two plain numbers, but every round
+    rescans and shifts the list: O(n^2) time. With 10^5 tokens that is about 5 * 10^4 rounds over up
+    to 10^5 tokens, billions of steps. Building an expression tree and recursing is O(n), but the
+    recursion can run 5 * 10^4 levels deep.</p>
+    <h4>Trace</h4>
+    <p>On <code>tokens = ["6","20","7","/","+"]</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>token</th><th>action</th><th>stack after</th></tr></thead>
+      <tbody>
+        <tr><td>"6"</td><td>push 6</td><td>[6]</td></tr>
+        <tr><td>"20"</td><td>push 20</td><td>[6,20]</td></tr>
+        <tr><td>"7"</td><td>push 7</td><td>[6,20,7]</td></tr>
+        <tr><td>"/"</td><td>pop b = 7, a = 20; 20 / 7 truncates to 2</td><td>[6,2]</td></tr>
+        <tr><td>"+"</td><td>pop b = 2, a = 6; 6 + 2 = 8</td><td>[8]</td></tr>
+      </tbody>
+    </table>
+    <p>One value is left: return <code>8</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Evaluate ordinary infix with parentheses: convert with the shunting-yard algorithm (an
+      operator stack with precedence), or evaluate with two stacks directly, still O(n).</li>
+      <li>Report invalid input: a pop on an empty stack, or more than one value left at the end.</li>
+      <li>Prefix notation: scan from the right; the first pop is then the left operand.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Correct operand order for <code>-</code> and <code>/</code>, division that truncates toward
+    zero in the chosen language, and a token test that keeps <code>"-2"</code> a number. Checking
+    <code>["7","-2","/"]</code> out loud, which gives <code>-3</code>, covers all three.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

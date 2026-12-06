@@ -124,6 +124,29 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Look up the partner <em>before</em> storing the current number. Storing first lets
     <code>x + x == target</code> pair a position with itself.</p>
+    <h4>Brute force first</h4>
+    <p>Try every pair <code>i &lt; j</code> and test <code>nums[i] + nums[j] == target</code>. It is
+    correct and a fine opening line in an interview, but it is O(n^2) time: at n = 10^5 that is about
+    5 * 10^9 sums, far past the time limit. The hash map trades O(n) memory for the inner loop.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [2,7,11,15]</code>, <code>target = 9</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>x</th><th>need = 9 - x</th><th>map before</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>2</td><td>7</td><td>{}</td><td>7 not seen; store 2 -&gt; 0</td></tr>
+        <tr><td>1</td><td>7</td><td>2</td><td>{2: 0}</td><td>2 seen at 0: return [0,1]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The array is sorted: two pointers from both ends find the pair in O(n) time and O(1) space.</li>
+      <li>Return every pair, not one: keep counts in the map and watch for repeated values.</li>
+      <li>Three numbers summing to the target: sort, fix the first, run two pointers on the rest, O(n^2).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name the O(n^2) baseline, then reach the map without being pushed, and that you say
+    why the lookup comes before the store. Testing a case like <code>[3,3]</code> with target 6 out loud
+    shows you thought about the same value twice.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

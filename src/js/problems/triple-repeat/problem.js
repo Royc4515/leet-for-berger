@@ -152,6 +152,37 @@ export const problem = {
     a number that appears four times but never three times in a row. Reading neighbours in storage order
     (for example with a window function that is not ordered by <code>id</code>) fails because the rows
     may be stored shuffled.</p>
+    <h4>Brute force first</h4>
+    <p>For each row, count with a correlated subquery how many rows have an id in
+    <code>[id, id + 2]</code> and the same <code>num</code>, keeping the row when the count is 3. It is
+    correct, but without an index on <code>id</code> each row rescans the table, O(n^2): about 10^8 row
+    reads at 10^4 rows. A cross join of three copies filtered only in <code>WHERE</code> is the extreme
+    case, O(n^3) if the planner does not turn the conditions into join keys.</p>
+    <h4>Trace</h4>
+    <p>Visible test 1 holds <code>num</code> values 1, 1, 1, 2, 1, 2, 2 at ids 1 to 7. For each
+    <code>l1</code>, the joins look up ids <code>l1.id + 1</code> and <code>l1.id + 2</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>id</th><th>num</th><th>num at id + 1</th><th>num at id + 2</th><th>run of three?</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>1</td><td>1</td><td>yes: 1</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>2</td><td>no</td></tr>
+        <tr><td>3</td><td>1</td><td>2</td><td>1</td><td>no</td></tr>
+        <tr><td>4</td><td>2</td><td>1</td><td>2</td><td>no</td></tr>
+        <tr><td>5</td><td>1</td><td>2</td><td>2</td><td>no</td></tr>
+        <tr><td>6</td><td>2</td><td>2</td><td>none</td><td>no: join finds no row</td></tr>
+        <tr><td>7</td><td>2</td><td>none</td><td>none</td><td>no: join finds no row</td></tr>
+      </tbody>
+    </table>
+    <p>The number 1 appears four times but only one run of three. Result: <code>[[1]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Ids have gaps: number the rows with <code>ROW_NUMBER() OVER (ORDER BY id)</code> first and join on that, or compare with <code>LAG(num, 1)</code> and <code>LAG(num, 2)</code>.</li>
+      <li>Runs of length k: the gaps-and-islands trick, <code>ROW_NUMBER() OVER (ORDER BY id) - ROW_NUMBER() OVER (PARTITION BY num ORDER BY id)</code> labels each run, then <code>HAVING COUNT(*) &gt;= k</code>.</li>
+      <li>Also report where each run starts: select <code>l1.id</code> and drop <code>DISTINCT</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you define "in a row" by id, never by storage order, see why <code>DISTINCT</code> is needed
+    for long or repeated runs, and know the window-function version for when ids are not dense.</p>
   `,
 
   signature,

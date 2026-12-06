@@ -114,6 +114,34 @@ export const problem = {
     <p>Reversing the whole number. For values near 2^31 the full reverse overflows a 32-bit integer.
     Skipping the trailing-zero check is the other trap: <code>10</code> would leave <code>x = 0</code>
     and <code>half = 1</code>, and <code>half / 10 == 0</code> wrongly reports a palindrome.</p>
+    <h4>Brute force first</h4>
+    <p>Reverse the whole number digit by digit and compare it with the original, or peel every digit
+    into an array and compare the ends. Both are correct and already O(log10 x): at most 10 digits,
+    so about 10 steps. What they waste is safety and space: the full reverse of a value like
+    <code>1234567899</code> is <code>9987654321</code>, past 2^31 - 1, so it needs a 64-bit type, and the
+    array costs O(log10 x) memory. Reversing half needs neither and stops after 5 digits.</p>
+    <h4>Trace</h4>
+    <p>On <code>x = 12321</code> (not negative, does not end in 0):</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>step</th><th>digit moved</th><th>rest</th><th>half</th><th>rest &gt; half?</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td>-</td><td>12321</td><td>0</td><td>yes</td></tr>
+        <tr><td>1</td><td>1</td><td>1232</td><td>1</td><td>yes</td></tr>
+        <tr><td>2</td><td>2</td><td>123</td><td>12</td><td>yes</td></tr>
+        <tr><td>3</td><td>3</td><td>12</td><td>123</td><td>no, stop</td></tr>
+        <tr><td>compare</td><td>-</td><td>12</td><td>123 / 10 = 12</td><td>odd count, equal: <code>true</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Palindrome in another base, such as binary: the same half reversal with <code>% b</code> and <code>/ b</code>.</li>
+      <li>Find the next palindrome above <code>x</code>: mirror the left half onto the right, and if that is too small, increment the left half (middle included) and mirror again.</li>
+      <li>64-bit input: the half reversal still never overflows, since it stays below the original.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you spot the overflow in the full reverse without a hint, handle negatives and trailing
+    zeros before the loop, and explain both stop conditions (even and odd digit counts). Testing
+    <code>10</code> and <code>0</code> aloud shows the edge cases are covered.</p>
   `,
 
   signature: {

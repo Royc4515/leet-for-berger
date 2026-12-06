@@ -145,6 +145,32 @@ export const problem = {
     <code>false</code>, not a crash or a skipped check, and openers still on the stack when the string
     ends, as in <code>((</code>, also mean <code>false</code>. Counters per kind cannot replace the
     stack, because they ignore order.</p>
+    <h4>Brute force first</h4>
+    <p>Repeatedly delete every adjacent <code>()</code>, <code>[]</code> or <code>{}</code> pair until
+    nothing changes; the string is valid when it ends up empty. It is correct, because removing a
+    matched adjacent pair never changes whether the rest is valid. But a deeply nested string loses only
+    one pair per pass, so it needs up to n / 2 passes of O(n) each: O(n^2), about 5 * 10^9 character
+    steps at n = 10^5. The stack does the same matching in one pass.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "([)]"</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>i</th><th>char</th><th>step</th><th>stack after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>(</td><td>opener: push</td><td>(</td></tr>
+        <tr><td>1</td><td>[</td><td>opener: push</td><td>( [</td></tr>
+        <tr><td>2</td><td>)</td><td>pop <code>[</code>, expected <code>(</code>: return <code>false</code></td><td>(</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Only one kind of bracket: a single counter replaces the stack, failing as soon as it goes negative, O(1) space.</li>
+      <li>Return the fewest insertions to make it valid: count unmatched closers during the scan and add the openers left at the end.</li>
+      <li>Find the longest valid substring: push indices instead of characters and measure from the index below each match.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why counters fail on <code>([)]</code>, handle a closer on an empty stack
+    without crashing, and check the stack is empty at the end. Rejecting odd lengths early is a nice
+    touch, not a requirement.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

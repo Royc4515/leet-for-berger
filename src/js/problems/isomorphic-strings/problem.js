@@ -129,6 +129,32 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Using only the forward map. It accepts <code>s = "ab"</code>, <code>t = "aa"</code>, because
     <code>a</code> and <code>b</code> each get one target, yet both land on <code>a</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Compare every pair of positions <code>i &lt; j</code>: the strings are isomorphic exactly when
+    <code>s[i] == s[j]</code> holds if and only if <code>t[i] == t[j]</code>, since that says both strings
+    share the same pattern of repeats. It is correct but O(n^2): at n = 5 * 10^4 that is about
+    1.25 * 10^9 pair checks. The two maps remember each pairing once instead of rediscovering it.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "egg"</code>, <code>t = "add"</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>s[i]</th><th>t[i]</th><th>fwd before</th><th>back before</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>e</td><td>a</td><td>{}</td><td>{}</td><td>new pair: store e -&gt; a, a -&gt; e</td></tr>
+        <tr><td>1</td><td>g</td><td>d</td><td>{e: a}</td><td>{a: e}</td><td>new pair: store g -&gt; d, d -&gt; g</td></tr>
+        <tr><td>2</td><td>g</td><td>d</td><td>{e: a, g: d}</td><td>{a: e, d: g}</td><td>g -&gt; d and d -&gt; g agree</td></tr>
+        <tr><td>end</td><td></td><td></td><td></td><td></td><td>every position passed: return <code>true</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Words instead of characters (a pattern like <code>"abba"</code> against a sentence): same two maps, keyed by letter and by word.</li>
+      <li>Group many strings into isomorphism classes: map each to the list of first-occurrence indices of its characters and bucket by that key.</li>
+      <li>Full Unicode input: keep the hash maps; a fixed 95-slot array only works for the printable ASCII range.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the mapping must be one-to-one in both directions and test it with
+    <code>"ab"</code> against <code>"aa"</code> before coding. Naming the O(1) space bound from the
+    fixed alphabet is a plus.</p>
   `,
 
   signature: {

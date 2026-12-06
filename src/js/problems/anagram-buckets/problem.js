@@ -128,6 +128,35 @@ export const problem = {
     <p>Output order. Grouping with an unordered map, or sorting the groups afterwards, returns the
     right groups in the wrong order. Empty strings are valid words and all share the empty key, so
     they form one group too.</p>
+    <h4>Brute force first</h4>
+    <p>For each word, compare it with the first word of every group found so far (count both words'
+    letters and compare the counts), and open a new group when nothing matches. It is correct because
+    anagram is an equivalence, so one representative per group is enough. But with many distinct
+    groups it is O(n^2 * k): at n = 10^4 words of length 100 that is up to 5 * 10^7 comparisons of
+    100 letters each, about 5 * 10^9 steps. The key turns each comparison into one hash lookup.</p>
+    <h4>Trace</h4>
+    <p>On <code>words = ["eat","tea","tan","ate","nat","bat"]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>word</th><th>key</th><th>new key?</th><th>groups after</th></tr></thead>
+      <tbody>
+        <tr><td>"eat"</td><td>"aet"</td><td>yes</td><td>[["eat"]]</td></tr>
+        <tr><td>"tea"</td><td>"aet"</td><td>no</td><td>[["eat","tea"]]</td></tr>
+        <tr><td>"tan"</td><td>"ant"</td><td>yes</td><td>[["eat","tea"],["tan"]]</td></tr>
+        <tr><td>"ate"</td><td>"aet"</td><td>no</td><td>[["eat","tea","ate"],["tan"]]</td></tr>
+        <tr><td>"nat"</td><td>"ant"</td><td>no</td><td>[["eat","tea","ate"],["tan","nat"]]</td></tr>
+        <tr><td>"bat"</td><td>"abt"</td><td>yes</td><td>[["eat","tea","ate"],["tan","nat"],["bat"]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Avoid the sort: use the 26 letter counts as the key (for example joined with <code>#</code>), O(n * k).</li>
+      <li>Full Unicode instead of a to z: count code points in a map and serialize it sorted, or keep the sorted key.</li>
+      <li>Only report whether any two words are anagrams: stop at the first key that is already in a set.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name the key idea quickly and can say why equal sorted letters means anagram in both
+    directions. Strong answers mention the counting key as the O(n * k) upgrade, use a delimiter so
+    counts like <code>1,11</code> and <code>11,1</code> cannot collide, and keep the required output order.</p>
   `,
 
   signature: {
