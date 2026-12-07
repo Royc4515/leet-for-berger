@@ -246,3 +246,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-06 | Blind 75 wave, PR 1 of 3: 5 problems, Blind 75 now 54 here, 10 close, 11 missing |
 | 2026-12-06 | Blind 75 wave, PR 2 of 3: 5 problems, Blind 75 now 59 here, 10 close, 6 missing |
 | 2026-12-06 | Blind 75 wave, PR 3 of 3: 6 problems, Blind 75 now 65 here, 10 close, 0 missing. NeetCode 150: 105 here, 24 close, 21 missing |
+| 2026-12-07 | NeetCode 150 wave, PR 1 of 4: 5 problems, NeetCode 150 now 110 here, 24 close, 16 missing |
