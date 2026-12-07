@@ -243,6 +243,11 @@ export default [
   {"id":"shared-subsequence","title":"Shared Subsequence","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"sum-combos","title":"Sum Combos","difficulty":"Medium","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"wildcard-dictionary","title":"Wildcard Dictionary","difficulty":"Medium","topics":["trees"],"status":"available","kind":"class","executable":["python","javascript","typescript"]},
+  {"id":"digit-increment","title":"Digit Increment","difficulty":"Easy","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"digit-square-loop","title":"Digit Square Loop","difficulty":"Easy","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"path-leaders","title":"Path Leaders","difficulty":"Medium","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"stair-fees","title":"Stair Fees","difficulty":"Easy","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"height-balance","title":"Height Balance","difficulty":"Easy","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-level-sums","title":"Tree Level Sums","difficulty":"Easy","topics":["trees"],"status":"planned"},
   {"id":"k-closest-points","title":"K Closest Points (Heap)","difficulty":"Medium","topics":["arrays-strings"],"status":"planned"},
 ];

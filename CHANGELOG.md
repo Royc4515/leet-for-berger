@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F2, NeetCode 150 wave, PR 1 of 4)
+- **Five new problems**, each with 15 cases and solutions in all 8 languages: Digit Increment (add one to a digit array of up to 10^5 digits), Height Balance (is a tree height-balanced), Digit Square Loop (does the digit-square sum reach 1), Stair Fees (cheapest climb when each stair has a fee) and Path Leaders (nodes no ancestor outranks). Every one but Digit Square Loop has a growth check; it takes one 32-bit integer and joins the growth exclusions as fixed-size. NeetCode 150: 110 here, 24 as a close version, 16 not here yet.
+- Viasat in `content/israel-hiring.json`, as an unchecked default.
+
 ### Added (F2, Blind 75 wave, PR 3 of 3)
 - **Six new problems**, each with 15 cases and solutions in all 8 languages: Sum Combos (every combination that sums to a target, values reusable), Digit Decodings (ways to read a digit string as letters, modulo 10^9 + 7 at length 10^5), List Weave (reorder a list first, last, second, second last), Wildcard Dictionary (a word store whose searches may hold dots), Repaint Window (longest one-letter window after at most k changes) and Shared Subsequence (longest common subsequence). Every one but Sum Combos has a growth check; Sum Combos is output-bound and listed in the growth exclusions. Blind 75: all 75 on the site, 65 here and 10 as a close version.
 - Seven companies from the new problems' metadata in `content/israel-hiring.json`, as unchecked defaults.

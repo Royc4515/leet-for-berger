@@ -39,6 +39,7 @@ export const GROWTH_EXCLUSIONS = {
   'cover-area': { reason: 'fixed-size', why: 'eight coordinates, two rectangles' },
   'bit-count': { reason: 'fixed-size', why: 'one 32-bit integer, at most 32 steps' },
   'digit-flip': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
+  'digit-square-loop': { reason: 'fixed-size', why: 'one 32-bit integer; after the first step every value is at most 810' },
   'digit-palindrome': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
   'dotted-quads': { reason: 'fixed-size', why: 'a string of at most 12 digits, at most 3^4 splits' },
   'good-digit-strings': { reason: 'fixed-size', why: 'one 64-bit integer, O(log n) is at most 64 steps' },
