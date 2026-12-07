@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F2, NeetCode 150 wave, PR 3 of 4)
+- **Five new dynamic programming problems**, each with 15 cases, solutions in all 8 languages and a growth check: String Interleave (is a string an interleaving of two others, up to 1000 letters each), Subsequence Copies (how many times a string appears as a subsequence, modulo 10^9 + 7), Even Split (can a list split into two equal sums), Sign Targets (sign choices that reach a target, up to 200 numbers, modulo 10^9 + 7) and Pattern Match (a whole-string matcher for `.` and `*`; built-in regex engines are not allowed, and the hidden cases stall backtracking ones). NeetCode 150: 120 here, 24 as a close version, 6 not here yet.
+- Toyota, WorldQuant, Cockroach Labs and Trilogy in `content/israel-hiring.json`, as unchecked defaults.
+
 ### Added (F2, NeetCode 150 wave, PR 2 of 4)
 - **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Fuel Loop (the one start that completes a ring of stations), Label Blocks (split a string so each letter stays in one block), Straight Hands (split cards into runs of consecutive values), Convoy Count (cars that merge on the way to a target; arrival times compared exactly) and Triplet Target (can element-wise maxima build a target triplet). Triplet Target's and Fuel Loop's growth checks are marked `inconclusiveOk`: Triplet Target's timing is noisy under load, and Fuel Loop's scan is too fast for CI to time three sizes within the budget. NeetCode 150: 115 here, 24 as a close version, 11 not here yet.
 - Ripple, Chubb and CME Group in `content/israel-hiring.json`, as unchecked defaults.

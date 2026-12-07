@@ -253,6 +253,11 @@ export default [
   {"id":"triplet-target","title":"Triplet Target","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"fuel-loop","title":"Fuel Loop","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"convoy-count","title":"Convoy Count","difficulty":"Medium","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"even-split","title":"Even Split","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"pattern-match","title":"Pattern Match","difficulty":"Hard","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"sign-targets","title":"Sign Targets","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"subsequence-copies","title":"Subsequence Copies","difficulty":"Hard","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"string-interleave","title":"String Interleave","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-level-sums","title":"Tree Level Sums","difficulty":"Easy","topics":["trees"],"status":"planned"},
   {"id":"k-closest-points","title":"K Closest Points (Heap)","difficulty":"Medium","topics":["arrays-strings"],"status":"planned"},
 ];
