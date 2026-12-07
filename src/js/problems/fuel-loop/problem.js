@@ -280,6 +280,10 @@ export const problem = {
     n: 'gas.length',
     sizes: [4000, 8000, 16000, 32000, 64000, 128000, 256000, 512000, 1024000, 2048000, 4096000],
     input: (n, seed) => oneStartRing(seed, n, n - 2, 0.001),
+    // The scan is under 1 ns per station on CI (3.3 ms at 2 * 10^6), and building two arrays of that
+    // size spends the budget before a third size passes 1 ms, so CI reads "too few sizes". Slower
+    // browsers measure it; a quadratic try-every-start still reads as slower than target.
+    inconclusiveOk: true,
   },
 };
 
