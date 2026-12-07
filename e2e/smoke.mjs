@@ -3286,6 +3286,72 @@ try {
     await ctx.close();
   });
 
+  await check('AI mentor (ADR 0013): signed in, the panel sends the code and statement (no prompt) and shows the reply and what is left; at the daily limit it says so once and the hint ladder takes over', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const mp = await ctx.newPage();
+    // The 429 below is the server's real answer at the daily limit; Chromium logs any 4xx response.
+    mp.on('console', (m) => m.type() === 'error' && !/status of 429/.test(m.text()) && errors.push(`console (AI mentor): ${m.text()}`));
+    mp.on('pageerror', (e) => errors.push(`pageerror (AI mentor): ${e.message}`));
+    await mp.route('**/@supabase/supabase-js@*/+esm', (r) =>
+      r.fulfill({
+        contentType: 'text/javascript',
+        body: `export function createClient() {
+          const user = { id: 'u3', email: 'ada@example.com', user_metadata: { full_name: 'Ada' } };
+          const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }), upsert: async () => ({ error: null }) };
+          return { auth: { getSession: async () => ({ data: { session: { user, access_token: 'jwt' } } }), onAuthStateChange: () => ({}) }, from: () => chain };
+        }`,
+      }),
+    );
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+    await mp.route('https://example.supabase.co/functions/v1/github-sync/**', (r) =>
+      r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ contentType: 'application/json', headers: cors, body: '{"linked":false,"githubUser":false}' }),
+    );
+    await mp.route('https://example.supabase.co/functions/v1/push/**', (r) =>
+      r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ contentType: 'application/json', headers: cors, body: '{"hours":[16,20],"off":[],"timeZone":"UTC","devices":0}' }),
+    );
+    const asked = [];
+    await mp.route('https://example.supabase.co/functions/v1/mentor/**', (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      asked.push({ body: req.postDataJSON(), auth: req.headers().authorization });
+      return asked.length === 1
+        ? r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ reply: 'What does your function return when the pair is at the end?', remaining: 14 }) })
+        : r.fulfill({ status: 429, contentType: 'application/json', headers: cors, body: '{"error":"used up","remaining":0}' });
+    });
+    await mp.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await mp.addInitScript(() => {
+      window.LFB_REMOTE_RUNNER_URL = '';
+      window.LFB_SUPABASE_URL = 'https://example.supabase.co';
+      window.LFB_SUPABASE_ANON_KEY = 'public-anon-key';
+      localStorage.setItem('sb-example-auth-token', '{}'); // a stored session: the account starts at once
+    });
+    const see = (sel, re) => mp.waitForFunction(([q, src]) => new RegExp(src).test(document.querySelector(q)?.textContent ?? ''), [sel, re.source], { timeout: 15000 });
+    await mp.goto(`${BASE}#/problem/pair-sum-target`);
+    await mp.waitForSelector('.monaco-editor', { timeout: 30000 });
+    await mp.click('button[data-action="mentor"]');
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'AI');
+    await mp.fill('.mentor-input', 'why does test 2 fail?');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /pair is at the end/);
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'AI · 14 left today');
+    const sent = asked[0];
+    if (sent.auth !== 'Bearer jwt' || 'system' in sent.body || sent.body.problem.id !== 'pair-sum-target' || !/pair of different positions/.test(sent.body.problem.statement) || /<[a-z]/i.test(sent.body.problem.statement) || sent.body.message !== 'why does test 2 fail?' || typeof sent.body.code !== 'string' || !sent.body.code.length) {
+      throw new Error(`mentor request: ${JSON.stringify(sent).slice(0, 400)}`);
+    }
+    if (shotsDir) await mp.screenshot({ path: `${shotsDir}/04-mentor-ai.png` });
+    await mp.fill('.mentor-input', 'and now?');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /today's last AI reply/);
+    await see('.mentor-log', /Hint 1\//);
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'Socratic · offline');
+    await mp.fill('.mentor-input', 'more');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /Hint 2\//);
+    const notes = await mp.locator('.msg-note').count();
+    if (notes !== 1 || asked.length !== 2) throw new Error(`after the limit: ${notes} notes, ${asked.length} requests (want 1 and 2)`);
+    await ctx.close();
+  });
+
   await check('offers: after an Accepted solve a guest is asked to sign in in the middle of the screen; back signed in, reminders are offered and turn on in one tap; the Problems page banner offers them until they are on', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const np = await ctx.newPage();

@@ -185,8 +185,8 @@ export function renderModesHub(root) {
         h(
           'div.mentor-note-copy',
           {},
-          h('div.mentor-note-head', {}, h('h2', {}, 'AI Mentor'), h('span.tag.tag-muted', {}, tp('Scripted', 'רמזים מוכנים מראש'))),
-          h('p', {}, tp('A side panel in every practice problem that asks guiding questions instead of handing out the answer. It runs an offline hint ladder for now.', 'חלונית צד בכל בעיה בתרגול, ששואלת שאלות מכוונות במקום לתת את התשובה. בינתיים היא נותנת רמזים מדורגים, בלי AI.')),
+          h('div.mentor-note-head', {}, h('h2', {}, 'AI Mentor'), h('span.tag.tag-muted', {}, tp('AI · signed in', 'AI · למחוברים'))),
+          h('p', {}, tp('A side panel in every practice problem that reads your code and asks guiding questions instead of handing out the answer. Signed in, an AI model answers (15 replies a day); otherwise you get the problem\'s prepared hints.', 'חלונית צד בכל בעיה בתרגול, שקוראת את הקוד שלך ושואלת שאלות מכוונות במקום לתת את התשובה. למחוברים עונה מודל AI (15 תשובות ביום); בלי חשבון מקבלים את הרמזים המוכנים של הבעיה.')),
         ),
         firstProblem ? h('a.btn.btn-secondary.btn-sm', { href: `#/problem/${firstProblem.id}` }, tp('Try it in a problem', 'לנסות בבעיה')) : null,
       ),

@@ -1,21 +1,59 @@
 /**
  * AI Mentor: Socratic hints, never full solutions.
  *
- * Provider contract (so the UI never cares where answers come from):
- *   reply({ message, problem, language, code, lastResult, history }) -> Promise<string>
+ * Providers:
+ * - ScriptedMentor: offline, walks the problem's hint ladder. Always available, and the fallback.
+ * - The AI mentor (ADR 0013): a signed-in user's question goes to the mentor Edge Function
+ *   (deploy/supabase/functions/mentor), which owns the system prompt and the model keys and caps
+ *   each user per day. `MentorRouter` picks between them and falls back to the ladder when the AI
+ *   one cannot answer, so the panel always replies.
  *
- * - ScriptedMentor: offline, walks the problem's hint ladder. Ships today.
- * - RemoteMentor: POSTs to a backend proxy that calls an LLM with SOCRATIC_SYSTEM_PROMPT.
- *   The API key must live on that server. Never ship a model key in this static client.
+ * Pure module (invariant 6): no DOM, no network; the AI client is injected.
  */
 
-export const SOCRATIC_SYSTEM_PROMPT = `You are a Socratic coding mentor inside a practice platform.
-Rules:
-- Never write the solution or any code longer than one line.
-- Ask one guiding question at a time, grounded in the user's current code and failing test.
-- If the user asks for the answer, refuse briefly and give a smaller next step instead.
-- Prefer questions about invariants, edge cases, and complexity over hints about syntax.
-- Keep replies under 80 words.`;
+/** How many earlier turns per problem go back to the AI mentor as context. */
+export const HISTORY_TURNS = 6;
+
+/**
+ * Plain text from an author-written statement: tags dropped, entities decoded, blank runs folded.
+ * Pure, so no DOMParser: statements are trusted, simple HTML (invariant 4).
+ * @param {string} html
+ * @returns {string}
+ */
+export function statementText(html) {
+  const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'", nbsp: ' ', le: '<=', ge: '>=', ne: '!=', times: 'x', minus: '-' };
+  return String(html ?? '')
+    .replace(/<sup>/gi, '^')
+    .replace(/<(br|\/p|\/li|\/h\d|\/pre|\/div)\b[^>]*>/gi, '\n')
+    .replace(/<li\b[^>]*>/gi, '- ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(#\d+|#39|[a-z]+);/gi, (m, e) => (e in entities ? entities[e] : /^#\d+$/.test(e) ? String.fromCodePoint(Number(e.slice(1))) : m))
+    .replace(/[ \t]+/g, ' ')
+    .replace(/ *\n */g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/**
+ * The request body for the mentor Edge Function. Only what the page already shows goes out: the
+ * statement, the code, the first failing visible case and the run's counts (hidden cases never
+ * leave as data, invariant 3).
+ * @param {{ message: string, problem: { id: string, title: string, statementHtml?: string }, language: string, code?: string, lastResult?: any }} ctx
+ * @param {{ role: 'user'|'mentor', text: string }[]} history
+ */
+export function mentorRequest(ctx, history = []) {
+  const r = ctx.lastResult;
+  const failing = r?.cases?.find((c) => c.visible && c.status !== 'pass') ?? null;
+  return {
+    message: ctx.message,
+    problem: { id: ctx.problem.id, title: ctx.problem.title, statement: statementText(ctx.problem.statementHtml) },
+    language: ctx.language,
+    code: ctx.code ?? '',
+    failing: failing ? { id: failing.id, status: failing.status, args: failing.args, expected: failing.expected, actual: failing.actual, error: failing.error ?? null } : null,
+    result: r && Number.isInteger(r.passed) && Number.isInteger(r.total) ? { passed: r.passed, total: r.total, verdict: r.verdict ?? '' } : null,
+    history: history.slice(-HISTORY_TURNS),
+  };
+}
 
 const ANSWER_SEEKING = /\b(solution|answer|full code|just give|write it|solve it)\b/i;
 
@@ -49,26 +87,62 @@ export class ScriptedMentor {
   }
 }
 
-/** Placeholder for the backend-proxied LLM provider (roadmap Phase 3). */
-export class RemoteMentor {
-  constructor(endpoint = '/api/mentor') {
-    this.endpoint = endpoint;
+/**
+ * Picks the mentor for each message: the AI one for a signed-in user, the hint ladder otherwise or
+ * when the AI one cannot answer (daily limit, outage, signed out on the server).
+ *
+ * reply() resolves to { text, source: 'ai'|'scripted', remaining?, notice? }, where notice is
+ * 'sign-in' (accounts exist, the user is signed out), 'limit' (today's AI replies are used up) or
+ * 'unavailable' (the AI mentor failed this time). A notice is given once per kind, so the panel
+ * does not repeat it under every hint.
+ */
+export class MentorRouter {
+  /**
+   * @param {{ scripted?: ScriptedMentor, client?: { available: boolean, ask: (body: object) => Promise<{ reply: string, remaining: number }> } | null, isSignedIn?: () => boolean, ready?: () => unknown }} [deps]
+   *   ready: settles once the session is known (a question asked while the account is still loading
+   *   must not go to the ladder with a "sign in" note)
+   */
+  constructor({ scripted = new ScriptedMentor(), client = null, isSignedIn = () => false, ready = () => {} } = {}) {
+    this.scripted = scripted;
+    this.client = client;
+    this.isSignedIn = isSignedIn;
+    this.ready = ready;
+    this.history = new Map(); // per problem: the AI mentor's context
+    this.noticed = new Set();
+    this.limitReached = false;
   }
+
+  /** Whether the next message would go to the AI mentor. */
+  get aiActive() {
+    return Boolean(this.client?.available && this.isSignedIn() && !this.limitReached);
+  }
+
+  /** The notice for `kind`, the first time only. */
+  notice(kind) {
+    if (this.noticed.has(kind)) return undefined;
+    this.noticed.add(kind);
+    return kind;
+  }
+
   async reply(ctx) {
-    const res = await fetch(this.endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        system: SOCRATIC_SYSTEM_PROMPT,
-        message: ctx.message,
-        problemId: ctx.problem.id,
-        language: ctx.language,
-        code: ctx.code,
-        failingCase: ctx.lastResult?.cases.find((c) => c.visible && c.status !== 'pass') ?? null,
-      }),
-    });
-    if (!res.ok) throw new Error(`Mentor service error ${res.status}`);
-    const data = await res.json();
-    return data.reply;
+    const fallback = async (notice) => ({ text: await this.scripted.reply(ctx), source: 'scripted', ...(notice ? { notice } : {}) });
+    if (!this.client?.available) return fallback();
+    await Promise.resolve(this.ready()).catch(() => {});
+    if (!this.isSignedIn()) return fallback(this.notice('sign-in'));
+    if (this.limitReached) return fallback();
+    const turns = this.history.get(ctx.problem.id) ?? [];
+    try {
+      const { reply, remaining } = await this.client.ask(mentorRequest(ctx, turns));
+      turns.push({ role: 'user', text: ctx.message }, { role: 'mentor', text: reply });
+      this.history.set(ctx.problem.id, turns.slice(-HISTORY_TURNS));
+      return { text: reply, source: 'ai', remaining };
+    } catch (e) {
+      if (e?.status === 429) {
+        this.limitReached = true;
+        return fallback(this.notice('limit'));
+      }
+      if (e?.status === 401) return fallback(this.notice('sign-in'));
+      return fallback(this.notice('unavailable'));
+    }
   }
 }

@@ -68,7 +68,7 @@ Scope: every classic topic and every commonly asked company problem, with an eas
 ## Phase 3 - Accounts and live features
 
 - [x] Auth + server-side progress, migrating `lfb:progress:v1` on first sign-in ([PR #18](https://github.com/Royc4515/leet-for-berger/pull/18), ADR 0006); personal GitHub sync ([PR #20](https://github.com/Royc4515/leet-for-berger/pull/20), ADR 0007)
-- [ ] `RemoteMentor` behind `/api/mentor` (LLM key server-side, Socratic system prompt already in repo)
+- [x] AI mentor behind the `mentor` Edge Function (ADR 0013): keys and prompt server-side, free tiers, per-user daily cap, hint ladder as fallback
 - [ ] Real-time Battle: WebSocket rooms, `RemoteOpponent`, server-side judging
 - [ ] Interview analytics history and trends
 - [x] Notifications (`PLAN.md` F7): the rules, settings, draft edit times, the bell in the header, the streak rest day, and Web Push (ADR 0011): the hourly server, the service worker, notifications per device with the hours on a reminder clock (day and night faces), and the iPhone Home Screen guide
