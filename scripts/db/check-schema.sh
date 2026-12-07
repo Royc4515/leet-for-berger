@@ -9,6 +9,7 @@
 #   7. user_state: a signed-in user reads and writes only their own row; anon sees nothing
 #   8. github_links: a user reads only their own row and cannot write it (the Edge Function does)
 #   9. feedback: nobody but the service role reads or writes it, not even the sender
+#  10. mentor_usage: the same, so no user can reset their own daily count
 # Needs PostgreSQL server binaries (initdb, pg_ctl) and psql. Usage: bash scripts/db/check-schema.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -101,4 +102,11 @@ if as_role anon '' "insert into feedback (kind, message, user_id) values ('bug',
 if as_role authenticated "$USER_ID" "insert into feedback (kind, message, user_id) values ('bug', 'spam spam', '$USER_ID')" >/dev/null 2>&1; then fail "a user wrote feedback around the Edge Function"; fi
 if $SQL -c "insert into feedback (kind, message, user_id) values ('rant', 'hello there', '$USER_ID')" 2>/dev/null; then fail "feedback accepted an unknown kind"; fi
 echo "9. feedback: service role only"
+$SQL -c "insert into mentor_usage (user_id, provider) values ('$USER_ID', 'groq');"
+[ "$(as_role authenticated "$USER_ID" "select count(*) from mentor_usage")" = "0" ] || fail "a user can read mentor usage"
+[ "$(as_role anon '' "select count(*) from mentor_usage")" = "0" ] || fail "anon can read mentor usage"
+as_role authenticated "$USER_ID" "delete from mentor_usage where user_id = '$USER_ID'" >/dev/null 2>&1 || true
+[ "$($SQL -tAc "select count(*) from mentor_usage")" = "1" ] || fail "a user deleted their own mentor usage"
+if $SQL -c "insert into mentor_usage (user_id, provider) values ('$USER_ID', 'openai')" 2>/dev/null; then fail "mentor_usage accepted an unknown provider"; fi
+echo "10. mentor_usage: service role only"
 echo "All database checks passed."

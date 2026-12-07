@@ -1,10 +1,31 @@
 /**
- * AI Mentor side panel (chat UI). Provider is swappable; see src/js/mentor/mentor.js.
+ * AI Mentor side panel (chat UI). Which mentor answers is decided in src/js/mentor/mentor.js
+ * (MentorRouter): the AI mentor for a signed-in user (ADR 0013), the hint ladder otherwise.
+ * English only: it lives in the exam room (docs/I18N.md).
  */
 import { h } from './dom.js';
-import { ScriptedMentor } from '../mentor/mentor.js';
+import { MentorRouter } from '../mentor/mentor.js';
+import { createMentorClient } from '../auth/mentor-client.js';
+import { services } from '../auth/services.js';
 
-const provider = new ScriptedMentor();
+/** One router for the page's lifetime: the daily limit and each problem's context survive a reopen. */
+let router = null;
+function mentorRouter() {
+  if (router) return router;
+  const account = services.account;
+  router = new MentorRouter({
+    client: account?.config?.enabled ? createMentorClient({ account }) : null,
+    isSignedIn: () => account?.get?.().status === 'signed-in',
+    ready: () => (account?.get?.().status === 'loading' ? account.start() : null),
+  });
+  return router;
+}
+
+const NOTICES = {
+  'sign-in': 'Sign in (top right) and I can read your code and answer in my own words. Until then, I walk you through the hints.',
+  limit: "That was today's last AI reply. Until midnight UTC I am back to the prepared hints.",
+  unavailable: 'The AI mentor could not answer just now, so here is a prepared hint instead.',
+};
 
 /**
  * @param {{ getContext: () => object, onClose: () => void, onHelp?: () => void }} opts
@@ -15,8 +36,18 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
   const input = h('textarea.mentor-input', { rows: 2, placeholder: 'Where are you stuck? (Enter to send)', 'aria-label': 'Message the mentor' });
   const send = h('button.btn.btn-primary.btn-sm', { type: 'button' }, 'Send');
 
-  const add = (who, text) => {
-    log.append(h(`div.msg.msg-${who}`, {}, h('div.msg-who', {}, who === 'user' ? 'You' : 'Mentor'), h('div.msg-text', {}, text)));
+  const provider = mentorRouter();
+  const mode = h('span.tag.tag-muted.mentor-mode', {});
+  const showMode = (remaining) => {
+    const ai = provider.aiActive;
+    mode.textContent = ai ? (Number.isInteger(remaining) ? `AI · ${remaining} left today` : 'AI') : 'Socratic · offline';
+    mode.title = ai ? 'Replies come from an AI model; your code and question are sent to answer them, not stored' : 'Prepared hints from this problem';
+  };
+  showMode();
+
+  const add = (who, text, note = false) => {
+    const label = who === 'user' ? 'You' : 'Mentor';
+    log.append(h(`div.msg.msg-${who}${note ? '.msg-note' : ''}`, {}, h('div.msg-who', {}, label), h('div.msg-text', {}, text)));
     log.scrollTop = log.scrollHeight;
   };
   add('mentor', "I ask questions, I don't hand out answers. Tell me what you tried, or ask for a hint.");
@@ -27,10 +58,21 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
     input.value = '';
     add('user', message);
     send.disabled = true;
+    // An AI reply takes a few seconds; the ladder answers at once and needs no placeholder.
+    const pending = provider.aiActive ? h('div.msg.msg-mentor.msg-pending', { 'aria-hidden': 'true' }, h('div.msg-who', {}, 'Mentor'), h('div.msg-text', {}, 'Thinking...')) : null;
+    if (pending) {
+      log.append(pending);
+      log.scrollTop = log.scrollHeight;
+    }
     try {
       const reply = await provider.reply({ message, ...getContext() });
-      add('mentor', reply);
+      pending?.remove();
+      const { text, notice, remaining } = reply;
+      if (notice) add('mentor', NOTICES[notice], true);
+      add('mentor', text);
+      showMode(remaining);
     } catch (err) {
+      pending?.remove();
       add('mentor', `Mentor unavailable: ${err.message}`);
     } finally {
       send.disabled = false;
@@ -51,7 +93,7 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
     h(
       'div.mentor-head',
       {},
-      h('div', {}, h('strong', {}, 'AI Mentor'), h('span.tag.tag-muted', {}, 'Socratic · offline')),
+      h('div', {}, h('strong', {}, 'AI Mentor'), mode),
       h(
         'div.mentor-head-actions',
         {},
@@ -62,5 +104,11 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
     log,
     h('div.mentor-compose', {}, input, send),
   );
-  return { el, focus: () => input.focus() };
+  return {
+    el,
+    focus: () => {
+      showMode(); // the user may have signed in since the panel was built
+      input.focus();
+    },
+  };
 }

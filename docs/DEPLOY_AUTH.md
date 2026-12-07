@@ -205,3 +205,42 @@ The private ops-hub reads this site's numbers once a day and for the weekly emai
 3. Deploy: `npx supabase functions deploy ops-stats --use-api --no-verify-jwt --project-ref jjfwrtsoyunlqtcfvpjn`.
 4. Check: a request without the header answers 401; the hub's Leet for Berger page shows users and quiz numbers.
 
+
+## 11. AI mentor
+
+The mentor panel in each problem answers a signed-in user with an AI model (ADR 0013), at most 15
+replies per user per day. It needs one table, one Edge Function and the keys for two free model
+providers. About ten minutes. Until the function is deployed the panel works as before: the
+prepared hint ladder, with no error.
+
+1. **SQL Editor**: paste `deploy/supabase/migrations/20261207_mentor_usage.sql` and **Run**. It
+   creates `mentor_usage` (one row per answered reply: user, time, provider; no text) with row
+   level security and no policy: only the function reads and writes it.
+2. **Cloudflare Workers AI** (first choice). In the Cloudflare dashboard:
+   - Copy the **Account ID** (Workers & Pages, right column).
+   - **My Profile > API Tokens > Create Token**, template **Workers AI**, scoped to this account.
+     Copy the token.
+   - Keep the account on the **Workers Free** plan: there Workers AI stops at its daily allowance
+     instead of billing for more.
+3. **Groq** (used when Workers AI fails or runs out). At console.groq.com, sign in, **API Keys >
+   Create API Key**. No card is needed.
+4. **Secrets** (Dashboard > Edge Functions > Secrets): `CF_ACCOUNT_ID`, `CF_AI_TOKEN` and
+   `GROQ_API_KEY`. Either provider alone also works. Optional: `MENTOR_CF_MODEL` (default
+   `@cf/openai/gpt-oss-120b`) and `MENTOR_GROQ_MODEL` (default `openai/gpt-oss-120b`).
+5. Deploy, with JWT verification off like the others (the function checks the session itself):
+
+   ```
+   npx supabase functions deploy mentor --use-api --no-verify-jwt --project-ref jjfwrtsoyunlqtcfvpjn
+   ```
+
+6. Verify: signed in, open a problem, open **Mentor** and ask "why does test 2 fail?". The tag
+   reads "AI · 14 left today" and **Table Editor > mentor_usage** has one row. Signed out, the
+   panel says to sign in and gives a prepared hint. **Edge Functions > mentor > Logs** shows a
+   line when a provider fails and the next one answered.
+
+Limits (`deploy/supabase/functions/mentor/core.js`): 15 replies per user per UTC day, 250 for
+everyone together, a question of up to 1,000 characters, code cut at 8,000. Usage by day:
+
+```
+select created_at::date as day, provider, count(*) from mentor_usage group by 1, 2 order by 1 desc;
+```

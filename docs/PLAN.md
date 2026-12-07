@@ -34,7 +34,7 @@ Platform, practice modes and accounts are done. What limits the site now is how 
 | Practice | Done: paths, company practice by Israel hiring, mock OA, daily, weak spots, walkthroughs, battle vs bot, multiple-choice quiz with a daily quiz | Quiz progress sync across devices |
 | Content | 262 problems (131 essential + 131 more) | Company waves (F2), growth for all (F3) |
 | Accounts | Done: Google and GitHub sign-in, synced progress, GitHub sync of solutions | Owner check of GitHub sync |
-| AI mentor | Scripted hint ladder | Real LLM mentor (F4, needs a budget decision) |
+| AI mentor | AI mentor for signed-in users on free tiers (F4, ADR 0013; live once the owner deploys it), hint ladder otherwise | Live, then measured |
 | Design | F6 Atlas redesign in progress (`docs/archive/F6_PLAN.md`, `docs/DESIGN.md`) | F5 done |
 
 **Languages on the live site:** JavaScript, TypeScript, Python and SQL run in the browser; Java, C++, C, C# and Go run on the server. A real Java submission on the live site was Accepted 15/15 in 3.8 s.
@@ -87,7 +87,8 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] The verifier found a real bug: the shipped JavaScript and TypeScript Unfold Brackets were quadratic (string flattening); fixed in #30
   - Progress: 128 of 149 measurable problems covered (185 in all: 36 excluded with a reason, 6 of them SQL; 21 pending)
   - [ ] The 21 pending, each tried and left out for a stated reason (allocation or cache bends, too fast to time on CI, recursion limits, retry-only passes): bucket-map, column-sweep, course-finish-time, dictionary-split, digit-list-sum, fizz-buzz-list, gap-in-range, hill-rearrange, jump-reach, justify-lines, list-loop, lone-number, prefix-tree, random-link-copy, ring-shift, rotate-grid, ticket-itinerary, trade-cooldown, two-color-check, unfold-brackets (solution fixed, spec still to write), word-order-flip. Fixing these needs measurement work, not more specs: e.g. timing several reps per size to average out bends, packed (non-holey) arrays in the generators, a larger browser budget for big linked lists. Worth doing only if users ask for feedback on these problems
-- [ ] **F4. Real AI mentor:** an LLM behind a Supabase Edge Function with a hard monthly cap, using the system prompt already in `src/js/mentor/mentor.js`. Starts only after the budget decision below
+- [x] **F4. Real AI mentor:** an LLM behind a Supabase Edge Function on $0 free tiers (ADR 0013): Cloudflare Workers AI, then Groq, both gpt-oss-120b; signed-in users, 15 replies a day each and 250 for everyone; the server owns the prompt and guards the reply; nothing the user wrote is stored; the hint ladder answers when signed out, at the limit or on an outage
+  - [ ] **Owner:** deploy it (`docs/DEPLOY_AUTH.md` section 11: migration, a Cloudflare token and a Groq key as secrets, function deploy)
 - [x] **F5. Design session:** after F1, F3 and the first three F2 waves. A dedicated session (Fable 5.2): a plan per screen, then execution per screen
   - Plan: `docs/archive/DESIGN_PLAN.md`, rules: `docs/DESIGN.md`. Ten steps, one PR each
   - [x] Step 1, tokens and fonts (#33)
@@ -140,9 +141,9 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
 - [ ] **F10. Gaps against PrepIL (proposal, 2026-12-03):** a review of prep-il.com (`docs/research/PREPIL_REVIEW.md`) found three gaps that matter: no prose that teaches a topic, short walkthroughs, and content a search engine cannot find. Plan in 8 parts; the owner decided D1 to D5 as recommended: `docs/GAP_PLAN.md`. Done: part 1 (accessibility statement, axe), part 2 (sitemap), part 3 (guide frame and all 26 topic guides, six waves), part 4 (deeper walkthroughs for all 131 essential problems, seven waves), part 5 (Collection filter: Blind 75, NeetCode 150, Top Interview 150, Codility Lessons; the 16 missing Blind 75 problems queued for one F2 wave)
   - [x] Part 1, accessibility statement and axe checks in e2e
   - [x] Part 2, sitemap on deploy (no robots.txt on a project site); the owner adds the site to Search Console
-  - [ ] Part 3, topic guides (26), linked from problems
-  - [ ] Part 4, deeper walkthroughs for the 131 essential problems
-  - [ ] Part 5, classic list collections and the Blind 75 gap (51 of 75 on the site)
+  - [x] Part 3, topic guides (26), linked from problems
+  - [x] Part 4, deeper walkthroughs for the 131 essential problems
+  - [x] Part 5, classic list collections; Blind 75 (75 of 75) and NeetCode 150 (150 of 150) complete
   - [ ] Part 6, JavaScript challenges with a virtual clock (ADR 0012)
   - [ ] Parts 7 and 8, system design write-ups and UI challenges: gated by D1
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
@@ -260,13 +261,14 @@ Every decision that changes direction goes here, newest first. Detailed technica
 | 2026-11-17 | 8 languages: Python, JS, TS, Java, C++, C, C#, Go | The common take-home languages; C added at the owner's request |
 | 2026-11-17 | PostgreSQL on Supabase as the database, git as the source of truth for content (ADR 0002) | Content managed in code and tested; the free plan is enough |
 | 2026-11-17 | Near-identical problems merged into families with versions by company | A real count of distinct problems, and practicing one problem in several wordings |
+| 2026-12-07 | F4: the AI mentor on $0 free tiers, Cloudflare Workers AI first and Groq as fallback, 15 replies per user per day, English like the rest of the exam room (ADR 0013) | Free tiers cover the expected use, Workers AI on the Free plan cannot bill, and the hint ladder covers any gap |
 | 2026-12-03 | F10 decisions (`docs/GAP_PLAN.md`): algorithms first, tracks decided after part 6; publish the accessibility statement with the feedback form as contact; a topic guide is not help but is hidden in timed sessions; JavaScript-only problems through ADR 0012; classic list names shown as collections | The owner took every recommendation |
 
 ## Open decisions
 
 Tick when decided, and move the decision to the log.
 
-- [ ] **AI mentor budget (F4):** a provider and a hard monthly cap in dollars (or $0 with a free tier and its limits). Nothing is spent until this is decided.
+- [x] **AI mentor budget (F4):** $0 on free tiers, Workers AI then Groq, 15 replies per user per day (2026-12-07, ADR 0013).
 - [ ] **When the design session starts (F5):** proposed after F1, F3 and three F2 waves; the owner can move it.
 
 ## Risks

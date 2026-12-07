@@ -106,7 +106,7 @@ One place to prepare for a technical interview or a take-home test: from easy to
 <br>
 
 - **8 languages.** JavaScript, TypeScript and Python run in the browser (Web Worker, [Pyodide](https://pyodide.org)); SQL runs on [sql.js](https://sql.js.org); Java, C++, C, C# and Go run on a remote runner ([ADR 0005](docs/adr/0005-remote-runner.md)). Starter code is generated from one typed signature ([`codegen.js`](src/js/engine/codegen.js)).
-- **Modes.** A 45-minute interview simulator with a report, a mock online assessment, a battle against a bot, and a scripted Socratic mentor.
+- **Modes.** A 45-minute interview simulator with a report, a mock online assessment, a battle against a bot, and a Socratic mentor (an AI model for signed-in users, a hint ladder otherwise).
 - **Complexity feedback.** After an Accepted run your code is timed on growing inputs, and the growth is compared to the target ([ADR 0004](docs/adr/0004-complexity-feedback.md)).
 - **Accounts (optional).** Sign in to sync progress and the quiz across devices, and push each accepted solution to your own GitHub repo ([ADR 0006](docs/adr/0006-accounts-and-sync.md), [ADR 0007](docs/adr/0007-github-sync.md)).
 - **Command palette.** `Ctrl` + `K` searches problems, topics, companies and pages.
@@ -288,7 +288,7 @@ Problems load lazily: a generated catalog feeds the listing views, and one probl
 │       ├── modes/             interview, battle, mock OA, quiz session logic
 │       ├── state/             progress, drafts, cross-device merge
 │       ├── auth/              Supabase sign-in, sync, GitHub sync
-│       ├── mentor/            scripted mentor
+│       ├── mentor/            hint ladder + AI mentor router
 │       └── ui/                DOM helpers, editor, views
 ├── tests/                     node --test unit tests, one file per problem + infrastructure
 ├── e2e/smoke.mjs              Playwright smoke test (fails on any console error)
@@ -319,7 +319,7 @@ By design, until a backend takes over judging:
 - **Solutions ship in the client bundle.** "Reveal solution" asks for confirmation and marks the problem as assisted, but true secrecy needs server-side judging.
 - **Remote languages are practice-only.** Java, C++, C, C# and Go are judged in practice mode; interview and battle keep them editor-only until scored sessions are judged on the server.
 - **The remote runner is free-tier.** One Always Free VM behind a Worker: 100,000 requests a day, two jobs at a time. When it is down the page says so; it never fakes a verdict.
-- **Battle is bot-only and the mentor is scripted.** Live battles and an LLM mentor need a backend proxy.
+- **Battle is bot-only.** Live battles need server-side judging. The AI mentor needs an account and gives 15 replies a day (free model tiers).
 - **SQL runs on SQLite**, not LeetCode's MySQL dialect.
 
 The living plan is [`docs/PLAN.md`](docs/PLAN.md); the phase checklist is [`docs/ROADMAP.md`](docs/ROADMAP.md).

@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Added (F4, AI mentor)
+- **The mentor reads your code.** Signed in, a question in the mentor panel goes to an AI model with the problem, your code and the first failing visible test, and comes back as one guiding question or small next step, never the solution (ADR 0013). 15 replies per user per day; the panel's tag shows how many are left. Signed out, at the limit or when the models do not answer, the panel falls back to the problem's prepared hints with a one-line note.
+- `mentor` Edge Function (`deploy/supabase/functions/mentor`): free tiers only, Cloudflare Workers AI first and Groq as fallback (both gpt-oss-120b); the server owns the prompt, cuts long input, removes multi-line code from replies, caps each user and everyone per UTC day, and stores only a usage row (`mentor_usage`, service role only). Deploy steps in `docs/DEPLOY_AUTH.md` section 11; until deployed the panel works as before.
+- The privacy policy has an "AI mentor" section. The Modes hub note and the mentor's guided tour describe the new behaviour.
+
+### Fixed
+- `docs/PLAN.md` showed GAP_PLAN parts 3 to 5 as open although they were done.
+
 ### Added (F2, NeetCode 150 wave, PR 4 of 4)
 - **Six new problems**, each with 15 cases and solutions in all 8 languages: Queen Boards (every way to place n queens, n up to 9, in a fixed order), Palindrome Cuts (every split of a string into palindromes, up to 16 letters), Enclosed Regions (fill the regions no edge can reach, a 200 x 200 board with deep floods), Rising Tide (the lowest water level that connects two corners of a grid, raised to 300 x 300), Nearest Points (the k points closest to the origin, with a fixed tie rule) and Query Intervals (the smallest interval holding each query, 10^5 of each). The four with a measurable size have a growth check; Queen Boards and Palindrome Cuts list every answer, so their time follows the output. NeetCode 150 is complete: 126 here, 24 as a close version.
 - K Closest Points to Origin now maps to Nearest Points; the planned "K Closest Points (Heap)" entry is gone from the catalog.

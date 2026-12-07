@@ -6295,6 +6295,20 @@ body.resizing-y * {
   font-weight: 600;
 }
 
+/* An AI reply keeps its line breaks; a word that does not fit (a long identifier) wraps. */
+.msg-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A note about the mentor itself (sign in, daily limit): quieter than a reply. */
+.msg-note,
+.msg-pending {
+  background: transparent;
+  border: 1px dashed var(--border);
+  color: var(--muted);
+}
+
 .mentor-compose {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
