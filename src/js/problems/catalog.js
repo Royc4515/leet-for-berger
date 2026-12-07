@@ -258,6 +258,11 @@ export default [
   {"id":"sign-targets","title":"Sign Targets","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"subsequence-copies","title":"Subsequence Copies","difficulty":"Hard","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"string-interleave","title":"String Interleave","difficulty":"Medium","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"enclosed-regions","title":"Enclosed Regions","difficulty":"Medium","topics":["graphs"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"nearest-points","title":"Nearest Points","difficulty":"Medium","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"palindrome-cuts","title":"Palindrome Cuts","difficulty":"Medium","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"queen-boards","title":"Queen Boards","difficulty":"Hard","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"query-intervals","title":"Query Intervals","difficulty":"Hard","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"rising-tide","title":"Rising Tide","difficulty":"Hard","topics":["graphs"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-level-sums","title":"Tree Level Sums","difficulty":"Easy","topics":["trees"],"status":"planned"},
-  {"id":"k-closest-points","title":"K Closest Points (Heap)","difficulty":"Medium","topics":["arrays-strings"],"status":"planned"},
 ];
