@@ -301,6 +301,11 @@
    "tier": 3,
    "unverified": true
   },
+  "Cockroach Labs": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
   "Cognizant": {
    "israel": "none",
    "tier": 3
@@ -1336,9 +1341,19 @@
    "israel": "none",
    "tier": 3
   },
+  "Toyota": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Tracxn": {
    "israel": "none",
    "tier": 3
+  },
+  "Trilogy": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Tripactions": {
    "israel": "present",
@@ -1523,6 +1538,11 @@
   "Works Applications": {
    "israel": "none",
    "tier": 3
+  },
+  "WorldQuant": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
   },
   "X": {
    "israel": "none",
