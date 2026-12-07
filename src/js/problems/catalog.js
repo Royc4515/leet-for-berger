@@ -248,6 +248,11 @@ export default [
   {"id":"path-leaders","title":"Path Leaders","difficulty":"Medium","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"stair-fees","title":"Stair Fees","difficulty":"Easy","topics":["dp"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"height-balance","title":"Height Balance","difficulty":"Easy","topics":["trees"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"label-blocks","title":"Label Blocks","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"straight-hands","title":"Straight Hands","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"triplet-target","title":"Triplet Target","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"fuel-loop","title":"Fuel Loop","difficulty":"Medium","topics":["greedy"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
+  {"id":"convoy-count","title":"Convoy Count","difficulty":"Medium","topics":["arrays-strings"],"status":"available","kind":"function","executable":["python","javascript","typescript"]},
   {"id":"tree-level-sums","title":"Tree Level Sums","difficulty":"Easy","topics":["trees"],"status":"planned"},
   {"id":"k-closest-points","title":"K Closest Points (Heap)","difficulty":"Medium","topics":["arrays-strings"],"status":"planned"},
 ];

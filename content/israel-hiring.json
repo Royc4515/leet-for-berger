@@ -260,6 +260,11 @@
    "source": "https://www.ynetnews.com/business/article/sy70id00bxl",
    "rankIL": 6
   },
+  "Chubb": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Cisco": {
    "israel": "major",
    "tier": 2,
@@ -290,6 +295,11 @@
    "israel": "none",
    "tier": 2,
    "source": "https://builtin.com/job/senior-sales-manager-israel/8543027"
+  },
+  "CME Group": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Cognizant": {
    "israel": "none",
@@ -1097,6 +1107,11 @@
    "tier": 2
   },
   "Riot Games": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
+  "Ripple": {
    "israel": "none",
    "tier": 2,
    "unverified": true

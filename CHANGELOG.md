@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added (F2, NeetCode 150 wave, PR 2 of 4)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Fuel Loop (the one start that completes a ring of stations), Label Blocks (split a string so each letter stays in one block), Straight Hands (split cards into runs of consecutive values), Convoy Count (cars that merge on the way to a target; arrival times compared exactly) and Triplet Target (can element-wise maxima build a target triplet). Triplet Target's growth check may read inconclusive on a busy machine, so it is marked `inconclusiveOk`. NeetCode 150: 115 here, 24 as a close version, 11 not here yet.
+- Ripple, Chubb and CME Group in `content/israel-hiring.json`, as unchecked defaults.
+
 ### Added (F2, NeetCode 150 wave, PR 1 of 4)
 - **Five new problems**, each with 15 cases and solutions in all 8 languages: Digit Increment (add one to a digit array of up to 10^5 digits), Height Balance (is a tree height-balanced), Digit Square Loop (does the digit-square sum reach 1), Stair Fees (cheapest climb when each stair has a fee) and Path Leaders (nodes no ancestor outranks). Every one but Digit Square Loop has a growth check; it takes one 32-bit integer and joins the growth exclusions as fixed-size. NeetCode 150: 110 here, 24 as a close version, 16 not here yet.
 - Viasat in `content/israel-hiring.json`, as an unchecked default.

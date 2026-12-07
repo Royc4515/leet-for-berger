@@ -32,7 +32,7 @@ Platform, practice modes and accounts are done. What limits the site now is how 
 |---|---|---|
 | Platform | Done: editor, 15 cases, 8 languages live, dashboard in 0.3 s (ADR 0008) | Small speed steps (F1) |
 | Practice | Done: paths, company practice by Israel hiring, mock OA, daily, weak spots, walkthroughs, battle vs bot, multiple-choice quiz with a daily quiz | Quiz progress sync across devices |
-| Content | 246 problems (131 essential + 115 more) | Company waves (F2), growth for all (F3) |
+| Content | 251 problems (131 essential + 120 more) | Company waves (F2), growth for all (F3) |
 | Accounts | Done: Google and GitHub sign-in, synced progress, GitHub sync of solutions | Owner check of GitHub sync |
 | AI mentor | Scripted hint ladder | Real LLM mentor (F4, needs a budget decision) |
 | Design | F6 Atlas redesign in progress (`docs/archive/F6_PLAN.md`, `docs/DESIGN.md`) | F5 done |
@@ -78,7 +78,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
     - [x] PR 3: Sum Combos (Combination Sum), Digit Decodings (Decode Ways), List Weave (Reorder List), Wildcard Dictionary (Add and Search Words), Repaint Window (Longest Repeating Character Replacement), Shared Subsequence (Longest Common Subsequence); 235 -> 241. Blind 75: 65 here, 10 close, 0 missing
   - [ ] NeetCode 150 wave (the 21 missing after Blind 75; four PRs of 5, 5, 5 and 6)
     - [x] PR 1: Digit Increment (Plus One), Height Balance (Balanced Binary Tree), Digit Square Loop (Happy Number), Stair Fees (Min Cost Climbing Stairs), Path Leaders (Count Good Nodes); 241 -> 246. NeetCode 150: 110 here, 24 close, 16 missing
-    - [ ] PR 2: Gas Station, Partition Labels, Hand of Straights, Car Fleet, Merge Triplets
+    - [x] PR 2: Fuel Loop (Gas Station), Label Blocks (Partition Labels), Straight Hands (Hand of Straights), Convoy Count (Car Fleet), Triplet Target (Merge Triplets); 246 -> 251. NeetCode 150: 115 here, 24 close, 11 missing
     - [ ] PR 3: Interleaving String, Distinct Subsequences, Partition Equal Subset Sum, Target Sum, Regular Expression Matching
     - [ ] PR 4: N-Queens, Palindrome Partitioning, Surrounded Regions, Swim in Rising Water, K Closest Points, Minimum Interval to Include Each Query
 - [x] **F3. Growth measurement for every problem:** complexity feedback is a core promise. Targets start from the statement and the best known complexity, inputs from shared generators; new wave problems ship with it
