@@ -218,6 +218,7 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | Topics with a guide | 0 of 26 | 26 of 26 |
 | Essential problems with the deep walkthrough | 0 of 131 | 131 of 131 |
 | Blind 75 on the site | 75 of 75 (65 here, 10 as a close version) | 75, or a stated reason per missing problem |
+| NeetCode 150 on the site | 150 of 150 (126 here, 24 as a close version) | 150 |
 | axe serious or critical findings on the listed routes | not measured | 0 |
 | Pages in Google's index | not measured | measured two weeks after part 2, then after each guide wave |
 
@@ -249,3 +250,4 @@ The challenges interviewers give frontend candidates: `debounce`, `throttle`, `m
 | 2026-12-07 | NeetCode 150 wave, PR 1 of 4: 5 problems, NeetCode 150 now 110 here, 24 close, 16 missing |
 | 2026-12-07 | NeetCode 150 wave, PR 2 of 4: 5 problems, NeetCode 150 now 115 here, 24 close, 11 missing |
 | 2026-12-07 | NeetCode 150 wave, PR 3 of 4: 5 problems, NeetCode 150 now 120 here, 24 close, 6 missing |
+| 2026-12-07 | NeetCode 150 wave, PR 4 of 4: 6 problems, NeetCode 150 now 126 here, 24 close, 0 missing; the wave is done |

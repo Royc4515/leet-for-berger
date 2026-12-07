@@ -246,18 +246,19 @@ try {
       throw new Error(`Blind 75 collection: ${JSON.stringify(blind)}`);
     }
     await shot('01-dashboard-blind75');
-    // NeetCode 150 still has classic problems not here yet: they are listed by name, linked out.
-    await page.click('#dashboard-collections .chip:has-text("NeetCode 150")');
-    await expectText('.collection-toggle', /Collection: NeetCode 150/);
-    await expectText('.collection-summary', /^NeetCode 150: \d+ of 150 here, \d+ more as a close version$/);
+    // Blind 75 and NeetCode 150 are complete. Top Interview 150 still has classic problems not
+    // here yet: they are listed by name, linked out.
+    await page.click('#dashboard-collections .chip:has-text("Top Interview 150")');
+    await expectText('.collection-toggle', /Collection: Top Interview 150/);
+    await expectText('.collection-summary', /^Top Interview 150: \d+ of 150 here, \d+ more as a close version$/);
     await filled();
-    const neet = await page.evaluate(() => ({
+    const top = await page.evaluate(() => ({
       missing: document.querySelector('.collection-missing summary')?.textContent,
       missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
     }));
-    if (!/^\d+ not here yet$/.test(neet.missing ?? '') || !neet.missingLinks) throw new Error(`NeetCode 150 collection: ${JSON.stringify(neet)}`);
+    if (!/^\d+ not here yet$/.test(top.missing ?? '') || !top.missingLinks) throw new Error(`Top Interview 150 collection: ${JSON.stringify(top)}`);
     await page.click('.collection-missing summary');
-    await shot('01-dashboard-neetcode150');
+    await shot('01-dashboard-top-interview150');
     await page.click('.filter-clear');
     await page.waitForSelector('.collection-info', { state: 'hidden' });
     if (await page.evaluate(() => document.querySelector('.collection-toggle').classList.contains('is-active'))) throw new Error('Clear filters kept the collection');

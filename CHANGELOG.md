@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (F2, NeetCode 150 wave, PR 4 of 4)
+- **Six new problems**, each with 15 cases and solutions in all 8 languages: Queen Boards (every way to place n queens, n up to 9, in a fixed order), Palindrome Cuts (every split of a string into palindromes, up to 16 letters), Enclosed Regions (fill the regions no edge can reach, a 200 x 200 board with deep floods), Rising Tide (the lowest water level that connects two corners of a grid, raised to 300 x 300), Nearest Points (the k points closest to the origin, with a fixed tie rule) and Query Intervals (the smallest interval holding each query, 10^5 of each). The four with a measurable size have a growth check; Queen Boards and Palindrome Cuts list every answer, so their time follows the output. NeetCode 150 is complete: 126 here, 24 as a close version.
+- K Closest Points to Origin now maps to Nearest Points; the planned "K Closest Points (Heap)" entry is gone from the catalog.
+- The e2e collection check reads the "not here yet" list from Top Interview 150, since Blind 75 and NeetCode 150 have none.
+- Scaler in `content/israel-hiring.json`, as an unchecked default.
+
 ### Added (F2, NeetCode 150 wave, PR 3 of 4)
 - **Five new dynamic programming problems**, each with 15 cases, solutions in all 8 languages and a growth check: String Interleave (is a string an interleaving of two others, up to 1000 letters each), Subsequence Copies (how many times a string appears as a subsequence, modulo 10^9 + 7), Even Split (can a list split into two equal sums), Sign Targets (sign choices that reach a target, up to 200 numbers, modulo 10^9 + 7) and Pattern Match (a whole-string matcher for `.` and `*`; built-in regex engines are not allowed, and the hidden cases stall backtracking ones). NeetCode 150: 120 here, 24 as a close version, 6 not here yet.
 - Toyota, WorldQuant, Cockroach Labs and Trilogy in `content/israel-hiring.json`, as unchecked defaults.

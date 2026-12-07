@@ -40,6 +40,8 @@ export const GROWTH_EXCLUSIONS = {
   'bit-count': { reason: 'fixed-size', why: 'one 32-bit integer, at most 32 steps' },
   'digit-flip': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
   'digit-square-loop': { reason: 'fixed-size', why: 'one 32-bit integer; after the first step every value is at most 810' },
+  'queen-boards': { reason: 'output-bound', why: 'every board is listed, 352 at n = 9; the search is O(n!) with pruning' },
+  'palindrome-cuts': { reason: 'output-bound', why: 'every partition is listed, 2^15 of them for 16 equal letters; time follows the answer size' },
   'digit-palindrome': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
   'dotted-quads': { reason: 'fixed-size', why: 'a string of at most 12 digits, at most 3^4 splits' },
   'good-digit-strings': { reason: 'fixed-size', why: 'one 64-bit integer, O(log n) is at most 64 steps' },
