@@ -1,12 +1,23 @@
 /**
  * AI Mentor side panel (chat UI). Which mentor answers is decided in src/js/mentor/mentor.js
  * (MentorRouter): the AI mentor for a signed-in user (ADR 0013), the hint ladder otherwise.
- * English only: it lives in the exam room (docs/I18N.md).
+ * Its own copy is English only: it lives in the exam room (docs/I18N.md). The AI mentor answers
+ * in the language the user writes in, so messages and the input take their direction from their text,
+ * and code names inside Hebrew keep their brackets in place (data/bidi.js).
  */
 import { h } from './dom.js';
+import { bidiSegments } from '../data/bidi.js';
 import { MentorRouter } from '../mentor/mentor.js';
 import { createMentorClient } from '../auth/mentor-client.js';
 import { services } from '../auth/services.js';
+
+/**
+ * A message as text nodes, its left-to-right runs isolated when it holds Hebrew: in a Hebrew reply
+ * "next()" would otherwise show as "()next". dir="auto" on the message skips the isolates, so its
+ * direction comes from the first Hebrew letter.
+ * @param {string} text
+ */
+const messageText = (text) => bidiSegments(text).map((seg) => (seg.ltr ? h('bdi', { dir: 'ltr' }, seg.text) : seg.text));
 
 /** One router for the page's lifetime: the daily limit and each problem's context survive a reopen. */
 let router = null;
@@ -33,7 +44,7 @@ const NOTICES = {
  */
 export function createMentorPanel({ getContext, onClose, onHelp }) {
   const log = h('div.mentor-log', { role: 'log', 'aria-live': 'polite' });
-  const input = h('textarea.mentor-input', { rows: 2, placeholder: 'Where are you stuck? (Enter to send)', 'aria-label': 'Message the mentor' });
+  const input = h('textarea.mentor-input', { rows: 2, dir: 'auto', placeholder: 'Where are you stuck? (Enter to send)', 'aria-label': 'Message the mentor' });
   const send = h('button.btn.btn-primary.btn-sm', { type: 'button' }, 'Send');
 
   const provider = mentorRouter();
@@ -49,7 +60,7 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
 
   const add = (who, text, note = false) => {
     const label = who === 'user' ? 'You' : 'Mentor';
-    log.append(h(`div.msg.msg-${who}${note ? '.msg-note' : ''}`, {}, h('div.msg-who', {}, label), h('div.msg-text', {}, text)));
+    log.append(h(`div.msg.msg-${who}${note ? '.msg-note' : ''}`, {}, h('div.msg-who', {}, label), h('div.msg-text', { dir: 'auto' }, messageText(text))));
     log.scrollTop = log.scrollHeight;
   };
   add('mentor', "I ask questions, I don't hand out answers. Tell me what you tried, or ask for a hint.");

@@ -343,6 +343,12 @@ test('the system prompt keeps the approach for the user to find (first live repl
   assert.match(SOCRATIC_SYSTEM_PROMPT, /never write code longer than one line/);
 });
 
+test('the system prompt answers in the user\'s language, Hebrew or English (a Hebrew question got English back)', () => {
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /language of the user's latest message \(Hebrew or English; English when unsure\)/);
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /under 60 words/);
+  assert.doesNotMatch(SOCRATIC_SYSTEM_PROMPT, /Answer in English/);
+});
+
 test('buildMessages: the server prompt first, earlier turns, then problem, code, failing test and question', () => {
   const m = buildMessages({ ...cleanRequest(BODY), history: [{ role: 'user', text: 'hint please' }, { role: 'mentor', text: 'What do you remember?' }] });
   assert.deepEqual(m[0], { role: 'system', content: SOCRATIC_SYSTEM_PROMPT });
@@ -454,6 +460,31 @@ test('guardReply: Markdown marks are dropped, since the panel shows plain text (
   assert.equal(guardReply('What steps might you use inside `pair_sum` to find them?'), 'What steps might you use inside pair_sum to find them?');
   assert.equal(guardReply('Look at **index 0** first.'), 'Look at index 0 first.');
   assert.equal(guardReply('a * b, x_y and `__init__` keep their text'), 'a * b, x_y and __init__ keep their text');
+});
+
+test('guardReply: Hebrew hints are kept as written, and code is removed whatever language its comments are in', () => {
+  const hints = [
+    'מה אתה חושב שצריך לקרות כשהאיטרטור נוצר? איך תוכל לבדוק את nested_list לפני הקריאה ל-next()?',
+    'נסה דוגמה קטנה: [1, [2, 3]]. מה hasNext() צריך להחזיר אחרי שקראת ל-next() פעמיים?',
+    'השורה nums[i] = nums[j] משנה את המערך בזמן שאתה עובר עליו. מה קורה שם כש-i שווה ל-j?',
+    'אני לא אכתוב את הפתרון.\nבוא נחזור צעד אחד: מה הפלט שאתה מצפה לו עבור target = 6?',
+  ];
+  for (const hint of hints) assert.equal(guardReply(hint), hint);
+  const leaks = [
+    '```\nfor (let i = 0; i < n; i++) { // לולאה על המערך\n  stack.push(nums[i]); // דוחפים\n}\n```',
+    'הנה הרעיון:\nfor (let i = 0; i < n; i++) { // עוברים על כל איבר\n  stack.push(nums[i]);\n}',
+    'הקוד:\ndef flatten(lst):  # משטח\n    return [x for y in lst for x in y]',
+  ];
+  for (const leak of leaks) {
+    const out = guardReply(leak);
+    assert.match(out, /code removed/, leak);
+    assert.doesNotMatch(out, /push|return/, leak);
+  }
+});
+
+test('estimateTokens bounds a Hebrew chat too: 2 bytes a letter, so at least 2/3 of a token each', () => {
+  const he = 'א'.repeat(900);
+  assert.equal(estimateTokens([{ content: he }]).input, 600);
 });
 
 test('responsesText reads the Responses API, plain or wrapped by Workers AI', () => {

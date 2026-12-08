@@ -65,7 +65,8 @@ How to answer:
 - Never write the solution, and never write code longer than one line. No pseudocode.
 - When their code has a bug, point at the line or the failing input and ask what it does there; let them fix it.
 - Do not mention or guess hidden tests.
-- Answer in English, in plain text, in under 60 words.`;
+- Answer in the language of the user's latest message (Hebrew or English; English when unsure). Keep code names, keywords and technical terms as they are written.
+- Plain text, under 60 words.`;
 
 /**
  * Cleans free text: control, format (bidi overrides, zero-width) and lone surrogate characters
@@ -231,7 +232,7 @@ export function buildMessages(req) {
 
 /**
  * Tokens a chat will use at most: its UTF-8 size over 3 (above the real count for English and
- * code, and a fair bound for other scripts), plus the longest reply.
+ * code; Hebrew letters take 2 bytes each, so a Hebrew chat is bounded too), plus the longest reply.
  * @param {{ content: string }[]} messages
  */
 export function estimateTokens(messages) {
