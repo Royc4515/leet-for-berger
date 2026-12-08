@@ -145,15 +145,19 @@ export function buildMessages(req) {
 /**
  * Last line of defence for the "hints, not code" rule: a code block longer than one line is
  * replaced by a note, and the reply is cut to REPLY_MAX. The prompt asks for this already;
- * models do not always listen.
+ * models do not always listen. The panel shows plain text, so Markdown marks (fences, inline
+ * backticks, bold) are dropped and their text kept.
  * @param {string} text
  * @returns {string}
  */
 export function guardReply(text) {
-  const blocks = String(text ?? '').replace(/```[^\n]*\n([\s\S]*?)```/g, (whole, body) =>
-    body.trim().split('\n').length > 1 ? '(code removed: the mentor gives hints, not code)' : whole,
+  const blocks = String(text ?? '').replace(/```[^\n]*\n([\s\S]*?)```/g, (_whole, body) =>
+    body.trim().split('\n').length > 1 ? '(code removed: the mentor gives hints, not code)' : body.trim(),
   );
-  const clean = blocks.trim();
+  const plain = blocks
+    .replace(/`([^`\n]+)`/g, '$1')
+    .replace(/\*\*([^*\n]+)\*\*/g, '$1');
+  const clean = plain.trim();
   return clean.length > REPLY_MAX ? `${clean.slice(0, REPLY_MAX).trimEnd()}...` : clean;
 }
 
