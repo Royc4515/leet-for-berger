@@ -209,10 +209,16 @@ test('guardReply: multi-line code blocks are removed, one-liners kept, long repl
   assert.match(out, /code removed/);
   assert.match(out, /Does that help\?/);
   const oneLiner = 'Check this:\n```\nseen.has(target - x)\n```';
-  assert.equal(guardReply(oneLiner), oneLiner);
+  assert.equal(guardReply(oneLiner), 'Check this:\nseen.has(target - x)');
   const long = guardReply('a'.repeat(REPLY_MAX + 100));
   assert.equal(long.length, REPLY_MAX + 3);
   assert.equal(guardReply('  hi  '), 'hi');
+});
+
+test('guardReply: Markdown marks are dropped, since the panel shows plain text (first live replies showed raw backticks)', () => {
+  assert.equal(guardReply('What steps might you use inside `pair_sum` to find them?'), 'What steps might you use inside pair_sum to find them?');
+  assert.equal(guardReply('Look at **index 0** first.'), 'Look at index 0 first.');
+  assert.equal(guardReply('a * b, x_y and `__init__` keep their text'), 'a * b, x_y and __init__ keep their text');
 });
 
 test('responsesText reads the Responses API, plain or wrapped by Workers AI', () => {

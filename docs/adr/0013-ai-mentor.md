@@ -76,3 +76,6 @@ hint when it carries the answer. The prompt now starts from the user's attempt, 
 technique, data structure or target complexity before the user does, and keeps replies under 60
 words. The guard after the model is unchanged: it catches code, not ideas, so the prompt carries
 this rule.
+
+The guard also drops Markdown marks (fences, inline backticks, bold) and keeps their text, since the
+panel shows plain text and the first replies showed raw backticks.

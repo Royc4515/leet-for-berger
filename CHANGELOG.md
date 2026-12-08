@@ -8,6 +8,7 @@
 - The privacy policy has an "AI mentor" section. The Modes hub note and the mentor's guided tour describe the new behaviour.
 
 ### Fixed
+- The AI mentor's replies showed raw Markdown (backticks around `pair_sum`) in the plain-text panel. The server now drops fences, inline backticks and bold marks and keeps their text; multi-line code is still removed.
 - The AI mentor gave the approach away inside its questions (the first live replies named "expand around each centre" and O(n^2) to a user who had not tried anything). The server prompt now asks what the user tried first, never names the technique, data structure or target complexity before the user does, and keeps replies under 60 words.
 - `docs/PLAN.md` showed GAP_PLAN parts 3 to 5 as open although they were done.
 
