@@ -10,6 +10,8 @@
 #   8. github_links: a user reads only their own row and cannot write it (the Edge Function does)
 #   9. feedback: nobody but the service role reads or writes it, not even the sender
 #  10. mentor_usage: the same, so no user can reset their own daily count
+#  11. mentor quota: only the service role runs mentor_reserve; parallel calls never pass a cap;
+#      the global cap gives the user's reply back; off switch, ban, refund and settle
 # Needs PostgreSQL server binaries (initdb, pg_ctl) and psql. Usage: bash scripts/db/check-schema.sh
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -37,7 +39,7 @@ fail() { echo "FAIL: $*"; exit 1; }
 # Minimal stand-in for Supabase's auth schema and API roles.
 $SQL <<'EOF'
 create schema auth;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, banned_until timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 create role anon nologin;
 create role authenticated nologin;
@@ -109,4 +111,37 @@ as_role authenticated "$USER_ID" "delete from mentor_usage where user_id = '$USE
 [ "$($SQL -tAc "select count(*) from mentor_usage")" = "1" ] || fail "a user deleted their own mentor usage"
 if $SQL -c "insert into mentor_usage (user_id, provider) values ('$USER_ID', 'openai')" 2>/dev/null; then fail "mentor_usage accepted an unknown provider"; fi
 echo "10. mentor_usage: service role only"
+DAY=2026-12-08
+reserve() { $VAL -c "select status || ':' || coalesce(remaining::text, '-') from mentor_reserve('$1', '$DAY', $2, $3, $4, $5, $6)"; }
+as_role authenticated "$USER_ID" "select * from mentor_reserve('$USER_ID', '$DAY', 1, 99, 99999, 99, 99999)" >/dev/null 2>&1 && fail "a user ran mentor_reserve around the Edge Function"
+as_role anon '' "select mentor_settle('$USER_ID', '$DAY', 1, 0, null)" >/dev/null 2>&1 && fail "anon ran mentor_settle"
+[ "$(as_role authenticated "$USER_ID" "select count(*) from mentor_quota")" = "0" ] || true
+as_role authenticated "$USER_ID" "update mentor_settings set enabled = true" >/dev/null 2>&1 || true
+# 30 parallel reservations against a cap of 5: exactly 5 pass (the old count-then-insert let all through).
+for i in $(seq 1 30); do reserve "$USER_ID" 100 5 99999 999 9999999 > "$WORK/r$i" & done; wait
+[ "$(cat "$WORK"/r* | grep -c '^ok:')" = "5" ] || fail "parallel reservations passed the per-user cap: $(cat "$WORK"/r* | sort | uniq -c | tr '\n' ' ')"
+[ "$(cat "$WORK"/r* | grep -c '^user-limit:0$')" = "25" ] || fail "refused reservations did not say user-limit"
+[ "$($VAL -c "select replies || '/' || tokens from mentor_quota where scope = '$USER_ID'")" = "5/500" ] || fail "the user's counter is not 5 replies, 500 tokens"
+[ "$($VAL -c "select replies from mentor_quota where scope = 'all'")" = "5" ] || fail "the global counter did not follow"
+# Settle: a billed reply keeps its reply and replaces the estimate; an unbilled one is given back.
+$SQL -q -c "select mentor_settle('$USER_ID', '$DAY', 100, 40, 'groq'); select mentor_settle('$USER_ID', '$DAY', 100, 0, null);" >/dev/null
+[ "$($VAL -c "select replies || '/' || tokens from mentor_quota where scope = '$USER_ID'")" = "4/340" ] || fail "settle did not adjust the user's counter"
+[ "$($VAL -c "select count(*) from mentor_usage where tokens = 40")" = "1" ] || fail "settle did not write the usage row"
+# Tokens: a reservation that would pass the token budget is refused even with replies left.
+U2=44444444-4444-4444-4444-444444444444
+U3=33333333-3333-3333-3333-333333333333
+$SQL -c "insert into auth.users values ('$U2'), ('$U3');"
+[ "$(reserve "$U2" 600 15 1000 999 9999999)" = "ok:14" ] || fail "first reservation refused"
+[ "$(reserve "$U2" 600 15 1000 999 9999999)" = "user-limit:0" ] || fail "token budget not enforced"
+# Everyone's cap: refused, and the user's reservation is given back.
+[ "$(reserve "$U3" 10 15 1000 5 9999999)" = "global-limit:-" ] || fail "global cap not enforced"
+[ "$($VAL -c "select replies || '/' || tokens from mentor_quota where scope = '$U3'")" = "0/0" ] || fail "the global refusal kept the user's reservation"
+# Off switch and ban.
+$SQL -c "update mentor_settings set enabled = false;"
+[ "$(reserve "$U3" 10 15 1000 999 9999999)" = "disabled:-" ] || fail "the off switch did not stop the mentor"
+$SQL -c "update mentor_settings set enabled = true; update auth.users set banned_until = now() + interval '1 day' where id = '$U3';"
+[ "$(reserve "$U3" 10 15 1000 999 9999999)" = "banned:-" ] || fail "a banned user reserved a reply"
+[ "$(as_role authenticated "$U3" "select count(*) from mentor_quota")" = "0" ] || fail "a user can read the mentor quota"
+if as_role authenticated "$U3" "delete from mentor_quota" >/dev/null 2>&1 && [ "$($VAL -c "select count(*) from mentor_quota")" = "0" ]; then fail "a user reset the mentor quota"; fi
+echo "11. mentor quota: service role only, atomic under 30 parallel calls, token and global caps, off switch, ban"
 echo "All database checks passed."

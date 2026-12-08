@@ -38,7 +38,7 @@
         <a class="back-link" href="./#/">Back to site</a>
         <header class="page-head">
           <h1>Privacy Policy</h1>
-          <p class="page-sub">Last updated: 2026-12-07</p>
+          <p class="page-sub">Last updated: 2026-12-08</p>
         </header>
 
         <p>Leet-For-Berger is a free coding-practice site, run by one developer. It has no ads, no third-party analytics and no tracking cookies, and it never sells or shares your data. It counts visits anonymously, as described below.</p>
@@ -50,12 +50,12 @@
         <p>Everything stays in your browser: your progress, your submissions, your last session results and your code drafts are kept in your browser's local storage, on your device only. So are a few device preferences, such as your editor layout and which guides you have already seen. Clearing the site's data in your browser deletes them.</p>
 
         <h2>When you sign in</h2>
-        <p>You can sign in with Google or GitHub. Sign-in is handled by Supabase (our database host, in Frankfurt, Germany). We receive and store:</p>
+        <p>Accounts are for people aged 13 and over. You can sign in with Google or GitHub. Sign-in is handled by Supabase (our database host, in Frankfurt, Germany). We receive and store:</p>
         <ul>
           <li>From your Google or GitHub account: your account id with that provider, your name and your email address.</li>
           <li>Your practice progress, in one record that only you can read or write: which problems you attempted and solved, your submission counts, the days you practiced, the weekday you chose as your streak rest day, and your last 10 submissions per problem with their result and their code; and your quiz progress: which quiz questions you answered and how often you got them right, your best score in each quiz mode, and your daily quiz results with the answers you chose.</li>
         </ul>
-        <p>Code drafts you have not submitted are never uploaded; they stay in your browser. We use your data to show your progress to you on your devices. The site's developer also sees, on a private page and in a weekly email to himself, totals (how many accounts, how many were active, quiz and practice counts) and the list of accounts with their email address, sign-up date, last activity and number of solved problems and quizzes, to run and improve the site. We do not use it for anything else.</p>
+        <p>Code drafts you have not submitted stay in your browser, with one exception: when you ask the AI mentor a question, the code open in the editor is sent to answer it (see AI mentor below). We use your data to show your progress to you on your devices. The site's developer also sees, on a private page and in a weekly email to himself, totals (how many accounts, how many were active, quiz and practice counts) and the list of accounts with their email address, sign-up date, last activity and number of solved problems and quizzes, to run and improve the site. We do not use it for anything else.</p>
 
         <h2>Reminders on your devices</h2>
         <p>Notifications are off until you turn them on, one device at a time, on your profile page. When they are on, we store with your account: that device's push address and its encryption keys (made by your browser's push service: Google for Chrome, Apple for Safari, Mozilla for Firefox, Microsoft for Edge), the hours you chose, the kinds of reminder you turned off, your time zone, your site language, and a note of each reminder sent (the day, the hour and what it was about), so none is sent twice. The reminder itself is encrypted on our server so that only your device can read it; the push service only carries it. Turning notifications off on a device, or signing out on it, deletes that device's push address.</p>
@@ -64,7 +64,7 @@
         <p>Signed-in users can send feedback from the link at the bottom of each page. We store what you write, the kind you picked, the contact you typed (only if you typed one), the page you were on and your site language, with the time, linked to your account. Only the site's developer reads feedback, to improve the site; no visitor, including you, can read it back. Deleting your account deletes your feedback too, and you can ask us by email to delete a single message.</p>
 
         <h2>AI mentor</h2>
-        <p>Signed-in users can ask the mentor panel in a problem a question, up to 15 times a day. To answer, we send the problem's text, your code in the editor, the first visible test that failed with its result, your question and the last few messages of that conversation to an AI model run by Cloudflare (Workers AI) or, if it does not answer, by Groq, both in the United States, under their own privacy policies. We do not store any of this: we keep only a note that you asked (your account, the time and which service answered), to count the daily limit. Without an account the mentor uses hints written into each problem and nothing leaves your browser.</p>
+        <p>Signed-in users can ask the mentor panel in a problem a question, up to 15 times a day. To answer, our server sends the problem's text, your code in the editor, the first visible test that failed with its result, your question and the last few messages of that conversation to an AI model run by Cloudflare (Workers AI, on its network of data centres around the world) or, if it does not answer, by Groq (data centres mostly in the United States). Each handles the request under its own privacy policy and may keep it for a limited time to prevent abuse. We do not store your question, your code or the reply: we keep only counts, so the daily limit works (your account, the time, which service answered and the size of the exchange). Do not paste passwords, keys or other personal details into the editor or the question. AI hints can be wrong. An account that misuses the mentor can be blocked from it. Without an account the mentor uses hints written into each problem and nothing leaves your browser.</p>
 
         <h2>Running code on the server</h2>
         <p>JavaScript, TypeScript, Python and SQL run inside your browser. Java, C++, C, C# and Go are sent to our code server (behind Cloudflare, on an Oracle Cloud machine) to compile and run, and the result is sent back. The code is not stored. The server keeps a short technical log line per run: the time, the language, how long it took, whether it compiled and ran, and your IP address, to protect the free service from abuse. The log rotates automatically, so old lines are overwritten.</p>

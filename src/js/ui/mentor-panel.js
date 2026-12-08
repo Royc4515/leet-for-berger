@@ -38,10 +38,12 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
 
   const provider = mentorRouter();
   const mode = h('span.tag.tag-muted.mentor-mode', {});
+  const caution = h('p.mentor-caution', { hidden: true }, "AI hints can be wrong. Don't paste passwords or keys.");
   const showMode = (remaining) => {
     const ai = provider.aiActive;
     mode.textContent = ai ? (Number.isInteger(remaining) ? `AI · ${remaining} left today` : 'AI') : 'Socratic · offline';
-    mode.title = ai ? 'Replies come from an AI model; your code and question are sent to answer them, not stored' : 'Prepared hints from this problem';
+    mode.title = ai ? 'Replies come from an AI model; your code and question are sent to answer them, not stored by this site' : 'Prepared hints from this problem';
+    caution.hidden = !ai;
   };
   showMode();
 
@@ -54,7 +56,8 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
 
   async function submit() {
     const message = input.value.trim();
-    if (!message) return;
+    // Enter must wait for the reply like the button does: parallel sends spend replies and mix the history.
+    if (!message || send.disabled) return;
     input.value = '';
     add('user', message);
     send.disabled = true;
@@ -102,6 +105,7 @@ export function createMentorPanel({ getContext, onClose, onHelp }) {
       ),
     ),
     log,
+    caution,
     h('div.mentor-compose', {}, input, send),
   );
   return {
