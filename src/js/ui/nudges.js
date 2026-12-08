@@ -1,14 +1,19 @@
 /**
- * The sign-in and reminders offers (owner's request; rules and copy in data/nudges.js): a dialog in
- * the middle of the screen after an Accepted solve or a finished quiz, and the banner on the
- * Problems page. Never on arrival, never inside a session, never over another dialog.
+ * The sign-in and reminders offers (owner's request: get guests into an account as early as
+ * possible; rules and copy in data/nudges.js): a small card in the corner on arrival, a dialog in
+ * the middle of the screen when a problem opens and after an Accepted solve or a finished quiz,
+ * and the banner on the Problems page. Never inside a session, never over another dialog, and a
+ * page's first-visit tour always goes first.
  *
  * Reminders are turned on from a button: the permission prompt must come from the tap itself
  * (auth/push-client.js `enable`), so the push client is loaded before the button can be pressed.
  * Loaded by main.js after the first page, so it is not a startup module.
  */
 import { h, toast, tr, siteLang } from './dom.js';
-import { nudgeCopy, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, homeBanner, recordNudge, hideBanner } from '../data/nudges.js';
+import { providerButtons } from './auth-buttons.js';
+import { nudgeCopy, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, nudgeOnArrival, nudgeOnProblemStart, homeBanner, recordNudge, hideBanner } from '../data/nudges.js';
+import { tourForRoute } from '../data/tour-routes.js';
+import { loadSeen, hasSeen } from '../state/tours.js';
 
 /** Which offers this device has shown, and banners hidden (a device preference, like the tours). */
 const STATE_KEY = 'lfb:nudges:v1';
@@ -18,6 +23,15 @@ const AFTER_SIGNIN_KEY = 'lfb:nudge-signin';
 const CHANGED = 'nudges:changed';
 /** After an Accepted verdict the burst plays first; the dialog follows it. */
 const AFTER_PRACTICE_MS = 1400;
+/** The corner card waits for the page to settle; the problem dialog for the editor to appear. */
+const ARRIVAL_MS = 1200;
+const PROBLEM_MS = 700;
+/** A due tour gets this long to open (tour.js waits up to 4 s for its targets) before an offer goes ahead. */
+const TOUR_GRACE_MS = 6000;
+const POLL_MS = 300;
+const PROBLEM_ROUTE = /^#\/problem\/[\w-]+$/;
+/** Pages that need no corner card: the profile has its own sign-in, and a session never shows one. */
+const NO_WELCOME_ROUTE = /^#\/(?:me|interview|battle)$/;
 
 function loadState() {
   try {
@@ -90,21 +104,69 @@ function openReminderSettings() {
   setTimeout(() => document.getElementById('profile-reminders')?.scrollIntoView({ block: 'start' }), 300);
 }
 
+/** Starts a sign-in from an offer; back from the provider, reminders are offered next. */
+function startSignIn(account, provider) {
+  try {
+    sessionStorage.setItem(AFTER_SIGNIN_KEY, '1');
+  } catch {
+    /* storage blocked: reminders are offered after the next solve instead */
+  }
+  account.signIn(provider);
+}
+
+/** A small padlock before the trust line (decorative). */
+function lockMark() {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('class', 'auth-trust-mark');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  const path = document.createElementNS(ns, 'path');
+  path.setAttribute('fill', 'currentColor');
+  path.setAttribute('d', 'M12 1a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V11a2 2 0 0 0-2-2h-1V6a5 5 0 0 0-5-5Zm-3 8V6a3 3 0 1 1 6 0v3H9Zm3 4a2 2 0 0 1 1 3.73V19h-2v-2.27A2 2 0 0 1 12 13Z');
+  svg.append(path);
+  return svg;
+}
+
+/**
+ * The sign-in body shared by the problem and after-practice dialogs: what an account gives, the
+ * providers' own buttons, and why the step is safe.
+ * @param {any} account
+ */
+function signInBody(account) {
+  const auth = copyNow().auth;
+  return [
+    h('ul.auth-perks', {}, auth.perks.map((p) => h('li', { dataset: { perk: p.id } }, h('span.auth-perk-mark', { 'aria-hidden': 'true' }), h('span', {}, p.text)))),
+    providerButtons({ onPick: (provider) => startSignIn(account, provider) }),
+    h('p.auth-trust', {}, lockMark(), h('span', {}, auth.trust, ' ', h('a', { href: 'privacy.html' }, auth.privacy))),
+  ];
+}
+
 /**
  * The dialog for one offer. Atlas keeps dialogs for decisions; this is the owner's one exception:
- * a one-time offer at a natural pause, so it is seen (docs/DESIGN.md, Dialog).
- * @param {'signin'|'push'} kind
+ * an offer at a natural pause, so it is seen (docs/DESIGN.md, Offer).
+ * @param {'signin'|'problem'|'push'} kind
  * @param {{ account: any, client: any, support: string }} deps
  */
 function openDialog(kind, { account, client, support }) {
   const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const copy = copyNow()[kind];
+  const auth = kind === 'signin' || kind === 'problem';
   const body = h('p', { id: 'nudge-body' }, copy.body);
   const actions = h('div.modal-actions.nudge-actions');
   const dlg = h(
-    'dialog.modal.nudge',
+    `dialog.modal.nudge${auth ? '.nudge-auth' : ''}`,
     { 'aria-labelledby': 'nudge-title', 'aria-describedby': 'nudge-body', dataset: { nudge: kind } },
-    h('div.modal-card', {}, h('span.nudge-mark', { 'aria-hidden': 'true' }), h('h2#nudge-title', {}, copy.title), body, actions),
+    h(
+      'div.modal-card',
+      {},
+      auth ? h('div.nudge-head', {}, h('span.nudge-mark', { 'aria-hidden': 'true' }), h('span.nudge-eyebrow', {}, copy.eyebrow)) : h('span.nudge-mark', { 'aria-hidden': 'true' }),
+      h('h2#nudge-title', {}, copy.title),
+      body,
+      auth ? signInBody(account) : null,
+      actions,
+    ),
   );
   const close = () => {
     if (!dlg.open) return;
@@ -114,20 +176,8 @@ function openDialog(kind, { account, client, support }) {
   };
   const later = h('button.btn.btn-ghost', { type: 'button', onClick: close }, copy.later);
 
-  if (kind === 'signin') {
-    const start = (provider) => {
-      try {
-        sessionStorage.setItem(AFTER_SIGNIN_KEY, '1');
-      } catch {
-        /* storage blocked: reminders are offered after the next solve instead */
-      }
-      account.signIn(provider);
-    };
-    actions.append(
-      later,
-      h('button.btn.btn-secondary', { type: 'button', onClick: () => start('github') }, tr('Continue with GitHub', 'להמשיך עם GitHub')),
-      h('button.btn.btn-primary', { type: 'button', onClick: () => start('google') }, tr('Continue with Google', 'להמשיך עם Google')),
-    );
+  if (auth) {
+    actions.append(later);
   } else if (support === 'ready') {
     const on = h(
       'button.btn.btn-primary',
@@ -160,37 +210,124 @@ function openDialog(kind, { account, client, support }) {
     e.preventDefault();
     close();
   });
+  closeWelcome();
   document.body.append(dlg);
   dlg.showModal();
   // The main action takes focus: Enter does what the dialog is for, Escape says not now.
-  actions.lastElementChild?.focus();
+  (auth ? dlg.querySelector('.btn-auth-google') : actions.lastElementChild)?.focus();
+}
+
+/* ---------- The corner card on arrival ---------- */
+
+let welcomeEl = null;
+
+function closeWelcome() {
+  welcomeEl?.remove();
+  welcomeEl = null;
+}
+
+/**
+ * A small card in the corner (above the tab bar on a phone): not modal, takes no focus, so the page
+ * stays usable; its X or Escape (from inside it) closes it.
+ * @param {any} account
+ */
+function showWelcome(account) {
+  closeWelcome();
+  const copy = copyNow().welcome;
+  const card = h(
+    'aside.auth-card',
+    { 'aria-labelledby': 'auth-card-title', dataset: { nudge: 'welcome' } },
+    h(
+      'div.auth-card-head',
+      {},
+      h('span.nudge-mark', { 'aria-hidden': 'true' }),
+      h('div.auth-card-text', {}, h('h2#auth-card-title', {}, copy.title), h('p', {}, copy.body)),
+      h('button.btn.btn-ghost.btn-icon.btn-sm.auth-card-close', { type: 'button', 'aria-label': copy.close, title: copy.close, onClick: closeWelcome }, h('span', { 'aria-hidden': 'true' }, '×')),
+    ),
+    providerButtons({ onPick: (provider) => startSignIn(account, provider), size: 'md', row: true, labels: { google: 'Google', github: 'GitHub' } }),
+  );
+  card.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeWelcome();
+  });
+  welcomeEl = card;
+  document.body.append(card);
 }
 
 /**
  * Shows the offer the rules pick for this moment, if any.
  * @param {any} account
- * @param {(f: any, state: any, now: number) => 'signin'|'push'|null} pick
+ * @param {(f: any, state: any, now: number) => 'signin'|'push'|'welcome'|'problem'|null} pick
+ * @param {string|null} [hash] the route the offer belongs to, if any
  */
-async function offer(account, pick) {
+async function offer(account, pick, hash = null) {
   const f = await facts(account);
-  if (busy()) return;
+  // The route may have moved on while the facts loaded: an offer for a page is shown on that page only.
+  if (busy() || (hash !== null && location.hash !== hash)) return;
   const kind = pick(f, loadState(), Date.now());
   if (!kind) return;
   update((s) => recordNudge(s, kind, Date.now()));
-  openDialog(kind, { account, client: f.client, support: f.push.support });
+  if (kind === 'welcome') showWelcome(account);
+  else openDialog(kind, { account, client: f.client, support: f.push.support });
+}
+
+/** Whether this route's first-visit tour has yet to play (it goes before any offer). */
+function tourPending(hash) {
+  const id = tourForRoute(hash);
+  return Boolean(id) && !hasSeen(loadSeen(), id);
+}
+
+/**
+ * Runs `fn` once the page is free for an offer: the account knows who is here, no dialog or session
+ * is on screen, and a due tour has played (or had its chance). Gives up if the route changes.
+ * @returns {() => void} cancels
+ */
+function whenFree(account, hash, delay, fn) {
+  const started = Date.now();
+  let timer = 0;
+  const attempt = () => {
+    if (location.hash !== hash) return;
+    const waiting = account.get().status === 'loading' || busy() || (tourPending(hash) && Date.now() - started < TOUR_GRACE_MS);
+    if (waiting) {
+      timer = setTimeout(attempt, POLL_MS);
+      return;
+    }
+    fn();
+  };
+  timer = setTimeout(attempt, delay);
+  return () => clearTimeout(timer);
 }
 
 let installed = false;
 
 /**
- * Starts offering: after an Accepted solve or a finished quiz (`practice:done`), and once right
- * after a sign-in an offer started. Idempotent.
+ * Starts offering: on arrival and when a problem opens (a guest), after an Accepted solve or a
+ * finished quiz (`practice:done`), and once right after a sign-in an offer started. Idempotent.
  * @param {{ account: any }} deps
  * @returns {void}
  */
 export function installNudges({ account }) {
   if (installed || !account?.config?.enabled) return;
   installed = true;
+  // A guest is asked on arrival (the corner card) and whenever a problem opens (the dialog).
+  let cancel = () => {};
+  let welcomed = false;
+  const onRoute = () => {
+    cancel();
+    const hash = location.hash;
+    if (account.get().status === 'signed-in' || NO_WELCOME_ROUTE.test(hash)) return closeWelcome();
+    if (PROBLEM_ROUTE.test(hash)) {
+      closeWelcome();
+      cancel = whenFree(account, hash, PROBLEM_MS, () => offer(account, (f, state, now) => nudgeOnProblemStart({ ...f, state, now }), hash).catch(() => {}));
+    } else if (!welcomed) {
+      cancel = whenFree(account, hash, ARRIVAL_MS, () => {
+        welcomed = true;
+        offer(account, (f, state, now) => nudgeOnArrival({ ...f, onProblem: false, state, now }), hash).catch(() => {});
+      });
+    }
+  };
+  addEventListener('hashchange', onRoute);
+  onRoute();
+  account.subscribe((s) => s.status === 'signed-in' && closeWelcome());
   addEventListener('practice:done', () => {
     setTimeout(() => offer(account, (f, state, now) => nudgeAfterPractice({ ...f, state, now })).catch(() => {}), AFTER_PRACTICE_MS);
   });

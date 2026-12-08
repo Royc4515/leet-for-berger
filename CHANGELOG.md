@@ -14,6 +14,14 @@
 - The mentor panel says "AI hints can be wrong. Don't paste passwords or keys." while the AI answers. The privacy policy says the open code is sent when you ask the mentor, where the two providers run, and that accounts are for ages 13 and over.
 - `docs/DEPLOY_AUTH.md` section 11: the new migration and secret, Email and Anonymous sign-ins off, Groq Zero Data Retention, the off switch and bans. ADR 0013 amendment 2.
 
+### Added (sign-in offers, owner's request: get guests into an account sooner)
+- **A sign-in card on arrival.** A guest gets a small card in the corner 1.2 s after the page settles (after a first-visit tour), with Google and GitHub buttons; not modal, takes no focus, once per visit and at most every 12 hours. Never on a problem, the profile or a session.
+- **A sign-in dialog when a problem opens.** A guest opening a problem is asked to sign in first (at most every 4 hours), with what an account gives (sync, the AI mentor, the quiz leaderboard, GitHub sync), a line on why it is safe and the Privacy Policy; "Continue as a guest" closes it.
+- **The providers' own buttons everywhere.** `ui/auth-buttons.js`: Google's light button with its four-colour G, GitHub's dark button with its mark (inline SVG, no third-party request), the same in every theme (`--brand-*` tokens). Used by the offers, the account panel, the profile, the daily quiz gate and board, and the feedback dialog.
+
+### Changed
+- The after-solve sign-in dialog uses the same design and comes up to 6 times, a day apart (was 3 times, 3 days apart).
+
 ### Added (F4, AI mentor)
 - **The mentor reads your code.** Signed in, a question in the mentor panel goes to an AI model with the problem, your code and the first failing visible test, and comes back as one guiding question or small next step, never the solution (ADR 0013). 15 replies per user per day; the panel's tag shows how many are left. Signed out, at the limit or when the models do not answer, the panel falls back to the problem's prepared hints with a one-line note.
 - `mentor` Edge Function (`deploy/supabase/functions/mentor`): free tiers only, Cloudflare Workers AI first and Groq as fallback (both gpt-oss-120b); the server owns the prompt, cuts long input, removes multi-line code from replies, caps each user and everyone per UTC day, and stores only a usage row (`mentor_usage`, service role only). Deploy steps in `docs/DEPLOY_AUTH.md` section 11; until deployed the panel works as before.

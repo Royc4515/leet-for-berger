@@ -5,6 +5,7 @@
 import { h, mount, confirmDialog, toast, tr, siteLang } from './dom.js';
 import { newRepoUrl } from '../auth/github-sync.js';
 import { userInitials } from '../auth/account.js';
+import { providerButtons } from './auth-buttons.js';
 
 const MENU_ID = 'account-panel';
 
@@ -153,8 +154,7 @@ export function mountAccountMenu(host, account, github = null) {
     pendingFocus = null;
     if (s.status === 'signed-out') {
       const menu = h('div.account-menu', { hidden: !open, id: MENU_ID },
-        h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => account.signIn('google') }, tr('Continue with Google', 'להמשיך עם Google')),
-        h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => account.signIn('github') }, tr('Continue with GitHub', 'להמשיך עם GitHub')),
+        providerButtons({ onPick: (provider) => account.signIn(provider), size: 'md' }),
         h('p.hint-text', {}, tr('Signing in syncs your progress across devices. ', 'התחברות מסנכרנת את ההתקדמות בין המכשירים. '), h('a', { href: 'privacy.html' }, tr('Privacy Policy', 'מדיניות הפרטיות'))),
         s.error ? h('p.hint-text', { role: 'alert' }, s.error) : null,
         themeButton(),
