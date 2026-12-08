@@ -276,17 +276,35 @@ create table feedback (
 create index feedback_user_idx on feedback (user_id, created_at);
 create index feedback_unread_idx on feedback (created_at) where read_at is null;
 
--- AI mentor usage (ADR 0013): one row per answered reply, written only by the mentor Edge
--- Function (service role), which caps each user and everyone per UTC day. No message, code or
--- reply is stored. No policy: only the service role reads it.
+-- AI mentor usage (ADR 0013): one row per answered reply, written only by mentor_settle (the
+-- mentor Edge Function, service role). No message, code or reply is stored. No policy: only the
+-- service role reads it.
 create table mentor_usage (
   id          bigint generated always as identity primary key,
   created_at  timestamptz not null default now(),
   user_id     uuid not null references auth.users on delete cascade,
-  provider    text not null check (provider in ('workers-ai', 'groq'))
+  provider    text not null check (provider in ('workers-ai', 'groq')),
+  tokens      integer check (tokens >= 0)
 );
 create index mentor_usage_user_idx on mentor_usage (user_id, created_at);
 create index mentor_usage_day_idx on mentor_usage (created_at);
+
+-- AI mentor quota (ADR 0013 amendment 2): replies and tokens per user per UTC day, and per day
+-- for everyone together (scope 'all'). Moved only by mentor_reserve and mentor_settle below, one
+-- atomic statement per counter, so parallel requests cannot pass a cap. No policy: service role.
+create table mentor_quota (
+  scope    text not null,
+  day      date not null,
+  replies  integer not null default 0 check (replies >= 0),
+  tokens   integer not null default 0 check (tokens >= 0),
+  primary key (scope, day)
+);
+-- The AI mentor's off switch: enabled = false stops every AI reply at once. No policy.
+create table mentor_settings (
+  id       boolean primary key default true check (id),
+  enabled  boolean not null default true
+);
+insert into mentor_settings (id) values (true);
 
 create table solves (
   user_id            uuid not null references profiles on delete cascade,
@@ -325,6 +343,8 @@ alter table push_log enable row level security;
 alter table push_keys enable row level security;  -- no policy: service role only
 alter table feedback enable row level security;   -- no policy: service role only
 alter table mentor_usage enable row level security;  -- no policy: service role only
+alter table mentor_quota enable row level security;  -- no policy: service role only
+alter table mentor_settings enable row level security;  -- no policy: service role only
 
 -- Catalog and content are public to read; only the sync job (service role) writes them.
 create policy read_all on topics for select using (true);
@@ -380,3 +400,84 @@ begin
 end;
 $$;
 revoke all on function reveal_solution(text, text) from public;
+
+-- AI mentor quota functions (deploy/supabase/migrations/20261208_mentor_quota.sql, which also
+-- grants them to Supabase's service_role). Nobody else may run them.
+-- Reserves one reply and p_tokens tokens for p_user on p_day. Answers 'ok' (with the replies left
+-- today), 'user-limit', 'global-limit', 'disabled' or 'banned'. Each counter moves in a single
+-- INSERT ... ON CONFLICT DO UPDATE ... WHERE, which locks the row, so parallel calls cannot both
+-- take the last reply. The user's row is taken first and given back if everyone's is full.
+create or replace function mentor_reserve(
+  p_user uuid, p_day date, p_tokens integer,
+  p_user_replies integer, p_user_tokens integer, p_all_replies integer, p_all_tokens integer)
+returns table (status text, remaining integer)
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_user integer;
+  v_all integer;
+begin
+  if p_tokens is null or p_tokens < 0 then raise exception 'mentor_reserve: bad token count'; end if;
+  if not coalesce((select s.enabled from mentor_settings s where s.id), true) then
+    return query select 'disabled'::text, null::integer; return;
+  end if;
+  -- A ban in Supabase Auth does not end a session that is already signed in (its token lives up
+  -- to an hour), so it is checked here too.
+  if exists (select 1 from auth.users u where u.id = p_user and u.banned_until is not null and u.banned_until > now()) then
+    return query select 'banned'::text, null::integer; return;
+  end if;
+
+  insert into mentor_quota as q (scope, day, replies, tokens)
+  select p_user::text, p_day, 1, p_tokens
+   where p_tokens <= p_user_tokens and p_user_replies >= 1
+  on conflict (scope, day) do update
+    set replies = q.replies + 1, tokens = q.tokens + excluded.tokens
+    where q.replies < p_user_replies and q.tokens + excluded.tokens <= p_user_tokens
+  returning q.replies into v_user;
+  if v_user is null then
+    return query select 'user-limit'::text, 0; return;
+  end if;
+
+  insert into mentor_quota as q (scope, day, replies, tokens)
+  select 'all', p_day, 1, p_tokens
+   where p_tokens <= p_all_tokens and p_all_replies >= 1
+  on conflict (scope, day) do update
+    set replies = q.replies + 1, tokens = q.tokens + excluded.tokens
+    where q.replies < p_all_replies and q.tokens + excluded.tokens <= p_all_tokens
+  returning q.replies into v_all;
+  if v_all is null then
+    update mentor_quota set replies = replies - 1, tokens = greatest(0, tokens - p_tokens)
+     where scope = p_user::text and day = p_day;
+    return query select 'global-limit'::text, null::integer; return;
+  end if;
+
+  return query select 'ok'::text, greatest(0, p_user_replies - v_user);
+end;
+$$;
+
+-- Settles a reservation. p_provider null: no model was billed (every provider refused before
+-- answering), so the reply and its tokens are given back. Otherwise the reservation stays, its
+-- token estimate is replaced by p_used, and one usage row is written.
+create or replace function mentor_settle(
+  p_user uuid, p_day date, p_reserved integer, p_used integer, p_provider text)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if p_provider is null then
+    update mentor_quota set replies = greatest(0, replies - 1), tokens = greatest(0, tokens - p_reserved)
+     where scope in (p_user::text, 'all') and day = p_day;
+    return;
+  end if;
+  update mentor_quota set tokens = greatest(0, tokens + p_used - p_reserved)
+   where scope in (p_user::text, 'all') and day = p_day;
+  insert into mentor_usage (user_id, provider, tokens) values (p_user, p_provider, greatest(0, p_used));
+end;
+$$;
+
+revoke all on function mentor_reserve(uuid, date, integer, integer, integer, integer, integer) from public, anon, authenticated;
+revoke all on function mentor_settle(uuid, date, integer, integer, text) from public, anon, authenticated;

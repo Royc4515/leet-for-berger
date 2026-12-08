@@ -6555,6 +6555,18 @@ body.resizing-y * {
   color: var(--muted);
 }
 
+/* One line above the input while the AI answers: it can be wrong, and the text leaves the page. */
+.mentor-caution {
+  margin: 0;
+  padding: var(--s-2) var(--s-3) 0;
+  font-size: var(--fs-sm);
+  color: var(--muted);
+}
+
+.mentor-caution[hidden] {
+  display: none;
+}
+
 .mentor-compose {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;

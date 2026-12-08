@@ -37,9 +37,11 @@ export function statementText(html) {
 /**
  * The request body for the mentor Edge Function. Only what the page already shows goes out: the
  * statement, the code, the first failing visible case and the run's counts (hidden cases never
- * leave as data, invariant 3).
+ * leave as data, invariant 3). The server takes the title and statement from its own copy; they
+ * are still sent so a mentor function deployed before 2026-12-08 keeps working. A mentor turn
+ * goes back with the signature the server gave it, or the server ignores it.
  * @param {{ message: string, problem: { id: string, title: string, statementHtml?: string }, language: string, code?: string, lastResult?: any }} ctx
- * @param {{ role: 'user'|'mentor', text: string }[]} history
+ * @param {{ role: 'user'|'mentor', text: string, sig?: string }[]} history
  */
 export function mentorRequest(ctx, history = []) {
   const r = ctx.lastResult;
@@ -51,7 +53,7 @@ export function mentorRequest(ctx, history = []) {
     code: ctx.code ?? '',
     failing: failing ? { id: failing.id, status: failing.status, args: failing.args, expected: failing.expected, actual: failing.actual, error: failing.error ?? null } : null,
     result: r && Number.isInteger(r.passed) && Number.isInteger(r.total) ? { passed: r.passed, total: r.total, verdict: r.verdict ?? '' } : null,
-    history: history.slice(-HISTORY_TURNS),
+    history: history.slice(-HISTORY_TURNS).map((t) => (t.sig ? { role: t.role, text: t.text, sig: t.sig } : { role: t.role, text: t.text })),
   };
 }
 
@@ -98,7 +100,7 @@ export class ScriptedMentor {
  */
 export class MentorRouter {
   /**
-   * @param {{ scripted?: ScriptedMentor, client?: { available: boolean, ask: (body: object) => Promise<{ reply: string, remaining: number }> } | null, isSignedIn?: () => boolean, ready?: () => unknown }} [deps]
+   * @param {{ scripted?: ScriptedMentor, client?: { available: boolean, ask: (body: object) => Promise<{ reply: string, remaining: number, sig?: string }> } | null, isSignedIn?: () => boolean, ready?: () => unknown }} [deps]
    *   ready: settles once the session is known (a question asked while the account is still loading
    *   must not go to the ladder with a "sign in" note)
    */
@@ -132,8 +134,8 @@ export class MentorRouter {
     if (this.limitReached) return fallback();
     const turns = this.history.get(ctx.problem.id) ?? [];
     try {
-      const { reply, remaining } = await this.client.ask(mentorRequest(ctx, turns));
-      turns.push({ role: 'user', text: ctx.message }, { role: 'mentor', text: reply });
+      const { reply, remaining, sig } = await this.client.ask(mentorRequest(ctx, turns));
+      turns.push({ role: 'user', text: ctx.message }, sig ? { role: 'mentor', text: reply, sig } : { role: 'mentor', text: reply });
       this.history.set(ctx.problem.id, turns.slice(-HISTORY_TURNS));
       return { text: reply, source: 'ai', remaining };
     } catch (e) {

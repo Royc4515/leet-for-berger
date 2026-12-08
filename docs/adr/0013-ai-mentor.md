@@ -79,3 +79,59 @@ this rule.
 
 The guard also drops Markdown marks (fences, inline backticks, bold) and keeps their text, since the
 panel shows plain text and the first replies showed raw backticks.
+
+## Amendment 2 (2026-12-08): abuse hardening
+
+A red team on the mentor (local mocks only; no live service was touched) found that the caps held
+for one request at a time but not under load, and that the page could still steer the model:
+
+- **The quota was check-then-act.** The function counted today's rows, asked the model (seconds),
+  then inserted a row. 400 parallel requests from one account got 400 replies, and one user could
+  spend the global allowance and lock everyone else out.
+- **Some model calls were free.** A reply the guard emptied (a question that asks for nothing but
+  code) passed the question to the next provider and was never counted: 100 requests ran 200 model
+  calls and spent no quota.
+- **The cap counted replies, not size.** The longest request was about 13 times a normal one.
+- **The page wrote part of the prompt.** The title and statement were free text, and earlier
+  "mentor" turns came from the page as assistant messages, so a client could invent a conversation
+  in which the mentor already hands out code.
+- **The guard missed most ways to write code** (`~~~`, unclosed fences, indented or numbered
+  lines, `<pre>`, lookalike backticks, base64): 21 of 27 leaking replies passed.
+- Smaller: the Enter key sent while a reply was pending; a deeply nested test value overflowed the
+  stack; lone surrogates and the model's control tokens (`<|start|>`) passed the cleaner; the
+  `Bearer` prefix was optional; the privacy policy said unsent drafts never leave the browser.
+
+Decision:
+
+1. **Reserve, then ask, then settle.** `mentor_reserve` (SQL, service role only) takes one reply and
+   the request's estimated tokens in one `INSERT ... ON CONFLICT DO UPDATE ... WHERE` per counter:
+   the user's row first, then everyone's, giving the user's back if everyone's is full. Parallel
+   calls queue on the row lock, so they cannot pass a cap (checked with 30 parallel calls in
+   `scripts/db/check-schema.sh`). `mentor_settle` replaces the estimate with the tokens the
+   provider reports and writes the usage row; it gives the reply back only when no provider can
+   have run the model (no connection, 429, 5xx). An empty reply and a timeout count.
+2. **Token budgets** beside the reply caps: 60,000 a user and 300,000 for everyone per UTC day,
+   estimated as UTF-8 bytes / 3 plus the 1,200-token reply limit. One request may send at most
+   6,000 estimated tokens and a 32 KB body; larger is 413 before anything is reserved.
+3. **The server owns the problem.** `problems.js` in the function (generated from the repository
+   by `scripts/content/build-mentor-problems.mjs`, checked fresh by the unit tests) gives the title
+   and statement by id; an unknown id is refused. The page still sends them, for a function
+   deployed before this change.
+4. **Signed history.** Each reply carries an HMAC-SHA256 signature (`MENTOR_TURN_SECRET`) over the
+   user, the problem and the text. A mentor turn without a valid signature is dropped, so the
+   model sees only replies it really gave this user on this problem. No secret: no mentor turns.
+5. **A wider guard**: fences of any kind and length (closed or not, lookalike backticks), runs of
+   two or more code-like lines in any dress (indented, numbered, quoted, tabled, in HTML), one line
+   holding a whole program, base64 runs and JSON-escaped programs. Unit-tested on the 27 red-team
+   leaks and on ordinary Socratic replies, which pass unchanged.
+6. **An off switch and bans.** `mentor_settings.enabled = false` stops every AI reply; a user
+   banned in Supabase Auth is refused even with a session that is still valid.
+7. **Owner settings**: Email and Anonymous sign-ins off (OAuth only), Groq Zero Data Retention on,
+   the Cloudflare account on the Free plan. The privacy policy now says the open code is sent when
+   the user asks the mentor, where the providers run, and that accounts are for ages 13 and over.
+
+Left out as more than the risk needs: a moderation model (it would spend the same free quota), a
+CAPTCHA on each question, per-IP limits (accounts are the unit here), and comparing replies with
+the reference solution. Accepted limits: a patient user can still pull a solution one line at a
+time, or get the approach named after naming it first; the ladder and the reveal dialog already
+offer the answer to anyone who wants it.

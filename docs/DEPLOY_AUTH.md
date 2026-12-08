@@ -209,38 +209,73 @@ The private ops-hub reads this site's numbers once a day and for the weekly emai
 ## 11. AI mentor
 
 The mentor panel in each problem answers a signed-in user with an AI model (ADR 0013), at most 15
-replies per user per day. It needs one table, one Edge Function and the keys for two free model
-providers. About ten minutes. Until the function is deployed the panel works as before: the
-prepared hint ladder, with no error.
+replies per user per day. It needs two migrations, one Edge Function, a signing secret and the keys
+for two free model providers. About fifteen minutes. Until the function is deployed the panel works
+as before: the prepared hint ladder, with no error.
 
-1. **SQL Editor**: paste `deploy/supabase/migrations/20261207_mentor_usage.sql` and **Run**. It
-   creates `mentor_usage` (one row per answered reply: user, time, provider; no text) with row
-   level security and no policy: only the function reads and writes it.
-2. **Cloudflare Workers AI** (first choice). In the Cloudflare dashboard:
+1. **SQL Editor**: paste `deploy/supabase/migrations/20261207_mentor_usage.sql` and **Run**, then
+   `deploy/supabase/migrations/20261208_mentor_quota.sql` and **Run**. They create `mentor_usage`
+   (one row per answered reply: user, time, provider, tokens; no text), `mentor_quota` (replies and
+   tokens per user per day, and for everyone), `mentor_settings` (the off switch) and the two
+   functions the mentor calls, `mentor_reserve` and `mentor_settle`, which only the service role
+   may run. All three tables have row level security and no policy: only the function reads them.
+   Check it:
+
+   ```
+   select tablename, rowsecurity from pg_tables where tablename like 'mentor_%';      -- all true
+   select count(*) from pg_policies where tablename like 'mentor_%';                   -- 0
+   ```
+
+2. **Authentication > Providers**: only Google and GitHub on. **Email** and **Anonymous sign-ins**
+   off (the site never uses them, and each would let one person make many accounts, each with its
+   own 15 replies).
+3. **Cloudflare Workers AI** (first choice). In the Cloudflare dashboard:
    - Copy the **Account ID** (Workers & Pages, right column).
    - **My Profile > API Tokens > Create Token**, template **Workers AI**, scoped to this account.
      Copy the token.
    - Keep the account on the **Workers Free** plan: there Workers AI stops at its daily allowance
      instead of billing for more.
-3. **Groq** (used when Workers AI fails or runs out). At console.groq.com, sign in, **API Keys >
-   Create API Key**. No card is needed.
-4. **Secrets** (Dashboard > Edge Functions > Secrets): `CF_ACCOUNT_ID`, `CF_AI_TOKEN` and
-   `GROQ_API_KEY`. Either provider alone also works. Optional: `MENTOR_CF_MODEL` (default
+4. **Groq** (used when Workers AI fails or runs out). At console.groq.com, sign in, **API Keys >
+   Create API Key**. No card is needed. In **Settings > Data Controls**, turn on **Zero Data
+   Retention** if it is offered, so Groq keeps no copy of the code it is sent.
+5. **Secrets** (Dashboard > Edge Functions > Secrets): `CF_ACCOUNT_ID`, `CF_AI_TOKEN`,
+   `GROQ_API_KEY`, and `MENTOR_TURN_SECRET` (make one with `openssl rand -hex 32`). The last one
+   signs each reply, so the page can send the mentor's earlier replies back as context and nobody
+   can slip in a made-up "mentor" reply; without it the mentor still answers but forgets what it
+   said before. Either provider alone also works. Optional: `MENTOR_CF_MODEL` (default
    `@cf/openai/gpt-oss-120b`) and `MENTOR_GROQ_MODEL` (default `openai/gpt-oss-120b`).
-5. Deploy, with JWT verification off like the others (the function checks the session itself):
+6. Deploy, with JWT verification off like the others (the function checks the session itself):
 
    ```
    npx supabase functions deploy mentor --use-api --no-verify-jwt --project-ref jjfwrtsoyunlqtcfvpjn
    ```
 
-6. Verify: signed in, open a problem, open **Mentor** and ask "why does test 2 fail?". The tag
-   reads "AI · 14 left today" and **Table Editor > mentor_usage** has one row. Signed out, the
-   panel says to sign in and gives a prepared hint. **Edge Functions > mentor > Logs** shows a
-   line when a provider fails and the next one answered.
+   Deploy the function before (or together with) the site change that needs it. The function
+   takes each problem's text from its own copy, `deploy/supabase/functions/mentor/problems.js`
+   (`node scripts/content/build-mentor-problems.mjs`): **redeploy it after adding problems**, or
+   the mentor answers questions on a new problem with the prepared hints.
+7. Verify: signed in, open a problem, open **Mentor** and ask "why does test 2 fail?". The tag
+   reads "AI · 14 left today", **Table Editor > mentor_usage** has one row and `mentor_quota` has
+   a row for you and one for `all`. Ask a second question: the reply should follow from the first.
+   Signed out, the panel says to sign in and gives a prepared hint. **Edge Functions > mentor >
+   Logs** shows a line when a provider fails and the next one answered.
 
-Limits (`deploy/supabase/functions/mentor/core.js`): 15 replies per user per UTC day, 250 for
-everyone together, a question of up to 1,000 characters, code cut at 8,000. Usage by day:
+Limits (`deploy/supabase/functions/mentor/core.js`): 15 replies and 60,000 tokens per user per UTC
+day, 250 replies and 300,000 tokens for everyone together, a question of up to 1,000 characters,
+code cut at 8,000, a request body of up to 32 KB. A reply is reserved before the model runs (so a
+burst of parallel requests cannot pass the caps) and given back only when no model ran. Usage by
+day:
 
 ```
-select created_at::date as day, provider, count(*) from mentor_usage group by 1, 2 order by 1 desc;
+select created_at::date as day, provider, count(*), sum(tokens) from mentor_usage group by 1, 2 order by 1 desc;
+select * from mentor_quota where day = current_date order by tokens desc limit 10;   -- today's heaviest users
 ```
+
+**Off switch.** To stop every AI reply at once (the panel falls back to the prepared hints):
+
+```
+update mentor_settings set enabled = false;   -- and true to turn it back on
+```
+
+**Blocking one account.** Dashboard > Authentication > Users > the user > **Ban user**. The mentor
+refuses a banned account at once, even with a session that is still signed in.

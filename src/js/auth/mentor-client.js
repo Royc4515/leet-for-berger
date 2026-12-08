@@ -14,8 +14,9 @@ export function createMentorClient({ account, fetchImpl = (...a) => fetch(...a) 
     available: Boolean(enabled),
     /**
      * @param {object} body see mentorRequest in src/js/mentor/mentor.js
-     * @returns {Promise<{ reply: string, remaining: number }>} rejects with the server's message and
-     *   status (401 signed out, 429 today's replies used up, 503 unavailable)
+     * @returns {Promise<{ reply: string, remaining: number, sig?: string }>} sig: the server's signature
+     *   on the reply, sent back with it as context. Rejects with the server's message and status
+     *   (401 signed out, 429 today's replies used up, 503 unavailable)
      */
     async ask(body) {
       const token = await account.accessToken().catch(() => null);
@@ -24,7 +25,7 @@ export function createMentorClient({ account, fetchImpl = (...a) => fetch(...a) 
       const res = await fetchImpl(`${supabaseUrl}/functions/v1/mentor/reply`, { method: 'POST', headers, body: JSON.stringify(body) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || typeof data.reply !== 'string') throw Object.assign(new Error(data.error ?? `Mentor unavailable (${res.status})`), { status: res.ok ? 502 : res.status });
-      return { reply: data.reply, remaining: Number.isInteger(data.remaining) ? data.remaining : 0 };
+      return { reply: data.reply, remaining: Number.isInteger(data.remaining) ? data.remaining : 0, ...(typeof data.sig === 'string' ? { sig: data.sig } : {}) };
     },
   };
 }

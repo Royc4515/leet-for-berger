@@ -1,10 +1,13 @@
-// Supabase Edge Function: the AI mentor (ADR 0013). The logic is in core.js (unit-tested in Node);
-// this file wires it to Deno, Supabase Auth, the mentor_usage table and the model providers, and
-// handles CORS.
+// Supabase Edge Function: the AI mentor (ADR 0013 and its amendment 2). The logic is in core.js
+// (unit-tested in Node); this file wires it to Deno, Supabase Auth, the quota functions
+// (mentor_reserve, mentor_settle: deploy/supabase/migrations/20261208_mentor_quota.sql) and the
+// model providers, and handles CORS. problems.js is generated (scripts/content/build-mentor-problems.mjs).
 //
 // Secrets: SITE_URL (already set for the other functions); CF_ACCOUNT_ID and CF_AI_TOKEN for
 // Cloudflare Workers AI; GROQ_API_KEY for Groq. Either provider alone is enough; with both,
-// Workers AI is tried first. Optional: MENTOR_CF_MODEL, MENTOR_GROQ_MODEL. Provided by Supabase:
+// Workers AI is tried first. MENTOR_TURN_SECRET (openssl rand -hex 32) signs the mentor's replies
+// so the page can send them back as context; without it the mentor still answers, but forgets its
+// own earlier replies. Optional: MENTOR_CF_MODEL, MENTOR_GROQ_MODEL. Provided by Supabase:
 // SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
 // Deploy with JWT verification off (`--no-verify-jwt`), like the other functions: the function
 // checks the session itself and answers a signed-out caller with 401 and CORS headers.
@@ -31,26 +34,34 @@ const providers = createProviders({
   },
 });
 
+const turnSecret = Deno.env.get('MENTOR_TURN_SECRET') ?? '';
+if (!turnSecret) console.warn('MENTOR_TURN_SECRET is not set: earlier mentor replies are not sent back to the model');
+
 const handle = createHandler({
   providers,
+  turnSecret,
   log: (msg: string) => console.warn(msg),
   async getUser(jwt: string) {
     const { data, error } = await admin.auth.getUser(jwt);
     return error ? null : data.user;
   },
   db: {
-    async countSince(userId: string, since: string) {
-      const { count, error } = await admin.from('mentor_usage').select('id', { count: 'exact', head: true }).eq('user_id', userId).gte('created_at', since);
+    async reserve({ userId, day, tokens, limits }: { userId: string; day: string; tokens: number; limits: Record<string, number> }) {
+      const { data, error } = await admin.rpc('mentor_reserve', {
+        p_user: userId,
+        p_day: day,
+        p_tokens: tokens,
+        p_user_replies: limits.userReplies,
+        p_user_tokens: limits.userTokens,
+        p_all_replies: limits.allReplies,
+        p_all_tokens: limits.allTokens,
+      });
       if (error) throw new Error(error.message);
-      return count ?? 0;
+      const row = Array.isArray(data) ? data[0] : data;
+      return { status: row?.status ?? 'error', remaining: row?.remaining ?? null };
     },
-    async countAllSince(since: string) {
-      const { count, error } = await admin.from('mentor_usage').select('id', { count: 'exact', head: true }).gte('created_at', since);
-      if (error) throw new Error(error.message);
-      return count ?? 0;
-    },
-    async insert(row: Record<string, unknown>) {
-      const { error } = await admin.from('mentor_usage').insert(row);
+    async settle({ userId, day, reserved, used, provider }: { userId: string; day: string; reserved: number; used: number; provider: string | null }) {
+      const { error } = await admin.rpc('mentor_settle', { p_user: userId, p_day: day, p_reserved: reserved, p_used: used, p_provider: provider });
       if (error) throw new Error(error.message);
     },
   },

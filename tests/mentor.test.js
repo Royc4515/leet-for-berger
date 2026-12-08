@@ -74,6 +74,25 @@ test('signed in: the AI mentor answers, keeps each problem\'s context, and repor
   assert.deepEqual(client.sent[2].history, [], 'another problem starts without that context');
 });
 
+test('a signed mentor reply goes back with its signature; an unsigned one goes back without', async () => {
+  const client = fakeClient([{ reply: 'What does index 0 hold?', remaining: 14, sig: 'S1' }, { reply: 'Unsigned.', remaining: 13 }, { reply: 'Third.', remaining: 12 }]);
+  const r = new MentorRouter({ client, isSignedIn: () => true });
+  await r.reply(ctx('why?'));
+  await r.reply(ctx('and?'));
+  await r.reply(ctx('then?'));
+  assert.deepEqual(client.sent[2].history, [
+    { role: 'user', text: 'why?' },
+    { role: 'mentor', text: 'What does index 0 hold?', sig: 'S1' },
+    { role: 'user', text: 'and?' },
+    { role: 'mentor', text: 'Unsigned.' },
+  ]);
+  const ok = createMentorClient({
+    account: { config: { supabaseUrl: 'https://p.supabase.co', supabaseAnonKey: 'anon', enabled: true }, accessToken: async () => 'jwt' },
+    fetchImpl: async () => new Response(JSON.stringify({ reply: 'Hm?', remaining: 4, sig: 'abc' })),
+  });
+  assert.deepEqual(await ok.ask({}), { reply: 'Hm?', remaining: 4, sig: 'abc' });
+});
+
 test('signed out: the hint ladder answers, with a one-time sign-in notice', async () => {
   const client = fakeClient([]);
   const r = new MentorRouter({ client, isSignedIn: () => false });
