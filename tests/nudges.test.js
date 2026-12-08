@@ -1,8 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NUDGE_RULES, NUDGE_COPY, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, homeBanner, recordNudge, hideBanner } from '../src/js/data/nudges.js';
+import { NUDGE_RULES, NUDGE_COPY, NUDGE_COPY_HE, nudgeOnArrival, nudgeOnProblemStart, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, homeBanner, recordNudge, hideBanner } from '../src/js/data/nudges.js';
 
-const DAY = 24 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const DAY = 24 * HOUR;
 const NOW = Date.UTC(2026, 10, 26, 12);
 const ready = { support: 'ready', on: false, permission: 'default' };
 const guest = { accounts: true, signedIn: false, push: ready };
@@ -21,13 +22,38 @@ test('after practice: a guest is asked to sign in, a member without reminders to
   assert.equal(nudgeAfterPractice({ ...member, state: fresh, now: NOW }), 'push');
 });
 
-test('a guest is asked at most 3 times, 3 days apart', () => {
+test('after practice a guest is asked at most 6 times, a day apart', () => {
   let s = recordNudge(fresh, 'signin', NOW);
-  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + DAY }), null, 'not the next day');
-  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + 3 * DAY }), 'signin', 'again after 3 days');
-  s = recordNudge(recordNudge(s, 'signin', NOW + 3 * DAY), 'signin', NOW + 6 * DAY);
-  assert.equal(s.signin.count, NUDGE_RULES.signin.max);
-  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + 60 * DAY }), null, 'never after the third');
+  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + 12 * HOUR }), null, 'not the same day');
+  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + DAY }), 'signin', 'again the next day');
+  for (let i = 1; i < NUDGE_RULES.signin.max; i++) s = recordNudge(s, 'signin', NOW + i * DAY);
+  assert.equal(s.signin.count, 6);
+  assert.equal(nudgeAfterPractice({ ...guest, state: s, now: NOW + 60 * DAY }), null, 'never after the sixth');
+});
+
+test('on arrival a guest gets the corner card, at most once every 12 hours; never on a problem', () => {
+  assert.equal(nudgeOnArrival({ ...guest, onProblem: false, state: fresh, now: NOW }), 'welcome', 'the very first visit');
+  assert.equal(nudgeOnArrival({ ...guest, onProblem: true, state: fresh, now: NOW }), null, 'the problem dialog speaks there');
+  assert.equal(nudgeOnArrival({ ...member, onProblem: false, state: fresh, now: NOW }), null, 'a member is never asked');
+  assert.equal(nudgeOnArrival({ ...guest, accounts: false, onProblem: false, state: fresh, now: NOW }), null);
+  const s = recordNudge(fresh, 'welcome', NOW);
+  assert.equal(nudgeOnArrival({ ...guest, onProblem: false, state: s, now: NOW + 11 * HOUR }), null);
+  assert.equal(nudgeOnArrival({ ...guest, onProblem: false, state: s, now: NOW + 12 * HOUR }), 'welcome');
+  // No limit on the count: a guest who keeps coming back keeps being asked, twice a day at most.
+  let many = fresh;
+  for (let i = 0; i < 50; i++) many = recordNudge(many, 'welcome', NOW - 30 * DAY);
+  assert.equal(nudgeOnArrival({ ...guest, onProblem: false, state: many, now: NOW }), 'welcome');
+});
+
+test('opening a problem asks a guest to sign in first, at most once every 4 hours', () => {
+  assert.equal(nudgeOnProblemStart({ ...guest, state: fresh, now: NOW }), 'problem');
+  assert.equal(nudgeOnProblemStart({ ...member, state: fresh, now: NOW }), null);
+  assert.equal(nudgeOnProblemStart({ ...guest, accounts: false, state: fresh, now: NOW }), null);
+  const s = recordNudge(fresh, 'problem', NOW);
+  assert.equal(nudgeOnProblemStart({ ...guest, state: s, now: NOW + 3 * HOUR }), null, 'not on the next problem');
+  assert.equal(nudgeOnProblemStart({ ...guest, state: s, now: NOW + 4 * HOUR }), 'problem');
+  // The offers keep separate logs: the arrival card does not use up the problem dialog.
+  assert.equal(nudgeOnProblemStart({ ...guest, state: recordNudge(fresh, 'welcome', NOW), now: NOW }), 'problem');
 });
 
 test('a member without reminders is asked at most 4 times, a week apart', () => {
@@ -75,7 +101,7 @@ test('the home banner: reminders for a member, sign-in for a guest with somethin
 test('stored state: malformed values become an empty state; nothing is mutated', () => {
   assert.deepEqual(normalizeNudgeState(null), fresh);
   assert.deepEqual(normalizeNudgeState('x'), fresh);
-  assert.deepEqual(normalizeNudgeState({ signin: { count: -2, at: 'x' }, push: { count: 2, at: 5 }, bannerHiddenUntil: { push: 9 } }), { signin: { count: 0, at: 0 }, push: { count: 2, at: 5 }, bannerHiddenUntil: { signin: 0, push: 9 } });
+  assert.deepEqual(normalizeNudgeState({ signin: { count: -2, at: 'x' }, push: { count: 2, at: 5 }, bannerHiddenUntil: { push: 9 } }), { signin: { count: 0, at: 0 }, push: { count: 2, at: 5 }, welcome: { count: 0, at: 0 }, problem: { count: 0, at: 0 }, bannerHiddenUntil: { signin: 0, push: 9 } });
   const before = JSON.stringify(fresh);
   recordNudge(fresh, 'signin', NOW);
   hideBanner(fresh, 'push', NOW);
@@ -84,8 +110,14 @@ test('stored state: malformed values become an empty state; nothing is mutated',
 
 test('copy follows the voice: no em dashes, no exclamation marks', () => {
   const walk = (o) => Object.values(o).flatMap((v) => (typeof v === 'string' ? [v] : walk(v)));
-  for (const s of walk(NUDGE_COPY)) {
+  for (const s of [...walk(NUDGE_COPY), ...walk(NUDGE_COPY_HE)]) {
     assert.ok(!/[—–]/.test(s), s);
     assert.ok(!s.includes('!'), s);
   }
+});
+
+test('every offer is written in both languages, key for key, the perks in the same order', () => {
+  const shape = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? 'string' : Array.isArray(v) ? v.map((x) => x.id) : shape(v)]));
+  assert.deepEqual(shape(NUDGE_COPY_HE), shape(NUDGE_COPY));
+  assert.deepEqual(NUDGE_COPY.auth.perks.map((p) => p.id), ['sync', 'mentor', 'board', 'github']);
 });

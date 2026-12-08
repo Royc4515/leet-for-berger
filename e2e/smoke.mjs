@@ -48,7 +48,7 @@ const ALL_TOURS_SEEN = JSON.stringify(Object.fromEntries(Object.keys(TOURS).map(
 const SEEN_TOURS = (seen) => localStorage.setItem('lfb:tours:v1', seen);
 // Sign-in and reminders offers (ui/nudges.js) come after an Accepted solve; contexts that test
 // something else with accounts on start with every offer already spent, so no dialog covers them.
-const NUDGES_SPENT = () => localStorage.setItem('lfb:nudges:v1', JSON.stringify({ signin: { count: 9, at: 1 }, push: { count: 9, at: 1 }, bannerHiddenUntil: { signin: 9e15, push: 9e15 } }));
+const NUDGES_SPENT = () => localStorage.setItem('lfb:nudges:v1', JSON.stringify({ signin: { count: 9, at: 1 }, push: { count: 9, at: 1 }, welcome: { count: 1, at: 9e15 }, problem: { count: 1, at: 9e15 }, bannerHiddenUntil: { signin: 9e15, push: 9e15 } }));
 // Share buttons (ui/share.js): headless Chromium has no share sheet, so they copy; the copy is
 // caught here instead of touching the real clipboard.
 const stubShare = () =>
@@ -1441,6 +1441,7 @@ try {
       r.fulfill({ contentType: 'text/javascript', body: 'export function createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({}) } }; }' }),
     );
     await touch.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await touch.addInitScript(NUDGES_SPENT);
     await touch.addInitScript(() => {
       window.LFB_REMOTE_RUNNER_URL = '';
       window.LFB_SUPABASE_URL = 'https://example.supabase.co';
@@ -1579,6 +1580,7 @@ try {
       r.fulfill({ contentType: 'text/javascript', body: 'export function createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({}) } }; }' }),
     );
     await ip.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await ip.addInitScript(NUDGES_SPENT);
     await ip.addInitScript(() => {
       window.LFB_REMOTE_RUNNER_URL = '';
       window.LFB_SUPABASE_URL = 'https://example.supabase.co';
@@ -3352,7 +3354,7 @@ try {
     await ctx.close();
   });
 
-  await check('offers: after an Accepted solve a guest is asked to sign in in the middle of the screen; back signed in, reminders are offered and turn on in one tap; the Problems page banner offers them until they are on', async () => {
+  await check('offers: a guest gets a sign-in card on arrival and a sign-in dialog when a problem opens and after an Accepted solve (Google and GitHub buttons); back signed in, reminders are offered and turn on in one tap; the Problems page banner offers them until they are on', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const np = await ctx.newPage();
     np.on('console', (m) => m.type() === 'error' && errors.push(`console (offers): ${m.text()}`));
@@ -3399,12 +3401,52 @@ try {
       PushManager.prototype.subscribe = async () => (localStorage.setItem(KEY, '1'), make());
     });
 
-    // A first visit asks nothing: no dialog, no banner.
+    // A first visit: a small sign-in card in the corner, beside the page (not modal, no focus taken), no banner.
     await np.goto(`${BASE}#/`);
     await np.waitForSelector('.problem-table tbody tr a.problem-link');
-    await np.waitForTimeout(1500);
-    if (await np.locator('dialog.nudge').count()) throw new Error('an offer on arrival');
+    await np.waitForSelector('.auth-card[data-nudge="welcome"]', { timeout: 5000 });
+    const card = await np.evaluate(() => {
+      const el = document.querySelector('.auth-card');
+      const r = el.getBoundingClientRect();
+      return {
+        title: document.getElementById('auth-card-title').textContent,
+        buttons: [...el.querySelectorAll('.auth-providers button')].map((b) => b.textContent),
+        marks: el.querySelectorAll('.btn-auth svg.btn-auth-mark').length,
+        googleColours: el.querySelectorAll('.btn-auth-google svg path').length,
+        focusInside: el.contains(document.activeElement),
+        corner: innerWidth - r.right < 60 && innerHeight - r.bottom < 60,
+      };
+    });
+    if (card.title !== 'Keep every solve' || card.buttons.join() !== 'Google,GitHub' || card.marks !== 2 || card.googleColours !== 4 || card.focusInside || !card.corner) throw new Error(`arrival card: ${JSON.stringify(card)}`);
+    if (await np.locator('dialog.nudge').count()) throw new Error('arrival must not open a modal offer');
     if (await np.locator('.nudge-banner').count()) throw new Error('a banner before anything was done');
+    if (shotsDir) await np.waitForTimeout(500), await np.screenshot({ path: `${shotsDir}/42-offer-welcome.png` });
+    // Its X closes it; it does not come back on the next page of the same visit.
+    await np.click('.auth-card-close');
+    await np.waitForSelector('.auth-card', { state: 'detached' });
+    await np.click('.nav a[href="#/path"]');
+    await np.waitForTimeout(1800);
+    if (await np.locator('.auth-card').count()) throw new Error('the arrival card came back in the same visit');
+
+    // Opening a problem: the sign-in dialog, in the middle of the screen, with what an account gives.
+    await np.goto(`${BASE}#/problem/pair-sum-target`);
+    await np.waitForSelector('dialog.nudge[data-nudge="problem"][open]', { timeout: 8000 });
+    const start = await np.evaluate(() => {
+      const c = document.querySelector('dialog.nudge .modal-card').getBoundingClientRect();
+      return {
+        title: document.getElementById('nudge-title').textContent,
+        buttons: [...document.querySelectorAll('dialog.nudge button')].map((b) => b.textContent),
+        perks: document.querySelectorAll('dialog.nudge .auth-perks li').length,
+        privacy: Boolean(document.querySelector('dialog.nudge .auth-trust a[href="privacy.html"]')),
+        focused: document.activeElement?.textContent,
+        centre: [Math.round(c.left + c.width / 2), Math.round(c.top + c.height / 2)],
+      };
+    });
+    if (start.title !== 'Sign in before you start' || start.buttons.join() !== 'Continue with Google,Continue with GitHub,Continue as a guest' || start.perks !== 4 || !start.privacy || start.focused !== 'Continue with Google') throw new Error(`problem offer: ${JSON.stringify(start)}`);
+    if (Math.abs(start.centre[0] - 720) > 40 || Math.abs(start.centre[1] - 450) > 160) throw new Error(`the problem offer must sit in the middle of the screen: ${start.centre}`);
+    if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/42-offer-problem.png` });
+    await np.click('dialog.nudge button:has-text("Continue as a guest")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
 
     // An Accepted solve: the sign-in offer opens in the middle of the screen, after the burst.
     const solve = async (id) => {
@@ -3426,12 +3468,12 @@ try {
         centre: [Math.round(card.left + card.width / 2), Math.round(card.top + card.height / 2)],
       };
     });
-    if (dlg.title !== 'Save your progress' || dlg.buttons.join() !== 'Not now,Continue with GitHub,Continue with Google' || dlg.focused !== 'Continue with Google' || !dlg.modal) throw new Error(`sign-in offer: ${JSON.stringify(dlg)}`);
+    if (dlg.title !== 'Save your progress' || dlg.buttons.join() !== 'Continue with Google,Continue with GitHub,Not now' || dlg.focused !== 'Continue with Google' || !dlg.modal) throw new Error(`sign-in offer: ${JSON.stringify(dlg)}`);
     const order = await np.evaluate(() => [...document.querySelectorAll('dialog.nudge button')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((b) => b.textContent));
     if (order.join() !== 'Continue with Google,Continue with GitHub,Not now') throw new Error(`the main action comes first, stacked: ${order}`);
-    if (Math.abs(dlg.centre[0] - 720) > 40 || Math.abs(dlg.centre[1] - 450) > 120) throw new Error(`the offer must sit in the middle of the screen: ${dlg.centre}`);
+    if (Math.abs(dlg.centre[0] - 720) > 40 || Math.abs(dlg.centre[1] - 450) > 160) throw new Error(`the offer must sit in the middle of the screen: ${dlg.centre}`);
     if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/42-offer-signin.png` });
-    // Escape says not now; a second solve the same day asks nothing (3 days apart).
+    // Escape says not now; a second solve the same day asks nothing (a day apart), nor does its problem (4 hours apart).
     await np.keyboard.press('Escape');
     await np.waitForSelector('dialog.nudge', { state: 'detached' });
     await solve('two-wall-tank');

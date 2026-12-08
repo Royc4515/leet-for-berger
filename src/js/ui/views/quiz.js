@@ -18,6 +18,7 @@ import { QUIZ_MODES, DAILY_QUIZ_SIZE, dailyQuizNumber, quizMode, pickIds, buildQ
 import { shareText } from '../../data/quiz-share.js';
 import { shareUrl, SHARE_PAGES, quizShare, quizResultShare, quizDailyShare, quizBoardShare } from '../../data/share.js';
 import { shareButton, shareIcon } from '../share.js';
+import { providerButtons } from '../auth-buttons.js';
 import { SITE_URL } from '../../config.js';
 import { services } from '../../auth/services.js';
 import { createQuizBoard } from '../../auth/quiz-board.js';
@@ -576,7 +577,7 @@ function boardBlock({ day, submit = null, onBoard = () => {} }) {
             'div.quiz-board-join',
             {},
             h('p.hint-text', {}, t.joinBoard),
-            h('div.quiz-actions', {}, h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => services.account?.signIn('google') }, t.google), h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => services.account?.signIn('github') }, t.github)),
+            providerButtons({ onPick: (provider) => services.account?.signIn(provider), size: 'md', row: true, labels: { google: t.google, github: t.github } }),
           ),
     );
   };
@@ -862,11 +863,10 @@ export function renderDailyQuiz(root) {
             h('p.hint-text', {}, t.gateBody),
             h('p.hint-text', {}, t.ghostGate),
             state?.error ? h('p.hint-text', { role: 'alert' }, state.error) : null,
+            providerButtons({ onPick: (provider) => account.signIn(provider), labels: { google: t.google, github: t.github } }),
             h(
               'div.quiz-actions',
               {},
-              h('button.btn.btn-primary', { type: 'button', onClick: () => account.signIn('google') }, t.google),
-              h('button.btn.btn-secondary', { type: 'button', onClick: () => account.signIn('github') }, t.github),
               h('button.btn.btn-secondary.quiz-ghost-play', { type: 'button', onClick: () => { saveLiviaGhost(true); gate(); } }, t.ghostPlay),
               h('a.btn.btn-ghost', { href: '#/quiz/board' }, t.board),
               h('a.btn.btn-ghost', { href: '#/quiz' }, t.moreQuizzes),
