@@ -6,6 +6,7 @@
  * often (deploy/supabase/functions/feedback/core.js).
  */
 import { h, pageLang, toast } from './dom.js';
+import { providerButtons } from './auth-buttons.js';
 import { services } from '../auth/services.js';
 import { createFeedbackClient } from '../auth/feedback-client.js';
 import { FEEDBACK_KINDS, FEEDBACK_MAX, CONTACT_MAX, checkFeedback, feedbackRoute } from '../data/feedback.js';
@@ -74,23 +75,18 @@ function signInFirst(account) {
     }
     account.signIn(provider);
   };
-  const google = h('button.btn.btn-primary', { type: 'button', onClick: () => start('google') }, say('Continue with Google', 'להמשיך עם Google'));
+  const providers = providerButtons({ onPick: start, labels: { google: say('Continue with Google', 'להמשיך עם Google'), github: say('Continue with GitHub', 'להמשיך עם GitHub') } });
   m.show(
     h(
       'div.modal-card',
       {},
       h('h3#feedback-signin-title', {}, say('Sign in to send feedback', 'כדי לשלוח פידבק צריך להתחבר')),
       h('p#feedback-signin-body', {}, say('Feedback comes from an account, so every message is from a real person. After signing in you are back on this page with the form open.', 'פידבק נשלח מחשבון, כך שכל הודעה מגיעה מאדם אמיתי. אחרי ההתחברות חוזרים לעמוד הזה והטופס פתוח.')),
-      h(
-        'div.modal-actions.feedback-signin-actions',
-        {},
-        h('button.btn.btn-ghost', { type: 'button', onClick: () => m.close() }, say('Cancel', 'ביטול')),
-        h('button.btn.btn-secondary', { type: 'button', onClick: () => start('github') }, say('Continue with GitHub', 'להמשיך עם GitHub')),
-        google,
-      ),
+      providers,
+      h('div.modal-actions.feedback-signin-actions', {}, h('button.btn.btn-ghost', { type: 'button', onClick: () => m.close() }, say('Cancel', 'ביטול'))),
     ),
   );
-  google.focus();
+  providers.querySelector('.btn-auth-google')?.focus();
   return m.closed;
 }
 
