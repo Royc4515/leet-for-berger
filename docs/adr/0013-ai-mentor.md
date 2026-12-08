@@ -49,7 +49,7 @@ Free model APIs checked on 2026-12-07:
 7. **The ladder stays.** `MentorRouter` in `mentor.js` sends a signed-in user's question to the AI
    mentor and falls back to the ladder when signed out, at the daily limit or on an outage, with a
    one-time note in the panel. A site without accounts shows only the ladder, as before.
-8. **English**, like the rest of the exam room. Timed sessions keep the mentor off.
+8. **English**, like the rest of the exam room (amendment 3: replies now follow the user's language). Timed sessions keep the mentor off.
 
 ## Consequences
 
@@ -135,3 +135,20 @@ CAPTCHA on each question, per-IP limits (accounts are the unit here), and compar
 the reference solution. Accepted limits: a patient user can still pull a solution one line at a
 time, or get the approach named after naming it first; the ladder and the reveal dialog already
 offer the answer to anyone who wants it.
+
+## Amendment 3 (2026-12-08): the reply follows the user's language
+
+Decision 8 kept the mentor in English like the rest of the exam room. The first live Hebrew
+question got an English reply, and a Socratic hint is only worth anything if it is read without
+translating it first. The mentor now answers in the language of the user's latest message, Hebrew
+or English, English when unsure, with code names and technical terms as written. The panel's own
+copy (labels, notes, the ladder's hints) stays English, and the problem, code and verdicts stay as
+they are, so the exam room still reads like the real interview; only the conversation follows the
+user. Messages and the input take their direction from their text (`dir="auto"`), and code names
+inside a Hebrew message are isolated left to right (`data/bidi.js`, as in the guides and quizzes), so
+`next()` does not show as `()next`.
+
+The reply guard needed no change: it looks for code, and code is code whatever language its
+comments or the prose around it are in (unit tests with Hebrew hints and Hebrew-commented code).
+The token estimate already bounds Hebrew (2 bytes a letter). Accepted: a Hebrew reply costs more
+tokens than the same reply in English, well inside the daily budget at under 60 words.

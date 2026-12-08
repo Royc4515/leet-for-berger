@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- **The AI mentor answers in your language.** Ask in Hebrew and the reply is in Hebrew; ask in English and it stays English (code names and technical terms as written). The panel's own copy stays English, like the rest of the exam room, and mentor messages and the input follow their text's direction, with code names inside Hebrew kept in order (ADR 0013 amendment 3).
+
 ### Security (AI mentor, red team 2026-12-08)
 - **The daily caps hold under load.** The mentor function reserves a reply and its estimated tokens in the database before any model runs (`mentor_reserve`, one atomic statement per counter, `deploy/supabase/migrations/20261208_mentor_quota.sql`) and settles the real token count after (`mentor_settle`). Before, 400 parallel requests from one account got 400 replies; now 30 parallel calls against a cap of 5 pass exactly 5 (`scripts/db/check-schema.sh`, check 11).
 - Token budgets beside the reply caps: 60,000 per user and 300,000 for everyone per UTC day; one request at most about 6,000 tokens and a 32 KB body (413 before anything is read or reserved).
