@@ -1830,7 +1830,7 @@ try {
     await acct.setViewportSize({ width: 1440, height: 900 });
     // Sign-in comes back to the page it started from: the provider returns to the site root with ?code=.
     await acct.goto(`${BASE}#/quiz/daily`);
-    await acct.click('.quiz-gate button.btn-primary');
+    await acct.click('.quiz-gate button.btn-auth-google');
     await acct.waitForFunction(() => sessionStorage.getItem('lfb:return-to') === '#/quiz/daily');
     // The route also rides in redirectTo, so a return in another tab lands there too.
     const redirectTo = await acct.evaluate(() => window.__oauth?.options?.redirectTo);
