@@ -67,3 +67,12 @@ Free model APIs checked on 2026-12-07:
   unchanged.
 - The privacy policy names both providers: code and question are sent to them to answer, and are
   not stored by the site.
+
+## Amendment (2026-12-08)
+
+The first live replies, on Widest Palindrome, were questions that named the whole approach
+("expand around each centre ... in O(n^2)") before the user had tried anything. A question is not a
+hint when it carries the answer. The prompt now starts from the user's attempt, never names the
+technique, data structure or target complexity before the user does, and keeps replies under 60
+words. The guard after the model is unchanged: it catches code, not ideas, so the prompt carries
+this rule.

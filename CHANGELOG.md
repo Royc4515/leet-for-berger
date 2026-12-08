@@ -8,6 +8,7 @@
 - The privacy policy has an "AI mentor" section. The Modes hub note and the mentor's guided tour describe the new behaviour.
 
 ### Fixed
+- The AI mentor gave the approach away inside its questions (the first live replies named "expand around each centre" and O(n^2) to a user who had not tried anything). The server prompt now asks what the user tried first, never names the technique, data structure or target complexity before the user does, and keeps replies under 60 words.
 - `docs/PLAN.md` showed GAP_PLAN parts 3 to 5 as open although they were done.
 
 ### Added (F2, NeetCode 150 wave, PR 4 of 4)

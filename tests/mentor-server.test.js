@@ -176,6 +176,14 @@ test('cleanRequest: a huge failing input is shortened, so it cannot fill the pro
   assert.match(c.failing.args, /\.\.\.$/);
 });
 
+test('the system prompt keeps the approach for the user to find (first live replies named it)', () => {
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /ask what they have in mind or what they tried/);
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /Never name the algorithm, technique, data structure or target complexity/);
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /hide the approach inside a question/);
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /say in one sentence that you will not give it/);
+  assert.match(SOCRATIC_SYSTEM_PROMPT, /never write code longer than one line/);
+});
+
 test('buildMessages: the server prompt first, earlier turns, then problem, code, failing test and question', () => {
   const m = buildMessages(cleanRequest(BODY));
   assert.deepEqual(m[0], { role: 'system', content: SOCRATIC_SYSTEM_PROMPT });
