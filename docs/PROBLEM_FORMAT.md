@@ -46,7 +46,7 @@ Starter code and per-language entry names are **generated** from the signature (
 | `statementHtml` | string | trusted author HTML only |
 | `constraints` | string[] | |
 | `examples` | `{input, output, explanation?}[]` | usually the first 2-3 visible tests |
-| `hints` | string[] | Socratic ladder for the mentor, 3-5 items, questions not answers |
+| `hints` | string[] | Socratic ladder, 3-5 items, questions not answers: the problem screen's Hints block opens them one at a time, and the offline mentor walks them too |
 | `explanationHtml` | string, optional | Our own prose shown on top of the walkthrough after a solve: the idea, why it works, the common pitfall. Author-written HTML, same rules as `statementHtml`. Sections are `<h4>`: Idea, Why it works, Complexity, Pitfall (60 to 260 words), then optionally, in this order, Brute force first (with its big-O), Trace (`<table class="trace" data-case="N">` over visible test N, showing its args and expected as compact JSON; for SQL, every input row as a row of the trace table and the result rows as JSON), Follow-ups (a `<ul>`), What interviewers look for (under 650 words together). A problem on `content/explanations-deep.json` has all eight; `tests/explanations.test.js` checks it |
 | `signature` | `{ name, params: {name, type}[], returns }` | neutral types, see below |
 | `visibleTests` | exactly 5 `{args, expected}` | detailed feedback |

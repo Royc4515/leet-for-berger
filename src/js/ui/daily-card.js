@@ -1,6 +1,7 @@
 /**
  * The daily challenge card, shared by the Problems page hero and the Daily page: Daily No. N, the
- * date, today's problem with its difficulty and topic, a calm countdown (minutes, no seconds) to
+ * date, today's problem with its difficulty (and its topic once solved: the topic gives the approach
+ * away, data/hints.js), a calm countdown (minutes, no seconds) to
  * the next one, and this week as seven hexes. Everything comes from local data: the deterministic
  * pick (data/recommend.js) and the user's own active days.
  */
@@ -90,7 +91,7 @@ export function dailyCard({ path, state, now, compact = false, headingId = 'dail
         'div.today-meta',
         {},
         difficulty(daily.entry.difficulty),
-        topic ? h('span', {}, topic) : null,
+        topic && done ? h('span', {}, topic) : null,
         done ? h('span.tag.tag-lamp', {}, tp('Solved today', 'נפתרה היום')) : null,
         h('span.today-countdown', {}, tp(`Next in ${formatCountdown(msUntilNextDaily(now))}`, `הבאה בעוד ${formatCountdown(msUntilNextDaily(now), 'he')}`)),
       ),

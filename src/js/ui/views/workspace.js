@@ -20,7 +20,7 @@ import { renderIdle, renderPending, renderResult, renderError, renderGrowthLine 
 import { buildSuite, judge, comparatorFor } from '../../engine/harness.js';
 import { estimateGrowth, describeGrowth, shouldRetryGrowth } from '../../engine/growth.js';
 import { getRunner, isRemote } from '../../engine/runners/index.js';
-import { recordSubmission, markRevealed } from '../../state/progress.js';
+import { recordSubmission, markRevealed, dayKey } from '../../state/progress.js';
 import { loadDraft, saveDraft, clearDraft } from '../../state/drafts.js';
 import { TOPICS, loadSolution, catalogEntry } from '../../problems/index.js';
 import { createProblemContext } from '../problem-context.js';
@@ -33,12 +33,16 @@ import { loadPath } from '../../data/path-loader.js';
 import { pathProgress, conceptLabel } from '../../data/learning-path.js';
 import { TOPICS as TAXONOMY } from '../../data/taxonomy.js';
 import { hasGuide, guideHash } from '../../data/guides.js';
+import { topicStartsHidden, hintSteps, hintsSummary, nextHintLabel } from '../../data/hints.js';
+import { dailyProblem, dailyCandidates } from '../../data/recommend.js';
 import { shareButton } from '../share.js';
 import { problemShare, solveShare } from '../../data/share.js';
 
 const LANG_KEY = 'lfb:lang';
 /** Whether "About this problem" was left open, so following a family link keeps it open. */
 const ABOUT_KEY = 'lfb:about-open';
+/** Hints opened in practice, per problem, for the page's lifetime: reopening a problem keeps them. */
+const practiceHints = new Map();
 /** Below this width the workspace becomes Description / Code / Results tabs (docs/archive/DESIGN_PLAN.md Step 7). */
 const PHONE_QUERY = '(max-width: 820px)';
 const WS_TABS = [
@@ -158,8 +162,74 @@ export function renderWorkspace(root, { problem, store, session = null }) {
       });
   if (extras) cleanups.push(extras.dispose);
 
-  // Where the problem sits on the map: topic and subtopic, filled in once the placement loads.
+  // Where the problem sits on the map: topic and subtopic, filled in once the placement loads, and
+  // shown with the topic tags (it names the topic too).
   const crumb = h('nav.problem-crumb', { 'aria-label': 'On the map' });
+  let crumbContent = null;
+
+  /* ---------- Topic tags and hints ---------- */
+  // The topic and patterns give the approach away. Sessions hide them, and so does today's daily
+  // until it is solved (data/hints.js); opening them is then the first hint. They wait until that
+  // is known, so a daily never flashes its topic while the path loads.
+  const tagsRow = h('div.problem-tags', {}, difficulty(problem.difficulty));
+  const topicTags = [...topicLabels.map((t) => h('span.tag', {}, t)), ...problem.patterns.map((p) => h('span.tag.tag-muted', {}, p))];
+  let topicShown = false;
+  const showTopic = () => {
+    if (topicShown || disposed) return;
+    topicShown = true;
+    tagsRow.append(...topicTags);
+    if (crumbContent) mount(crumb, crumbContent);
+  };
+  // A battle is a race: no hints. An interview passes its own count and cost (modes/interview.js).
+  const allowHints = session ? Boolean(session.hints) : true;
+  const hintsSummaryEl = h('summary', {});
+  const hintsList = h('ol.hint-steps', {});
+  const nextHintBtn = h('button.btn.btn-secondary.btn-sm', { type: 'button', 'data-action': 'next-hint' });
+  const hintsBlock = h(
+    'details.problem-hints',
+    { hidden: true },
+    hintsSummaryEl,
+    h('div.hint-body', {}, hintsList, nextHintBtn, session?.hints?.note ? h('p.hint-text', {}, session.hints.note) : null),
+  );
+  let hintPlan = [];
+  let hintsOpen = 0;
+  const drawHints = () => {
+    hintsSummaryEl.textContent = hintsSummary(hintsOpen, hintPlan.length);
+    mount(
+      hintsList,
+      hintPlan.slice(0, hintsOpen).map((step) => h('li', {}, step.kind === 'topic' ? [h('b', {}, 'Topic: '), step.labels.join(', ')] : [h('b', {}, `Hint ${step.n}: `), step.text])),
+    );
+    const label = nextHintLabel(hintPlan, hintsOpen);
+    nextHintBtn.hidden = !label;
+    nextHintBtn.textContent = label ?? '';
+  };
+  const setUpHints = (topicHidden) => {
+    if (disposed) return;
+    hintPlan = allowHints ? hintSteps({ topics: topicLabels, patterns: problem.patterns, hints: problem.hints, topicHidden }) : [];
+    hintsOpen = Math.min(session ? session.hints?.opened() ?? 0 : practiceHints.get(problem.id) ?? 0, hintPlan.length);
+    if (!topicHidden || hintPlan.slice(0, hintsOpen).some((step) => step.kind === 'topic')) showTopic();
+    hintsBlock.hidden = !hintPlan.length;
+    drawHints();
+  };
+  nextHintBtn.addEventListener('click', () => {
+    const step = hintPlan[hintsOpen];
+    if (!step) return;
+    hintsOpen += 1;
+    if (session) session.hints.onOpen();
+    else practiceHints.set(problem.id, hintsOpen);
+    if (step.kind === 'topic') showTopic();
+    drawHints();
+    nextHintBtn.focus();
+  });
+  if (session) setUpHints(true);
+  else {
+    pathReady
+      .then((path) => {
+        const dailyId = path ? dailyProblem(dailyCandidates(path), dayKey(new Date())) : null;
+        setUpHints(topicStartsHidden({ inSession: false, problemId: problem.id, dailyId, solved: store.get().problems[problem.id]?.status === 'solved' }));
+      })
+      .catch(() => setUpHints(false));
+  }
   if (!session) {
     import('../../data/company-loader.js')
       .then((m) => m.loadProblemTopics())
@@ -167,7 +237,8 @@ export function renderWorkspace(root, { problem, store, session = null }) {
         const p = placed?.[problem.id];
         const topic = p ? TAXONOMY.find((t) => t.id === p.topic) : null;
         if (disposed || !topic) return;
-        mount(crumb, h('a', { href: `#/map/${topic.id}` }, h('span.hexmark', { class: store.get().problems[problem.id]?.status === 'solved' ? 'solved' : 'new', 'aria-hidden': 'true' }), topic.title), p.concept ? h('span.crumb-sep', { 'aria-hidden': 'true' }, '/') : null, p.concept ? h('a', { href: `#/map/${topic.id}/${p.concept}/${problem.id}` }, conceptLabel(p.concept)) : null, hasGuide(topic.id) ? h('a.crumb-guide', { href: guideHash(topic.id) }, 'Read the guide') : null);
+        crumbContent = [h('a', { href: `#/map/${topic.id}` }, h('span.hexmark', { class: store.get().problems[problem.id]?.status === 'solved' ? 'solved' : 'new', 'aria-hidden': 'true' }), topic.title), p.concept ? h('span.crumb-sep', { 'aria-hidden': 'true' }, '/') : null, p.concept ? h('a', { href: `#/map/${topic.id}/${p.concept}/${problem.id}` }, conceptLabel(p.concept)) : null, hasGuide(topic.id) ? h('a.crumb-guide', { href: guideHash(topic.id) }, 'Read the guide') : null];
+        if (topicShown) mount(crumb, crumbContent);
       })
       .catch(() => {});
   }
@@ -182,8 +253,9 @@ export function renderWorkspace(root, { problem, store, session = null }) {
       crumb,
       // Practice only: in an interview or a battle the page is locked down for the session.
       h('div.problem-title-row', {}, h('h1.problem-title', {}, problem.title), session ? null : shareButton({ compact: true, name: 'Share this problem', get: (lang) => problemShare({ ...problem, lang }) })),
-      h('div.problem-tags', {}, difficulty(problem.difficulty), topicLabels.map((t) => h('span.tag', {}, t)), problem.patterns.map((p) => h('span.tag.tag-muted', {}, p))),
+      tagsRow,
     ),
+    hintsBlock,
     aboutBlock,
     h('p.problem-limits', {}, `15 tests: 5 you can open, 10 hidden · Time limit ${problem.timeLimitMs >= 1000 ? `${problem.timeLimitMs / 1000} s` : `${problem.timeLimitMs} ms`} per case`),
     trustedHtml('div.statement', problem.statementHtml),
@@ -546,6 +618,15 @@ export function renderWorkspace(root, { problem, store, session = null }) {
         store.update((s) => recordSubmission(s, { problemId: problem.id, accepted: result.accepted, detail: { language, verdict: result.verdict, passed: result.passed, total: result.total, code } }));
         // Something worth saving now exists: ui/nudges.js may offer sign-in or reminders after the burst.
         if (recordsSolve) dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'solve' } }));
+        // A solved daily has nothing left to give away (data/hints.js).
+        if (!session && result.accepted) {
+          showTopic();
+          if (hintPlan[hintsOpen]?.kind === 'topic') {
+            hintsOpen += 1;
+            practiceHints.set(problem.id, hintsOpen);
+            drawHints();
+          }
+        }
         const github = services.github;
         const revealed = Boolean(store.get().problems[problem.id]?.revealed);
         if (github && shouldAutoSync({ accepted: result.accepted, revealed, link: github.get(), practice: !session })) {
