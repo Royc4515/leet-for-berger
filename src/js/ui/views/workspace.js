@@ -79,10 +79,11 @@ function preferredLanguage(languages) {
 
 /**
  * @param {HTMLElement} root
- * @param {{ problem: any, store: any, session?: WorkspaceSession }} opts
+ * @param {{ problem: any, store: any, session?: WorkspaceSession, fromCompany?: boolean }} opts
+ *   fromCompany: opened from a company's list (#/problem/<id>/company), so the topic starts hidden
  * @returns {() => void} cleanup
  */
-export function renderWorkspace(root, { problem, store, session = null }) {
+export function renderWorkspace(root, { problem, store, session = null, fromCompany = false }) {
   const cleanups = [];
   const languages = problem.languages;
   let language = preferredLanguage(languages);
@@ -168,8 +169,8 @@ export function renderWorkspace(root, { problem, store, session = null }) {
   let crumbContent = null;
 
   /* ---------- Topic tags and hints ---------- */
-  // The topic and patterns give the approach away. Sessions hide them, and so does today's daily
-  // until it is solved (data/hints.js); opening them is then the first hint. They wait until that
+  // The topic and patterns give the approach away. Sessions hide them, and so do today's daily and
+  // practice from a company's list until the problem is solved (data/hints.js); opening them is then the first hint. They wait until that
   // is known, so a daily never flashes its topic while the path loads.
   const tagsRow = h('div.problem-tags', {}, difficulty(problem.difficulty));
   const topicTags = [...topicLabels.map((t) => h('span.tag', {}, t)), ...problem.patterns.map((p) => h('span.tag.tag-muted', {}, p))];
@@ -226,9 +227,9 @@ export function renderWorkspace(root, { problem, store, session = null }) {
     pathReady
       .then((path) => {
         const dailyId = path ? dailyProblem(dailyCandidates(path), dayKey(new Date())) : null;
-        setUpHints(topicStartsHidden({ inSession: false, problemId: problem.id, dailyId, solved: store.get().problems[problem.id]?.status === 'solved' }));
+        setUpHints(topicStartsHidden({ inSession: false, problemId: problem.id, dailyId, fromCompany, solved: store.get().problems[problem.id]?.status === 'solved' }));
       })
-      .catch(() => setUpHints(false));
+      .catch(() => setUpHints(topicStartsHidden({ inSession: false, problemId: problem.id, fromCompany, solved: store.get().problems[problem.id]?.status === 'solved' })));
   }
   if (!session) {
     import('../../data/company-loader.js')

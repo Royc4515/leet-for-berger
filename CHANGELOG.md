@@ -4,7 +4,7 @@
 
 ### Added
 - **Hints on every problem, without the AI.** A Hints block under the title opens the problem's own hints one at a time (the ladder each problem already had, until now only reachable through the offline mentor). In practice they are free.
-- **The topic no longer gives the approach away.** In interviews and battles, and on today's daily challenge until it is solved, the topic and pattern tags and the map crumb are hidden; "Show the topic" is the first hint. The daily card shows today's topic only once it is solved.
+- **The topic no longer gives the approach away.** In interviews and battles, and on today's daily challenge and in practice from a company's list until the problem is solved, the topic and pattern tags and the map crumb are hidden; "Show the topic" is the first hint. The daily card shows today's topic only once it is solved. A company's Practice link opens `#/problem/<id>/company`, so the hidden topic survives a reload.
 - **Hints in an interview cost a little.** Each opened hint (the topic included) costs 3 points, at most 15, less than a tab switch: an interviewer notes a hint but it is not cheating. The report counts them, and the rules say so. Battles stay without hints. Fix on the way: a run in an interview no longer resets a problem's other counters.
 
 ### Changed

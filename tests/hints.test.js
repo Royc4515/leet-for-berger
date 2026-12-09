@@ -11,6 +11,12 @@ test('the topic starts hidden in every session and on today\'s unsolved daily, n
   assert.equal(topicStartsHidden({ inSession: false, problemId: 'a' }), false, 'no daily known: practice as before');
 });
 
+test('practice from a company\'s list hides the topic until the problem is solved', () => {
+  assert.equal(topicStartsHidden({ inSession: false, problemId: 'a', fromCompany: true }), true);
+  assert.equal(topicStartsHidden({ inSession: false, problemId: 'a', fromCompany: true, dailyId: 'b' }), true);
+  assert.equal(topicStartsHidden({ inSession: false, problemId: 'a', fromCompany: true, solved: true }), false);
+});
+
 test('hint steps: the topic and patterns first when hidden, then each hint in order', () => {
   const hidden = hintSteps({ topics: ['Arrays'], patterns: ['Two Pointers'], hints: ['h1', 'h2'], topicHidden: true });
   assert.deepEqual(hidden, [

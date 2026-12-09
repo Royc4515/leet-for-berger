@@ -678,6 +678,18 @@ try {
     await page.click('.company-table tbody a.practice-link >> nth=0');
     await page.waitForSelector('.problem-context .company-tag', { state: 'attached', timeout: 15000 });
     await expectText('.problem-context', /Wix/);
+    // From a company's list the topic starts hidden, as it will be in that interview (data/hints.js).
+    if (!/#\/problem\/[\w-]+\/company$/.test(page.url())) throw new Error(`practice link without /company: ${page.url()}`);
+    await page.waitForSelector('.problem-hints:not([hidden])', { state: 'attached' });
+    // A problem solved earlier in this run is a review: its topic shows.
+    const solvedHere = await page.evaluate(() => {
+      const id = location.hash.split('/')[2];
+      return JSON.parse(localStorage.getItem('lfb:progress:v1') ?? '{}').problems?.[id]?.status === 'solved';
+    });
+    if (!solvedHere) {
+      if (await page.locator('.problem-tags .tag').count()) throw new Error('topic tags shown in company practice');
+      await expectText('[data-action="next-hint"]', /^Show the topic$/);
+    }
   });
 
   const growthHeadline = async () => {

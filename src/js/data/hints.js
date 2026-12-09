@@ -2,21 +2,22 @@
  * Hints on the problem screen: which steps there are and whether the topic starts hidden.
  *
  * A problem's topic and patterns ("Two Pointers", "Hash Map") give the approach away. Where the
- * user should find it themselves (today's daily challenge until it is solved, and every timed
- * session) they are hidden, and opening them is the first hint. The problem's own hints (the
+ * user should find it themselves (today's daily challenge and practice from a company's list until
+ * the problem is solved, and every timed session) they are hidden, and opening them is the first hint. The problem's own hints (the
  * ladder its author wrote, 3-5 questions) follow, one at a time. Pure: no DOM, no clock.
  */
 
 /**
  * Whether the problem screen hides the topic and pattern tags at first.
- * @param {{ inSession: boolean, problemId: string, dailyId?: string|null, solved?: boolean }} opts
- *   inSession: an interview, mock OA or battle; dailyId: today's daily challenge, when known
+ * @param {{ inSession: boolean, problemId: string, dailyId?: string|null, fromCompany?: boolean, solved?: boolean }} opts
+ *   inSession: an interview, mock OA or battle; dailyId: today's daily challenge, when known;
+ *   fromCompany: opened from a company's list, where the interview it prepares for will not say
  * @returns {boolean}
  */
-export function topicStartsHidden({ inSession, problemId, dailyId = null, solved = false }) {
+export function topicStartsHidden({ inSession, problemId, dailyId = null, fromCompany = false, solved = false }) {
   if (inSession) return true;
-  // A solved daily is a review: nothing left to give away.
-  return dailyId === problemId && !solved;
+  // A solved problem is a review: nothing left to give away.
+  return (fromCompany || dailyId === problemId) && !solved;
 }
 
 /**

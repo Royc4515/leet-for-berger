@@ -352,7 +352,8 @@ export function renderCompany(root, { store, slug }) {
             // The visible word is short; the name says which problem, and whether it is a sibling version.
             // It starts with the visible words, so voice control finds it (WCAG 2.5.3).
             {
-              href: `#/problem/${r.practice.contentId}`,
+              // /company: the topic starts hidden, as it will be in that company's interview.
+              href: `#/problem/${r.practice.contentId}/company`,
               'aria-label': r.similar ? tp(`Practice similar: a version of ${name}`, `לתרגל גרסה דומה של ${name}`) : tp(`Practice ${name}`, `לתרגל את ${name}`),
             },
             r.similar ? tp('Practice similar', 'לתרגל גרסה דומה') : tp('Practice', 'לתרגל'),
