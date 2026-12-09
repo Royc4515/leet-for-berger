@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { emptyState, recordSubmission, computeStreak, stats, dayKey, load } from '../src/js/state/progress.js';
-import { createSession, recordAttempt, recordTabSwitch, finish, analytics, remainingMs, formatClock, timerState, problemStatus, scoreBand, WARNING_MS } from '../src/js/modes/interview.js';
+import { createSession, recordAttempt, recordTabSwitch, recordHint, finish, analytics, remainingMs, formatClock, timerState, problemStatus, scoreBand, WARNING_MS, HINT_COST, HINT_COST_MAX } from '../src/js/modes/interview.js';
 import { createBot } from '../src/js/modes/battle.js';
 import { parseLastResults, formatLastInterview, formatLastBattle } from '../src/js/modes/last-results.js';
 import { ScriptedMentor } from '../src/js/mentor/mentor.js';
@@ -83,6 +83,35 @@ test('interview analytics takes now for a running session (invariant 6)', () => 
   // Finished: endedAt wins over any now.
   const done = finish(s, t0 + 10 * 60_000);
   assert.equal(analytics(done, t0 + 44 * 60_000).usedMs, 10 * 60_000);
+});
+
+test('interview hints are counted per problem and cost a few points each, capped; none after the end', () => {
+  const t0 = 1_700_000_000_000;
+  let s = createSession({ problemIds: ['a', 'b'], now: t0 });
+  s = recordAttempt(s, { problemId: 'a', passed: 15, total: 15, accepted: true, kind: 'submit', now: t0 + 5 * 60_000 });
+  const clean = analytics(finish(s, t0 + 10 * 60_000));
+  assert.equal(clean.hints, 0);
+
+  let hinted = recordHint(s, 'a', t0 + 6 * 60_000);
+  hinted = recordHint(hinted, 'a', t0 + 7 * 60_000);
+  hinted = recordHint(hinted, 'b', t0 + 8 * 60_000);
+  hinted = recordHint(hinted, 'nope', t0 + 8 * 60_000);
+  const h = analytics(finish(hinted, t0 + 10 * 60_000));
+  assert.equal(h.hints, 3);
+  assert.deepEqual(h.problems.map((p) => p.hints), [2, 1]);
+  assert.equal(clean.score - h.score, 3 * HINT_COST);
+  assert.equal(s.perProblem.a.hints, 0, 'recordHint returns a new session');
+
+  let many = s;
+  for (let i = 0; i < 20; i++) many = recordHint(many, 'b', t0 + 8 * 60_000);
+  assert.equal(clean.score - analytics(finish(many, t0 + 10 * 60_000)).score, HINT_COST_MAX);
+
+  const over = finish(s, t0 + 10 * 60_000);
+  assert.equal(recordHint(over, 'a', t0 + 11 * 60_000), over);
+  // A session saved before hints existed scores as before.
+  const legacy = { ...over, perProblem: { a: { ...over.perProblem.a, hints: undefined }, b: { ...over.perProblem.b, hints: undefined } } };
+  assert.equal(analytics(legacy).score, clean.score);
+  assert.equal(analytics(legacy).hints, 0);
 });
 
 test('battle bot is monotonic, seeded, and finishes', () => {
