@@ -29,7 +29,7 @@ const PROBLEM_MS = 700;
 /** A due tour gets this long to open (tour.js waits up to 4 s for its targets) before an offer goes ahead. */
 const TOUR_GRACE_MS = 6000;
 const POLL_MS = 300;
-const PROBLEM_ROUTE = /^#\/problem\/[\w-]+$/;
+const PROBLEM_ROUTE = /^#\/problem\/[\w-]+(?:\/company)?$/;
 /** Pages that need no corner card: the profile has its own sign-in, and a session never shows one. */
 const NO_WELCOME_ROUTE = /^#\/(?:me|interview|battle)$/;
 

@@ -6,7 +6,7 @@
 /** Route patterns and the tour each page shows on its first visit, first match wins. */
 const ROUTE_TOURS = [
   [/^#?\/?$/, 'problems'],
-  [/^#\/problem\/[\w-]+$/, 'workspace'],
+  [/^#\/problem\/[\w-]+(?:\/company)?$/, 'workspace'],
   [/^#\/map(\/|$)/, 'map'],
   [/^#\/daily$/, 'daily'],
   [/^#\/path$/, 'path'],

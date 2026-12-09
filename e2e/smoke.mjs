@@ -678,6 +678,18 @@ try {
     await page.click('.company-table tbody a.practice-link >> nth=0');
     await page.waitForSelector('.problem-context .company-tag', { state: 'attached', timeout: 15000 });
     await expectText('.problem-context', /Wix/);
+    // From a company's list the topic starts hidden, as it will be in that interview (data/hints.js).
+    if (!/#\/problem\/[\w-]+\/company$/.test(page.url())) throw new Error(`practice link without /company: ${page.url()}`);
+    await page.waitForSelector('.problem-hints:not([hidden])', { state: 'attached' });
+    // A problem solved earlier in this run is a review: its topic shows.
+    const solvedHere = await page.evaluate(() => {
+      const id = location.hash.split('/')[2];
+      return JSON.parse(localStorage.getItem('lfb:progress:v1') ?? '{}').problems?.[id]?.status === 'solved';
+    });
+    if (!solvedHere) {
+      if (await page.locator('.problem-tags .tag').count()) throw new Error('topic tags shown in company practice');
+      await expectText('[data-action="next-hint"]', /^Show the topic$/);
+    }
   });
 
   const growthHeadline = async () => {
@@ -924,6 +936,15 @@ try {
     if ((await page.getAttribute('.problem-switcher button:first-child', 'data-status')) !== 'todo') {
       throw new Error('problem 1 should start as todo in problem switcher');
     }
+    // The topic gives the approach away: hidden, and opening it is the first hint, which the report counts.
+    if (await page.locator('.problem-tags .tag').count()) throw new Error('topic tags shown in an interview');
+    await page.click('.problem-hints > summary');
+    await expectText('[data-action="next-hint"]', /^Show the topic$/);
+    await expectText('.problem-hints .hint-text', /costs 3 points/);
+    await page.click('[data-action="next-hint"]');
+    await page.waitForSelector('.problem-tags .tag');
+    await expectText('.hint-steps li', /^Topic: /);
+    await expectText('.problem-hints > summary', /1 of \d+ open/);
     await page.click('button[data-action="run"]');
     await page.waitForSelector('.result-head', { timeout: 30000 });
     if ((await page.getAttribute('.problem-switcher button:first-child', 'data-status')) !== 'tried') {
@@ -935,6 +956,7 @@ try {
     await page.click('dialog.modal button:has-text("End interview")');
     await page.waitForSelector('.score-ring[data-band]');
     await page.waitForSelector('.score-band');
+    await expectText('.report-stats', /1\s*Hints/);
     if (!(await page.locator('.app-header').isVisible())) throw new Error('nav not restored after interview');
     const reportRows = await page.evaluate(() =>
       [...document.querySelectorAll('.report-problem')].map((row) => ({
@@ -2369,6 +2391,12 @@ try {
     if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map') throw new Error('no map link');
     // A practice problem links its topic's guide; the map's topic panel does too.
     await page.goto(`${BASE}#/problem/pair-sum-target`);
+    // On the day it is the daily challenge its topic, crumb included, waits behind the first hint.
+    await page.waitForSelector('.problem-hints:not([hidden])', { state: 'attached' });
+    if (await page.locator('.problem-hints [data-action="next-hint"]:text-is("Show the topic")').count()) {
+      await page.click('.problem-hints > summary');
+      await page.click('[data-action="next-hint"]');
+    }
     await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');
     await page.goto(`${BASE}#/map/arrays-hashing`);
     await page.waitForSelector('.brief-guide[href="#/learn/arrays-hashing"]');
