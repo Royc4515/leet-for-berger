@@ -26,7 +26,6 @@ import { QUIZ_TOPICS } from '../../data/quiz-topics.js';
 import { QUIZ_INDEX } from '../../data/quiz-index.js';
 import { QUIZ_MODES } from '../../modes/quiz.js';
 import { loadQuizProgress } from '../../state/quiz-progress.js';
-import { dailyQuizNeedsSignIn } from '../quiz-card.js';
 import { dayKey } from '../../state/progress.js';
 
 /** Hebrew counts with their plural forms (docs/I18N.md): "בעיה אחת", "3 בעיות". */
@@ -175,7 +174,7 @@ export function renderModesHub(root) {
           ],
           quizToday
             ? h('p.mode-last', {}, tp(`Daily quiz done today: ${quizToday.correct} / ${quizToday.total}`, `החידון היומי הושלם היום: ${quizToday.correct} / ${quizToday.total}`))
-            : h('p.mode-last.is-empty', {}, h('a', { href: '#/quiz/daily' }, tp('Today\'s daily quiz is open.', 'החידון של היום פתוח.')), dailyQuizNeedsSignIn() ? tp(' Sign in to play.', ' כדי לשחק צריך להתחבר.') : null),
+            : h('p.mode-last.is-empty', {}, h('a', { href: '#/quiz/daily' }, tp('Today\'s daily quiz is open.', 'החידון של היום פתוח.'))),
           h('a.btn.btn-secondary', { href: '#/quiz' }, tp('Start a quiz', 'להתחיל חידון')),
         ),
       ),

@@ -1499,7 +1499,7 @@ try {
       { url: '#/map', wait: '.map-svg .district', name: '390-touch-map' },
       { url: '#/daily', wait: '.cal-day', name: '390-touch-daily' },
       { url: '#/quiz', wait: '.quiz-topic', name: '390-touch-quiz' },
-      { url: '#/quiz/daily', wait: '.quiz-gate', name: '390-touch-quiz-gate' },
+      { url: '#/quiz/daily', wait: '.quiz-option', name: '390-touch-quiz-daily' },
       { url: '#/me', wait: '.profile-page', name: '390-touch-profile' },
     ];
     for (const sc of screens) {
@@ -1850,22 +1850,57 @@ try {
       throw new Error('backdrop click did not restore focus to Sign in toggle');
     }
     await acct.setViewportSize({ width: 1440, height: 900 });
-    // Sign-in comes back to the page it started from: the provider returns to the site root with ?code=.
+    // A guest plays today's daily quiz first; the results ask to sign in to put the score on the
+    // board. Sign-in comes back to the page it started from (the provider returns to the site root
+    // with ?code=), and there the play kept on the device is sent once, as choices.
+    const guestSubmits = [];
+    const guestBoard = async (r) => {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const url = new URL(r.request().url());
+      const signed = /Bearer jwt/.test(r.request().headers().authorization ?? '');
+      const day = url.searchParams.get('day') ?? JSON.parse(r.request().postData() ?? '{}').day ?? '';
+      const board = (played) => ({ day, week: { start: day, end: day }, players: played ? 1 : 0, daily: played ? [{ rank: 1, name: 'Ada', correct: 3, total: 5, ms: 30000, you: true }] : [], weekly: [], ...(signed ? { me: { name: 'Ada', played, streak: played ? 1 : 0 } } : {}) });
+      if (url.pathname.endsWith('/submit')) {
+        guestSubmits.push(JSON.parse(r.request().postData() ?? '{}'));
+        return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ recorded: true, board: board(true) }) });
+      }
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(board(guestSubmits.length > 0)) });
+    };
+    await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', guestBoard);
+    await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
     await acct.goto(`${BASE}#/quiz/daily`);
-    await acct.click('.quiz-gate button.btn-auth-google');
+    await acct.waitForSelector('.quiz-option:not(:disabled)');
+    for (let i = 0; i < 5; i++) {
+      await acct.click('.quiz-option:not(:disabled) >> nth=0');
+      await acct.click('.quiz-next');
+    }
+    await acct.waitForSelector('.quiz-results .quiz-board-join:has-text("Your score is saved on this device")');
+    if (guestSubmits.length) throw new Error('a guest play was sent before signing in');
+    await acct.click('.quiz-board-join button.btn-auth-google');
     await acct.waitForFunction(() => sessionStorage.getItem('lfb:return-to') === '#/quiz/daily');
     // The route also rides in redirectTo, so a return in another tab lands there too.
     const redirectTo = await acct.evaluate(() => window.__oauth?.options?.redirectTo);
     if (redirectTo !== `${BASE}#/quiz/daily`) throw new Error(`sign-in redirectTo should carry the route: ${redirectTo}`);
+    signedIn = true;
+    await acct.evaluate(() => localStorage.setItem('sb-example-auth-token', '{}'));
     await acct.goto(`${BASE}?code=e2e`);
-    await acct.waitForSelector('.quiz-gate');
+    await acct.waitForSelector('.quiz-result-card h1:has-text("Done for today")');
     const back = await acct.evaluate(() => ({ hash: location.hash, saved: sessionStorage.getItem('lfb:return-to') }));
     if (back.hash !== '#/quiz/daily' || back.saved !== null) throw new Error(`sign-in did not return to the daily quiz: ${JSON.stringify(back)}`);
+    await acct.waitForSelector('.quiz-board-row.is-you');
+    if (guestSubmits.length !== 1 || guestSubmits[0].answers?.length !== 5 || !(guestSubmits[0].ms >= 0)) throw new Error(`the stored guest play should reach the board once, after sign-in: ${JSON.stringify(guestSubmits)}`);
+    // Back to a guest for the steps below.
+    signedIn = false;
+    await acct.unroute('https://example.supabase.co/functions/v1/daily-quiz/**', guestBoard);
+    await acct.evaluate(() => { localStorage.removeItem('sb-example-auth-token'); localStorage.removeItem('lfb:quiz:v1'); });
     await acct.goto(`${BASE}#/`);
-    await acct.waitForSelector('.today-quiz .quiz-signin-note');
+    await acct.reload();
+    await acct.waitForSelector('.today-quiz');
+    if (await acct.locator('.quiz-signin-note').count()) throw new Error('the daily quiz card still says sign in to play');
 
-    // Livia Ghost: signed out, the gate offers the daily quiz off the board; it plays at once, the
-    // HUD and results say so, and nothing is ever sent to /submit (now or on a later visit).
+    // Livia Ghost: switched on from the hub, the daily quiz plays off the board; the HUD and
+    // results say so, and nothing is ever sent to /submit (now or on a later visit).
     const ghostSubmits = [];
     const ghostBoard = async (r) => {
       const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
@@ -1880,8 +1915,10 @@ try {
     const boardState = () => acct.evaluate(() => ({ rows: document.querySelectorAll('.quiz-board-row').length, ghost: Boolean(document.querySelector('.quiz-board-ghost')), leak: /Player [4-6]/.test(document.querySelector('.quiz-board')?.textContent ?? '') }));
     await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', ghostBoard);
     await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
+    await acct.goto(`${BASE}#/quiz`);
+    await acct.click('label.quiz-ghost-switch');
+    await acct.waitForSelector('#quiz-ghost:checked');
     await acct.goto(`${BASE}#/quiz/daily`);
-    await acct.click('.quiz-gate .quiz-ghost-play');
     await acct.waitForSelector('.quiz-hud .eyebrow:has-text("Livia Ghost")');
     for (let i = 0; i < 5; i++) {
       await acct.click('.quiz-option:not(:disabled) >> nth=0');
@@ -2985,7 +3022,7 @@ try {
     await expectText('.quiz-result-card', /Done for today/);
   });
 
-  await check('daily quiz with accounts on: signed out it asks to sign in; the board is read-only, today and this week, no submit, its own page', async () => {
+  await check('daily quiz with accounts on: signed out it plays at once and keeps the play for a sign-in; the board is read-only, today and this week, no submit, its own page', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const bp = await ctx.newPage();
     bp.on('console', (m) => m.type() === 'error' && errors.push(`console (board page): ${m.text()}`));
@@ -3019,14 +3056,22 @@ try {
       boardRequests.push(`${route.request().method()} ${url.pathname}`);
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(FAKE_BOARD(url.searchParams.get('day') ?? '')) });
     });
+    // No wall in front of the first play (2026-12-13): the quiz starts at once for a guest.
     await bp.goto(`${BASE}#/quiz/daily`);
-    await bp.waitForSelector('.quiz-gate button:has-text("Continue with Google")');
-    await bp.waitForSelector('.quiz-gate a[href="#/quiz/board"]');
-    if (await bp.locator('.quiz-option').count()) throw new Error('a signed-out player got the daily quiz');
-    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-gate.png` });
-    // Every Play button of the daily quiz says it needs sign-in first.
+    await bp.waitForSelector('.quiz-option:not(:disabled)');
+    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-daily-guest.png` });
+    for (let i = 0; i < 5; i++) {
+      await bp.click('.quiz-option:not(:disabled) >> nth=0');
+      await bp.click('.quiz-next');
+    }
+    // The results keep the play on this device and say what signing in does with it.
+    await bp.waitForSelector('.quiz-results .quiz-board-join:has-text("Your score is saved on this device")');
+    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-guest-results.png`, fullPage: true });
+    const kept = await bp.evaluate(() => Object.values(JSON.parse(localStorage.getItem('lfb:quiz:v1')).daily)[0]);
+    if (!kept?.play || kept.play.answers.length !== 5 || kept.ghost) throw new Error(`a guest's first play should be kept to send after sign-in: ${JSON.stringify(kept)}`);
     await bp.goto(`${BASE}#/quiz`);
-    await bp.waitForSelector('.quiz-daily .quiz-signin-note');
+    await bp.waitForSelector('.quiz-daily');
+    if (await bp.locator('.quiz-signin-note').count()) throw new Error('the quiz hub still says sign in to play');
     await bp.goto(`${BASE}#/quiz/board`);
     await bp.waitForSelector('.quiz-board-row');
     const res = await bp.evaluate(() => ({ rows: document.querySelectorAll('.quiz-board-row').length, join: Boolean(document.querySelector('.quiz-board-join')), players: document.querySelector('.quiz-board-head')?.textContent }));
