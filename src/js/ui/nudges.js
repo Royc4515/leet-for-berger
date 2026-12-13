@@ -75,8 +75,8 @@ async function facts(account) {
   return { client, accounts: Boolean(account?.config?.enabled) && s.status !== 'off', signedIn: s.status === 'signed-in', push: await pushFacts(client) };
 }
 
-/** No offer inside a session, over another dialog, or while a tour explains the page. */
-const busy = () => document.body.classList.contains('lockdown') || Boolean(document.querySelector('dialog[open]'));
+/** No offer inside a session or a quiz in play, over another dialog, or while a tour explains the page. */
+const busy = () => document.body.classList.contains('lockdown') || document.body.classList.contains('quiz-playing') || Boolean(document.querySelector('dialog[open]'));
 
 /**
  * Turns reminders on from a tap. Must be called straight from the click handler (see top).
@@ -329,6 +329,11 @@ export function installNudges({ account }) {
   onRoute();
   account.subscribe((s) => s.status === 'signed-in' && closeWelcome());
   addEventListener('practice:done', () => {
+    // The dialog after practice is the offer now: a corner card still waiting (or hidden while the
+    // quiz played) would only stack under it.
+    cancel();
+    welcomed = true;
+    closeWelcome();
     setTimeout(() => offer(account, (f, state, now) => nudgeAfterPractice({ ...f, state, now })).catch(() => {}), AFTER_PRACTICE_MS);
   });
   const afterSignIn = () => {

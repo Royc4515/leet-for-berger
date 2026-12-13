@@ -36,6 +36,7 @@
 - The privacy policy has an "AI mentor" section. The Modes hub note and the mentor's guided tour describe the new behaviour.
 
 ### Fixed
+- **The sign-in card no longer covers the quiz on a phone.** The arrival card ("Keep every solve") could come up a second after a quiz started and sit over its last answers; it now waits while a quiz plays (`body.quiz-playing`, as in sessions), and the quiz's end closes it so the after-quiz offer is not stacked on top of it (`ui/nudges.js`, `app.css`). Found walking the daily quiz as a first-time visitor at 390 px; an e2e step starts a quiz before the card is due and checks it never shows.
 - The AI mentor's replies showed raw Markdown (backticks around `pair_sum`) in the plain-text panel. The server now drops fences, inline backticks and bold marks and keeps their text; multi-line code is still removed.
 - The AI mentor gave the approach away inside its questions (the first live replies named "expand around each centre" and O(n^2) to a user who had not tried anything). The server prompt now asks what the user tried first, never names the technique, data structure or target complexity before the user does, and keeps replies under 60 words.
 - `docs/PLAN.md` showed GAP_PLAN parts 3 to 5 as open although they were done.
