@@ -11,7 +11,7 @@
  */
 import { h, toast, tr, siteLang } from './dom.js';
 import { providerButtons } from './auth-buttons.js';
-import { nudgeCopy, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, nudgeOnArrival, nudgeOnProblemStart, homeBanner, recordNudge, hideBanner } from '../data/nudges.js';
+import { nudgeCopy, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, nudgeOnArrival, nudgeOnProblemStart, homeBanner, recordNudge, hideBanner, reminderOnResults } from '../data/nudges.js';
 import { tourForRoute } from '../data/tour-routes.js';
 import { loadSeen, hasSeen } from '../state/tours.js';
 
@@ -328,13 +328,15 @@ export function installNudges({ account }) {
   addEventListener('hashchange', onRoute);
   onRoute();
   account.subscribe((s) => s.status === 'signed-in' && closeWelcome());
-  addEventListener('practice:done', () => {
+  addEventListener('practice:done', (e) => {
+    // The daily quiz results offer reminders in place (quizReminder): no push dialog over them.
+    const offeredInline = Boolean(e?.detail?.daily);
     // The dialog after practice is the offer now: a corner card still waiting (or hidden while the
     // quiz played) would only stack under it.
     cancel();
     welcomed = true;
     closeWelcome();
-    setTimeout(() => offer(account, (f, state, now) => nudgeAfterPractice({ ...f, state, now })).catch(() => {}), AFTER_PRACTICE_MS);
+    setTimeout(() => offer(account, (f, state, now) => nudgeAfterPractice({ ...f, state, now, offeredInline })).catch(() => {}), AFTER_PRACTICE_MS);
   });
   const afterSignIn = () => {
     let pending = false;
@@ -396,4 +398,50 @@ export function nudgeBanner({ account, hasProgress, signal }) {
   signal.addEventListener('abort', unsubscribe);
   render();
   return host;
+}
+
+/**
+ * Tomorrow's reminder on the daily quiz results (data/nudges.js reminderOnResults): a one-tap
+ * "Remind me tomorrow" for a signed-in player, the Home Screen guide on an iPhone in Safari, or
+ * "on" when this device already gets them. Hidden until the facts are known, and for a guest (the
+ * board's sign-in speaks to them). The tap itself asks for the permission (ADR 0011).
+ * @param {{ account: any }} deps
+ * @returns {HTMLElement}
+ */
+export function quizReminder({ account }) {
+  const box = h('div.quiz-remind', { hidden: true });
+  facts(account)
+    .then((f) => {
+      const pick = reminderOnResults(f);
+      if (!pick) return;
+      const copy = copyNow().results;
+      const on = () => h('p.quiz-remind-on', { role: 'status' }, copy.on);
+      if (pick === 'on') box.append(on());
+      else if (pick === 'install') box.append(h('p.hint-text', {}, copy.installNote), h('button.btn.btn-secondary.btn-sm.quiz-remind-btn', { type: 'button', onClick: openReminderSettings }, copy.install));
+      else {
+        const note = h('p.hint-text', {}, copy.offerNote);
+        const btn = h(
+          'button.btn.btn-secondary.quiz-remind-btn',
+          {
+            type: 'button',
+            onClick: async () => {
+              btn.disabled = true;
+              // don't touch / called straight from the tap: the browser refuses a permission prompt that is not
+              const result = await turnOnReminders(f.client);
+              if (result === 'on') return box.replaceChildren(on());
+              if (result === 'denied') {
+                note.textContent = copyNow().push.denied;
+                return btn.remove();
+              }
+              btn.disabled = false;
+            },
+          },
+          copy.offer,
+        );
+        box.append(btn, note);
+      }
+      box.hidden = false;
+    })
+    .catch(() => {});
+  return box;
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NUDGE_RULES, NUDGE_COPY, NUDGE_COPY_HE, nudgeOnArrival, nudgeOnProblemStart, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, homeBanner, recordNudge, hideBanner } from '../src/js/data/nudges.js';
+import { NUDGE_RULES, NUDGE_COPY, NUDGE_COPY_HE, nudgeOnArrival, nudgeOnProblemStart, emptyNudgeState, normalizeNudgeState, nudgeAfterPractice, nudgeAfterSignIn, reminderOnResults, homeBanner, recordNudge, hideBanner } from '../src/js/data/nudges.js';
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -120,4 +120,20 @@ test('every offer is written in both languages, key for key, the perks in the sa
   const shape = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === 'string' ? 'string' : Array.isArray(v) ? v.map((x) => x.id) : shape(v)]));
   assert.deepEqual(shape(NUDGE_COPY_HE), shape(NUDGE_COPY));
   assert.deepEqual(NUDGE_COPY.auth.perks.map((p) => p.id), ['sync', 'mentor', 'board', 'github']);
+});
+
+test('after the daily quiz, the results offer reminders in place: no push dialog on top, a guest still gets the sign-in one', () => {
+  assert.equal(nudgeAfterPractice({ ...member, state: fresh, now: NOW, offeredInline: true }), null);
+  assert.equal(nudgeAfterPractice({ ...guest, state: fresh, now: NOW, offeredInline: true }), 'signin');
+});
+
+test('reminderOnResults: a one-tap offer for a signed-in player whose device can take push', () => {
+  assert.equal(reminderOnResults(member), 'offer');
+  assert.equal(reminderOnResults({ ...member, push: { ...ready, on: true } }), 'on', 'already on: say so, offer nothing');
+  assert.equal(reminderOnResults({ ...member, push: { ...ready, support: 'install' } }), 'install', 'an iPhone in Safari: the Home Screen guide first');
+  assert.equal(reminderOnResults({ ...member, push: { ...ready, permission: 'denied' } }), null, 'a refusal is final');
+  assert.equal(reminderOnResults({ ...member, push: { ...ready, support: 'unsupported' } }), null);
+  assert.equal(reminderOnResults({ ...member, push: { ...ready, support: 'update' } }), null);
+  assert.equal(reminderOnResults(guest), null, 'a guest is asked to sign in first');
+  assert.equal(reminderOnResults({ ...member, accounts: false }), null);
 });

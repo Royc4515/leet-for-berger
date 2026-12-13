@@ -145,6 +145,7 @@ const T = {
     doneTitle: 'Done for today',
     squares: (c, of) => `${c} of ${of} correct`,
     newIn: (wait) => `A new quiz in ${wait}. Replaying today's does not change your score.`,
+    nextQuiz: (wait) => `Next quiz in ${wait}`,
     shareBoard: 'Share the leaderboard',
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
@@ -260,6 +261,7 @@ const T = {
     doneTitle: 'סיימת להיום',
     squares: (c, of) => `${c} מתוך ${of} נכונות`,
     newIn: (wait) => `חידון חדש בעוד ${wait}. משחק חוזר בחידון של היום לא משנה את התוצאה.`,
+    nextQuiz: (wait) => `החידון הבא בעוד ${wait}`,
     shareBoard: 'שיתוף טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
     shareScore: 'שיתוף התוצאה בחידון',
@@ -825,7 +827,7 @@ export function renderDailyQuiz(root) {
             const first = !before.daily[today];
             const play = { answers: authoredChoices(finished), ms: Math.max(0, (finished.endedAt ?? Date.now()) - finished.startedAt) };
             saveQuizProgress(recordSession(before, finished, play, { ghost }));
-            dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'quiz' } }));
+            dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'quiz', daily: true } }));
             const results = finished.answers.map((a) => a.correct);
             // Only the first play of the day goes to the server; a replay is practice, but it still
             // delivers the stored first play if the server never got it.
@@ -882,6 +884,7 @@ export function renderDailyQuiz(root) {
           done.results ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-label': t.squares(done.correct, done.total) }, done.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
           h('p.hint-text', {}, t.newIn(formatCountdown(msUntilNextDaily(new Date()), pageLang()))),
           done.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
+          comeBack(pageLang(), { next: false }),
           h(
             'div.quiz-actions',
             {},
@@ -1129,6 +1132,24 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
 }
 
 /**
+ * What brings a player back after today's daily quiz: when the next one opens, and for a signed-in
+ * player the one-tap reminder (ui/nudges.js quizReminder, loaded on demand; nothing without accounts).
+ * @param {'en'|'he'} pl the page language
+ * @param {{ next?: boolean }} [opts] next: the countdown line (the done page says it with the replay note)
+ * @returns {HTMLElement}
+ */
+function comeBack(pl, { next = true } = {}) {
+  const t = T[pl];
+  const slot = h('div.quiz-remind-slot');
+  if (services.account?.config?.enabled) {
+    import('../nudges.js')
+      .then((m) => slot.replaceWith(m.quizReminder({ account: services.account })))
+      .catch(() => {});
+  }
+  return h('div.quiz-comeback', {}, next ? h('p.quiz-next-in', {}, t.nextQuiz(formatCountdown(msUntilNextDaily(new Date()), pl))) : null, slot);
+}
+
+/**
  * Results: score, a per-topic breakdown, and every missed question with its answer, why it is
  * right, and why the chosen option is wrong.
  * @param {HTMLElement} root
@@ -1174,6 +1195,7 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
         daily ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-hidden': 'true' }, daily.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
         h('ul.quiz-result-facts', {}, lines.map((l) => h('li', {}, l))),
         daily?.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
+        daily ? comeBack(pl) : null,
         h(
           'div.quiz-actions',
           {},

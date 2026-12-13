@@ -10463,6 +10463,41 @@ html:not([lang='he']) [data-copy='he'] {
   margin-top: var(--s-3);
 }
 
+/* What brings a player back after the daily quiz: when the next one opens, and tomorrow's reminder. */
+.quiz-comeback {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-2);
+  text-align: center;
+}
+
+.quiz-next-in {
+  margin: 0;
+  color: var(--text);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.quiz-remind {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-1);
+  max-width: 44ch;
+}
+
+.quiz-remind .hint-text,
+.quiz-remind-on {
+  margin: 0;
+}
+
+.quiz-remind-on {
+  color: var(--ok);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
 /* The shared share button is a small one; in a row of full-size actions it matches them. */
 .quiz-actions .share-btn {
   height: var(--ctl-md);

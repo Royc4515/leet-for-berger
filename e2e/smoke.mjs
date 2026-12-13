@@ -3636,6 +3636,39 @@ try {
     const stacked = await np.evaluate(() => [...document.querySelectorAll('dialog.nudge button')].map((b) => Math.round(b.getBoundingClientRect().top)));
     if (!(stacked[1] < stacked[0])) throw new Error(`on a phone the main action comes first: ${stacked}`);
     if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/390-offer-push.png` });
+    await np.click('dialog.nudge button:has-text("Not now")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
+
+    // The daily quiz results bring a player back: when the next quiz opens, and for a signed-in
+    // player without reminders a one-tap "Remind me tomorrow" in place of the push dialog.
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+    await np.route('https://example.supabase.co/functions/v1/daily-quiz/**', (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const day = new URL(r.request().url()).searchParams.get('day') ?? JSON.parse(r.request().postData() ?? '{}').day ?? '';
+      const board = { day, week: { start: day, end: day }, players: 1, daily: [{ rank: 1, name: 'Grace', correct: 3, total: 5, ms: 30000, you: true }], weekly: [], me: { name: 'Grace', played: true, streak: 1 } };
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(r.request().url().includes('/submit') ? { recorded: true, board } : board) });
+    });
+    await np.evaluate(() => (localStorage.removeItem('__e2eSubscription'), localStorage.removeItem('lfb:nudges:v1'), localStorage.removeItem('lfb:quiz:v1'), localStorage.setItem('lfb:quiz-lang', 'en')));
+    const subscribesBefore = pushCalls.filter((c) => c === '/subscribe').length;
+    await np.goto(`${BASE}#/quiz/daily`);
+    await np.waitForSelector('.quiz-option:not(:disabled)');
+    for (let i = 0; i < 5; i++) {
+      await np.click('.quiz-option:not(:disabled) >> nth=0');
+      await np.click('.quiz-next');
+    }
+    await np.waitForSelector('.quiz-results .quiz-next-in:has-text("Next quiz in")');
+    await np.waitForSelector('.quiz-results .quiz-remind-btn:has-text("Remind me tomorrow")');
+    await np.waitForTimeout(2200);
+    if (await np.locator('dialog.nudge').count()) throw new Error('the push dialog opened over the daily quiz results, which offer reminders in place');
+    const remind = await np.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, inCard: Boolean(document.querySelector('.quiz-result-card .quiz-remind-btn')) }));
+    if (remind.over > 0 || !remind.inCard) throw new Error(`reminder on the results at 390: ${JSON.stringify(remind)}`);
+    if (shotsDir) await np.screenshot({ path: `${shotsDir}/390-quiz-remind.png` });
+    await np.click('.quiz-remind-btn');
+    await np.waitForSelector('.quiz-remind-on:has-text("Reminders are on. See you tomorrow.")');
+    if (pushCalls.filter((c) => c === '/subscribe').length !== subscribesBefore + 1) throw new Error(`Remind me tomorrow must subscribe this device once: ${pushCalls}`);
+    // Back on the page with today done, the same card says reminders are on.
+    await np.reload();
+    await np.waitForSelector('.quiz-result-card .quiz-remind-on');
     await ctx.close();
   });
 

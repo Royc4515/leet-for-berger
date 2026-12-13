@@ -70,6 +70,13 @@ export const NUDGE_COPY = Object.freeze({
     denied: 'Notifications are blocked for this site. Allow them in the browser\'s site settings (the icon by the address), then turn reminders on from your profile.',
     done: 'Reminders on. A test notification is on its way.',
   }),
+  results: Object.freeze({
+    offer: 'Remind me tomorrow',
+    offerNote: "A reminder at 16:00 and 20:00 if tomorrow's quiz is still waiting. Never on your rest day.",
+    on: 'Reminders are on. See you tomorrow.',
+    install: 'Show me how',
+    installNote: 'On an iPhone, reminders need the site on the Home Screen first.',
+  }),
   banner: Object.freeze({
     push: Object.freeze({ title: "Don't lose your streak", body: 'Turn on reminders: a nudge before your streak ends, only when something is due.', action: 'Turn on reminders' }),
     signin: Object.freeze({ title: 'Save your progress', body: 'Your solves live only in this browser. Sign in to keep them on every device.', action: 'Sign in' }),
@@ -111,6 +118,13 @@ export const NUDGE_COPY_HE = Object.freeze({
     later: 'לא עכשיו',
     denied: 'ההתראות חסומות באתר הזה. אפשר לאשר אותן בהגדרות האתר בדפדפן (הסמל ליד הכתובת), ואז להפעיל תזכורות מהפרופיל.',
     done: 'התזכורות הופעלו. התראת ניסיון בדרך.',
+  }),
+  results: Object.freeze({
+    offer: 'להזכיר לי מחר',
+    offerNote: 'תזכורת ב-16:00 וב-20:00 אם החידון של מחר עוד מחכה. אף פעם לא ביום המנוחה.',
+    on: 'התזכורות פועלות. נתראה מחר.',
+    install: 'להראות איך',
+    installNote: 'באייפון, תזכורות עובדות אחרי שמוסיפים את האתר למסך הבית.',
   }),
   banner: Object.freeze({
     push: Object.freeze({ title: 'לא לאבד את הרצף', body: 'התראה לפני שהרצף נשבר, רק כשיש משהו לעשות.', action: 'להפעיל תזכורות' }),
@@ -165,13 +179,32 @@ function spaced(log, rule, now) {
 
 /**
  * The dialog to show after something was done (an Accepted solve, a finished quiz), or null.
- * @param {NudgeFacts & { state: NudgeState, now: number }} p
+ * @param {NudgeFacts & { state: NudgeState, now: number, offeredInline?: boolean }} p `offeredInline`: the page itself offers reminders (the daily quiz results)
  * @returns {'signin'|'push'|null}
  */
-export function nudgeAfterPractice({ accounts, signedIn, push, state, now }) {
+export function nudgeAfterPractice({ accounts, signedIn, push, state, now, offeredInline = false }) {
   if (!accounts) return null;
   if (!signedIn) return spaced(state.signin, NUDGE_RULES.signin, now) ? 'signin' : null;
+  // The daily quiz results offer reminders in place (reminderOnResults): no dialog on top of it.
+  if (offeredInline) return null;
   return pushOfferable({ signedIn, push }) && spaced(state.push, NUDGE_RULES.push, now) ? 'push' : null;
+}
+
+/**
+ * What the daily quiz results say about tomorrow's reminder, for a signed-in player: a one-tap
+ * offer where this device can take push, the Home Screen guide on an iPhone in Safari, "on" when
+ * this device already gets them, or nothing (a guest, no accounts, unsupported, or refused: the
+ * browser's refusal is final, ADR 0011). Unlike the dialog it is not rationed: it sits on the
+ * page and asks for nothing until it is tapped.
+ * @param {NudgeFacts} p
+ * @returns {'offer'|'install'|'on'|null}
+ */
+export function reminderOnResults({ accounts, signedIn, push }) {
+  if (!accounts || !signedIn) return null;
+  if (push.on) return 'on';
+  if (push.permission === 'denied') return null;
+  if (push.support === 'ready') return 'offer';
+  return push.support === 'install' ? 'install' : null;
 }
 
 /** Whether an offer spaced in hours (no count limit) may come now. */
