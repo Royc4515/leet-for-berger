@@ -64,6 +64,12 @@
   .podium { display: flex; align-items: flex-end; gap: 14px; }
   .podium div { width: 110px; border-radius: 14px 14px 0 0; background: var(--panel-3); display: grid; place-items: start center; padding-top: 14px; font-family: var(--display); font-weight: 700; font-size: 44px; color: var(--text-2); }
   .podium .first { background: var(--accent); color: var(--bg); }
+  /* Hebrew cards: the copy reads right to left; Hebrew takes no tracking and no capitals, and the
+     brand and the address stay Latin, left to right. */
+  .card[dir='rtl'] .eyebrow { font-family: var(--font); letter-spacing: 0; font-size: 24px; font-weight: 600; }
+  .card[dir='rtl'] h1 { letter-spacing: -0.01em; line-height: 1.08; }
+  .card[dir='rtl'] .brand, .card[dir='rtl'] .foot { direction: ltr; justify-content: flex-end; text-align: right; }
+  .card[dir='rtl'] .comb .row:nth-child(even) { margin-left: 0; margin-right: 34px; }
 </style>
 </head>
 <body>
@@ -103,12 +109,16 @@
     // The squares a finished daily quiz shares: one per question.
     'quiz-daily': (c) => el('div', 'squares', ...Array.from({ length: c.size }, (_, i) => el('i', i === 3 ? 'miss' : ''))),
     'quiz-board': () => el('div', 'podium', ...[['2', 170], ['1', 240, 'first'], ['3', 120]].map(([n, h, cls]) => Object.assign(el('div', cls ?? '', n), { style: `height: ${h}px` }))),
+    // The site's home: the map, a district of problems with a few solved.
+    home: () => comb(hexes(20, (i) => ([0, 1, 6].includes(i) ? 'lit' : i === 7 ? 'open' : '')), 5),
     battle: () => el('div', 'race', el('div', '', el('div', 'who', 'You'), el('div', 'bar', Object.assign(el('i'), { style: 'width: 80%' }))), el('div', '', el('div', 'who', 'Bot'), el('div', 'bar them', Object.assign(el('i'), { style: 'width: 55%' })))),
   };
   /** Draws one card; resolves when its images have loaded. */
   window.render = async (c) => {
     const card = document.getElementById('card');
     card.className = `card k-${c.kind}${c.difficulty ? ` d-${c.difficulty.toLowerCase()}` : ''}`;
+    card.dir = c.dir || 'ltr';
+    card.lang = c.dir === 'rtl' ? 'he' : 'en';
     card.style.setProperty('--glow', c.color || 'var(--accent)');
     document.getElementById('eyebrow').textContent = c.eyebrow;
     const title = document.getElementById('title');

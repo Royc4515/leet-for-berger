@@ -16,8 +16,9 @@ import { SHARE_PAGES, SITE_NAME } from '../../src/js/data/share.js';
 /**
  * @typedef {{ kind: string, eyebrow: string, title: string, sub: string, [key: string]: unknown }} Card
  *   what the image shows (scripts/share/card.html draws each kind)
- * @typedef {{ page: string, hash: string, title: string, description: string, image: string, alt: string, card: Card|null }} SharePage
- *   card is null when the page reuses another page's image
+ * @typedef {{ page: string, hash: string, title: string, description: string, image: string, alt: string, card: Card|null, lang?: 'en'|'he', query?: string }} SharePage
+ *   card is null when the page reuses another page's image; lang: the preview's language (English
+ *   when absent); query: added before the hash where the page forwards (`?lang=he` opens the site in Hebrew)
  */
 
 // JPEG: the soft background glow makes a PNG about 200 KB, a JPEG at quality 85 a fraction of it.
@@ -151,6 +152,20 @@ export function sharePages({ problems, placed, topics, conceptTitle, companies, 
     title: 'Leaderboard',
     sub: 'Today and this week · first play counts',
   });
+  // The site's home in Hebrew (owner's request: a link for the Hebrew student groups that previews in
+  // Hebrew and opens the site in Hebrew). A clean address, he/, since this is the link people type and
+  // paste; `?lang=he` is how the site takes a language from a link (src/js/lang-boot.js).
+  out.push({
+    page: SHARE_PAGES.homeHe,
+    hash: '#/',
+    query: '?lang=he',
+    lang: 'he',
+    title: 'הכנה לראיונות עבודה בתכנות',
+    description: `${problems.length} שאלות ראיון שנבדקות ב-15 טסטים ישר בדפדפן, ב-8 שפות תכנות. מסלול למידה, חידון יומי ותרגול לפי חברות שמגייסות בישראל. בחינם.`,
+    image: 's/img/he.jpg',
+    alt: `${SITE_NAME}: הכנה לראיונות עבודה בתכנות, ${problems.length} שאלות על מפה של 26 נושאים`,
+    card: { kind: 'home', dir: 'rtl', eyebrow: 'הכנה לראיונות עבודה', title: 'מתכוננים לראיון טכני?', sub: `${problems.length} שאלות · 15 טסטים · 8 שפות · בחינם` },
+  });
   return out;
 }
 
@@ -164,20 +179,24 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
  */
 export function pageHtml(p, siteUrl) {
   const base = siteUrl.replace(/\/?$/, '/');
-  const to = `${base}${p.hash}`;
+  const to = `${base}${p.query ?? ''}${p.hash}`;
+  const he = p.lang === 'he';
+  // The address people paste: he/ rather than he/index.html.
+  const url = `${base}${p.page.replace(/index\.html$/, '')}`;
   const tags = [
     ['og:type', 'website'],
     ['og:site_name', SITE_NAME],
     ['og:title', p.title],
     ['og:description', p.description],
-    ['og:url', `${base}${p.page}`],
+    ['og:url', url],
+    ['og:locale', he ? 'he_IL' : 'en_US'],
     ['og:image', `${base}${p.image}`],
     ['og:image:width', '1200'],
     ['og:image:height', '630'],
     ['og:image:alt', p.alt],
   ];
   return `<!doctype html>
-<html lang="en">
+<html lang="${he ? 'he' : 'en'}" dir="${he ? 'rtl' : 'ltr'}">
 <head>
 <meta charset="utf-8">
 <title>${esc(p.title)} · ${SITE_NAME}</title>

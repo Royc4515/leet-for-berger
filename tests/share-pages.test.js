@@ -17,7 +17,7 @@ const byPage = new Map(pages.map((p) => [p.page, p]));
 test('one page per address, each with a title, a description and an image', () => {
   assert.equal(byPage.size, pages.length, 'two pages share an address');
   for (const p of pages) {
-    assert.match(p.page, /^s\/[\w/-]+\.html$/, p.page);
+    assert.match(p.page, p.page === SHARE_PAGES.homeHe ? /^he\/index\.html$/ : /^s\/[\w/-]+\.html$/, p.page);
     assert.match(p.image, /^s\/img\/[\w/-]+\.jpg$/, p.image);
     assert.ok(p.title && p.description && p.alt, p.page);
     assert.match(p.hash, /^#\//, p.page);
@@ -60,4 +60,21 @@ test('text from the data cannot break out of the page', () => {
   assert.ok(!html.includes('<b>title</b>'));
   assert.ok(html.includes('A &quot;quoted&quot; &lt;b&gt;title&lt;/b&gt; &amp; &lt;/script&gt;'));
   assert.equal(html.match(/<\/script>/g).length, 1, 'only the page\'s own script closes');
+});
+
+test('the Hebrew link previews in Hebrew and opens the site in Hebrew', () => {
+  const p = byPage.get(SHARE_PAGES.homeHe);
+  assert.ok(p && p.card, 'the Hebrew home needs its own card');
+  assert.equal(p.card.dir, 'rtl');
+  for (const text of [p.title, p.description, p.alt, p.card.title, p.card.eyebrow, p.card.sub]) assert.match(text, /[\u0590-\u05FF]/, text);
+  assert.match(p.description, new RegExp(`^${data.problems.length} `), 'the count comes from the shipped problems');
+  const html = pageHtml(p, SITE);
+  assert.ok(html.includes('<html lang="he" dir="rtl">'));
+  assert.ok(html.includes('<meta property="og:locale" content="he_IL">'));
+  // The address people paste: he/, not he/index.html.
+  assert.ok(html.includes(`<meta property="og:url" content="${SITE}he/">`));
+  assert.ok(html.includes(`<meta http-equiv="refresh" content="0; url=${SITE}?lang=he#/">`));
+  assert.ok(html.includes(`location.replace("${SITE}?lang=he#/")`));
+  // Every other page stays English.
+  assert.ok(pageHtml(byPage.get(SHARE_PAGES.path), SITE).includes('<html lang="en" dir="ltr">'));
 });
