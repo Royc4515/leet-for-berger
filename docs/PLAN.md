@@ -150,7 +150,8 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
 - [ ] **F11. Bring players back to the daily quiz (2026-12-13):** the quiz is losing people. Live numbers (Supabase, 2026-12-13): 16 accounts, 8 of them ever played the daily quiz, 3 played on a second day and 1 on 3 or more; 8 accounts never played it. Web Push reaches 1 device (1 user), and all 15 reminders sent went to that one user. The 9.12 spike (88 visitors) brought 3 sign-ups and 1 daily quiz. Walking it as a first-time visitor (390 px): the daily quiz is one tap from Problems, but opens on a "Sign in to play" wall; past it the quiz takes under a minute, and on a phone the sign-in card covered the last answers. The results show the streak and the board, but a guest is only offered sign-in, and nothing says when to come back
   - [x] The sign-in card no longer covers a quiz in play
   - [x] A guest plays today's quiz first; sign-in comes after, to put the stored score on the board (reverses the 2026-11 gate: owner's decision, see the decision log)
-  - [ ] Proposal: on the results, "remind me tomorrow" in one tap for a signed-in player (push from the tap, as ADR 0011 needs), and the countdown to the next quiz
+  - [x] On the results, "Remind me tomorrow" in one tap for a signed-in player (push from the tap, as ADR 0011 needs), and the countdown to the next quiz (owner's go, 2026-12-13)
+  - [ ] A week after these ship: measure again (players on a second day, sign-ins from the results, devices with reminders) before building more
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
 ### Deferred until there is a reason (decided 2026-11-19)
