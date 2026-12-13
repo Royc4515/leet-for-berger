@@ -646,18 +646,17 @@ test('board client: sends the player\'s rest day for their own streak, and nothi
   assert.deepEqual(JSON.parse(calls[3].init.body), { day: '2026-11-24', answers: [], ms: 1 });
 });
 
-test('dailyQuizAccess: signed in to play where the site has accounts, open where it has none', () => {
+test('dailyQuizAccess: everyone plays first; the page waits only while a stored session is checked', () => {
   assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-in' }), 'play');
-  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out' }), 'sign-in');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out' }), 'play', 'a guest plays; sign-in comes after, to post the score');
+  assert.equal(dailyQuizAccess({ accounts: true }), 'play', 'no account service yet: the play is stored and sent after a sign-in');
   assert.equal(dailyQuizAccess({ accounts: true, status: 'loading' }), 'wait', 'a stored session is still being checked');
-  assert.equal(dailyQuizAccess({ accounts: true }), 'sign-in', 'no account service yet: ask, never play unchecked');
-  assert.equal(dailyQuizAccess({ accounts: false, status: 'off' }), 'play', 'no way to sign in, so no gate');
+  assert.equal(dailyQuizAccess({ accounts: false, status: 'off' }), 'play', 'no accounts on this site');
 });
 
-test('dailyQuizAccess: Livia Ghost plays without signing in, since nothing reaches the board', () => {
-  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: true }), 'play');
+test('dailyQuizAccess: Livia Ghost never waits, since nothing reaches the board', () => {
   assert.equal(dailyQuizAccess({ accounts: true, status: 'loading', ghost: true }), 'play');
-  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: false }), 'sign-in');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: true }), 'play');
 });
 
 test('recordSession in Livia Ghost: the daily result is kept, marked ghost, with no play to send', () => {
