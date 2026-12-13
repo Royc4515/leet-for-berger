@@ -147,6 +147,10 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Part 5, classic list collections; Blind 75 (75 of 75) and NeetCode 150 (150 of 150) complete
   - [ ] Part 6, JavaScript challenges with a virtual clock (ADR 0012)
   - [ ] Parts 7 and 8, system design write-ups and UI challenges: gated by D1
+- [ ] **F11. Bring players back to the daily quiz (2026-12-13):** the quiz is losing people. Live numbers (Supabase, 2026-12-13): 16 accounts, 8 of them ever played the daily quiz, 3 played on a second day and 1 on 3 or more; 8 accounts never played it. Web Push reaches 1 device (1 user), and all 15 reminders sent went to that one user. The 9.12 spike (88 visitors) brought 3 sign-ups and 1 daily quiz. Walking it as a first-time visitor (390 px): the daily quiz is one tap from Problems, but opens on a "Sign in to play" wall; past it the quiz takes under a minute, and on a phone the sign-in card covered the last answers. The results show the streak and the board, but a guest is only offered sign-in, and nothing says when to come back
+  - [x] The sign-in card no longer covers a quiz in play
+  - [ ] A guest plays today's quiz first; sign-in comes after, to put the stored score on the board (reverses the 2026-11 gate: owner's decision)
+  - [ ] Proposal: on the results, "remind me tomorrow" in one tap for a signed-in player (push from the tap, as ADR 0011 needs), and the countdown to the next quiz
 - [ ] **Owner:** check GitHub sync end to end (connect a repo, solve, see the commit); redeploy the Worker (stage B)
 
 ### Deferred until there is a reason (decided 2026-11-19)

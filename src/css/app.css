@@ -2565,6 +2565,11 @@ textarea.mentor-input {
   animation: auth-card-in var(--t-slow) var(--ease-spring) both;
 }
 
+/* A card that came up before the quiz started would cover its options on a phone; it stays out of the way while a quiz plays. */
+body.quiz-playing .auth-card {
+  display: none;
+}
+
 [dir='rtl'] .auth-card {
   background:
     radial-gradient(140% 90% at 100% 0%, var(--accent-soft), transparent 60%),

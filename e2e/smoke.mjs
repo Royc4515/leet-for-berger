@@ -3456,6 +3456,30 @@ try {
     await np.waitForTimeout(1800);
     if (await np.locator('.auth-card').count()) throw new Error('the arrival card came back in the same visit');
 
+    // A quiz started before the card arrives: the card never covers the options (on a phone it sat
+    // over the last answers), and the quiz's end hands over to the dialog without the card under it.
+    const nudgesBefore = await np.evaluate(() => localStorage.getItem('lfb:nudges:v1'));
+    await np.evaluate(() => localStorage.removeItem('lfb:nudges:v1'));
+    await np.goto(`${BASE}#/quiz`);
+    await np.reload();
+    await np.waitForSelector('.quiz-start-btn');
+    await np.click('.quiz-start-btn');
+    await np.waitForSelector('.quiz-option:not(:disabled)');
+    await np.waitForTimeout(2600);
+    if (await np.locator('.auth-card:visible').count()) throw new Error('the arrival card showed over a quiz in play');
+    for (let i = 0; i < 10 && !(await np.locator('.quiz-results').count()); i++) {
+      await np.click('.quiz-option:not(:disabled) >> nth=0');
+      await np.click('.quiz-next');
+      await np.waitForSelector('.quiz-option:not(:disabled), .quiz-results');
+    }
+    await np.waitForSelector('dialog.nudge[data-nudge="signin"][open]', { timeout: 8000 });
+    if (await np.locator('.auth-card').count()) throw new Error('the arrival card stayed under the after-quiz offer');
+    await np.click('dialog.nudge button:has-text("Not now")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
+    // The steps below count their own offers from where the visit was before this detour.
+    await np.evaluate((v) => localStorage.setItem('lfb:nudges:v1', v), nudgesBefore);
+    await np.reload();
+
     // Opening a problem: the sign-in dialog, in the middle of the screen, with what an account gives.
     await np.goto(`${BASE}#/problem/pair-sum-target`);
     await np.waitForSelector('dialog.nudge[data-nudge="problem"][open]', { timeout: 8000 });
