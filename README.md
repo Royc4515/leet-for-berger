@@ -1,5 +1,5 @@
 <a href="https://royc4515.github.io/leet-for-berger/">
-  <img src="docs/assets/banner.jpg" alt="Leet-For-Berger: interview practice on a map. 225 problems, 8 languages, 15 tests a run, 26 topics." width="100%">
+  <img src="docs/assets/banner.jpg" alt="Leet-For-Berger: interview practice on a map. 262 problems, 8 languages, 15 tests a run, 26 topics." width="100%">
 </a>
 
 <div align="center">
@@ -29,7 +29,7 @@ Free. No sign-up needed to practice. Runs in your browser.
 
 <table align="center">
   <tr>
-    <td align="center" width="16%"><h2>225</h2><sub>PROBLEMS</sub></td>
+    <td align="center" width="16%"><h2>262</h2><sub>PROBLEMS</sub></td>
     <td align="center" width="16%"><h2>8</h2><sub>LANGUAGES</sub></td>
     <td align="center" width="16%"><h2>15</h2><sub>TESTS A RUN</sub></td>
     <td align="center" width="16%"><h2>26</h2><sub>TOPICS</sub></td>
@@ -106,9 +106,13 @@ One place to prepare for a technical interview or a take-home test: from easy to
 <br>
 
 - **8 languages.** JavaScript, TypeScript and Python run in the browser (Web Worker, [Pyodide](https://pyodide.org)); SQL runs on [sql.js](https://sql.js.org); Java, C++, C, C# and Go run on a remote runner ([ADR 0005](docs/adr/0005-remote-runner.md)). Starter code is generated from one typed signature ([`codegen.js`](src/js/engine/codegen.js)).
-- **Modes.** A 45-minute interview simulator with a report, a mock online assessment, a battle against a bot, and a Socratic mentor (an AI model for signed-in users, a hint ladder otherwise).
+- **Modes.** A 45-minute interview simulator with a report, a mock online assessment, a battle against a bot, and a Socratic mentor (an AI model for signed-in users, a hint ladder otherwise; [ADR 0013](docs/adr/0013-ai-mentor.md)).
 - **Complexity feedback.** After an Accepted run your code is timed on growing inputs, and the growth is compared to the target ([ADR 0004](docs/adr/0004-complexity-feedback.md)).
 - **Accounts (optional).** Sign in to sync progress and the quiz across devices, and push each accepted solution to your own GitHub repo ([ADR 0006](docs/adr/0006-accounts-and-sync.md), [ADR 0007](docs/adr/0007-github-sync.md)).
+- **Topic guides and hints.** A written guide for each of the 26 topics, and each problem's own hints, opened one at a time.
+- **Reminders (optional).** Web Push on the devices you choose, at the hours you set, and never on your rest day ([ADR 0011](docs/adr/0011-web-push.md)).
+- **Hebrew and English.** The whole site in either language, right to left in Hebrew; the problems stay in English ([`docs/I18N.md`](docs/I18N.md)).
+- **Themes.** Dark, Light or System for the site, and seven code themes for the editor.
 - **Command palette.** `Ctrl` + `K` searches problems, topics, companies and pages.
 
 </details>
@@ -249,9 +253,9 @@ flowchart LR
     P["Piston<br/>Java, C++, C, C#, Go"]
     CF -->|Tunnel| GATE --> P
   end
-  subgraph Supa["Supabase (ADR 0006, 0007)"]
+  subgraph Supa["Supabase (ADR 0006, 0007, 0011, 0013)"]
     AUTH["Auth + PostgreSQL (RLS)"]
-    EF["Edge Functions<br/>github-sync, daily-quiz"]
+    EF["Edge Functions<br/>github-sync, daily-quiz,<br/>mentor, push, feedback"]
   end
   RR -->|HTTPS| CF
   ST -.->|sync when signed in| AUTH
@@ -332,7 +336,7 @@ The living plan is [`docs/PLAN.md`](docs/PLAN.md); the phase checklist is [`docs
 | [Design system](docs/DESIGN.md) | The Atlas tokens, components and rules |
 | [Problem format](docs/PROBLEM_FORMAT.md) | How to add a problem, with tests and 8 solutions |
 | [Content pipeline](content/README.md) | Problem index, ladders, families, company data |
-| [Decision records](docs/adr/) | Ten ADRs, from "no build step" to the map's rendering |
+| [Decision records](docs/adr/) | Twelve ADRs, from "no build step" to the AI mentor |
 | [Contributing](CONTRIBUTING.md) | Workflow, invariants, definition of done |
 
 ## License
