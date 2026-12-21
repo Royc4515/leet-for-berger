@@ -21,7 +21,7 @@ let unsavedCode = null;
 // The site theme options come from theme-boot.js in English; their words are translated here, where
 // they are shown, so the boot script's values and order stay the one source.
 // Mode and theme names stay in English on the Hebrew site too (owner's decision), as the quips say them.
-const SITE_LABEL_HE = { dark: 'Dark', light: 'Light', system: 'System' };
+const SITE_LABEL_HE = { dark: 'Dark', light: 'Light', shuvat: 'Shuvat', system: 'System' };
 const siteLabel = (o) => tr(o.label, SITE_LABEL_HE[o.value] ?? o.label);
 // Code theme names stay in English on the Hebrew site; only "Match site" is words, not a name.
 const codeLabel = (o) => o.label;
@@ -55,7 +55,7 @@ export function setCodeThemePref(pref) {
 }
 
 /**
- * Saves the site theme choice ('dark', 'light' or 'system') and applies it.
+ * Saves the site theme choice ('dark', 'light', 'shuvat' or 'system') and applies it.
  * @param {string} pref
  */
 export function setSiteThemePref(pref) {
@@ -64,7 +64,8 @@ export function setSiteThemePref(pref) {
 
 /** @returns {import('../data/themes.js').CodeTheme} the code theme to show now */
 export function currentCodeTheme() {
-  return codeThemeFor(getCodeThemePref(), site.current() === 'light' ? 'light' : 'dark');
+  const now = site.current();
+  return codeThemeFor(getCodeThemePref(), now === 'light' || now === 'shuvat' ? now : 'dark');
 }
 
 /**
@@ -116,7 +117,7 @@ export function codeThemeSelect(signal) {
  */
 export function themePaletteItems() {
   return [
-    ...site.options.map((o) => ({ kind: 'setting', id: `theme-${o.value}`, label: tr(`Theme: ${o.label}`, `מראה: ${siteLabel(o)}`), keywords: 'appearance mode colors colours site מראה ערכת נושא צבעים מצב כהה בהיר', run: () => setSiteThemePref(o.value) })),
+    ...site.options.map((o) => ({ kind: 'setting', id: `theme-${o.value}`, label: tr(`Theme: ${o.label}`, `מראה: ${siteLabel(o)}`), keywords: `appearance mode colors colours site מראה ערכת נושא צבעים מצב כהה בהיר${o.value === 'shuvat' ? ' pink ורוד שובת' : ''}`, run: () => setSiteThemePref(o.value) })),
     ...CODE_THEME_OPTIONS.map((o) => ({ kind: 'setting', id: `code-theme-${o.value}`, label: tr(`Code theme: ${o.label}`, `צבעי קוד: ${codeLabel(o)}`), keywords: `editor syntax colors colours ${o.value === MATCH_SITE ? 'default' : ''} עורך קוד צבעים ערכת נושא`.trim(), run: () => setCodeThemePref(o.value) })),
   ];
 }

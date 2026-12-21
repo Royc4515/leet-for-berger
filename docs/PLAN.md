@@ -116,7 +116,7 @@ Stages A to D2 below are the history. The order from here is stage F. Each item 
   - [x] Jobs in Israel (owner's request): 38 companies that hire engineers in Israel link to their own job search filtered to Israel
   - [x] Share buttons (owner's request): problem, solve, company, map place, learning path, daily, interview report, race result; spoiler-free texts
   - [x] CI runs only the unit tests a change reaches (traced proof), the smoke test only when the site changed, on the runner's Chrome
-  - [x] Themes (owner's request): a light theme for the whole site (Dark, Light or System) and code themes for the editor, Dark Berger, Berger Light and Shuvat Light Pink, from Profile, the workspace toolbar and the command palette; every colour written once, in theme layers in `app.css` (`docs/DESIGN.md` "Themes")
+  - [x] Themes (owner's request): a light theme for the whole site (Dark, Light, Shuvat (pink) or System) and code themes for the editor, Dark Berger, Berger Light and Shuvat Light Pink, from Profile, the workspace toolbar and the command palette; every colour written once, in theme layers in `app.css` (`docs/DESIGN.md` "Themes")
   - [x] Softer light theme (owner: too bright) and four more code themes: Midnight Berger, Terminal Berger, High Contrast Berger, Berger Mint
   - [x] Sun/moon switch (owner's request): one click in the header; on a narrow phone in the account sheet, so the header keeps its title
 - [x] **F7. Notifications (owner's request, after the light theme PR):** reminders that keep a streak and the daily quiz going, bring back someone who has been away, and point at work left unfinished. One rule set in `src/js/data/notifications.js` decides what is due; each channel only delivers it. Three PRs:

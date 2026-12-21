@@ -124,6 +124,7 @@ const baseRoot = block(':root');
 const coarseRoot = block(':root', true);
 const darkPalette = block(":root,[data-theme='dark']");
 const lightPalette = block("[data-theme='light']");
+const shuvatPalette = block("[data-theme='shuvat']");
 const derived = block(':root,[data-theme],[data-code-theme]');
 const codeBlocks = new Map(blocks.flatMap((b) => {
   const m = b.selector.match(/^\[data-code-theme='([\w-]+)'\]$/);
@@ -147,12 +148,13 @@ function theme(...layers) {
 const THEMES = {
   dark: theme(baseRoot, darkPalette, derived),
   light: theme(baseRoot, darkPalette, lightPalette, derived),
+  shuvat: theme(baseRoot, darkPalette, shuvatPalette, derived),
 };
 /** The tokens an editor host sees in a code theme: its site palette, then its own code block. */
 const codeTheme = (t) => theme(baseRoot, darkPalette, t.scheme === 'light' ? lightPalette : null, derived, codeBlocks.get(t.id));
 
 test('the token layers are all there and the dark theme defines every Atlas token', () => {
-  for (const [name, vars] of Object.entries({ baseRoot, coarseRoot, darkPalette, lightPalette, derived })) {
+  for (const [name, vars] of Object.entries({ baseRoot, coarseRoot, darkPalette, lightPalette, shuvatPalette, derived })) {
     assert.ok(vars, `${name} token block not found in app.css`);
   }
 
@@ -178,9 +180,10 @@ test('the token layers are all there and the dark theme defines every Atlas toke
   for (const name of required) assert.ok(THEMES.dark.has(name), `missing token ${name}`);
 });
 
-test('each colour is written once: the light palette replaces exactly the dark one, derived tokens only derive', () => {
+test('each colour is written once: the light and Shuvat palettes replace exactly the dark one, derived tokens only derive', () => {
   // A dark colour the light palette forgot would show through on paper.
   assert.deepEqual([...lightPalette.keys()].sort(), [...darkPalette.keys()].sort(), 'light and dark palettes name different tokens');
+  assert.deepEqual([...shuvatPalette.keys()].sort(), [...darkPalette.keys()].sort(), 'Shuvat and dark palettes name different tokens');
   const both = [...derived.keys()].filter((k) => darkPalette.has(k) || baseRoot.has(k));
   assert.deepEqual(both, [], 'derived tokens must not also be palette or base tokens');
   for (const [name, value] of derived) assert.ok(/var\(/.test(value), `derived ${name} must be computed from the palette, got "${value}"`);

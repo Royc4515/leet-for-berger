@@ -94,8 +94,8 @@ export function pickLine(lines, random, last) {
 
 /**
  * The quip for a theme switch, or null when there is nothing to say (nothing changed on screen).
- * Site: `from` is the theme on screen before ('dark' | 'light'), `to` the choice made
- * ('dark' | 'light' | 'system'). Code: `from` and `to` are code theme choices (`site` = Match site).
+ * Site: `from` is the theme on screen before ('dark' | 'light' | 'shuvat'), `to` the choice made
+ * ('dark' | 'light' | 'shuvat' | 'system'). Code: `from` and `to` are code theme choices (`site` = Match site).
  * @param {{ kind: 'site'|'code', from: string, to: string }} change
  * @param {() => number} random in [0, 1)
  * @param {string} [last] the line shown last time, so it does not come twice in a row
@@ -112,5 +112,7 @@ export function themeQuip({ kind, from, to }, random, last, lang = 'en') {
   if (from === to) return null;
   if (to === 'light') return { text: pickLine(Q.toLight, random, last), undo: { label: lang === 'he' ? 'חזרה ל-Dark mode' : 'Back to dark', value: 'dark' } };
   if (to === 'dark') return { text: pickLine(Q.toDark, random, last) };
+  // The pink site says the pink editor's lines (already approved), not new ones.
+  if (to === 'shuvat') return { text: pickLine(Q.code['shuvat-light-pink'], random, last) };
   return null;
 }

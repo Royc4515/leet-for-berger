@@ -95,21 +95,21 @@ Owner's request (2026-11-26): the site in Hebrew, right to left, with the proble
 
 Owner's request (2026-11-25): a light theme for the whole site, and code themes for the editor, as in VS Code. Only colours change between themes; every meaning stays (green solved, coral tried, amber what to do now), and both site themes pass the same contrast checks.
 
-**Site theme**: Dark (the default), Light, or System (follows the device, live). Profile (Appearance), the command palette ("Theme: ..."), or the **sun/moon switch** (owner's request): one click switches light and dark and saves that choice. It is the first control in the header, a ghost icon button whose icon is the theme a click gives and whose name says so ("Switch to light theme"; no `aria-pressed`, which would draw it filled in one theme only). At 420 px and below the header keeps its room for the page title (an e2e rule), so the same switch, with its words, sits in the account sheet above "Profile and settings". One factory makes both (`lfbTheme.button()` in `theme-boot.js`). A device preference (`lfb:theme`), not account data. `src/js/theme-boot.js`, a classic script in the `<head>` of every page before the stylesheet, sets `data-theme` on `<html>` before the first paint and keeps the browser bar (`theme-color`) on `--bg`.
+**Site theme**: Dark (the default), Light, **Shuvat** (owner's request: the pink editor grown into the whole site), or System (follows the device, live; never Shuvat). Profile (Appearance), the command palette ("Theme: ..."), or the **sun/moon switch** (owner's request): one click switches light and dark and saves that choice (Shuvat counts as paper: it offers dark). It is the first control in the header, a ghost icon button whose icon is the theme a click gives and whose name says so ("Switch to light theme"; no `aria-pressed`, which would draw it filled in one theme only). At 420 px and below the header keeps its room for the page title (an e2e rule), so the same switch, with its words, sits in the account sheet above "Profile and settings". One factory makes both (`lfbTheme.button()` in `theme-boot.js`). A device preference (`lfb:theme`), not account data. `src/js/theme-boot.js`, a classic script in the `<head>` of every page before the stylesheet, sets `data-theme` on `<html>` before the first paint and keeps the browser bar (`theme-color`) on `--bg`.
 
-**Code theme** (the editor only): Match site (the default), **Dark Berger**, **Berger Light**, **Shuvat Light Pink** (the owner's easter eggs), **Midnight Berger**, **Terminal Berger**, **High Contrast Berger** and **Berger Mint** (named in the same pattern: a dark theme is "X Berger", a light one "Berger X"). Ids are saved per device and never change; only labels do. Profile, the workspace toolbar (next to the language; not on a phone, where the editor needs the height) or the palette ("Code theme: ..."). A device preference (`lfb:code-theme`). Match site shows Dark Berger on the dark site and Berger Light on the light one; a chosen theme stays whatever the site does, so a pink editor can sit on a dark page.
+**Code theme** (the editor only): Match site (the default), **Dark Berger**, **Berger Light**, **Shuvat Light Pink** (the owner's easter eggs), **Midnight Berger**, **Terminal Berger**, **High Contrast Berger** and **Berger Mint** (named in the same pattern: a dark theme is "X Berger", a light one "Berger X"). Ids are saved per device and never change; only labels do. Profile, the workspace toolbar (next to the language; not on a phone, where the editor needs the height) or the palette ("Code theme: ..."). A device preference (`lfb:code-theme`). Match site shows Dark Berger on the dark site, Berger Light on the light one and Shuvat Light Pink on Shuvat; a chosen theme stays whatever the site does, so a pink editor can sit on a dark page.
 
 **Theme quips** (owner's request, every line approved by the owner): a switch the user makes answers with a toast. Dark to light teases ("Light mode? Who hurt you.") with a ghost "Back to dark" button that switches back without a second line; light to dark approves; System and each code theme have their own (the pink theme's lines honour Grace Hopper, Margaret Hamilton and Ada Lovelace). Lines rotate at random and never repeat back to back; a new switch replaces the last one's toast. Never for a switch the device makes on System, never inside a session. Lines and rules in `src/js/data/theme-quips.js` (pure, `tests/theme-quips.test.js`); `ui/theme-quips.js` listens for `theme:chosen` and loads after the first page.
 
 **Each colour is written once.** The colour tokens come in three layers in `app.css`:
 
-1. **Palettes**: the raw colours. Dark in `:root, [data-theme='dark']`; `[data-theme='light']` replaces every one of them. Each palette also holds its code theme's syntax colours (`--code-comment`, `--code-keyword`, ...).
+1. **Palettes**: the raw colours. Dark in `:root, [data-theme='dark']`; `[data-theme='light']` and `[data-theme='shuvat']` each replace every one of them. A component rule for paper themes names both: `:is([data-theme='light'], [data-theme='shuvat'])`. Each palette also holds its code theme's syntax colours (`--code-comment`, `--code-keyword`, ...).
 2. **Derived** (`:root, [data-theme], [data-code-theme]`): tints (`color-mix` of the palette colour: `--accent-soft` 13%, `--accent-line` 42%, `--accent-glow` 32%, `--ok-soft`, `--bad-soft`, `--warn-soft` 13%, `--info-soft` 12%, `--solved-soft` 16%), status aliases (`--hex-solved`, `--hex-assisted`, `--shadow-lamp`) and the editor's surfaces (`--code-bg` is `--panel`, `--code-line` is `--panel-2`, `--code-cursor` is `--accent`, ...). Re-declared on any themed element, so they follow the palette active there.
 3. **Code themes**: a code theme that is not a site palette (`[data-code-theme='shuvat-light-pink']`) replaces the `--code-*` tokens only.
 
 `data-theme` works on any element, not just `<html>`. The editor host carries its own `data-theme` and `data-code-theme` (`ui/editor.js`), and Monaco gets its theme by reading the `--code-*` tokens back from the host (`monacoTheme` in `data/themes.js`): no colour is written in JavaScript. Adding a code theme is a block of `--code-*` tokens in layer 3 and an entry in `CODE_THEMES`.
 
-`tests/design-tokens.test.js` holds this in place: the light palette names exactly the dark palette's tokens (a forgotten one would show dark on paper), derived tokens only derive, every code theme sets every code token as a `#rrggbb` colour (Monaco takes no other), and every theme passes the contrast checks: text 4.5:1 on every surface, controls, focus and the lamp as a mark 3:1, syntax, active line number and bracket pairs 4.5:1 on the code background, line numbers and cursor 3:1.
+`tests/design-tokens.test.js` holds this in place: the light and Shuvat palettes name exactly the dark palette's tokens (a forgotten one would show dark on paper), derived tokens only derive, every code theme sets every code token as a `#rrggbb` colour (Monaco takes no other), and every theme passes the contrast checks: text 4.5:1 on every surface, controls, focus and the lamp as a mark 3:1, syntax, active line number and bracket pairs 4.5:1 on the code background, line numbers and cursor 3:1.
 
 ### Light palette
 
@@ -123,6 +123,16 @@ Owner's request (2026-11-25): a light theme for the whole site, and code themes 
 | `--easy` / `--medium` / `--hard` | `#0a6a5f` / `#715800` / `#ad1f4d` | Same hues as dark |
 | `--hex-new` / `--hex-locked` / `--hex-tried` | `#d8cfbf` / `#e2dbcf` / `#d9634f` | |
 | Shadows | warm brown at 6% to 38% | Black shadows read as dirt on paper |
+
+### Shuvat palette
+
+| Token | Value | Note |
+|---|---|---|
+| `--bg` / `--panel` / `--panel-2` / `--panel-3` / `--panel-hover` | `#f6cfe1` / `#fce1ed` / `#f8d5e5` / `#f3c6db` / `#ecb4ce` | Real pink, not a grey tint (owner: the first cut read too grey); cards at relative luminance 0.81, softer than the light palette |
+| `--text` / `--text-2` / `--muted` | `#2e0a1f` / `#4f1f3d` / `#6a3054` | Plum ink |
+| `--accent` / `--accent-ink` / `--accent-text` / `--focus` | `#d93c7c` / `#170209` / `#9a0f4d` / `#a5105a` | A raspberry lamp with dark ink; it sits in the narrow band where dark ink reads on it at 4.5:1 and it reads on the ground at 3:1 |
+| `--hard` | `#7128a0` | Violet, so hard never reads as the lamp |
+| Status, other difficulties | as Light, a step darker | They keep 4.5:1 on the deeper pink |
 
 ### Code themes
 

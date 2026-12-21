@@ -2443,7 +2443,7 @@ try {
   // axe-core on the main pages, both languages and both themes: no serious or critical WCAG 2.2 A/AA
   // finding (docs/GAP_PLAN.md part 1). Contrast is also held token by token in design-tokens.test.js;
   // this catches what tokens cannot (names, labels, roles, a colour pair nobody listed).
-  await check('accessibility: axe finds no serious or critical WCAG A/AA issue on the main pages, in English and Hebrew, Dark and Light', async () => {
+  await check('accessibility: axe finds no serious or critical WCAG A/AA issue on the main pages, in English and Hebrew, Dark, Light and Shuvat', async () => {
     const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
     const routes = [
       ['#/', '.problem-table tbody tr a.problem-link'],
@@ -2463,7 +2463,7 @@ try {
     ];
     const found = [];
     for (const lang of ['en', 'he']) {
-      for (const theme of ['dark', 'light']) {
+      for (const theme of ['dark', 'light', 'shuvat']) {
         const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
         const ap = await ctx.newPage();
         ap.on('console', (m) => m.type() === 'error' && errors.push(`console (axe ${lang} ${theme}): ${m.text()}`));
@@ -3353,6 +3353,21 @@ try {
     await tp.click('#theme-toggle');
     await tp.waitForFunction(() => document.documentElement.dataset.theme === 'light' && document.getElementById('theme-toggle').getAttribute('aria-label') === 'Switch to dark theme');
     await editorShows('berger-light');
+    await tp.click('#theme-toggle');
+    await tp.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    await editorShows('dark-berger');
+    // Shuvat (owner's request): the whole site pink, and Match site wears the pink editor on vs.
+    await tp.click('#palette-trigger');
+    await tp.waitForSelector('dialog.palette[open] .palette-input');
+    await tp.keyboard.type('Theme: Shuvat');
+    await tp.waitForFunction(() => document.querySelector('.palette-item[aria-selected="true"] .palette-label')?.textContent === 'Theme: Shuvat');
+    await tp.keyboard.press('Enter');
+    await tp.waitForFunction(() => document.documentElement.dataset.theme === 'shuvat');
+    await editorShows('shuvat-light-pink');
+    const shuvat = { ...(await look()), ...(await editor()) };
+    if (!shuvat.bright || !shuvat.barIsGround || shuvat.saved !== 'shuvat' || shuvat.base !== 'vs' || shuvat.select !== 'site') throw new Error(`Shuvat site theme: ${JSON.stringify(shuvat)}`);
+    // Paper, so the switch offers dark, and one click goes there.
+    if ((await tp.getAttribute('#theme-toggle', 'aria-label')) !== 'Switch to dark theme') throw new Error('on Shuvat the header switch must offer dark');
     await tp.click('#theme-toggle');
     await tp.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await editorShows('dark-berger');
