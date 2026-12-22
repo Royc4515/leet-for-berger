@@ -131,8 +131,10 @@ Owner's request (2026-11-25): a light theme for the whole site, and code themes 
 | `--bg` / `--panel` / `--panel-2` / `--panel-3` / `--panel-hover` | `#f6cfe1` / `#fce1ed` / `#f8d5e5` / `#f3c6db` / `#ecb4ce` | Real pink, not a grey tint (owner: the first cut read too grey); cards at relative luminance 0.81, softer than the light palette |
 | `--text` / `--text-2` / `--muted` | `#2e0a1f` / `#4f1f3d` / `#6a3054` | Plum ink |
 | `--accent` / `--accent-ink` / `--accent-text` / `--focus` | `#d93c7c` / `#170209` / `#9a0f4d` / `#a5105a` | A raspberry lamp with dark ink; it sits in the narrow band where dark ink reads on it at 4.5:1 and it reads on the ground at 3:1 |
-| `--hard` | `#7128a0` | Violet, so hard never reads as the lamp |
-| Status, other difficulties | as Light, a step darker | They keep 4.5:1 on the deeper pink |
+| `--ok` / `--bad` / `--warn` / `--info` | `#8e1a7e` / `#9c0c2a` / `#8d3517` / `#5236a8` | No greens (owner's request): solved and Accepted are orchid, wrong answers crimson, info violet |
+| `--easy` / `--medium` / `--hard` | `#6233a3` / `#94365c` / `#6c0c30` | Purple, dusty rose, wine: apart in hue and lightness, and from the lamp |
+| `--hex-tried` | `#f08a8a` | A light coral pink, lighter than the raspberry lamp's ring |
+| Logo | `--accent` and `--text` | The header mark's fills are attributes; one CSS rule for Shuvat outranks them. The favicon stays amber |
 
 ### Code themes
 
