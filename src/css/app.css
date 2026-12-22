@@ -279,8 +279,10 @@
 
 /* Layer 1, Shuvat palette (owner's request): the Shuvat Light Pink editor grown into a whole site.
    Real pink paper (owner: the first cut read too grey), on the light palette's model: no
-   surface brighter than the cards (relative luminance 0.81), a raspberry lamp in place of amber, and hard moved to violet so it never reads
-   as the lamp. Every other meaning stays: green solved, coral tried. */
+   surface brighter than the cards (relative luminance 0.81), and a raspberry lamp in place of amber.
+   Every other colour joins the pink family too (owner's request: no greens): solved and Accepted are
+   orchid, tried a light coral pink, wrong answers crimson, difficulty purple / dusty rose / wine.
+   They still differ in hue and lightness, and every meaning also has its word or shape. */
 [data-theme='shuvat'] {
   color-scheme: light;
 
@@ -307,20 +309,20 @@
   --accent-text: #9a0f4d;
   --focus: #a5105a;
 
-  --ok: #14633a;
-  --bad: #912818;
-  --bad-solid: #c63a2c;
+  --ok: #8e1a7e;
+  --bad: #9c0c2a;
+  --bad-solid: #c8243f;
   --bad-ink: #ffffff;
-  --warn: #6c4d00;
-  --info: #24509a;
+  --warn: #8d3517;
+  --info: #5236a8;
 
-  --easy: #09645a;
-  --medium: #685100;
-  --hard: #7128a0;
+  --easy: #6233a3;
+  --medium: #94365c;
+  --hard: #6c0c30;
 
   --hex-new: #efbcd3;
   --hex-locked: #f6d3e2;
-  --hex-tried: #d9634f;
+  --hex-tried: #f08a8a;
   --road: #e4a6c3;
   --road-lit: #a8668a;
   --logo-plate: #fff6fa;
@@ -670,6 +672,16 @@ textarea {
   width: 24px;
   height: 24px;
   flex: none;
+}
+
+/* Shuvat wears a raspberry logo (owner's request). The mark's fills are attributes in the HTML;
+   CSS outranks them, so the other themes keep the brand amber without a rule. */
+[data-theme='shuvat'] .brand-mark path:nth-child(odd) {
+  fill: var(--accent);
+}
+
+[data-theme='shuvat'] .brand-mark path:nth-child(2) {
+  fill: var(--text);
 }
 
 .brand-name span {
