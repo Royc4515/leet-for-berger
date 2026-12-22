@@ -6,9 +6,11 @@
  * (owner's request): one click switches light and dark. It puts one in every page's header, and
  * `lfbTheme.button()` makes another for the account sheet (ui/account-menu.js).
  *
- * Fires `theme:change` on window (detail: 'dark' | 'light') when the applied theme changes: the
+ * Fires `theme:change` on window (detail: 'dark' | 'light' | 'shuvat') when the applied theme changes: the
  * user picked another, the system switched while on "System", or another tab saved a new choice.
  * Fires `theme:chosen` (detail: { kind: 'site', from, to }) only when the user makes a choice here.
+ * Shuvat (owner's request) is a third palette, pink paper: a light theme for every rule that asks
+ * (the switch shows the moon and goes to dark), never one that System picks.
  */
 (() => {
   const KEY = 'lfb:theme';
@@ -16,6 +18,7 @@
   const OPTIONS = [
     { value: 'dark', label: 'Dark' },
     { value: 'light', label: 'Light' },
+    { value: 'shuvat', label: 'Shuvat' },
     { value: 'system', label: 'System' },
   ];
   const systemLight = matchMedia('(prefers-color-scheme: light)');
@@ -70,7 +73,8 @@
   };
 
   // One click is the opposite of what is on screen, saved as that choice (so it also leaves System).
-  const toggle = () => set(root.dataset.theme === 'light' ? 'dark' : 'light');
+  // don't touch / test dark, not light: Shuvat is paper too, so its click goes to dark, not to Light.
+  const toggle = () => set(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
   // The sun/moon button, made in one place for every spot that shows it: the header (where it has
   // room) and the account sheet (on a narrow phone, app.css). It says what a click does ("Switch to
@@ -83,7 +87,7 @@
   const syncButton = (button) => {
     // Read at call time: lang-boot.js runs first, but this file cannot import (a classic script).
     const he = window.lfbLang?.current?.() === 'he';
-    const label = root.dataset.theme === 'light' ? (he ? 'מעבר ל-Dark mode' : 'Switch to dark theme') : he ? 'מעבר ל-Light mode' : 'Switch to light theme';
+    const label = root.dataset.theme !== 'dark' ? (he ? 'מעבר ל-Dark mode' : 'Switch to dark theme') : he ? 'מעבר ל-Light mode' : 'Switch to light theme';
     const text = button.querySelector('.theme-toggle-text');
     if (text) {
       text.textContent = label;

@@ -119,9 +119,10 @@
 
 /* ---------- Colour themes (docs/DESIGN.md "Themes") ----------
    Three layers, so each colour is written once:
-   1. Palettes: the raw colours of a theme. Dark is the default; [data-theme='light'] replaces every
-      one of them (tests/design-tokens.test.js checks both name the same tokens and pass the same
-      contrast checks).
+   1. Palettes: the raw colours of a theme. Dark is the default; [data-theme='light'] and
+      [data-theme='shuvat'] (pink) each replace every one of them (tests/design-tokens.test.js checks
+      all three name the same tokens and pass the same contrast checks). A rule for paper themes
+      names both light ones: :is([data-theme='light'], [data-theme='shuvat']).
    2. Derived: tints, status aliases and the code editor's surfaces, computed from whichever palette
       is active on the element.
    3. Code themes: a code theme that is not a site palette replaces the --code-* tokens only.
@@ -274,6 +275,75 @@
   --code-bracket-1: #835700;
   --code-bracket-2: #813a99;
   --code-bracket-3: #27559c;
+}
+
+/* Layer 1, Shuvat palette (owner's request): the Shuvat Light Pink editor grown into a whole site.
+   Real pink paper (owner: the first cut read too grey), on the light palette's model: no
+   surface brighter than the cards (relative luminance 0.81), a raspberry lamp in place of amber, and hard moved to violet so it never reads
+   as the lamp. Every other meaning stays: green solved, coral tried. */
+[data-theme='shuvat'] {
+  color-scheme: light;
+
+  --bg: #f6cfe1;
+  --panel: #fce1ed;
+  --panel-2: #f8d5e5;
+  --panel-3: #f3c6db;
+  --panel-hover: #ecb4ce;
+  --scrim: rgba(60, 10, 38, 0.42);
+
+  --border: #efbfd5;
+  --border-strong: #e2a2c0;
+  --border-control: #a6587e;
+
+  --text: #2e0a1f;
+  --text-2: #4f1f3d;
+  --muted: #6a3054;
+
+  /* Dark ink on the raspberry lamp; as text it deepens to read on pink paper */
+  --accent: #d93c7c;
+  --accent-hover: #ea5b95;
+  --accent-ink: #170209;
+  --accent-dim: #f09bc0;
+  --accent-text: #9a0f4d;
+  --focus: #a5105a;
+
+  --ok: #14633a;
+  --bad: #912818;
+  --bad-solid: #c63a2c;
+  --bad-ink: #ffffff;
+  --warn: #6c4d00;
+  --info: #24509a;
+
+  --easy: #09645a;
+  --medium: #685100;
+  --hard: #7128a0;
+
+  --hex-new: #efbcd3;
+  --hex-locked: #f6d3e2;
+  --hex-tried: #d9634f;
+  --road: #e4a6c3;
+  --road-lit: #a8668a;
+  --logo-plate: #fff6fa;
+  --logo-ink: #3a2a32;
+  --logo-edge: #eebcd2;
+
+  --shadow-1: 0 1px 0 rgba(120, 20, 70, 0.06), 0 10px 24px -14px rgba(120, 20, 70, 0.3);
+  --shadow-2: 0 2px 0 rgba(120, 20, 70, 0.06), 0 24px 60px -18px rgba(120, 20, 70, 0.38);
+
+  /* Code: the Shuvat Light Pink syntax (the editor itself wears that code theme on Match site) */
+  --code-comment: #8b5a72;
+  --code-keyword: #c2185b;
+  --code-string: #23735f;
+  --code-number: #a3492a;
+  --code-type: #7440ad;
+  --code-delimiter: #7a4a62;
+  --code-identifier: #4a2238;
+  --code-selection: #fbcfe1;
+  --code-selection-inactive: #fde1ed;
+  --code-bracket-match: #fbd9e8;
+  --code-bracket-1: #b8236f;
+  --code-bracket-2: #7440ad;
+  --code-bracket-3: #23735f;
 }
 
 /* Layer 2, derived from the active palette */
@@ -672,8 +742,8 @@ textarea {
   height: 18px;
 }
 
-:root[data-theme='light'] .theme-toggle .icon-sun,
-:root:not([data-theme='light']) .theme-toggle .icon-moon,
+:root:is([data-theme='light'], [data-theme='shuvat']) .theme-toggle .icon-sun,
+:root:not([data-theme='light'], [data-theme='shuvat']) .theme-toggle .icon-moon,
 .account-menu .theme-toggle,
 .account-menu .lang-toggle {
   display: none;
@@ -1590,7 +1660,7 @@ body.lockdown .app-header {
 }
 
 /* Lines read darker on paper than on graphite, so the light theme's lattice steps back. */
-[data-theme='light'] .page-head-display.has-motif::after {
+:is([data-theme='light'], [data-theme='shuvat']) .page-head-display.has-motif::after {
   opacity: 0.4;
 }
 
@@ -9551,7 +9621,7 @@ body.resizing-y * {
   fill: var(--panel-2);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-cell {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-cell {
   fill: color-mix(in srgb, var(--text) 24%, var(--panel-3));
 }
 
@@ -9594,39 +9664,39 @@ body.resizing-y * {
 }
 
 /* On paper the night is still dark: a deep ink sky with light text, the moon and stars on it. */
-[data-theme='light'] .clock-disc.is-night {
+:is([data-theme='light'], [data-theme='shuvat']) .clock-disc.is-night {
   fill: var(--text);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-stars circle {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-stars circle {
   fill: var(--panel-2);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-moon {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-moon {
   stroke: var(--panel);
 }
 
-[data-theme='light'] .hour-clock.is-night .dial-count {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .dial-count {
   color: var(--panel);
 }
 
-[data-theme='light'] .hour-clock.is-night .dial-count-label {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .dial-count-label {
   color: var(--panel-2);
 }
 
-[data-theme='light'] .hour-clock.is-night .dial-next {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .dial-next {
   color: var(--panel-3);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-now line {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-now line {
   stroke: var(--panel);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-now circle {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-now circle {
   fill: var(--panel);
 }
 
-[data-theme='light'] .hour-clock.is-night .clock-numbers text {
+:is([data-theme='light'], [data-theme='shuvat']) .hour-clock.is-night .clock-numbers text {
   fill: var(--text);
 }
 
@@ -11039,7 +11109,7 @@ html:not([lang='he']) [data-copy='he'] {
   background: radial-gradient(120% 80% at 50% 0%, transparent 28%, var(--bg) 78%), linear-gradient(to bottom, transparent 68%, var(--bg));
 }
 
-[data-theme='light'] .about-hero::after {
+:is([data-theme='light'], [data-theme='shuvat']) .about-hero::after {
   background: radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, var(--bg) 28%, transparent) 24%, var(--bg) 78%), linear-gradient(to bottom, transparent 62%, var(--bg));
 }
 
@@ -11194,7 +11264,7 @@ html:not([lang='he']) [data-copy='he'] {
   animation: about-float-in calc(var(--t-stage) * 1.6) var(--ease) var(--t-slow) both;
 }
 
-[data-theme='light'] .about-judge {
+:is([data-theme='light'], [data-theme='shuvat']) .about-judge {
   background: color-mix(in srgb, var(--panel) 92%, transparent);
 }
 
