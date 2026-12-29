@@ -125,6 +125,31 @@ export const problem = {
     <p>Writing <code>right = mid - 1</code> on the falling side can skip the peak when <code>mid</code> is
     the peak. And the loop must be <code>left &lt; right</code>: that keeps <code>mid &lt; right</code>, so
     <code>mid + 1</code> is always a valid index, even for a one-element array.</p>
+    <h4>Brute force first</h4>
+    <p>Scan once and return the index of the largest value, or the first index where the next value is
+    smaller. It is correct, since the peak is the unique maximum, and O(n): 10^5 reads at the largest
+    size, quick for one call but not the O(log n) asked for. It ignores the shape: one comparison of
+    neighbours already says which side of the peak you are on.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,3,5,4,2]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>left, right</th><th>mid</th><th>nums[mid], nums[mid + 1]</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0, 4</td><td>2</td><td>5, 4</td><td>falling: right = 2</td></tr>
+        <tr><td>0, 2</td><td>1</td><td>3, 5</td><td>rising: left = 2</td></tr>
+        <tr><td>2, 2</td><td></td><td></td><td>left == right: return <code>2</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The array has many local peaks and any one will do: the same slope search finds one in O(log n), because walking uphill always reaches a peak.</li>
+      <li>Find a value <code>x</code> in the mountain: find the peak, then binary search the rising part and the falling part (with the comparison reversed).</li>
+      <li>The array can only be read through a costly call: the slope search uses about 2 log n reads, so cache <code>nums[mid]</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear reason why one neighbour comparison discards half the range, the asymmetric update
+    (<code>left = mid + 1</code> but <code>right = mid</code>) defended by the invariant, and a check that
+    <code>mid + 1</code> never leaves the array.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

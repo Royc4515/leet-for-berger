@@ -5,6 +5,246 @@
 ### Added (About page link preview, owner's request)
 - **`s/about.html`, a preview page for the About page (`scripts/share/pages.mjs`, `scripts/share/card.html`, `scripts/share/build-share-pages.mjs`, `SHARE_PAGES.about` in `src/js/data/share.js`):** link previews (LinkedIn, WhatsApp) cannot read anything after a `#`, so a link to `#/about` showed the site's generic card. The new page carries its own Open Graph card and forwards to `#/about` at once. The copy is the one the owner picked from four copywriter versions ("Stop grinding random problems. Follow 1 map of 26 topics"), with the problem and topic counts read from the data. The image is a new card layout: the copy and the author on the left, the real About page in a browser frame on the right, screenshotted at build time (reduced motion, so the still frame is the same on every build) so it never goes stale. Built on deploy with the other preview pages; held by `tests/share-pages.test.js`.
 
+### Changed (README, owner's request)
+- **The README shows today's site.** The problem count is 262 (was 225) in the numbers row, the banner and its alt text; the six gallery screenshots and the demo GIF are retaken from the current site (the header with the theme and language switches, the Hints block, the daily quiz a guest can play). "And more" lists what shipped since: topic guides and hints, reminders, Hebrew, themes. The architecture diagram names the `mentor`, `push` and `feedback` functions, and the docs table says twelve ADRs.
+
+### Changed
+- **Shuvat is pink all the way (owner's request).** The logo turns raspberry in Shuvat, and the colours that were not pink join the family: solved and Accepted are orchid in place of green, tried a light coral pink, wrong answers crimson, Easy purple, Medium dusty rose, Hard wine, info violet. Meanings still differ in hue and lightness and keep their words and shapes; the same contrast tests hold. The favicon and the code editor's syntax colours stay as they were.
+
+### Added
+- **Shuvat mode for the whole site, not just the editor (owner's request).** A third site theme beside Dark and Light: pink paper, a raspberry lamp in place of amber, hard in violet so it never reads as the lamp; green solved and coral tried stay. Choose it in Profile (Site theme: Dark, Light, Shuvat, System) or the palette ("Theme: Shuvat"). Match site wears the Shuvat Light Pink editor on it; the sun/moon switch treats it as paper (offers dark, one click goes there); System never picks it. Switching to it says the pink editor's approved lines. A full palette in `app.css` (`[data-theme='shuvat']`), held by the same token and contrast tests as Dark and Light; axe runs on every main page in Shuvat too.
+- **A Hebrew link to the site: `royc4515.github.io/leet-for-berger/he/`.** For the Hebrew student groups: its preview in WhatsApp, Telegram and the like is in Hebrew (title, description and a Hebrew card image, `og:locale` he_IL), and it opens the site in Hebrew whatever the phone's language (`?lang=he`, which the site already took from a link and saves as the choice). Built on deploy beside the other preview pages (`SHARE_PAGES.homeHe`, `scripts/share/pages.mjs`; the card draws right to left in `scripts/share/card.html`); the plain address keeps its English preview. Tests in `tests/share-pages.test.js`.
+- **"Remind me tomorrow" on the daily quiz results.** Under the score: "Next quiz in 9 h 41 min", and for a signed-in player without reminders on this device a one-tap "Remind me tomorrow" that subscribes the device from the tap (ADR 0011), then says "Reminders are on. See you tomorrow." An iPhone in Safari gets the Home Screen guide instead; a refusal shows how to allow notifications; a device that already gets them just says so. The same card on the done-for-today page. The push dialog no longer opens over these results, since they offer it in place (`reminderOnResults` and `nudgeAfterPractice({ offeredInline })` in `data/nudges.js`, unit-tested; `quizReminder` in `ui/nudges.js`). Why: Web Push reached one user on the live site, so nothing brought a player back the next day. e2e at 390 px: no dialog over the results, the tap subscribes once, the reload says reminders are on.
+- **Hints on every problem, without the AI.** A Hints block under the title opens the problem's own hints one at a time (the ladder each problem already had, until now only reachable through the offline mentor). In practice they are free.
+- **The topic no longer gives the approach away.** In interviews and battles, and on today's daily challenge and in practice from a company's list until the problem is solved, the topic and pattern tags and the map crumb are hidden; "Show the topic" is the first hint. The daily card shows today's topic only once it is solved. A company's Practice link opens `#/problem/<id>/company`, so the hidden topic survives a reload.
+- **Hints in an interview cost a little.** Each opened hint (the topic included) costs 3 points, at most 15, less than a tab switch: an interviewer notes a hint but it is not cheating. The report counts them, and the rules say so. Battles stay without hints. Fix on the way: a run in an interview no longer resets a problem's other counters.
+
+### Changed
+- **A guest plays the daily quiz first, then signs in to post the score.** The daily quiz opened on a "Sign in to play" wall for anyone signed out (on the live site, 8 of 16 accounts never played it, and the 9.12 spike of 88 visitors brought one daily quiz). Now it starts at once; the first play is kept on the device as choices, and the results say "Your score is saved on this device. Sign in to put it on today's board". Back from the sign-in, the board loads again once the account is confirmed and sends that play (the server still scores it, first play only). The "Sign in to play" notes on the Problems card, the quiz hub and Modes are gone; Livia Ghost is now only the off-the-board switch. `dailyQuizAccess` returns play or wait (unit-tested); e2e: a guest plays, nothing is sent, signs in, the stored play is sent once.
+- **The AI mentor answers in your language.** Ask in Hebrew and the reply is in Hebrew; ask in English and it stays English (code names and technical terms as written). The panel's own copy stays English, like the rest of the exam room, and mentor messages and the input follow their text's direction, with code names inside Hebrew kept in order (ADR 0013 amendment 3).
+
+### Security (AI mentor, red team 2026-12-08)
+- **The daily caps hold under load.** The mentor function reserves a reply and its estimated tokens in the database before any model runs (`mentor_reserve`, one atomic statement per counter, `deploy/supabase/migrations/20261208_mentor_quota.sql`) and settles the real token count after (`mentor_settle`). Before, 400 parallel requests from one account got 400 replies; now 30 parallel calls against a cap of 5 pass exactly 5 (`scripts/db/check-schema.sh`, check 11).
+- Token budgets beside the reply caps: 60,000 per user and 300,000 for everyone per UTC day; one request at most about 6,000 tokens and a 32 KB body (413 before anything is read or reserved).
+- An empty or code-only reply now counts (it was billed by the provider); a reply is given back only when no model can have run (no connection, 429, 5xx).
+- The server takes each problem's title and statement from its own copy (`deploy/supabase/functions/mentor/problems.js`, generated by `scripts/content/build-mentor-problems.mjs`, checked fresh by the unit tests) and refuses an unknown problem.
+- The mentor's replies are signed (`MENTOR_TURN_SECRET`, HMAC-SHA256 over user, problem and text); a "mentor" turn the page sends back without a valid signature is dropped, so a client cannot invent a conversation.
+- The reply guard catches code in any dress: `~~~` and long fences, unclosed fences, lookalike backticks, indented, numbered, quoted or tabled lines, `<pre>` and `<script>`, one-line programs, base64 and JSON-escaped code. It blocks all 27 red-team leaks (6 before) and leaves ordinary hints unchanged.
+- An off switch (`mentor_settings.enabled`) and bans: a user banned in Supabase Auth is refused even with a session still signed in.
+- Smaller: strict `Bearer` parsing; a deeply nested test value is a note, not a stack overflow; lone surrogates and the model's control tokens (`<|start|>`) are stripped from input and output; replies are cut on code points; Enter waits for the pending reply like the Send button.
+- The mentor panel says "AI hints can be wrong. Don't paste passwords or keys." while the AI answers. The privacy policy says the open code is sent when you ask the mentor, where the two providers run, and that accounts are for ages 13 and over.
+- `docs/DEPLOY_AUTH.md` section 11: the new migration and secret, Email and Anonymous sign-ins off, Groq Zero Data Retention, the off switch and bans. ADR 0013 amendment 2.
+
+### Added (sign-in offers, owner's request: get guests into an account sooner)
+- **A sign-in card on arrival.** A guest gets a small card in the corner 1.2 s after the page settles (after a first-visit tour), with Google and GitHub buttons; not modal, takes no focus, once per visit and at most every 12 hours. Never on a problem, the profile or a session.
+- **A sign-in dialog when a problem opens.** A guest opening a problem is asked to sign in first (at most every 4 hours), with what an account gives (sync, the AI mentor, the quiz leaderboard, GitHub sync), a line on why it is safe and the Privacy Policy; "Continue as a guest" closes it.
+- **The providers' own buttons everywhere.** `ui/auth-buttons.js`: Google's light button with its four-colour G, GitHub's dark button with its mark (inline SVG, no third-party request), the same in every theme (`--brand-*` tokens). Used by the offers, the account panel, the profile, the daily quiz gate and board, and the feedback dialog.
+
+### Changed
+- The after-solve sign-in dialog uses the same design and comes up to 6 times, a day apart (was 3 times, 3 days apart).
+
+### Added (F4, AI mentor)
+- **The mentor reads your code.** Signed in, a question in the mentor panel goes to an AI model with the problem, your code and the first failing visible test, and comes back as one guiding question or small next step, never the solution (ADR 0013). 15 replies per user per day; the panel's tag shows how many are left. Signed out, at the limit or when the models do not answer, the panel falls back to the problem's prepared hints with a one-line note.
+- `mentor` Edge Function (`deploy/supabase/functions/mentor`): free tiers only, Cloudflare Workers AI first and Groq as fallback (both gpt-oss-120b); the server owns the prompt, cuts long input, removes multi-line code from replies, caps each user and everyone per UTC day, and stores only a usage row (`mentor_usage`, service role only). Deploy steps in `docs/DEPLOY_AUTH.md` section 11; until deployed the panel works as before.
+- The privacy policy has an "AI mentor" section. The Modes hub note and the mentor's guided tour describe the new behaviour.
+
+### Fixed
+- **The sign-in card no longer covers the quiz on a phone.** The arrival card ("Keep every solve") could come up a second after a quiz started and sit over its last answers; it now waits while a quiz plays (`body.quiz-playing`, as in sessions), and the quiz's end closes it so the after-quiz offer is not stacked on top of it (`ui/nudges.js`, `app.css`). Found walking the daily quiz as a first-time visitor at 390 px; an e2e step starts a quiz before the card is due and checks it never shows.
+- The AI mentor's replies showed raw Markdown (backticks around `pair_sum`) in the plain-text panel. The server now drops fences, inline backticks and bold marks and keeps their text; multi-line code is still removed.
+- The AI mentor gave the approach away inside its questions (the first live replies named "expand around each centre" and O(n^2) to a user who had not tried anything). The server prompt now asks what the user tried first, never names the technique, data structure or target complexity before the user does, and keeps replies under 60 words.
+- `docs/PLAN.md` showed GAP_PLAN parts 3 to 5 as open although they were done.
+
+### Added (F2, NeetCode 150 wave, PR 4 of 4)
+- **Six new problems**, each with 15 cases and solutions in all 8 languages: Queen Boards (every way to place n queens, n up to 9, in a fixed order), Palindrome Cuts (every split of a string into palindromes, up to 16 letters), Enclosed Regions (fill the regions no edge can reach, a 200 x 200 board with deep floods), Rising Tide (the lowest water level that connects two corners of a grid, raised to 300 x 300), Nearest Points (the k points closest to the origin, with a fixed tie rule) and Query Intervals (the smallest interval holding each query, 10^5 of each). The four with a measurable size have a growth check; Queen Boards and Palindrome Cuts list every answer, so their time follows the output. NeetCode 150 is complete: 126 here, 24 as a close version.
+- K Closest Points to Origin now maps to Nearest Points; the planned "K Closest Points (Heap)" entry is gone from the catalog.
+- The e2e collection check reads the "not here yet" list from Top Interview 150, since Blind 75 and NeetCode 150 have none.
+- Scaler in `content/israel-hiring.json`, as an unchecked default.
+
+### Added (F2, NeetCode 150 wave, PR 3 of 4)
+- **Five new dynamic programming problems**, each with 15 cases, solutions in all 8 languages and a growth check: String Interleave (is a string an interleaving of two others, up to 1000 letters each), Subsequence Copies (how many times a string appears as a subsequence, modulo 10^9 + 7), Even Split (can a list split into two equal sums), Sign Targets (sign choices that reach a target, up to 200 numbers, modulo 10^9 + 7) and Pattern Match (a whole-string matcher for `.` and `*`; built-in regex engines are not allowed, and the hidden cases stall backtracking ones). NeetCode 150: 120 here, 24 as a close version, 6 not here yet.
+- Toyota, WorldQuant, Cockroach Labs and Trilogy in `content/israel-hiring.json`, as unchecked defaults.
+
+### Added (F2, NeetCode 150 wave, PR 2 of 4)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Fuel Loop (the one start that completes a ring of stations), Label Blocks (split a string so each letter stays in one block), Straight Hands (split cards into runs of consecutive values), Convoy Count (cars that merge on the way to a target; arrival times compared exactly) and Triplet Target (can element-wise maxima build a target triplet). Triplet Target's and Fuel Loop's growth checks are marked `inconclusiveOk`: Triplet Target's timing is noisy under load, and Fuel Loop's scan is too fast for CI to time three sizes within the budget. NeetCode 150: 115 here, 24 as a close version, 11 not here yet.
+- Ripple, Chubb and CME Group in `content/israel-hiring.json`, as unchecked defaults.
+
+### Added (F2, NeetCode 150 wave, PR 1 of 4)
+- **Five new problems**, each with 15 cases and solutions in all 8 languages: Digit Increment (add one to a digit array of up to 10^5 digits), Height Balance (is a tree height-balanced), Digit Square Loop (does the digit-square sum reach 1), Stair Fees (cheapest climb when each stair has a fee) and Path Leaders (nodes no ancestor outranks). Every one but Digit Square Loop has a growth check; it takes one 32-bit integer and joins the growth exclusions as fixed-size. NeetCode 150: 110 here, 24 as a close version, 16 not here yet.
+- Viasat in `content/israel-hiring.json`, as an unchecked default.
+
+### Added (F2, Blind 75 wave, PR 3 of 3)
+- **Six new problems**, each with 15 cases and solutions in all 8 languages: Sum Combos (every combination that sums to a target, values reusable), Digit Decodings (ways to read a digit string as letters, modulo 10^9 + 7 at length 10^5), List Weave (reorder a list first, last, second, second last), Wildcard Dictionary (a word store whose searches may hold dots), Repaint Window (longest one-letter window after at most k changes) and Shared Subsequence (longest common subsequence). Every one but Sum Combos has a growth check; Sum Combos is output-bound and listed in the growth exclusions. Blind 75: all 75 on the site, 65 here and 10 as a close version.
+- Seven companies from the new problems' metadata in `content/israel-hiring.json`, as unchecked defaults.
+
+### Added (F2, Blind 75 wave, PR 2 of 3)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Subtree Match (is one tree a subtree of another), Tree From Orders (rebuild a tree from its preorder and inorder lists), Component Count (connected pieces of an undirected graph), Edge Tree Check (do the edges form one tree) and Two Ocean Flow (cells that drain to both oceans). Blind 75: 59 of 75 here, 10 more as a close version.
+
+### Added (F2, Blind 75 wave, PR 1 of 3)
+- **Five new problems**, each with 15 cases, solutions in all 8 languages and a growth check: Mirror Check (two pointers over letters and digits), Grid Minimum Path (cheapest right-and-down path), Lowest Shared Ancestor (in a binary tree, targets by value), Twin Trees (are two trees identical) and Tree Mirror (swap every node's children). Blind 75: 54 of 75 here, 10 more as a close version.
+- `VERIFY_PROBLEMS=<id>,<id>` limits the solutions verifier to the named problems, for authoring one locally.
+
+### Added (F10 part 4, wave 7: deeper walkthroughs, part 4 done)
+- **The four deeper sections for the last 11 essential problems** (131 of 131): union-find, shortest paths, spanning trees, Euler paths and divide and conquer, from Account Merge to Skyline Outline. Every essential problem now has a brute-force-first section, a traced example, follow-ups and what interviewers look for.
+
+### Added (F10 part 4, wave 6: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (120 of 131): heaps, tries, graphs and 2D dynamic programming, from Prefix Score Sum to Balloon Pop.
+
+### Fixed (F10 part 4, wave 6)
+- Coin Combos said two values reduced modulo 10^9 + 7 can overflow a 32-bit sum; their sum is at most about 2 * 10^9, which fits. The Pitfall and the last hint now explain why the reduction must happen after every addition instead.
+- Edit Steps said its solution keeps one row; it keeps two, the previous and the current.
+
+### Added (F10 part 4, wave 5: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (100 of 131): backtracking, 1D dynamic programming, data structure design and advanced strings, from Tree Codec to DNA Repeats.
+
+### Fixed (F10 part 4, wave 5)
+- Rising Chain's Complexity said the pair DP takes 10^10 steps at n = 10^5; it compares each pair once, about 5 * 10^9.
+- First Match Index's Complexity said comparing at every position takes about 10^11 steps; the worst case here is about 6 * 10^10.
+
+### Added (F10 part 4, wave 4: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (80 of 131): binary search on answers and matrices, linked lists, greedy choices and the first trees, from Eating Speed to Best Tree Path.
+
+### Fixed (F10 part 4, wave 4)
+- Merged Median's walkthrough said its search uses O(log(m + n)) stack depth; the halving is a loop, so the extra space is O(1).
+- Matrix Search's "Why it works" described a lower-bound search with a final comparison; it now describes the plain binary search the reference and the trace use.
+
+### Added (F10 part 4, wave 3: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (60 of 131): prefix sums and difference arrays, intervals, bits, recursion, sliding windows and binary search, from Region Sum to Rotated Search.
+
+### Fixed (F10 part 4, wave 3)
+- Vowel Window's walkthrough said recounting every window costs about 5 * 10^9 checks; it is (n - k + 1) * k, about 2.5 * 10^9.
+- Longest Distinct Window: a test comment claimed its hidden tests stop the restart-from-every-index approach. With 95 printable characters no window passes 95, so that approach is O(95 * n) and passes; the comment and the walkthrough now say so.
+
+### Added (F10 part 4, wave 2: deeper walkthroughs)
+- **The four deeper sections for the next 20 essential problems** (40 of 131), among them the five SQL problems, two pointers, matrices and stacks: Green Products, Address Lookup, Repeated Emails, Runner-up Salary, Triple Repeat, Merge Sorted, Zeros to End, Zero Triplets, Rain Trap, Spiral Order, Rotate Grid, Zero Rows and Columns, Life Step, Bracket Check, Asteroid Collision, Min Stack, Warmer Days, Postfix Eval, Product Except Self and Subarray Sum K.
+- Tests: an SQL trace lists every input row of its visible test as a row of the trace table and states the result rows; `tests/explanations.test.js` checks both.
+
+### Added (F10 part 4, wave 1: deeper walkthroughs)
+- **Four more walkthrough sections for the first 20 essential problems:** Brute force first (the obvious approach and why it is too slow here), Trace (a table walking one visible test step by step), Follow-ups (what an interviewer asks next, with the answer) and What interviewers look for. They follow the current four, unlock with them after a solve, and are styled for a phone (the trace table scrolls sideways).
+- `content/explanations-deep.json`: the problems that have all eight sections. It only grows; part 4 is done when it holds all 131 essential problems.
+- Tests: `tests/explanations.test.js` checks the optional sections' order, the brute force's big-O, the follow-ups list, and that each trace names a visible test (`data-case`) and shows its arguments and expected value, so a trace cannot drift from the data.
+
+### Changed (F10 part 5)
+- The 16 Blind 75 problems not on the site yet are assessed and queued for one content wave (`docs/GAP_PLAN.md` part 5); part 5 is done.
+
+### Added (F10 part 5: classic list collections)
+- **A Collection filter on Problems:** Blind 75, NeetCode 150, Top Interview 150 and Codility Lessons, beside Topic and in the same disclosure. A collection shows our problems in the list's own numbering, the classic name in small type under our title ("1. Two Sum", or "(close version)" when a family sibling stands in for it), a summary line ("Blind 75: 51 of 75 here, 8 more as a close version") and, behind a disclosure, the classic problems not here yet by name, linked to the original. Search also matches the classic names. Built at content time from the index's `lists` field and the families (`src/js/data/collections.js` into `collections.json` by `scripts/content/build-meta.mjs`); a planned problem does not count as here. The data loads only when a collection is picked.
+- Tests: unit tests for the builder (direct, equivalent on another platform, close version, planned, missing, order), a freshness test for `collections.json`; the e2e picks Blind 75 and checks its order, classic name, summary and missing list.
+
+### Added (F10 part 3, wave 6: tier 5 guides; part 3 done)
+- **The last three topic guides, completing tier 5 and part 3:** Union Find, Advanced Graphs and Range Queries, in English and Hebrew, with JavaScript and Python for all 11 patterns (union-find with path halving and union by rank, offline queries sorted by a limit, Dijkstra, Bellman-Ford limited to k edges, Kruskal, DP on a DAG, 0-1 BFS, Hierholzer's Eulerian path, a Fenwick tree counting inversions, an iterative segment tree for range minimums). All 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Range Queries guide; with no topic left without a guide, its "no guide" step now opens an unknown topic and expects "Not found" with a link to the map.
+
+### Added (F10 part 3, wave 5: tier 4 guides)
+- **Four more topic guides, completing tier 4:** Heap / Priority Queue, Tries, Graphs and 2D Dynamic Programming, in English and Hebrew, with JavaScript and Python for all 19 patterns (among them a small binary heap for JavaScript, a running median on two heaps, word search on a grid guided by a trie, three-colour cycle detection, Kahn's topological sort, edit distance and burst balloons). 23 of 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Graphs guide; its "no guide yet" step moved to Union Find.
+
+### Added (F10 part 3, wave 4: tier 3 guides)
+- **Five more topic guides, completing tier 3:** Trees, Backtracking, 1D Dynamic Programming, Data Structure Design and Advanced Strings, in English and Hebrew, with JavaScript and Python for all 26 patterns (among them a tree serializer and its inverse, N-Queens with column and diagonal sets, a 0/1 knapsack on one row, a randomized set, a frequency stack, KMP, a rolling hash and the Z-function). 19 of 26 topics now have a guide.
+- Tests: the e2e looks at the Hebrew Trees guide; its "no guide yet" step moved to Tries.
+
+### Fixed (F10 part 3, wave 4)
+- **Hebrew text with code: a full stop after a closing bracket jumped into the English word after it** ("(עומק, טווח). post-order" drew ". post-order" as one run). `bidiSegments` now leaves sentence punctuation at the start of a run to the Hebrew sentence.
+- **Hebrew text with code: the quote mark that opens or closes a Hebrew quotation was drawn inside the code beside it** ('"dp[i] הוא', 'ב-array"'). An unpaired quote mark in a run now belongs to the sentence; a paired one (`f("a")`) stays with the code.
+
+### Added (F10 part 3, wave 3: tier 2 guides)
+- **Four more topic guides, completing tier 2:** Sliding Window, Binary Search, Linked List and Greedy, in English and Hebrew, with JavaScript and Python for all 22 patterns (among them a monotonic deque, search on the answer, an LRU cache on a doubly linked list, and the exchange argument). 14 of 26 topics now have a guide.
+
+### Added (F10 part 3, wave 2: tier 1 guides)
+- **Seven more topic guides, completing tier 1:** Two Pointers, Matrix, Stack, Prefix Sum, Sorting & Intervals, Bit Manipulation and Recursion, in English and Hebrew, with JavaScript and Python for every pattern. 10 of 26 topics now have a guide.
+- Tests: every Python snippet is now run and its result checked, as the JavaScript ones already were (`tests/guides.test.js`); the e2e looks at the Hebrew Stack guide.
+
+### Fixed (F10 part 3, wave 2)
+- **Hebrew text with code: the full stop of a Hebrew sentence jumped into the English word that starts the next one** ("הפוך. undo" drew the dot on the wrong side). `bidiSegments` now leaves it to the Hebrew sentence.
+- **Hebrew guide text: inline code with no letters was drawn mirrored** (`>>>` showed as `<<<`): it was left inside the right-to-left run. `proseRuns` now gives every inline code span its own left-to-right isolate.
+
+### Added (F10 part 3, wave 1: topic guides)
+- **Topic guides (`#/learn/<topic>`, `src/js/ui/views/learn.js`):** a page per topic that teaches it before the first problem: why it exists, the core idea, one pattern per subtopic with code, how to recognise it, common mistakes, and the topic's learning-path problems in order with your progress. In the site language; one JavaScript / Python switch sets every snippet and is remembered on the device. The first three: Arrays & Hashing, Math Basics and SQL (SQL snippets run on a small schema shown in the guide). Content in `src/js/data/guides/<topic>.json` (both languages, code written once), checked by `validateGuide` in `src/js/data/guides.js`.
+- **Links to the guides:** each topic on the learning path, the map's topic panel, the palette ("Arrays & Hashing guide"), and "Read the guide" in a practice problem's map crumb (not in interview, battle or mock OA, D3).
+- **Static guide pages for search engines (`scripts/share/guide-pages.mjs`):** `learn/<topic>.html` and `learn/<topic>.he.html` built on deploy with the same text, linked by `hreflang`, listed in `sitemap.xml`.
+- Tests: `tests/guides.test.js` (shape, both languages, every JavaScript snippet run and its result checked, every Python snippet compiled, every SQL snippet run), `tests/guide-pages.test.js`, `tests/bidi.test.js`, and an e2e step; axe now covers `#/learn/arrays-hashing` and `#/learn/sql`.
+
+### Fixed (F10 part 3)
+- **Hebrew text with code: a bracket around Hebrew words landed on the wrong side** when it sat next to English or code ("index (איפה זה היה)", "ב-Python) ו-"). `bidiSegments` (`src/js/data/bidi.js`) now leaves a bracket a run does not close to the Hebrew sentence; quiz questions get the same fix.
+- **Light theme: the difficulty word on the learning path's "Next up" row was 4.39:1** against the amber tint; it is drawn closer to the text colour there.
+
+### Added (F10 parts 1 and 2: accessibility statement and sitemap)
+- **Accessibility statement (`accessibility.html`):** what the site does for keyboard, screen reader, zoom and reduced-motion users, how it is checked, its known limits (the editor's Tab key, the Map, English-only problems, timed sessions, third-party sign-in) and how to report a problem. In English and Hebrew in one static page that follows the site language and its switch (`data-copy`, a rule in `app.css`). Linked from the shared footer, the privacy footer and the palette. Tests in `tests/accessibility-page.test.js`, `tests/credit.test.js`, `tests/themes.test.js` and the e2e.
+- **axe checks in e2e:** `axe-core` 4.14.0 (pinned devDependency) runs on 12 pages in English and Hebrew, Dark and Light; any serious or critical WCAG A/AA finding fails the run. What it found on the first run is under Fixed.
+- **Sitemap (`scripts/share/sitemap.mjs`):** `sitemap.xml` with the app and its static pages, written on deploy. No `robots.txt`: crawlers ignore it below the host root. Test in `tests/sitemap.test.js`.
+
+### Fixed (found by axe)
+- **Light theme: "Delete progress on this device" was below 4.5:1** (`--bad` on a secondary button, 4.37:1). Light `--bad` is now `#992d20` (5.10:1 on the button, 4.56:1 on its hover); the pairs are in `tests/design-tokens.test.js`.
+- **The language button's name did not start with what it shows** ("עב", "EN"), so voice control could not find it by its label (WCAG 2.5.3). Its name is now "עב (עברית, Hebrew)" or "EN (English, אנגלית)". Test in `tests/i18n.test.js`.
+- **Light code themes: unused code fell below 4.5:1.** Monaco faded the starter code's unused parameters; it now draws unused code at full strength in every code theme (`monacoTheme` in `src/js/data/themes.js`, test in `tests/themes.test.js`).
+- **Other buttons whose names did not hold their visible words (WCAG 2.5.3):** Hebrew share buttons ("שיתוף" shown, "לשתף את..." named) now say "שיתוף ההתקדמות במסלול הלמידה" and so on; Hebrew "Jobs in Israel", the random-problem button and a company's "Practice similar" link name what they show; the About page's portfolio button reads "תיק העבודות" in Hebrew (`creditLinkLabel` in `src/js/data/credit.js`, test in `tests/credit.test.js`).
+
+### Added (docs: competitor review and gap plan)
+- **PrepIL review (`docs/research/PREPIL_REVIEW.md`):** what prep-il.com ships (four role tracks, 75 algorithm problems, topic guides, JavaScript, UI, SQL and LLM challenges, an accessibility statement), read from its sitemap and one page of each kind, and how it compares with this site.
+- **Gap plan, stage F10 (`docs/GAP_PLAN.md`, `docs/PLAN.md`):** eight parts in order of value per PR (accessibility statement and axe checks, sitemap, topic guides, deeper walkthroughs, classic list collections, JavaScript challenges, then gated system design and UI challenges), with five owner decisions it waits on.
+
+### Changed
+- **ops-stats: goal metrics instead of all-time totals (`deploy/supabase/migrations/20261203_ops_stats_retention.sql`):** the owner's dashboard showed "problems solved" and "code submissions" as all-time totals, which barely move. They are replaced by "חזרו מהתקופה הקודמת" (signed-in users active in this range and the one before) and "ברצף חידון (2+ ימים)" (daily quizzes on two days in a row, compared with the previous range). The most-solved list stays. Checked read-only against the live data before the change. Test in `tests/ops-stats.test.js`.
+
+### Fixed
+- **The daily quiz repeated yesterday's question (`dailyQuizIds` in `src/js/modes/quiz.js`, `dailyIds` in `deploy/supabase/functions/daily-quiz/core.js`):** every day drew a question per topic on its own, so #11 asked `security-client-sent-total` again from #10, and 31 of 400 simulated days repeated a question from the day before. From 2026-12-07 on, each topic draws from its least used questions since the first daily quiz and skips one used in the last 30 days while another is left: over two simulated years no question comes back within 17 days, and almost all only after 30. The topics of each day are unchanged, and days through 2026-12-06 keep their questions. The Edge Function must be deployed again before 2026-12-07. Tests in `tests/quiz.test.js`; the browser and server parity test now covers 740 days.
+- **ops-stats undercounted active users in past weeks (`deploy/supabase/migrations/20261202_ops_stats_active.sql`):** "active in the period" counted users whose last activity ever fell in the range, so a user active in a week and again later dropped out of that week (22-28.11: 9 reported, 13 really active). It now counts any activity inside the range, including the synced solve days (`user_state.activeDays`) and sign-ins, and returns the previous period's active count. Checked against the live data before the change. Test in `tests/ops-stats.test.js`.
+
+### Added (owner's central dashboard)
+- **ops-stats for the owner's central dashboard (`deploy/supabase/functions/ops-stats`, `deploy/supabase/migrations/20261201_ops_stats.sql`):** the private ops-hub shows all the owner's live sites and mails him one weekly report. `ops_stats(from, to)` (read-only, `security definer`, `service_role` only, because it lists emails) returns accounts (total, new, active), daily quiz results, solve days and solved problems from the synced progress in `user_state` (the `solves` and `submissions` tables are not written yet), push subscribers, feedback, and the account list. The Edge Function answers `GET ?from&to` with `Authorization: Bearer <OPS_STATS_TOKEN>` only; it closes itself (503) when the secret is unset or short. Pure logic in `core.js`, 4 tests in `tests/ops-stats.test.js`. Deploy steps: `docs/DEPLOY_AUTH.md` section 10.
+- **Anonymous visit counts (`index.html`, `privacy.html`):** on the live address only, the page loads the hub's cookieless counter (`t.js`, hash routes counted as pages). Never on localhost, so local runs and the e2e test stay network-free. `privacy.html` no longer says "no analytics": it says what is counted, how unique visitors are counted without an identifier, and that the developer sees totals and the account list.
+
+### Added (a link that chooses the language, owner's request)
+- **`?lang=en` or `?lang=he` on any link (`src/js/lang-boot.js`):** opens the site in that language before the first paint, saves it as the visitor's choice (as the header switch does), and drops it from the address with the route kept, so `https://royc4515.github.io/leet-for-berger/?lang=en#/quiz` opens the quiz in English on a Hebrew phone. Any other value is ignored. An e2e step covers both.
+
+### Changed (Livia Ghost, round 2, owner's review)
+- **The switch follows the account (`src/js/state/quiz-progress.js`, `src/js/state/livia-ghost.js`):** it lives in the quiz progress record as `ghost: { on, at }` and the choice made last wins across devices (`mergeQuizProgress`), like the rest day. It replaces the device key `lfb:livia-ghost` from round 1, which existed for a few hours and is not migrated.
+- **New copy in the house voice (owner's picks, 2026-12-01):** the git set for the toasts ("Your score is in .gitignore now.", "Committed locally, never pushed.", "Private repo energy."; off: "Merged to main. Everyone can see."), and clearer lines under the switch, in the results and on the sign-in gate, in English and Hebrew.
+- **A quiet line beside the switch says what it does (owner: the name alone is not clear):** in `--muted` at the small size, a question while off ("Want to stay off the leaderboard?") and what it is doing while on ("Your score stays off the leaderboard and still counts toward your streak."); it replaces the note under the switch.
+- **Livia Ghost works both ways (`boardView` in `src/js/modes/quiz.js`, `src/js/ui/views/quiz.js`):** while the switch is on, the leaderboard shows its podium (places 1 to 3); below it, up to four blurred stand-ins (rank and bars, never a name: the hidden rows are not drawn into the page) fade out above "N more players below the podium", a line saying the mode works both ways, and a "Turn off Livia Ghost" button that shows the whole board in place. Everyone else still sees the whole board.
+- **A Livia Ghost card among the About page's Easter eggs (`src/js/data/about.js`, `src/js/ui/views/about.js`):** after Shuvat Light Pink, with a hex row that fades out; the cards are now two by two.
+
+### Added (Livia Ghost, owner's request for a friend, Livia)
+- **Livia Ghost: the daily quiz off the leaderboard (`src/js/state/livia-ghost.js`, `src/js/ui/views/quiz.js`):** a switch on the quiz hub's daily card. A play started with it on is scored and kept on the device and in the account's quiz progress, but never sent to the leaderboard, not now and not on a later visit (the day is stored with `ghost: true` and no `play`; `normalizeQuizProgress` drops a play stored beside it). It needs no sign-in, so the sign-in gate offers it too ("Play in Livia Ghost, off the board"). The HUD and results say the play is in Livia Ghost. Turning it on after today's score reached the board cannot take it back; the switch says it starts with tomorrow's quiz. Named for Livia, who asked for it, the way the site is named for Berger and the pink code theme for Shuvat; the name stays Latin in Hebrew.
+- **A line each time it is switched (`src/js/data/livia-quips.js`):** four for going ghost, two for coming back, in English and Hebrew, random and never twice in a row (shares `pickLine` with the theme quips).
+- Tests: `tests/livia-ghost.test.js`, three new cases in `tests/quiz.test.js` (access without sign-in, the ghost record, normalizing), and an e2e step (signed out: the gate's ghost button, five answers, the results note, the switch's toast, zero `/submit` calls).
+
+### Fixed (Hebrew quiz, owner: "English lines get cut off", "numbers that should read left to right show right to left")
+- **Code and numbers inside Hebrew quiz text keep their order:** a right-to-left paragraph reordered the neutral characters around them, so `3 -4 1 -3` showed as `3- 14- 3`, `new ArrayList<>()` as `()<>new ArrayList` and `(a // b) * b + (a % b) == a` came out scrambled. The new pure `bidiSegments` (`src/js/data/bidi.js`, tests in `tests/bidi.test.js`) finds each run of code, numbers or English and the quiz puts it in a `<bdi dir="ltr">`: questions, answers, explanations and the results review. A Hebrew prefix hyphen (`ב-Java`) stays Hebrew, a minus sign stays with its number, and sentence punctuation after a run stays with the sentence.
+- **Nothing in a quiz card is cut off on a phone:** quiz code wraps (`pre-wrap`, indentation kept) instead of hiding the end of long lines behind a sideways scroll, and long identifiers like `ArrayIndexOutOfBoundsException` break inside the card.
+### Changed (sitewide About look, part 7: docs and close)
+- **The Problems page's offer banner has a secondary button (`src/js/ui/nudges.js`, owner's call, 2026-12-01):** a returning guest saw two amber buttons (the sign-in banner's and Solve today). The banner is an offer, so its button is secondary and the page keeps one primary, the step to take now; the banner keeps its soft amber card. e2e checks one primary while it shows.
+- **Docs (`docs/DESIGN.md`):** the `--fs-head` token; the Page head component (`pageHead()`, the one highlight on your position or next step, the hex lattice); the Guest home component; the state block's three-hex cluster and the not-found page's lost hex; motion rules for count-ups (once per session, fresh scores, the full-score burst) and for signature moments (at most one per page: the guest entrance, Path's route line, the 100% burst). Stage F9's plan moved to `docs/archive/SITEWIDE_LOOK_PLAN.md`. Final perf on all 8 browse pages at 1x and 4x CPU: p50 16.7 ms, 0 slow frames, 0 idle frames or clock animations, 0 long tasks.
+
+### Changed (sitewide About look, part 6)
+- **Path's route line shows your way so far (`src/css/app.css` `.path-tier.is-before`, D10):** the line is green from the first tier to the one holding your next problem (the whole route once the path is complete), node centre to node centre under the hexes. Where scroll-driven animations exist, each segment draws itself as its tier scrolls in (`view-timeline`, `scaleY` only); elsewhere and under reduced motion it is simply drawn.
+- **A burst when a tier, a topic or a company reaches 100% (`src/js/data/celebrate.js`, `src/js/ui/celebrate.js`):** the first time this device sees the Path or a company page after the completion, one green and amber hex burst plays from the tier's node, the topic's count or the company's solved count, once it is on screen. One per page (a tier wins over a topic); never on a page's first look (old completions are recorded, not celebrated); again after a reset and a new finish; nothing under reduced motion. The memory is `lfb:celebrated:v1` in localStorage, a device preference like the tours.
+
+### Changed (sitewide About look, part 5)
+- **Guest home on the Problems page (`src/js/ui/guest-home.js`, `src/js/data/guest-home.js`, D7):** a first-time visitor (nothing submitted, solved or opened on this device) sees, in place of the start strip, a display headline that rises word by word, "Start the learning path" as the screen's one primary button beside "Open the map", and the 15-case judge preview: 5 visible cases and 10 hidden ones as hexes that light in run order, with a legend in English and Hebrew. The entrance plays once per browser session (`firstThisSession()` in `src/js/ui/count-once.js`), uses `transform` and `opacity` only, ends in 1070 ms (budget 1.2 s, checked against the real tokens in `tests/guest-home.test.js`), and is skipped under reduced motion. While the guest home shows, the daily card's Solve today is secondary (`dailyCard({ ctaPrimary })`); on a phone only the headline and the path button remain, and the path button steps down so the daily quiz keeps the phone's one amber button. A returning user sees the stats as before.
+- **The not-found page's lost hex is grey (`--border-control`), not amber (owner, 2026-11-30):** amber only marks what to do now, and a missing page has no next step.
+
+### Changed (sitewide About look, part 3)
+- **Three-hex cluster in empty and error states (`src/css/app.css` `.state::before`):** replaces the single grey hex with a CSS-mask three-hex cluster (solid, softer, outlined; grey on empty states, red on `.state-error`, mirrored in RTL).
+- **Not-found page in the display voice (`src/js/main.js` `renderNotFound`, `src/js/ui/dom.js` `stateBlock`):** display title (`--fs-head`, Bricolage 800) with a six-hex mini-grid whose lost hex drifts out and returns once (`transform` and `opacity` only, mirrored in RTL, still under `prefers-reduced-motion`, no new static imports in `main.js`).
+
+### Changed (sitewide About look, part 2)
+- **Modes, Quiz (hub and leaderboard), Map, Profile, interview and battle setup, and the interview report open in the display voice (`pageHead()`):** context lines in English and Hebrew live in `src/js/data/head-copy.js` (`tests/head-copy.test.js`), highlighting only today's unplayed daily quiz on the Quiz hub and your next topic on the Map (the Map keeps `motif: false` and passes its live summary `<p>` as `sub`; Modes, Profile, setup pages and the report carry no highlight).
+- **Modes card visuals move once on hover or focus (`src/css/app.css`, D6):** the exam clock hand ticks, the race bars run (`scaleX`, RTL-aware) and the lit quiz bar pulses; compositor-only (`transform` and `opacity`), off under `(hover: none)` and `prefers-reduced-motion: reduce`.
+
+### Changed (sitewide About look, part 4b)
+- **Quiz results and the interview report count their score up from 0**, and a full score (every quiz answer right, or 100 in an interview) ends in a small burst of green and amber hexes from the number (`countFresh()` in `src/js/ui/count-once.js`, the existing `burst()`); still under reduced motion.
+
+### Changed (sitewide About look, part 4a)
+- **Numbers count up once per browser session** on Problems (solved, streak, accuracy, submits), the learning path (solved), a company page (solved) and Profile: from 0 the first time a session shows them, afterwards only when they rose, from where they were; 640 ms, still under reduced motion. The pure rule is `src/js/data/count-once.js` (`tests/count-once.test.js`); `src/js/ui/count-once.js` keeps the memory in `sessionStorage` (`lfb:counted:v1`, replacing `lfb:seen-solved`) and marks a counting number `data-counting` for the e2e checks.
+
+### Changed (sitewide About look, part 1)
+- **Problems, Path, Companies, a company page and Daily open in the display voice (`pageHead()`):** the page name in Bricolage 800, a grey eyebrow hex, the hex lattice behind the head (not on a company page, whose brand glow is its motif). Each context line can mark one thing in amber, your position or next step: your next path problem (Problems), the tier you are in (Path), the company's most asked problem you have not solved (a company), a streak at risk today (Daily). Copy in English and Hebrew in the new pure `src/js/data/head-copy.js` (`tests/head-copy.test.js`).
+
+### Added (sitewide About look, owner's request, stage F9, part 0)
+- **A shared browse-page head (`src/js/ui/page-head.js`):** `pageHead()` builds the same `header.page-head` markup in the About page's display voice (Bricolage 800, the new fluid `--fs-head` token), a grey hex before the eyebrow and a static hex lattice behind the head (one CSS mask, no script). Its context line may carry one `**...**` highlight, only for your position or your next step; a second one throws. Pages move to it from part 1 (`docs/SITEWIDE_LOOK_PLAN.md`).
+- **`emSegments()` in its own pure module (`src/js/data/em-text.js`)** with `plainText()` and `emCount()`, re-exported by `src/js/data/about.js`, so views draw highlights without loading the About copy (`tests/em-text.test.js`).
+- **`scripts/design/perf-pages.mjs`:** idle animation frames and scroll frame times for eight browse pages at 1x and 4x CPU; the baseline is in the plan.
+
 ### Fixed (About page motion, owner: "the animations are not smooth")
 - **The hero's hex field holds 60 fps (`src/js/ui/views/about.js`):** the idle grid is drawn once per layout or theme into its own layer and copied in one call per frame; only lit hexes are filled, batched into one path per colour and alpha step (about 24 fills instead of 1,000+); colours are read once per theme instead of three style recalculations a frame; the canvas renders at 1.5x at most; with no pointer heat the slow ambient wave paints at 30 fps. Measured with the new `scripts/design/perf-about.mjs` at 1440 px, 2x pixels: hero idle 54 -> 60 fps and pointer sweep 48 -> 59 fps with normal CPU (slow frames 33 of 145 -> 2 of 178); with 4x CPU throttling (software raster, a pessimistic floor) 9 -> 33 fps idle and 31 -> 52 fps while scrolling.
 - **The judge card no longer blurs the canvas behind it:** a near-solid panel replaces `backdrop-filter`, which recomputed the blur every frame.

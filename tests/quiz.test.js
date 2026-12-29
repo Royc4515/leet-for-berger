@@ -18,6 +18,8 @@ import {
   DAILY_LANG_CAP_SINCE,
   DAILY_LANG_CAP,
   DAILY_CAPPED_TOPICS,
+  DAILY_NO_REPEAT_SINCE,
+  DAILY_REPEAT_GAP,
   dailyQuizNumber,
   shuffleOptions,
   pickIds,
@@ -36,6 +38,8 @@ import {
   quizSummary,
   validateBank,
   dailyQuizAccess,
+  boardView,
+  GHOST_PODIUM,
 } from '../src/js/modes/quiz.js';
 import { emptyQuizProgress, normalizeQuizProgress, recordSession, masteredIds, topicProgress, dailyQuizStreak } from '../src/js/state/quiz-progress.js';
 import { mulberry32 } from '../src/js/engine/rng.js';
@@ -460,6 +464,53 @@ test('from DAILY_LANG_CAP_SINCE on, 365 days pick at most one capped language to
   assert.ok(bitsWithCapped > 0, 'bits can appear alongside a capped programming-language topic');
 });
 
+// Picks as played, captured before the rotation existed: they must never change.
+const PLAYED_BEFORE_ROTATION = {
+  '2026-12-02': ['networking-http-status-429-rate-limit', 'javascript-this-borrowed-method', 'operating-systems-context-switch-hidden-cost', 'security-client-sent-total', 'design-patterns-observer-many-reactions'],
+  '2026-12-03': ['algorithms-subarray-sum-negatives', 'security-client-sent-total', 'java-constructor-param-shadows-field', 'oop-static-vs-instance-field', 'testing-shared-state-between-tests'],
+  '2026-12-04': ['javascript-busy-loop-delays-timer', 'operating-systems-user-mode-no-hardware', 'testing-fake-repository', 'design-patterns-adapter-third-party-api', 'security-least-privilege-db'],
+};
+
+test('daily quiz: days before DAILY_NO_REPEAT_SINCE keep the picks they were played with', () => {
+  assert.equal(DAILY_NO_REPEAT_SINCE, '2026-12-07');
+  for (const [day, ids] of Object.entries(PLAYED_BEFORE_ROTATION)) assert.deepEqual(dailyQuizIds(QUIZ_INDEX, day), ids, day);
+});
+
+test('daily quiz: from DAILY_NO_REPEAT_SINCE on, no question comes back within two weeks, for two years', () => {
+  const start = Date.parse(`${DAILY_NO_REPEAT_SINCE}T00:00:00Z`);
+  const last = new Map();
+  let longGaps = 0;
+  let repeats = 0;
+  for (let i = 0; i < 730; i++) {
+    const day = new Date(start + i * 86400000).toISOString().slice(0, 10);
+    const ids = dailyQuizIds(QUIZ_INDEX, day);
+    assert.equal(new Set(ids).size, DAILY_QUIZ_SIZE, day);
+    for (const id of ids) {
+      if (last.has(id)) {
+        const gap = i - last.get(id);
+        assert.ok(gap > 14, `${day}: ${id} again after ${gap} days`);
+        repeats++;
+        if (gap > DAILY_REPEAT_GAP) longGaps++;
+      }
+      last.set(id, i);
+    }
+  }
+  // Only the smallest topics ever come back inside DAILY_REPEAT_GAP days.
+  assert.ok(longGaps / repeats > 0.9, `${longGaps} of ${repeats} repeats after more than ${DAILY_REPEAT_GAP} days`);
+});
+
+test('daily quiz: the rotation does not depend on which day is asked for first', () => {
+  const day = '2027-03-01';
+  const later = dailyQuizIds([...QUIZ_INDEX], day);
+  const fresh = [...QUIZ_INDEX];
+  for (let i = 0; i < 100; i++) dailyQuizIds(fresh, new Date(Date.parse('2026-11-23T00:00:00Z') + i * 86400000).toISOString().slice(0, 10));
+  assert.deepEqual(dailyQuizIds(fresh, day), later);
+  assert.deepEqual(dailyQuizIds([...QUIZ_INDEX].reverse(), day), later, 'independent of file order');
+  // A day that is not a real calendar day still gets five questions instead of looping forever.
+  assert.equal(dailyQuizIds(QUIZ_INDEX, '2027-02-31').length, DAILY_QUIZ_SIZE);
+  assert.equal(dailyQuizIds(QUIZ_INDEX, 'not-a-day').length, DAILY_QUIZ_SIZE);
+});
+
 test('daily quiz numbers start at 1', () => {
   assert.equal(dailyQuizNumber('2026-11-23'), 1);
   assert.equal(dailyQuizNumber('2026-12-01'), 9);
@@ -595,10 +646,47 @@ test('board client: sends the player\'s rest day for their own streak, and nothi
   assert.deepEqual(JSON.parse(calls[3].init.body), { day: '2026-11-24', answers: [], ms: 1 });
 });
 
-test('dailyQuizAccess: signed in to play where the site has accounts, open where it has none', () => {
+test('dailyQuizAccess: everyone plays first; the page waits only while a stored session is checked', () => {
   assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-in' }), 'play');
-  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out' }), 'sign-in');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out' }), 'play', 'a guest plays; sign-in comes after, to post the score');
+  assert.equal(dailyQuizAccess({ accounts: true }), 'play', 'no account service yet: the play is stored and sent after a sign-in');
   assert.equal(dailyQuizAccess({ accounts: true, status: 'loading' }), 'wait', 'a stored session is still being checked');
-  assert.equal(dailyQuizAccess({ accounts: true }), 'sign-in', 'no account service yet: ask, never play unchecked');
-  assert.equal(dailyQuizAccess({ accounts: false, status: 'off' }), 'play', 'no way to sign in, so no gate');
+  assert.equal(dailyQuizAccess({ accounts: false, status: 'off' }), 'play', 'no accounts on this site');
+});
+
+test('dailyQuizAccess: Livia Ghost never waits, since nothing reaches the board', () => {
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'loading', ghost: true }), 'play');
+  assert.equal(dailyQuizAccess({ accounts: true, status: 'signed-out', ghost: true }), 'play');
+});
+
+test('recordSession in Livia Ghost: the daily result is kept, marked ghost, with no play to send', () => {
+  const session = { mode: 'practice', daily: '2026-12-01', answers: [{ id: 'a-0', correct: true }, { id: 'a-1', correct: false }] };
+  const play = { answers: [{ id: 'a-0', choice: 0 }, { id: 'a-1', choice: 2 }], ms: 9000 };
+  const p = recordSession(emptyQuizProgress(), session, play, { ghost: true });
+  assert.deepEqual(p.daily['2026-12-01'], { correct: 1, total: 2, results: [true, false], ghost: true });
+  assert.equal(p.questions['a-0'].correct, 1, 'answers still count toward what the player knows');
+  // A replay with the ghost off does not turn the day into a board play.
+  const again = recordSession(p, session, play);
+  assert.deepEqual(again.daily['2026-12-01'], p.daily['2026-12-01']);
+  // Off by default: the play is stored as before.
+  assert.deepEqual(recordSession(emptyQuizProgress(), session, play).daily['2026-12-01'].play, play);
+});
+
+test('normalizeQuizProgress keeps the ghost mark and drops any play stored beside it', () => {
+  const raw = { daily: { '2026-12-01': { correct: 3, total: 5, ghost: true, play: { answers: [{ id: 'x', choice: 1 }], ms: 5 } }, '2026-11-30': { correct: 2, total: 5, ghost: 'yes' } } };
+  const p = normalizeQuizProgress(raw);
+  assert.deepEqual(p.daily['2026-12-01'], { correct: 3, total: 5, ghost: true });
+  assert.equal(p.daily['2026-11-30'].ghost, undefined, 'only a real true counts');
+});
+
+test('boardView: everyone sees the whole board; a Livia Ghost player sees the podium and how many are hidden', () => {
+  const rows = Array.from({ length: 7 }, (_, i) => ({ rank: i + 1, name: `P${i + 1}` }));
+  assert.deepEqual(boardView(rows, { ghost: false }), { shown: rows, hidden: 0 });
+  const ghost = boardView(rows, { ghost: true });
+  assert.equal(GHOST_PODIUM, 3);
+  assert.deepEqual(ghost.shown.map((r) => r.name), ['P1', 'P2', 'P3']);
+  assert.equal(ghost.hidden, 4);
+  assert.ok(!ghost.shown.some((r) => r.name === 'P4'), 'hidden rows never reach the page');
+  assert.deepEqual(boardView(rows.slice(0, 2), { ghost: true }), { shown: rows.slice(0, 2), hidden: 0 }, 'a small board has nothing to hide');
+  assert.deepEqual(boardView([], { ghost: true }), { shown: [], hidden: 0 });
 });

@@ -113,6 +113,39 @@ export const problem = {
     <p>Popping on <code>&lt;=</code> instead of <code>&lt;</code>. An equal temperature is not warmer,
     so a day with the same temperature must keep waiting, and its answer comes from a later, strictly
     warmer day.</p>
+    <h4>Brute force first</h4>
+    <p>For every day, scan forward until a strictly warmer day appears. It is correct by definition,
+    but it is O(n^2) time: on 10^5 equal or falling temperatures every scan runs to the end, about
+    5 * 10^9 comparisons. A 71-slot table of the next index per temperature, filled from the right,
+    gives O(71n), but the stack is O(n) and needs no bound on the values.</p>
+    <h4>Trace</h4>
+    <p>On <code>temperatures = [71,72,74,70,68,73,77,72]</code>, the stack holds waiting indices:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>temp</th><th>pops (day: answer)</th><th>stack after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>71</td><td>none</td><td>[0]</td></tr>
+        <tr><td>1</td><td>72</td><td>0: 1</td><td>[1]</td></tr>
+        <tr><td>2</td><td>74</td><td>1: 1</td><td>[2]</td></tr>
+        <tr><td>3</td><td>70</td><td>none</td><td>[2,3]</td></tr>
+        <tr><td>4</td><td>68</td><td>none</td><td>[2,3,4]</td></tr>
+        <tr><td>5</td><td>73</td><td>4: 1, 3: 2</td><td>[2,5]</td></tr>
+        <tr><td>6</td><td>77</td><td>5: 1, 2: 4</td><td>[6]</td></tr>
+        <tr><td>7</td><td>72</td><td>none</td><td>[6,7]</td></tr>
+      </tbody>
+    </table>
+    <p>Days 6 and 7 never pop and keep <code>0</code>: the answer is <code>[1,1,4,2,1,1,0,0]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>O(1) extra space: walk from the right and jump with the answers already found
+      (<code>j += answer[j]</code>) instead of keeping a stack.</li>
+      <li>The next warmer day to the left: the same stack, scanning from the right end.</li>
+      <li>Next greater element in a circular array: run the loop over <code>2n</code> indices modulo
+      <code>n</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name the monotonic stack pattern, argue the O(n) bound by counting pushes and pops
+    rather than loop nesting, and get strict versus equal temperatures right, as in
+    <code>[70,70,71]</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

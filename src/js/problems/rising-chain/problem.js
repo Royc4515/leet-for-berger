@@ -112,11 +112,42 @@ export const problem = {
     itself a subsequence, only its length is meaningful.</p>
     <h4>Complexity</h4>
     <p>O(n log n) time: one binary search per element. O(n) space for <code>tails</code>. The classic
-    DP over all earlier elements is O(n^2), 10^10 steps at n = 10^5.</p>
+    DP over all earlier elements is O(n^2), about 5 * 10^9 comparisons at n = 10^5.</p>
     <h4>Pitfall</h4>
     <p>Search for the first tail <code>&gt;= x</code>, not <code>&gt; x</code>. With the strict
     version an equal value is appended after itself, so runs of duplicates are counted as
     increasing.</p>
+    <h4>Brute force first</h4>
+    <p>Listing every subsequence and checking it is O(2^n * n), hopeless past about 25 elements. The
+    standard first answer is the DP <code>len[i] = 1 + max(len[j])</code> over <code>j &lt; i</code>
+    with <code>nums[j] &lt; nums[i]</code>. It is correct because the best chain ending at
+    <code>i</code> extends the best chain ending at some smaller earlier value, but it compares every
+    pair, O(n^2): about 5 * 10^9 comparisons at <code>n = 10^5</code>, far past the time limit.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [10,9,2,5,3,7,101,18]</code>, the lower-bound search for each value:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>x</th><th>first tail &gt;= x</th><th>step</th><th>tails after</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>none</td><td>append</td><td>[10]</td></tr>
+        <tr><td>9</td><td>index 0 (10)</td><td>replace</td><td>[9]</td></tr>
+        <tr><td>2</td><td>index 0 (9)</td><td>replace</td><td>[2]</td></tr>
+        <tr><td>5</td><td>none</td><td>append</td><td>[2,5]</td></tr>
+        <tr><td>3</td><td>index 1 (5)</td><td>replace</td><td>[2,3]</td></tr>
+        <tr><td>7</td><td>none</td><td>append</td><td>[2,3,7]</td></tr>
+        <tr><td>101</td><td>none</td><td>append</td><td>[2,3,7,101]</td></tr>
+        <tr><td>18</td><td>index 3 (101)</td><td>replace</td><td>[2,3,7,18]: return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the chain itself: record, for each element, the index it extended (the element at the tail one slot left), then walk back from the last tail.</li>
+      <li>Non-decreasing instead of strict: search for the first tail <code>&gt; x</code> instead.</li>
+      <li>Count the longest chains: the O(n^2) DP with a count per index, or a Fenwick tree over compressed values for O(n log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you start from the O(n^2) DP, then explain why the tails stay sorted and why replacing
+    keeps the length right, and that you get the strictness of the search right. Saying that
+    <code>tails</code> is not the chain itself avoids a common confusion.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -20,7 +20,7 @@ export function createSession({ problemIds, durationMs = DEFAULT_DURATION_MS, no
     tabSwitches: 0,
     runs: 0,
     submissions: 0,
-    perProblem: Object.fromEntries(problemIds.map((id) => [id, { bestPassed: 0, total: 15, attempts: 0, acceptedAtMs: null }])),
+    perProblem: Object.fromEntries(problemIds.map((id) => [id, { bestPassed: 0, total: 15, attempts: 0, acceptedAtMs: null, hints: 0 }])),
   };
 }
 
@@ -112,7 +112,8 @@ export function recordAttempt(session, { problemId, passed, total, accepted, kin
     submissions: session.submissions + (kind === 'submit' ? 1 : 0),
     perProblem: {
       ...session.perProblem,
-      [problemId]: { bestPassed: Math.max(prev.bestPassed, passed), total, attempts: (prev.attempts ?? 0) + 1, acceptedAtMs },
+      // ...prev keeps fields other steps own (the hint count).
+      [problemId]: { ...prev, bestPassed: Math.max(prev.bestPassed, passed), total, attempts: (prev.attempts ?? 0) + 1, acceptedAtMs },
     },
   };
 }
@@ -129,6 +130,24 @@ export function recordTabSwitch(session, now = Date.now()) {
 }
 
 /**
+ * Counts one hint opened on a problem (its topic or one of its hints). Ignored once the session
+ * is over, and for a problem outside the session.
+ * @param {ReturnType<typeof createSession>} session
+ * @param {string} problemId
+ * @param {number} [now]
+ * @returns {ReturnType<typeof createSession>} a new session object
+ */
+export function recordHint(session, problemId, now = Date.now()) {
+  const p = session.perProblem[problemId];
+  if (!p || isOver(session, now)) return session;
+  return { ...session, perProblem: { ...session.perProblem, [problemId]: { ...p, hints: (p.hints ?? 0) + 1 } } };
+}
+
+/** Points one opened hint costs, and the most hints can cost in one session. */
+export const HINT_COST = 3;
+export const HINT_COST_MAX = 15;
+
+/**
  * Ends the session. Idempotent; `endedAt` is capped at the deadline so finishing late never
  * reports more time used than the session allowed.
  * @param {ReturnType<typeof createSession>} session
@@ -141,11 +160,13 @@ export function finish(session, now = Date.now()) {
 
 /**
  * Score: test coverage dominates, speed is a tiebreaker-sized bonus, and integrity
- * violations cost points. Weights are intentionally simple so a candidate can predict them.
+ * violations and opened hints cost points (an interviewer notes a hint too, but it is not
+ * cheating, so it costs less than a tab switch). Weights are intentionally simple so a candidate
+ * can predict them.
  * @param {ReturnType<typeof createSession>} session
  * @param {number} [now] used only while the session is still running; a finished one uses endedAt
  * @param {'en' | 'he'} [lang] language of the band label
- * @returns {{ score: number, band: ReturnType<typeof scoreBand>, usedMs: number, solved: number, problems: object[], runs: number, submissions: number, tabSwitches: number }}
+ * @returns {{ score: number, band: ReturnType<typeof scoreBand>, usedMs: number, solved: number, problems: object[], runs: number, submissions: number, tabSwitches: number, hints: number }}
  */
 export function analytics(session, now = Date.now(), lang = 'en') {
   const problems = Object.entries(session.perProblem).map(([id, p]) => ({
@@ -155,12 +176,16 @@ export function analytics(session, now = Date.now(), lang = 'en') {
     status: problemStatus(session, id),
     solved: p.acceptedAtMs !== null,
     solveTimeMs: p.acceptedAtMs,
+    // Sessions saved before hints existed have no count.
+    hints: p.hints ?? 0,
   }));
   const usedMs = (session.endedAt ?? now) - session.startedAt;
   const coverage = problems.reduce((a, p) => a + p.coverage, 0) / problems.length;
   const speedBonus = problems.filter((p) => p.solved).length ? Math.max(0, 1 - usedMs / session.durationMs) * 10 : 0;
   const integrityPenalty = Math.min(20, session.tabSwitches * 5);
-  const score = Math.max(0, Math.round(coverage * 90 + speedBonus - integrityPenalty));
+  const hints = problems.reduce((a, p) => a + p.hints, 0);
+  const hintPenalty = Math.min(HINT_COST_MAX, hints * HINT_COST);
+  const score = Math.max(0, Math.round(coverage * 90 + speedBonus - integrityPenalty - hintPenalty));
   return {
     score,
     band: scoreBand(score, lang),
@@ -170,6 +195,7 @@ export function analytics(session, now = Date.now(), lang = 'en') {
     runs: session.runs,
     submissions: session.submissions,
     tabSwitches: session.tabSwitches,
+    hints,
   };
 }
 

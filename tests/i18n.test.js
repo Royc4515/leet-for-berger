@@ -83,6 +83,16 @@ test('lang-boot: the header button names the other language, in that language, a
   assert.equal(he.api.button({ text: true }).textContent, 'English');
 });
 
+test('lang-boot: the button name starts with what it shows (WCAG 2.5.3, label in name)', () => {
+  const en = boot().prepended[0];
+  assert.equal(en.getAttribute('aria-label'), 'עב (עברית, Hebrew)');
+  const he = boot({ languages: ['he'] });
+  assert.equal(he.prepended[0].getAttribute('aria-label'), 'EN (English, אנגלית)');
+  for (const b of [boot().api.button({ text: true }), he.api.button({ text: true })]) {
+    assert.ok(b.getAttribute('aria-label').startsWith(b.textContent), `"${b.getAttribute('aria-label')}" starts with "${b.textContent}"`);
+  }
+});
+
 test('lang-boot: a page fixed to one language keeps it and gets no switch', () => {
   const page = boot({ languages: ['he-IL'], fixed: true });
   assert.equal(page.root.lang, 'en');

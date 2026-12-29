@@ -34,6 +34,20 @@ const TITLE_HE = Object.freeze({
   github: `${AUTHOR_NAME} ב-GitHub`,
 });
 
+// Visible labels in Hebrew: "Portfolio" is a word; LinkedIn and GitHub are names and stay.
+const LABEL_HE = Object.freeze({ portfolio: 'תיק העבודות' });
+
+/**
+ * A credit link's visible label in the given language. The Hebrew one is a run of words in its
+ * accessible name (creditLinkName), so voice control finds the button by what it shows (WCAG 2.5.3).
+ * @param {{ id?: string, label: string }} link
+ * @param {'en'|'he'} [lang]
+ * @returns {string}
+ */
+export function creditLinkLabel(link, lang = 'en') {
+  return (lang === 'he' && link.id && LABEL_HE[link.id]) || link.label;
+}
+
 /** A link's title in the given language. */
 const titleIn = (link, lang) => (lang === 'he' && link.id && TITLE_HE[link.id]) || link.title;
 

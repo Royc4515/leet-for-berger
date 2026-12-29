@@ -113,6 +113,37 @@ export const problem = {
     <h4>Pitfall</h4>
     <p><code>s</code> can be empty, so guard the cookie index before reading it. Also note that a
     fit is <code>s[j] &gt;= g[i]</code>, inclusive, and that the input arrays are unsorted.</p>
+    <h4>Brute force first</h4>
+    <p>Sort the children, and for each one scan every cookie for the smallest unused one that
+    fits. It is correct for the same exchange reason as the greedy, but each child rescans the
+    whole cookie list: O(n * m), about 10^10 checks at 10^5 children and 10^5 cookies. Trying
+    every assignment of cookies to children is worse still, exponential. Sorting the cookies too
+    lets one pointer replace the rescans.</p>
+    <h4>Trace</h4>
+    <p>On <code>g = [10,9,8,7]</code>, <code>s = [5,6,7,8]</code>, the sorted children are
+    <code>[7,8,9,10]</code> and the sorted cookies are <code>[5,6,7,8]</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>cookie</th><th>next child's greed</th><th>fits?</th><th>content</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>7</td><td>no, skip the cookie</td><td>0</td></tr>
+        <tr><td>6</td><td>7</td><td>no, skip the cookie</td><td>0</td></tr>
+        <tr><td>7</td><td>7</td><td>yes</td><td>1</td></tr>
+        <tr><td>8</td><td>8</td><td>yes</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>The cookies run out with children 9 and 10 still waiting: return <code>2</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>A child may take up to two cookies whose sizes add up to its greed: the greedy breaks,
+      and it becomes a harder packing problem.</li>
+      <li>Return which cookie each child gets: record the pair of original indices when the
+      pointer advances, sorting index arrays instead of values.</li>
+      <li>Greed and size values are small: counting sort brings it to O(n + m + V).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>An exchange argument for why the smallest fitting cookie is safe, not just "it seems
+    right", and a quick check of the case where a big cookie must not be wasted on an easy child,
+    such as <code>g = [1,2,3]</code>, <code>s = [3]</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

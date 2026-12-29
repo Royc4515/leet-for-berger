@@ -120,6 +120,37 @@ export const problem = {
     <p>Sorting by start and keeping the first interval fails: one long early interval can block many
     short ones. Also compare with <code>&gt;=</code>, since intervals that only touch at an
     endpoint do not overlap.</p>
+    <h4>Brute force first</h4>
+    <p>Trying every subset to keep is correct but O(2^n). The polished brute force sorts the
+    intervals and runs a DP: <code>dp[i]</code> is the most disjoint intervals ending with interval
+    <code>i</code>, taking the best compatible earlier one. It is correct, but each entry scans all
+    earlier ones: O(n^2), about 5 * 10^9 checks at n = 10^5. The greedy replaces that scan with one
+    remembered end.</p>
+    <h4>Trace</h4>
+    <p>On <code>intervals = [[1,100],[11,22],[1,11],[2,12]]</code>, sorted by end to
+    <code>[[1,11],[2,12],[11,22],[1,100]]</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>interval</th><th>last kept end</th><th>start &gt;= end?</th><th>kept</th></tr></thead>
+      <tbody>
+        <tr><td>[1,11]</td><td>none</td><td>yes, keep</td><td>1</td></tr>
+        <tr><td>[2,12]</td><td>11</td><td>no, delete</td><td>1</td></tr>
+        <tr><td>[11,22]</td><td>11</td><td>yes (touching), keep</td><td>2</td></tr>
+        <tr><td>[1,100]</td><td>22</td><td>no, delete</td><td>2</td></tr>
+      </tbody>
+    </table>
+    <p>Four intervals, two kept: return <code>2</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return which intervals to delete: collect the ones the scan skips, with their original
+      indices.</li>
+      <li>Intervals have weights and you keep the heaviest set: the greedy fails; sort by end and
+      use a DP with binary search for the last compatible interval, O(n log n).</li>
+      <li>Minimum arrows to burst balloons, where touching counts as overlap: the same scan with a
+      strict <code>&gt;</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Reframing "delete the fewest" as "keep the most", choosing the sort key with a reason, and
+    a counterexample to sorting by start such as <code>[[1,10],[2,3],[3,4]]</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -13,7 +13,7 @@ import { h, mount, segmented, stateBlock, loadingState, pageLang } from '../dom.
 import { siteFooter } from '../footer.js';
 import { reducedMotion, countUp, burst, installSpotlight, glide, DUR } from '../motion.js';
 import { aboutContent, aboutStatusCopy, buildAboutMetrics, heroProgressLine, emSegments } from '../../data/about.js';
-import { AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName } from '../../data/credit.js';
+import { AUTHOR_LINKS, EXTERNAL_LINK, creditLinkName, creditLinkLabel } from '../../data/credit.js';
 import { availableEntries } from '../../problems/index.js';
 import { TOPICS } from '../../data/taxonomy.js';
 import { loadSets } from '../../data/company-loader.js';
@@ -1077,6 +1077,12 @@ export function renderAbout(root, { store }) {
         { 'data-code-theme': 'shuvat-light-pink', 'aria-hidden': 'true' },
         h('div.about-egg-hexrow', {}, h('i.is-swatch-1'), h('i.is-swatch-2'), h('i.is-swatch-3')),
       ),
+      // Livia Ghost: the same hex row fading out, a score the board never sees.
+      h(
+        'div.about-egg-cover.is-ghost',
+        { 'aria-hidden': 'true' },
+        h('div.about-egg-hexrow', {}, h('i.is-swatch-1'), h('i.is-swatch-2'), h('i.is-swatch-3')),
+      ),
       h(
         'div.about-egg-cover.is-berger',
         { 'aria-hidden': 'true' },
@@ -1172,7 +1178,7 @@ export function renderAbout(root, { store }) {
                     'aria-label': creditLinkName(link, lang),
                   },
                   link.icon ? creditIcon(link.icon) : null,
-                  link.label,
+                  creditLinkLabel(link, lang),
                   arrowIcon(),
                 ),
               ),

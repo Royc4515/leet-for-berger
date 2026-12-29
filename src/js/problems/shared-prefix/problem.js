@@ -127,6 +127,33 @@ export const problem = {
     <p>Words can be empty or shorter than the first word. Reading past the end of a shorter word
     must count as a mismatch, not crash or compare garbage. An empty word anywhere makes the answer
     <code>""</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Try every length <code>k</code> from 1 up to the first word's length, and check whether every
+    word starts with the first <code>k</code> letters by comparing the whole prefix again. It is
+    correct, but each check re-reads letters already confirmed, so it is O(n * L^2) for
+    <code>n</code> words of length <code>L</code>. Two words of 5 * 10^5 letters that differ only at
+    the end cost about 1.25 * 10^11 letter comparisons. Extending the prefix one column at a time
+    reads each letter once.</p>
+    <h4>Trace</h4>
+    <p>On <code>strs = ["flower","flow","flight"]</code>, column by column against the first word:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>first[i]</th><th>letters at i</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>f</td><td>f, f, f</td><td>all agree</td></tr>
+        <tr><td>1</td><td>l</td><td>l, l, l</td><td>all agree</td></tr>
+        <tr><td>2</td><td>o</td><td>o, o, i</td><td>"flight" has i: return <code>"fl"</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Many queries for the shared prefix of a changing list: keep a trie with a word count per node and walk while the count equals the list size.</li>
+      <li>Only two words matter: the lexicographic smallest and largest, so sorting or a min and max pass gives the answer, as the Python solution does.</li>
+      <li>Longest shared suffix instead: run the same column scan from the end of each word.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A loop that cannot index past a shorter word, an early return the moment a column fails, and
+    the edge cases said out loud: one word, an empty word, all words identical. Bonus for explaining
+    why the min and max words are enough.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

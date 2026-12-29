@@ -139,6 +139,36 @@ export const problem = {
     <p>Empty lists inside <code>lists</code> are <code>null</code> heads and must never enter the
     heap, and an empty <code>lists</code> returns an empty list. In Python, add the list index to
     each heap entry so equal values never fall through to comparing nodes.</p>
+    <h4>Brute force first</h4>
+    <p>Fold the lists one by one into a growing result with a two-list merge. Each merge is correct, but
+    early nodes are walked again on every later merge, so the cost is O(N * k): with 10^4 lists of 20 nodes
+    that is about 10^9 node visits. Scanning all <code>k</code> heads for the smallest at every step is
+    also O(N * k), about 2 * 10^9. Dumping every value into an array and sorting is O(N log N), fast enough
+    here, but it allocates new nodes instead of reusing them.</p>
+    <h4>Trace</h4>
+    <p>On <code>lists = [[1,4,5],[1,3,4],[2,6]]</code>, merging in pairs round after round:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>round</th><th>pair</th><th>merged</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>[1,4,5] + [1,3,4]</td><td>[1,1,3,4,4,5]</td></tr>
+        <tr><td>1</td><td>[2,6] + nothing</td><td>[2,6]</td></tr>
+        <tr><td>2</td><td>[1,1,3,4,4,5] + [2,6]</td><td>[1,1,2,3,4,4,5,6]</td></tr>
+      </tbody>
+    </table>
+    <p>One list is left after 2 rounds, about log2 of 3, and it is <code>[1,1,2,3,4,4,5,6]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The lists are streams too large for memory: the heap version needs only the <code>k</code>
+      current heads at a time.</li>
+      <li>Heap or pairs: both O(N log k); the heap uses O(k) extra space and works on streams, the
+      iterative pairwise merge needs O(1) extra space on linked lists.</li>
+      <li>Find the <code>m</code>-th smallest across all lists: the same heap, stopping after
+      <code>m</code> pops.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Pricing the one-by-one fold at O(N * k) before improving it, a clear argument for N log k, and care
+    with empty lists and equal values in the heap. Knowing both the heap and the pairwise version is a
+    strong signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

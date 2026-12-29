@@ -1,6 +1,7 @@
 /**
  * The daily challenge card, shared by the Problems page hero and the Daily page: Daily No. N, the
- * date, today's problem with its difficulty and topic, a calm countdown (minutes, no seconds) to
+ * date, today's problem with its difficulty (and its topic once solved: the topic gives the approach
+ * away, data/hints.js), a calm countdown (minutes, no seconds) to
  * the next one, and this week as seven hexes. Everything comes from local data: the deterministic
  * pick (data/recommend.js) and the user's own active days.
  */
@@ -42,11 +43,12 @@ export function todaysDaily(path, now) {
 }
 
 /**
- * @param {{ path: any, state: any, now: Date, compact?: boolean, headingId?: string }} opts
- *   compact: the Problems page hero (links to the full Daily page)
+ * @param {{ path: any, state: any, now: Date, compact?: boolean, headingId?: string, ctaPrimary?: boolean }} opts
+ *   compact: the Problems page hero (links to the full Daily page); ctaPrimary: false when another
+ *   block on the screen holds the one primary action (the guest home), so Solve today is secondary
  * @returns {HTMLElement|null}
  */
-export function dailyCard({ path, state, now, compact = false, headingId = 'daily-title' }) {
+export function dailyCard({ path, state, now, compact = false, headingId = 'daily-title', ctaPrimary = true }) {
   const daily = todaysDaily(path, now);
   if (!daily) return null;
   const done = state.problems[daily.id]?.status === 'solved';
@@ -89,11 +91,11 @@ export function dailyCard({ path, state, now, compact = false, headingId = 'dail
         'div.today-meta',
         {},
         difficulty(daily.entry.difficulty),
-        topic ? h('span', {}, topic) : null,
+        topic && done ? h('span', {}, topic) : null,
         done ? h('span.tag.tag-lamp', {}, tp('Solved today', 'נפתרה היום')) : null,
         h('span.today-countdown', {}, tp(`Next in ${formatCountdown(msUntilNextDaily(now))}`, `הבאה בעוד ${formatCountdown(msUntilNextDaily(now), 'he')}`)),
       ),
-      h('div.today-actions', {}, h('a.btn.btn-primary.today-cta', { href: `#/problem/${daily.id}` }, done ? tp('Review', 'לחזור לבעיה') : tp('Solve today', 'לפתור היום')), compact ? h('a.btn.btn-ghost.btn-sm', { href: '#/daily' }, tp('Calendar', 'ללוח השנה')) : null),
+      h('div.today-actions', {}, h(`a.btn.${ctaPrimary ? 'btn-primary' : 'btn-secondary'}.today-cta`, { href: `#/problem/${daily.id}` }, done ? tp('Review', 'לחזור לבעיה') : tp('Solve today', 'לפתור היום')), compact ? h('a.btn.btn-ghost.btn-sm', { href: '#/daily' }, tp('Calendar', 'ללוח השנה')) : null),
     ),
     h(
       'div.today-week',

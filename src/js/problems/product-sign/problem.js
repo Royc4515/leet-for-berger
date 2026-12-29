@@ -113,6 +113,34 @@ export const problem = {
     overflows and wraps (32 copies of <code>2</code> already give <code>0</code> in 32 bits), and a
     floating-point product saturates to <code>Infinity</code>, after which a later zero gives
     <code>NaN</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Multiply everything out and look at the sign of the result. With exact big integers this is
+    correct, but the product reaches about 100^1000 = 10^2000, a 2000-digit number, and each of the
+    1000 multiplications touches every digit so far: O(n^2) digit work, roughly 10^6 steps, plus
+    O(n) digits of memory, all to throw the magnitude away. With built-in types it is simply wrong,
+    because the product overflows. Tracking only the sign is O(n) time and O(1) space.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [-1,1,-1,1,-1]</code>, there is no zero, so only the flips matter:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>i</th><th>v</th><th>step</th><th>sign after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>-1</td><td>negative: flip</td><td>-1</td></tr>
+        <tr><td>1</td><td>1</td><td>positive: keep</td><td>-1</td></tr>
+        <tr><td>2</td><td>-1</td><td>negative: flip</td><td>1</td></tr>
+        <tr><td>3</td><td>1</td><td>positive: keep</td><td>1</td></tr>
+        <tr><td>4</td><td>-1</td><td>negative: flip; end of array, return <code>-1</code></td><td>-1</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the product modulo a prime instead of its sign: multiply with a reduction after every step in 64-bit integers.</li>
+      <li>Answer sign queries over many subarrays: prefix counts of negatives and of zeros give each answer in O(1).</li>
+      <li>Find the longest subarray with a positive product: track the longest positive and negative run ending at each index, resetting at zeros.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you say why multiplying fails before writing any code, naming overflow (and
+    <code>Infinity * 0</code> giving <code>NaN</code> in floating point), and that the zero check
+    returns early instead of being folded into the parity count.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

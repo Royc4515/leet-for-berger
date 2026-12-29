@@ -131,6 +131,35 @@ export const problem = {
     with one distinct salary it returns zero rows instead of one row holding <code>NULL</code>. Leaving
     out <code>DISTINCT</code> is the other slip: a tied top salary is then reported as its own
     runner-up.</p>
+    <h4>Brute force first</h4>
+    <p>A correlated subquery: keep the salary that has exactly one distinct salary above it,
+    <code>WHERE (SELECT COUNT(DISTINCT e2.salary) FROM Employee e2 WHERE e2.salary &gt; e1.salary) =
+    1</code>. It is correct (still wrapped so an empty answer becomes <code>NULL</code>), but each row
+    rescans the table, O(n^2): about 10^8 row reads at 10^4 rows. Its one strength is that changing
+    <code>1</code> to <code>N - 1</code> finds the Nth salary.</p>
+    <h4>Trace</h4>
+    <p>Visible test 5. <code>DISTINCT</code> merges the two tens, <code>ORDER BY salary DESC</code> ranks
+    what is left, and <code>OFFSET 1</code> skips rank 1:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>id</th><th>salary</th><th>distinct rank</th><th>picked?</th></tr></thead>
+      <tbody>
+        <tr><td>4</td><td>0</td><td>3</td><td>no</td></tr>
+        <tr><td>9</td><td>10</td><td>1</td><td>no: skipped by the offset</td></tr>
+        <tr><td>2</td><td>10</td><td>1 (same value as id 9)</td><td>no</td></tr>
+        <tr><td>7</td><td>5</td><td>2</td><td>yes</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[5]]</code>, one row in the column <code>SecondHighestSalary</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Without <code>LIMIT</code>: <code>SELECT MAX(salary) FROM Employee WHERE salary &lt; (SELECT MAX(salary) FROM Employee)</code>, two scans, O(n), and <code>MAX</code> of no rows is already <code>NULL</code>.</li>
+      <li>The Nth highest: <code>OFFSET N - 1</code>, or <code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> and filter on rank N.</li>
+      <li>The runner-up per department: <code>DENSE_RANK()</code> with <code>PARTITION BY department</code>, keeping rank 2.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you handle both edge cases without being prompted: ties at the top (<code>DISTINCT</code>) and
+    no second value (one row holding <code>NULL</code>, not zero rows), and can explain why the outer
+    <code>SELECT</code> always returns exactly one row.</p>
   `,
 
   signature,

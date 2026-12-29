@@ -39,6 +39,9 @@ export const GROWTH_EXCLUSIONS = {
   'cover-area': { reason: 'fixed-size', why: 'eight coordinates, two rectangles' },
   'bit-count': { reason: 'fixed-size', why: 'one 32-bit integer, at most 32 steps' },
   'digit-flip': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
+  'digit-square-loop': { reason: 'fixed-size', why: 'one 32-bit integer; after the first step every value is at most 810' },
+  'queen-boards': { reason: 'output-bound', why: 'every board is listed, 352 at n = 9; the search is O(n!) with pruning' },
+  'palindrome-cuts': { reason: 'output-bound', why: 'every partition is listed, 2^15 of them for 16 equal letters; time follows the answer size' },
   'digit-palindrome': { reason: 'fixed-size', why: 'one 32-bit integer, at most 10 digits' },
   'dotted-quads': { reason: 'fixed-size', why: 'a string of at most 12 digits, at most 3^4 splits' },
   'good-digit-strings': { reason: 'fixed-size', why: 'one 64-bit integer, O(log n) is at most 64 steps' },
@@ -62,6 +65,7 @@ export const GROWTH_EXCLUSIONS = {
   'balanced-pairs': { reason: 'output-bound', why: 'Catalan(n) strings, 58786 at n = 11' },
   'keypad-words': { reason: 'output-bound', why: 'up to 4^n words' },
   'subset-builder': { reason: 'output-bound', why: '2^n subsets' },
+  'sum-combos': { reason: 'output-bound', why: 'every combination is listed; time follows the answer count' },
   // backtracking
   'board-words': { reason: 'backtracking', why: 'time depends on the letters and the word list, O(cells * 3^length)' },
   'grid-word': { reason: 'backtracking', why: 'time depends on the letters, O(cells * 3^length)' },

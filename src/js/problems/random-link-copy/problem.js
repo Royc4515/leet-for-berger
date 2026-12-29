@@ -112,6 +112,37 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Key the map on the node itself, not on its value. Values repeat, so a value-keyed map sends
     two different <code>random</code> pointers to the same copy.</p>
+    <h4>Brute force first</h4>
+    <p>Copy the <code>next</code> chain first, then for each original node find the position of its
+    <code>random</code> target by walking from the head, and walk the copy the same number of steps. It is
+    correct and needs no map, but each lookup is O(n), so the whole is O(n^2): up to a few times 10^9
+    pointer steps at n = 5 * 10^4. The map turns each lookup into O(1) for O(n) memory.</p>
+    <h4>Trace</h4>
+    <p>On <code>head = [[3,null],[8,0],[5,4],[2,2],[9,0]]</code>, with <code>o0</code> to <code>o4</code>
+    the originals and <code>c0</code> to <code>c4</code> their copies:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>pass</th><th>node</th><th>copy.next</th><th>copy.random</th><th>note</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>all</td><td>-</td><td>-</td><td>map o0 -&gt; c0 ... o4 -&gt; c4, null -&gt; null</td></tr>
+        <tr><td>2</td><td>o0 (3)</td><td>c1</td><td>null</td><td>no random</td></tr>
+        <tr><td>2</td><td>o1 (8)</td><td>c2</td><td>c0</td><td>backward</td></tr>
+        <tr><td>2</td><td>o2 (5)</td><td>c3</td><td>c4</td><td>forward: c4 exists since pass 1</td></tr>
+        <tr><td>2</td><td>o3 (2)</td><td>c4</td><td>c2</td><td>backward</td></tr>
+        <tr><td>2</td><td>o4 (9)</td><td>null</td><td>c0</td><td>tail</td></tr>
+      </tbody>
+    </table>
+    <p>The copy reads <code>[[3,null],[8,0],[5,4],[2,2],[9,0]]</code>, built only from new nodes.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>O(1) extra space: weave each copy right after its original, set
+      <code>copy.random = original.random.next</code>, then unweave both lists. Still O(n) time.</li>
+      <li>One pass: create copies on demand for both <code>next</code> and <code>random</code> targets with
+      a get-or-create on the map.</li>
+      <li>Clone a general graph: the same map, filled during a BFS or DFS, which also stops cycles.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Saying why a forward <code>random</code> forces two passes, keying the map on node identity, and
+    knowing the weaving trick for O(1) space, including restoring the original list afterwards.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

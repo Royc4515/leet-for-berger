@@ -30,7 +30,9 @@ function closure(entry) {
 
 // 17: ui/motion.js joined at startup (page cross-fades, the nav glider and the card spotlight run
 // from the router), data/tour-routes.js picks a page's tour; the tours' copy itself loads on demand.
-const CAP = 17;
+// 18: ui/auth-buttons.js (the providers' sign-in buttons, ~4 KB): the header's Sign in panel draws
+// them the moment it opens, and the keyboard lands on Google at once.
+const CAP = 18;
 const files = closure(ENTRY);
 
 test('the static startup graph from main.js stays out of views, problems and the engine', () => {

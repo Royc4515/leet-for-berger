@@ -193,6 +193,34 @@ export const problem = {
     <p>Off-by-one with the padded table. The query reads <code>p[row2 + 1][col2 + 1]</code> and
     <code>p[row1][col1]</code>, not <code>p[row2][col2]</code>. Without the padding, rectangles that
     touch row 0 or column 0 need separate cases, and those are easy to get wrong.</p>
+    <h4>Brute force first</h4>
+    <p>Store the matrix as given and, on each <code>sumRegion</code>, loop over every cell of the
+    rectangle. It is correct by definition, but a query costs O(rows * cols), up to 4 * 10^4 additions
+    on a 200 x 200 matrix, and 10^5 queries make about 4 * 10^9. A middle step, prefix sums per row,
+    brings a query down to O(rows), about 2 * 10^7 in total; the 2D table removes the last loop.</p>
+    <h4>Trace</h4>
+    <p>On operations <code>["NumMatrix","sumRegion","sumRegion"]</code> with arguments
+    <code>[[[[-1,-2,-3],[-4,-5,-6]]],[0,0,1,2],[1,0,1,0]]</code>, the constructor builds the padded
+    table <code>p = [[0,0,0,0],[0,-1,-3,-6],[0,-5,-12,-21]]</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>operation</th><th>p[row2+1][col2+1]</th><th>- p[row1][col2+1]</th><th>- p[row2+1][col1]</th><th>+ p[row1][col1]</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>NumMatrix(matrix)</td><td colspan="4">build p</td><td>null</td></tr>
+        <tr><td>sumRegion(0,0,1,2)</td><td>-21</td><td>0</td><td>0</td><td>0</td><td>-21</td></tr>
+        <tr><td>sumRegion(1,0,1,0)</td><td>-5</td><td>-1</td><td>0</td><td>0</td><td>-4</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,-21,-4]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Cells can be updated between queries: a 2D Fenwick tree gives O(log rows * log cols) per update and per query.</li>
+      <li>Find the largest-sum rectangle: fix a pair of rows, collapse the columns into one array, and run Kadane's scan, O(rows^2 * cols).</li>
+      <li>Count rectangles with a given sum: fix two rows and count matching 1D prefix sums with a hash map.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you derive the four-term formula by drawing the overlapping blocks rather than reciting
+    it, that you pad the table to drop the row 0 and column 0 cases, and that you move the work into
+    the constructor because queries far outnumber builds.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

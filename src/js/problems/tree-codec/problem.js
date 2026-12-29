@@ -287,6 +287,44 @@ export const problem = {
     <p>Keep the token position local to each <code>deserialize</code> call. Stored in a field and
     never reset, it makes the second call on the same codec start reading at a stale position. The
     empty tree is the single token <code>#</code>.</p>
+    <h4>Brute force first</h4>
+    <p>The same pre-order idea, written the obvious way: grow the string with <code>s += token + ","</code>
+    and parse by calling <code>tokens.shift()</code> for each token. It is correct, but both halves are
+    O(n^2): every concatenation can copy the whole string so far, and every shift moves the rest of the
+    array. A 10^4-node tree has 20,001 tokens, so the shifts alone are about 2 * 10^8 element moves per
+    call, and a test makes several such calls. Collect tokens in a list, join once, and parse with an
+    index.</p>
+    <h4>Trace</h4>
+    <p>On <code>operations = ["Codec","serialize","deserialize"]</code> and
+    <code>arguments = [[],[[-7]],["5,#,6,7,#,#,#"]]</code>, one row per call, and one per token while
+    parsing:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>call</th><th>pos</th><th>token</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>Codec</td><td></td><td></td><td>returns <code>null</code></td></tr>
+        <tr><td>serialize</td><td></td><td></td><td>write -7, then # for its left and # for its right: <code>"-7,#,#"</code></td></tr>
+        <tr><td>deserialize</td><td>0</td><td>5</td><td>new root 5, parse its left</td></tr>
+        <tr><td></td><td>1</td><td>#</td><td>5.left = null, parse 5.right</td></tr>
+        <tr><td></td><td>2</td><td>6</td><td>5.right = 6, parse its left</td></tr>
+        <tr><td></td><td>3</td><td>7</td><td>6.left = 7, parse its left</td></tr>
+        <tr><td></td><td>4</td><td>#</td><td>7.left = null</td></tr>
+        <tr><td></td><td>5</td><td>#</td><td>7.right = null, 7 is done</td></tr>
+        <tr><td></td><td>6</td><td>#</td><td>6.right = null; the tree is <code>[5,null,6,7]</code></td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,"-7,#,#",[5,null,6,7]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The tree is a binary search tree: write the values in pre-order with no <code>#</code> and
+      rebuild with value bounds, since the order fixes the shape.</li>
+      <li>Height up to 10^5: the recursion overflows the stack, so serialize and parse with an
+      explicit stack instead.</li>
+      <li>A tree with any number of children: write each node's child count after its value.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why the <code>#</code> markers make the string unambiguous (values alone do
+    not fix the shape), keep the parse position local to the call, and build the string in linear
+    time. Checking the empty tree and a one-sided chain out loud shows you thought about the edges.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

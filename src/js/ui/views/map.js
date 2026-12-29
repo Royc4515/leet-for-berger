@@ -27,6 +27,8 @@
 import { shareButton } from '../share.js';
 import { mapShare } from '../../data/share.js';
 import { h, mount, difficulty, segmented, stateBlock, loadingState, companyMark, tp, pageLang } from '../dom.js';
+import { pageHead, highlightText } from '../page-head.js';
+import { mapSub } from '../../data/head-copy.js';
 import { siteFooter } from '../footer.js';
 import { availableEntries, catalogEntry } from '../../problems/index.js';
 import { TOPICS } from '../../data/taxonomy.js';
@@ -37,6 +39,7 @@ import { loadPath } from '../../data/path-loader.js';
 import { monogram } from '../../data/company-sets.js';
 import { loadProblemTopics, loadSets, loadLogoManifest, companyLogoByName, slugifyCompany } from '../../data/company-loader.js';
 import { reducedMotion } from '../motion.js';
+import { hasGuide, guideHash } from '../../data/guides.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const VIEW_KEY = 'lfb:map-view';
@@ -295,7 +298,13 @@ function mountMap(root, { store, placed, path, parts }) {
   const page = h(
     'div.page.page-wide.map-page',
     {},
-    h('header.page-head', {}, h('div', {}, h('span.eyebrow', {}, tp(`${TOPICS.length} topics · ${ids.length} problems`, `${TOPICS.length} נושאים · ${ids.length} בעיות`)), h('h1', {}, tp('Map', 'מפה')), summary), toolbar),
+    pageHead({
+      eyebrow: tp(`${TOPICS.length} topics · ${ids.length} problems`, `${TOPICS.length} נושאים · ${ids.length} בעיות`),
+      title: tp('Map', 'מפה'),
+      sub: summary,
+      actions: toolbar,
+      motif: false,
+    }),
     body,
     legend,
     siteFooter(),
@@ -919,6 +928,9 @@ function mountMap(root, { store, placed, path, parts }) {
     return h('a.btn.btn-primary.btn-block.brief-cta', { href: `#/problem/${pid}` }, tp(`${started ? 'Continue' : 'Start'}: ${title}`, `${started ? 'להמשיך' : 'להתחיל'}: ${iso(title)}`));
   };
 
+  /** The topic's guide, when it has one: read it before the first problem. */
+  const guideLink = (st) => (hasGuide(st.id) ? h('a.btn.btn-ghost.btn-block.brief-guide', { href: guideHash(st.id) }, tp(`Read the ${st.title} guide`, `למדריך של ${iso(st.title)}`)) : null);
+
   function stateLine(st) {
     return h(`p.brief-state.is-${st.state}`, {}, h('strong', {}, `${stateWord(st.state)}. `), topicStateText(st, pageLang()));
   }
@@ -952,6 +964,7 @@ function mountMap(root, { store, placed, path, parts }) {
       stateLine(st),
       topicLinks(st),
       nextCta(st.next, st.solved || st.attempted),
+      guideLink(st),
       h('a.btn.btn-secondary.btn-block.brief-zoom', { href: mapLevelHash({ topic: st.id, concept: null, problem: null }) }, tp(`Zoom in: ${cs.length} subtopics`, `להתקרב: ${subtopicsHe(cs.length)}`)),
     );
   }
@@ -977,6 +990,7 @@ function mountMap(root, { store, placed, path, parts }) {
       stateLine(st),
       topicLinks(st),
       nextCta(st.next, st.solved || st.attempted),
+      guideLink(st),
       h(
         'ol.brief-concepts',
         { 'aria-label': tp(`${st.title} subtopics, in learning order`, `תתי-הנושאים של ${iso(st.title)}, בסדר הלמידה`) },
@@ -1108,11 +1122,8 @@ function mountMap(root, { store, placed, path, parts }) {
     const solved = all.reduce((n, t) => n + t.solved, 0);
     const open = all.filter((t) => t.state !== 'locked').length;
     const next = nextProblem();
-    const nextTitle = next ? (catalogEntry(next.id)?.title ?? next.id) : null;
-    summary.textContent = tp(
-      `${solved} of ${ids.length} solved · ${open} of ${all.length} topics open${nextTitle ? ` · Next on the path: ${nextTitle}` : ''}`,
-      `${solved} מתוך ${ids.length} נפתרו · ${open} מתוך ${all.length} נושאים פתוחים${nextTitle ? ` · הבאה במסלול: ${iso(nextTitle)}` : ''}`,
-    );
+    const nextTopic = next && placed[next.id]?.topic ? (topicById(placed[next.id].topic)?.title ?? null) : null;
+    mount(summary, highlightText(mapSub({ solved, total: ids.length, open, topics: all.length, nextTopic, lang: pageLang() })));
   }
 
   /** Overview: the panel follows the pointer and the keyboard; a click or Enter flies in. */

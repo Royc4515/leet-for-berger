@@ -189,6 +189,38 @@ export const problem = {
     <p>Summing every duration ignores parallelism, and counting courses on the longest chain ignores
     durations. A memoized recursive DFS is correct but goes 5 * 10^4 calls deep on a chain. Courses are
     numbered from <code>1</code>, so shift indexes by one.</p>
+    <h4>Brute force first</h4>
+    <p>Start every course at month 0 and sweep all relations, pushing each <code>next</code> course's
+    start to at least its <code>prev</code> course's finish, until a sweep changes nothing. It is correct
+    (the longest-path version of Bellman-Ford), but a chain listed against its order moves one course per
+    sweep: up to O(n * m), about 2.5 * 10^9 relation checks at 5 * 10^4 each. Processing in topological
+    order makes one sweep enough.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 5</code>, <code>relations = [[1,2],[1,3],[3,4],[2,5],[4,5]]</code>,
+    <code>time = [2,9,1,3,4]</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>pop</th><th>start</th><th>finish</th><th>updates followers</th><th>queue after</th><th>answer</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0</td><td>2</td><td>2 and 3 start at 2, both free</td><td>[2, 3]</td><td>2</td></tr>
+        <tr><td>2</td><td>2</td><td>11</td><td>5 starts at 11, waits on 1 more</td><td>[3]</td><td>11</td></tr>
+        <tr><td>3</td><td>2</td><td>3</td><td>4 starts at 3, free</td><td>[4]</td><td>11</td></tr>
+        <tr><td>4</td><td>3</td><td>6</td><td>5 stays at max(11, 6) = 11, free</td><td>[5]</td><td>11</td></tr>
+        <tr><td>5</td><td>11</td><td>15</td><td>-</td><td>[]</td><td>15</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>15</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The input may contain a cycle: if fewer than <code>n</code> courses leave the queue, report it.</li>
+      <li>At most <code>p</code> courses can run at once: the problem becomes scheduling and is NP-hard in
+      general; greedy by remaining path length is a common heuristic.</li>
+      <li>Which courses are critical (any delay delays the end)? Run the same pass backwards for the
+      latest start; a course is critical when its earliest and latest starts match.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you model it as the heaviest path in a DAG, take the max over prerequisites rather than the
+    sum, and choose an iterative topological order because of the 5 * 10^4-deep chain. Checking the
+    answer is the maximum finish, not the last course popped, is a good sign.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

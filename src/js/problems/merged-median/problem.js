@@ -144,12 +144,41 @@ export const problem = {
     the rest. A side with fewer than <code>k/2</code> values left counts as infinity, so the other side
     drops instead. Adding the two results gives twice the median, as the statement asks.</p>
     <h4>Complexity</h4>
-    <p>O(log(m + n)) time, since <code>k</code> halves each step, and O(log(m + n)) stack depth for the
-    recursion. Merging is O(m + n).</p>
+    <p>O(log(m + n)) time, since <code>k</code> halves each step, and O(1) extra space: the halving is a
+    loop over two indices, not a recursion. Merging is O(m + n).</p>
     <h4>Pitfall</h4>
     <p>The two middle values can both be near <code>2^31 - 1</code>, so their sum needs 64 bits. Returning
     the median as a float or adding in a 32-bit int loses the exact answer. Also handle one array being
     empty.</p>
+    <h4>Brute force first</h4>
+    <p>Merge the two arrays with two pointers and read the middle one or two values. It is correct and
+    simple, O(m + n) time and O(m + n) space, about 2 * 10^5 steps at the largest size; walking the
+    merge without storing it brings space to O(1). It reads every value when each order statistic
+    needs only about 18 halving steps. Concatenating and sorting is worse, O((m + n) log(m + n)).</p>
+    <h4>Trace</h4>
+    <p>On <code>nums1 = [1,2]</code>, <code>nums2 = [3,4]</code>: the total is 4, so find the 2nd and
+    3rd smallest.</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>k</th><th>i</th><th>j</th><th>p = k/2</th><th>x</th><th>y</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>0</td><td>0</td><td>1</td><td>1</td><td>3</td><td>1 &lt; 3: drop nums1[0], k = 1</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td><td></td><td></td><td></td><td>min(2, 3) = 2</td></tr>
+        <tr><td>3</td><td>0</td><td>0</td><td>1</td><td>1</td><td>3</td><td>1 &lt; 3: drop nums1[0], k = 2</td></tr>
+        <tr><td>2</td><td>1</td><td>0</td><td>1</td><td>2</td><td>3</td><td>2 &lt; 3: drop nums1[1], k = 1</td></tr>
+        <tr><td>1</td><td>2</td><td>0</td><td></td><td></td><td></td><td>nums1 empty: nums2[0] = 3</td></tr>
+        <tr><td></td><td></td><td></td><td></td><td></td><td></td><td>2 + 3: return <code>5</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The k-th smallest for any k: the same halving routine, called once.</li>
+      <li>O(log(min(m, n))): binary search a cut in the shorter array so the left halves together hold half the values.</li>
+      <li>A stream of numbers with the median after each one: a max-heap for the lower half and a min-heap for the upper, O(log n) per insert.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you start from the merge, then restate the median as one or two order statistics, argue
+    why the smaller side's first <code>k/2</code> values are safe to drop, and handle an exhausted
+    array and the 64-bit sum without being prompted.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

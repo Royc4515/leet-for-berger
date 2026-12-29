@@ -323,7 +323,7 @@ export const TOURS = {
     examRoom: true,
     steps: [
       { target: ['.mentor-log'], title: 'Hints, not answers', body: 'The mentor helps you think. It never writes the code.' },
-      { target: ['.mentor-compose'], title: 'Ask', body: 'Each message gets the next hint.' },
+      { target: ['.mentor-compose'], title: 'Ask', body: 'Signed in, an AI reads your code (15 replies a day). Otherwise, the next hint.' },
     ],
   },
 };

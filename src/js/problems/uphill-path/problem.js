@@ -169,6 +169,36 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>The usual memoized DFS recurses along the path, and a snake-shaped path can cover all 40,000 cells
     of a 200 x 200 grid, which overflows the stack. Also, a step to an equal value is not uphill.</p>
+    <h4>Brute force first</h4>
+    <p>Start a DFS from every cell and follow every uphill neighbor, keeping the longest path seen. It is
+    correct, because every path is explored, but the same tails are walked again from every start, and
+    where paths branch the work is exponential. Even on the snake grid, 40,000 starts each walking up to
+    40,000 cells is about 8 * 10^8 steps. Storing the answer per cell makes each cell cost O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>matrix = [[9,9,4],[6,6,8],[2,1,1]]</code>, cells taken from the largest value down
+    (<code>best</code> of a larger neighbor in brackets):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>cell</th><th>value</th><th>larger neighbors</th><th>best</th><th>answer</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0), (0,1), (1,2)</td><td>9, 9, 8</td><td>none</td><td>1 each</td><td>1</td></tr>
+        <tr><td>(1,0)</td><td>6</td><td>(0,0) [1]</td><td>2</td><td>2</td></tr>
+        <tr><td>(1,1)</td><td>6</td><td>(0,1) [1], (1,2) [1]</td><td>2</td><td>2</td></tr>
+        <tr><td>(0,2)</td><td>4</td><td>(1,2) [1], (0,1) [1]</td><td>2</td><td>2</td></tr>
+        <tr><td>(2,0)</td><td>2</td><td>(1,0) [2]</td><td>3</td><td>3</td></tr>
+        <tr><td>(2,1)</td><td>1</td><td>(1,1) [2], (2,0) [3]</td><td>4</td><td>4</td></tr>
+        <tr><td>(2,2)</td><td>1</td><td>(1,2) [1]</td><td>2</td><td>4: return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the path itself: store the neighbor that gave each cell its <code>best</code> and follow it from the top cell.</li>
+      <li>Avoid the sort: peel cells with no larger neighbor first, layer by layer (Kahn's algorithm), in O(mn).</li>
+      <li>Diagonal moves too: the same method with eight directions.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Spotting that strict increase means no cycles, so answers can be cached without a visited set, then
+    choosing an order that does not need deep recursion. Mentioning the stack depth on a 40,000-cell path
+    unprompted is a strong signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

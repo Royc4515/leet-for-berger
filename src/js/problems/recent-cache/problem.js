@@ -220,6 +220,42 @@ export const problem = {
     <p><code>put</code> on a key that is already present must replace the value and refresh its
     recency without counting as a new entry. Treating it as an insert evicts a key too early, and
     forgetting the refresh evicts the wrong one. A successful <code>get</code> is a use too.</p>
+    <h4>Brute force first</h4>
+    <p>Keep the entries in an array with a last-used counter each: <code>get</code> and <code>put</code>
+    scan for the key, and a full <code>put</code> scans for the smallest counter to evict. It is correct,
+    but every call is O(capacity), so with capacity 10^5 and 2 * 10^5 calls that is up to 2 * 10^10 steps.
+    A hash map fixes the lookup, but the eviction scan stays O(capacity) until the order lives in a linked
+    list.</p>
+    <h4>Trace</h4>
+    <p>On <code>operations = ["LruCache","put","put","put","put","get","get"]</code>,
+    <code>arguments = [[2],[1,1],[2,2],[1,10],[3,3],[1],[2]]</code>; the order column lists
+    <code>key:value</code> newest first:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>call</th><th>args</th><th>result</th><th>order after</th><th>note</th></tr></thead>
+      <tbody>
+        <tr><td>LruCache</td><td>[2]</td><td>null</td><td>empty</td><td>capacity 2</td></tr>
+        <tr><td>put</td><td>[1,1]</td><td>null</td><td>1:1</td><td>new key</td></tr>
+        <tr><td>put</td><td>[2,2]</td><td>null</td><td>2:2, 1:1</td><td>new key, now full</td></tr>
+        <tr><td>put</td><td>[1,10]</td><td>null</td><td>1:10, 2:2</td><td>update: size stays 2, key 1 refreshed</td></tr>
+        <tr><td>put</td><td>[3,3]</td><td>null</td><td>3:3, 1:10</td><td>size 3 &gt; 2: evict oldest, key 2</td></tr>
+        <tr><td>get</td><td>[1]</td><td>10</td><td>1:10, 3:3</td><td>hit, key 1 refreshed</td></tr>
+        <tr><td>get</td><td>[2]</td><td>-1</td><td>1:10, 3:3</td><td>miss</td></tr>
+      </tbody>
+    </table>
+    <p>The results are <code>[null,null,null,null,null,10,-1]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Evict the least frequently used entry instead: map each frequency to its own recency list and
+      track the smallest frequency; still O(1) per call.</li>
+      <li>Entries expire after a time to live: store the expiry on the node, treat an expired entry as
+      missing on <code>get</code>, and evict it then.</li>
+      <li>Many threads: <code>get</code> changes the order too, so both calls need the lock, or split the
+      cache into shards by key hash.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Explaining why the list must be doubly linked and why each node stores its key, noticing that
+    <code>get</code> writes as well as reads, and handling <code>put</code> on an existing key without
+    growing the cache. Placeholder nodes that remove the edge cases are a plus.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

@@ -117,6 +117,37 @@ export const problem = {
     <p>A <code>0</code> is only a trap if the reach stops at it. Check the reach before using the
     current cell, and remember that an array of length 1 is already at the end, so it is
     <code>true</code> whatever its value.</p>
+    <h4>Brute force first</h4>
+    <p>Mark index 0 reachable, then from each reachable index <code>i</code> mark every index from
+    <code>i + 1</code> to <code>i + nums[i]</code>. It is correct, since it follows every legal
+    jump, but it costs O(n * max jump): with 10^5 cells and jumps up to 10^5, up to 10^10 marks. A
+    recursive search over paths without memo is exponential. Since the marked set is always a
+    prefix, one number replaces the whole array.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [3,2,1,0,4]</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>i</th><th>nums[i]</th><th>reach before</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>3</td><td>0</td><td>reach = max(0, 0 + 3) = 3</td></tr>
+        <tr><td>1</td><td>2</td><td>3</td><td>reach = max(3, 1 + 2) = 3</td></tr>
+        <tr><td>2</td><td>1</td><td>3</td><td>reach = max(3, 2 + 1) = 3</td></tr>
+        <tr><td>3</td><td>0</td><td>3</td><td>reach = max(3, 3 + 0) = 3</td></tr>
+        <tr><td>4</td><td>4</td><td>3</td><td>4 &gt; 3: index 4 is out of reach</td></tr>
+      </tbody>
+    </table>
+    <p>The scan stops at index 4: return <code>false</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the fewest jumps to the end: scan in BFS layers, counting a jump each time the
+      scan passes the current layer's farthest reach, still O(n).</li>
+      <li>Jumps may go backward too: it becomes graph reachability, BFS with a visited set, and
+      the prefix argument no longer holds.</li>
+      <li>Return a path: remember, for each new reach, which index extended it.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The insight that reachable indices form a prefix, stated as the reason one number is
+    enough, plus the two edge cases: a single cell, and a <code>0</code> that the reach jumps
+    over, as in <code>[2,0,0]</code>.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

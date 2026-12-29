@@ -26,7 +26,11 @@ test('a saved code theme choice falls back to Match site when missing or unknown
 test('Match site follows the site theme; a chosen theme stays whatever the site does', () => {
   assert.equal(codeThemeFor(MATCH_SITE, 'dark').id, 'dark-berger');
   assert.equal(codeThemeFor(MATCH_SITE, 'light').id, 'berger-light');
-  for (const site of ['dark', 'light']) {
+  // The pink site wears the pink editor it grew from, drawn on paper (Monaco's light base).
+  assert.equal(codeThemeFor(MATCH_SITE, 'shuvat').id, 'shuvat-light-pink');
+  assert.equal(codeThemeFor(MATCH_SITE, 'shuvat').scheme, 'light');
+  assert.equal(codeThemeFor('terminal', 'shuvat').id, 'terminal', 'a chosen theme stays on the pink site too');
+  for (const site of ['dark', 'light', 'shuvat']) {
     assert.equal(codeThemeFor('shuvat-light-pink', site).id, 'shuvat-light-pink');
     assert.equal(codeThemeFor('dark-berger', site).scheme, 'dark');
   }
@@ -43,6 +47,9 @@ test('monacoTheme maps every code token into Monaco\'s shape: base by scheme, ru
   for (const rule of dark.rules) assert.match(rule.foreground, /^[0-9a-f]{6}$/);
   assert.equal(dark.rules.find((r) => r.token === 'keyword').foreground, read('--code-keyword').slice(1));
   assert.equal(dark.rules.find((r) => r.token === 'comment').fontStyle, 'italic');
+  // Unused code is drawn at full strength in every scheme: Monaco's fade took the starter code's
+  // parameters below 4.5:1 in the light themes (axe, e2e).
+  for (const scheme of ['dark', 'light']) assert.equal(monacoTheme(read, scheme).colors['editorUnnecessaryCode.opacity'], '#000000ff', scheme);
 });
 
 /**
@@ -113,7 +120,8 @@ function boot({ saved = null, systemLight = false, blocked = false, header = tru
 test('boot: dark by default, the saved choice otherwise, System follows the device', () => {
   assert.equal(boot().root.dataset.theme, 'dark');
   assert.equal(boot({ saved: 'light' }).root.dataset.theme, 'light');
-  assert.equal(boot({ saved: 'system', systemLight: true }).root.dataset.theme, 'light');
+  assert.equal(boot({ saved: 'shuvat' }).root.dataset.theme, 'shuvat');
+  assert.equal(boot({ saved: 'system', systemLight: true }).root.dataset.theme, 'light', 'System never picks Shuvat');
   assert.equal(boot({ saved: 'system', systemLight: false }).root.dataset.theme, 'dark');
   assert.equal(boot({ saved: 'neon' }).root.dataset.theme, 'dark', 'an unknown value is the default');
   assert.equal(boot({ blocked: true }).root.dataset.theme, 'dark', 'blocked storage is the default');
@@ -121,7 +129,7 @@ test('boot: dark by default, the saved choice otherwise, System follows the devi
 
 test('boot: set() saves, applies, updates the browser bar and announces; System tracks the device live', () => {
   const page = boot();
-  assert.deepEqual(Array.from(page.api.options, (o) => o.value), ['dark', 'light', 'system']); // Array.from: a main-realm copy of the VM's array
+  assert.deepEqual(Array.from(page.api.options, (o) => o.value), ['dark', 'light', 'shuvat', 'system']); // Array.from: a main-realm copy of the VM's array
   page.api.set('light');
   assert.equal(page.store.get('lfb:theme'), 'light');
   assert.equal(page.root.dataset.theme, 'light');
@@ -202,6 +210,18 @@ test('boot: lfbTheme.button({ text: true }) is the account sheet\'s switch: same
   assert.equal(page.headerRight.children[0].attrs['aria-label'], 'Switch to dark theme', 'the header button follows too');
 });
 
+test('boot: on Shuvat the switch is a light theme\'s: it says dark, and a click goes to dark', () => {
+  const page = boot({ saved: 'shuvat' });
+  const button = page.headerRight.children[0];
+  assert.equal(button.attrs['aria-label'], 'Switch to dark theme');
+  button.click();
+  assert.equal(page.root.dataset.theme, 'dark');
+  assert.equal(page.store.get('lfb:theme'), 'dark');
+  assert.deepEqual({ ...page.events.at(-1).detail }, { kind: 'site', from: 'shuvat', to: 'dark' });
+  button.click();
+  assert.equal(page.root.dataset.theme, 'light', 'from dark the switch goes to Light, the plain paper');
+});
+
 test('boot: a page without a header gets no button and still themes', () => {
   const page = boot({ header: false, saved: 'light' });
   assert.equal(page.root.dataset.theme, 'light');
@@ -209,8 +229,8 @@ test('boot: a page without a header gets no button and still themes', () => {
   assert.equal(page.root.dataset.theme, 'dark');
 });
 
-test('both pages load the boot script in <head>, before the stylesheet', () => {
-  for (const file of ['index.html', 'privacy.html']) {
+test('every page loads the boot script in <head>, before the stylesheet', () => {
+  for (const file of ['index.html', 'privacy.html', 'accessibility.html']) {
     const html = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
     const script = html.indexOf('<script src="src/js/theme-boot.js"></script>');
     assert.ok(script > 0 && script < html.indexOf('</head>'), `${file} loads theme-boot.js in <head>`);

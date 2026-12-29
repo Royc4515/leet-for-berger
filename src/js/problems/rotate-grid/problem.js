@@ -115,6 +115,35 @@ export const problem = {
     <p>Running the transpose over every pair <code>(i, j)</code> instead of only <code>j &gt; i</code>:
     each pair is swapped twice and the grid ends up unchanged. Reversing the order of the rows instead
     of the values inside each row gives a counterclockwise turn.</p>
+    <h4>Brute force first</h4>
+    <p>Allocate a second <code>n x n</code> grid, write <code>copy[j][n - 1 - i] = matrix[i][j]</code>
+    for every cell, then copy it back. It is correct by the formula and already O(n^2) time, which is
+    optimal since every cell moves. What it wastes is memory: O(n^2) extra space, 400 cells at
+    n = 20, plus a second full pass to copy back. The transpose and the row reversal reach the same
+    result with plain swaps and O(1) extra space.</p>
+    <h4>Trace</h4>
+    <p>On <code>matrix = [[1,2,3],[4,5,6],[7,8,9]]</code>, swaps run only for <code>j &gt; i</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>step</th><th>move</th><th>grid after</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>swap (0,1) and (1,0)</td><td>[[1,4,3],[2,5,6],[7,8,9]]</td></tr>
+        <tr><td>2</td><td>swap (0,2) and (2,0)</td><td>[[1,4,7],[2,5,6],[3,8,9]]</td></tr>
+        <tr><td>3</td><td>swap (1,2) and (2,1)</td><td>[[1,4,7],[2,5,8],[3,6,9]]</td></tr>
+        <tr><td>4</td><td>reverse row 0</td><td>[[7,4,1],[2,5,8],[3,6,9]]</td></tr>
+        <tr><td>5</td><td>reverse row 1</td><td>[[7,4,1],[8,5,2],[3,6,9]]</td></tr>
+        <tr><td>6</td><td>reverse row 2: return <code>[[7,4,1],[8,5,2],[9,6,3]]</code></td><td>[[7,4,1],[8,5,2],[9,6,3]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Rotate counterclockwise: transpose, then reverse the order of the rows (or reverse each column).</li>
+      <li>Rotate by 180 degrees: reverse the order of the rows, then reverse each row, or swap each cell with <code>(n - 1 - i, n - 1 - j)</code>.</li>
+      <li>Do it in one pass: rotate ring by ring, moving four cells at a time in a cycle with one temporary value.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you write down where <code>(i, j)</code> lands before coding, then explain why the transpose
+    loop starts at <code>j = i + 1</code>. Checking an even size such as 4 x 4 out loud shows you know
+    there is no center cell to special-case.</p>
   `,
 
   signature: {

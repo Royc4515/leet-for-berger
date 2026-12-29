@@ -226,6 +226,34 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>A plain FIFO queue still produces a valid order, but not the smallest one, so it fails here.
     The comparison is numeric: course <code>10</code> comes after <code>9</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Keep the in-degrees, and at every step scan all courses for the smallest one at in-degree 0 that
+    is not taken yet. That is the same greedy choice, so it is correct, but each of the V steps scans V
+    courses: O(V^2 + E), about 10^10 checks at V = 10^5. Trying orders one by one is hopeless:
+    V! permutations. The min-heap turns the scan into an O(log V) pop.</p>
+    <h4>Trace</h4>
+    <p>On <code>numCourses = 4</code>, <code>prerequisites = [[3,0],[1,2]]</code>: course 3 needs 0,
+    course 1 needs 2, so 0 and 2 start available.</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>heap before</th><th>pop</th><th>released</th><th>order</th></tr></thead>
+      <tbody>
+        <tr><td>[0,2]</td><td>0</td><td>3</td><td>[0]</td></tr>
+        <tr><td>[2,3]</td><td>2</td><td>1</td><td>[0,2]</td></tr>
+        <tr><td>[1,3]</td><td>1</td><td>-</td><td>[0,2,1]</td></tr>
+        <tr><td>[3]</td><td>3</td><td>-</td><td>[0,2,1,3]: all 4 taken, return <code>[0,2,1,3]</code></td></tr>
+      </tbody>
+    </table>
+    <p>In the third row a FIFO queue would hold <code>[3,1]</code> and take 3 first.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Any valid order is fine: drop the heap for a FIFO queue, O(V + E).</li>
+      <li>Count how many valid orders exist: exponential in general; with V up to about 20, a DP over subsets of taken courses, O(2^V * V).</li>
+      <li>Largest order instead of smallest: a max-heap, same proof.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you start from Kahn's algorithm, notice the tie-break requirement, and justify the greedy
+    (taking a course never makes another unavailable) instead of only asserting it, and that you
+    return <code>[]</code> by checking the order's length rather than with a separate cycle pass.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

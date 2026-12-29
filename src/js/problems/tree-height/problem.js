@@ -138,6 +138,33 @@ export const problem = {
     <p>Height counts nodes, not edges, so a single node has height 1 and the empty tree has height
     0. Returning <code>-1</code> or <code>0</code> for a leaf, following only the left spine, or
     taking the minimum of the two subtrees all give wrong answers.</p>
+    <h4>Brute force first</h4>
+    <p>List every root-to-leaf path and count the nodes on each, or find each node's depth by walking
+    up its parent links to the root. Both are correct, but the second repeats the same upper part of the tree
+    for every node: O(n * h), about 5 * 10^6 steps at n = 10^4 and h = 500. That still runs here, but
+    it is wasted work, since one post-order pass gives every subtree height in O(n).</p>
+    <h4>Trace</h4>
+    <p>On <code>root = [1,2,3,4,null,null,null,5]</code>, the recursion returns from the bottom up:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>node</th><th>left height</th><th>right height</th><th>1 + max</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>4</td><td>1</td><td>0</td><td>2</td></tr>
+        <tr><td>2</td><td>2</td><td>0</td><td>3</td></tr>
+        <tr><td>3</td><td>0</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>3</td><td>1</td><td>4: return 4</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>No recursion allowed: BFS one level at a time and count the levels, O(w) space.</li>
+      <li>The minimum depth instead: careful, a node with one child is not a leaf; BFS stops at the first leaf.</li>
+      <li>Is the tree balanced: return the height, or <code>-1</code> as soon as two subtrees differ by more than 1.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clean base case (empty tree is 0) stated before the code, the right count (nodes, not edges),
+    and the space cost named as O(h), with a note that a skewed tree makes h equal n and an iterative
+    BFS avoids deep recursion.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

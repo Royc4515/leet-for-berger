@@ -143,6 +143,34 @@ export const problem = {
     <p>Writing the new <code>0</code> or <code>1</code> straight into the board. Cells scanned
     afterwards then count neighbours that already belong to the next generation, which breaks the rule
     that every cell changes at the same time.</p>
+    <h4>Brute force first</h4>
+    <p>Copy the board, count each cell's neighbours on the copy, and write the next state into the
+    original. It is correct because every count reads only the current generation. It is already
+    O(m * n) time, about 9 * 10^4 reads on a 100 x 100 board, which is optimal since every cell must be
+    looked at. What it wastes is O(m * n) extra space, 10^4 cells for the copy. The two transitional
+    values keep both generations in the board itself, so the extra space drops to O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>board = [[1,1],[1,0]]</code>, with <code>live</code> counted over cells greater than <code>0</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>cell</th><th>value now</th><th>live</th><th>rule</th><th>board after</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0)</td><td>1</td><td>2</td><td>alive, 2 neighbours: lives on</td><td>[[1,1],[1,0]]</td></tr>
+        <tr><td>(0,1)</td><td>1</td><td>2</td><td>alive, 2 neighbours: lives on</td><td>[[1,1],[1,0]]</td></tr>
+        <tr><td>(1,0)</td><td>1</td><td>2</td><td>alive, 2 neighbours: lives on</td><td>[[1,1],[1,0]]</td></tr>
+        <tr><td>(1,1)</td><td>0</td><td>3</td><td>dead, 3 neighbours: mark <code>-1</code></td><td>[[1,1],[1,-1]]</td></tr>
+        <tr><td>settle</td><td>-</td><td>-</td><td><code>-1</code> becomes <code>1</code>; return <code>[[1,1],[1,1]]</code></td><td>[[1,1],[1,1]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The board is infinite: store only the live cells in a hash set and count neighbours from them, so the cost follows the live population.</li>
+      <li>Run k generations: keep two buffers and swap them each step, or use bit tricks to update many cells per word.</li>
+      <li>The board wraps around at the edges: take row and column indices modulo <code>m</code> and <code>n</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you spot the simultaneous-update rule before coding, start with the copy, then explain an
+    encoding where "alive now" is still readable after a cell is rewritten. Clean bounds checks for the
+    border cells matter too.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

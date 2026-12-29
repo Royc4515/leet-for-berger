@@ -45,14 +45,25 @@ export function parseCodeThemePref(raw) {
 }
 
 /**
+ * Site themes whose Match site is a code theme of its own rather than the palette itself: the pink
+ * site wears the pink editor it grew from.
+ */
+const MATCH_SITE_THEME = { shuvat: 'shuvat-light-pink' };
+
+/**
  * The code theme to show for a choice on a site theme: Match site is the theme drawn on the site's
- * own palette.
+ * own palette (Shuvat: Shuvat Light Pink).
  * @param {string} pref a CODE_THEME_OPTIONS value
- * @param {'dark'|'light'} siteTheme
+ * @param {'dark'|'light'|'shuvat'} siteTheme
  * @returns {CodeTheme}
  */
 export function codeThemeFor(pref, siteTheme) {
-  return CODE_THEMES.find((t) => t.id === pref) ?? CODE_THEMES.find((t) => t.site && t.scheme === siteTheme) ?? CODE_THEMES[0];
+  return (
+    CODE_THEMES.find((t) => t.id === pref) ??
+    CODE_THEMES.find((t) => t.id === MATCH_SITE_THEME[siteTheme]) ??
+    CODE_THEMES.find((t) => t.site && t.scheme === siteTheme) ??
+    CODE_THEMES[0]
+  );
 }
 
 /** Monaco colour id -> the code token it shows. */
@@ -107,6 +118,9 @@ export function monacoTheme(read, scheme) {
   const colors = Object.fromEntries(Object.entries(EDITOR_COLORS).map(([id, token]) => [id, read(token)]));
   // The scrollbar is the widget edge at 60% (#rrggbbaa): Monaco has no other way to take an alpha.
   colors['scrollbarSlider.background'] = `${read('--code-widget-border')}99`;
+  // Unused code (the starter's parameters, before any code is written) at full strength, not faded:
+  // Monaco's fade is colour alone and took light themes below 4.5:1 (axe). The alpha is the opacity.
+  colors['editorUnnecessaryCode.opacity'] = '#000000ff';
   return {
     base: scheme === 'light' ? 'vs' : 'vs-dark',
     inherit: true,

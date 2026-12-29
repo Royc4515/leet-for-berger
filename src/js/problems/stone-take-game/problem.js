@@ -103,6 +103,34 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Writing the table or a recursion anyway. It discovers the pattern for small piles but cannot
     run at 2^31 - 1 stones, so the pattern has to become the answer.</p>
+    <h4>Brute force first</h4>
+    <p>Fill a table where size <code>k</code> wins if some move of 1, 2 or 3 reaches a losing size.
+    It is correct by definition of perfect play, but it is O(n) time and O(n) space: at
+    <code>n = 2^31 - 1</code> that is about 2.1 * 10^9 steps and 2 GB of one-byte cells. A plain
+    recursion without memoization is worse, O(3^n). The table is only useful to discover the pattern
+    on small sizes.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 8</code>, the table next to <code>n % 4</code>:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>size</th><th>moves reach</th><th>n % 4</th><th>player to move wins?</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>none</td><td>0</td><td>false (the opponent took the last stone)</td></tr>
+        <tr><td>1 to 3</td><td>0 is reachable</td><td>1 to 3</td><td>true</td></tr>
+        <tr><td>4</td><td>3, 2, 1 (all winning)</td><td>0</td><td>false</td></tr>
+        <tr><td>5 to 7</td><td>4 is reachable</td><td>1 to 3</td><td>true</td></tr>
+        <tr><td>8</td><td>7, 6, 5 (all winning)</td><td>0</td><td>false: return <code>false</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Players may take 1 to <code>k</code> stones: the losing sizes are the multiples of <code>k + 1</code>.</li>
+      <li>The winning first move: take <code>n % 4</code> stones.</li>
+      <li>Several piles, any number from one pile: that is Nim, and the player to move wins exactly when the XOR of the pile sizes is nonzero.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you build the small table out loud, spot the period, and then prove it with the two-way
+    argument (every move from a multiple of 4 leaves a non-multiple, and every non-multiple can move
+    to one) instead of just guessing from a few rows.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

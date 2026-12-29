@@ -124,6 +124,36 @@ export const problem = {
     <p>Starting a count from every value, not only from run starts. A single run of 10^5 numbers
     then costs about 5 * 10^9 lookups. Also remember the empty array: the answer is <code>0</code>,
     not <code>1</code>.</p>
+    <h4>Brute force first</h4>
+    <p>From every value <code>x</code>, walk upward while <code>x + 1</code>, <code>x + 2</code>, ... are
+    in the array, checking membership by scanning it. That is correct, but each check is O(n) and a
+    run can be n long, so it is O(n^3). Even with a set, counting from every value is O(n^2): about
+    5 * 10^9 lookups for a single run of 10^5 numbers. Sorting and scanning is O(n log n), fine in
+    practice but not the linear target.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [100,4,200,1,3,2]</code>, walking the set in insertion order:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>x</th><th>x - 1 in set?</th><th>run length</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>100</td><td>no, start</td><td>1 (101 missing)</td><td>1</td></tr>
+        <tr><td>4</td><td>yes, skip</td><td></td><td>1</td></tr>
+        <tr><td>200</td><td>no, start</td><td>1 (201 missing)</td><td>1</td></tr>
+        <tr><td>1</td><td>no, start</td><td>4 (2, 3, 4 present; 5 missing)</td><td>4</td></tr>
+        <tr><td>3</td><td>yes, skip</td><td></td><td>4</td></tr>
+        <tr><td>2</td><td>yes, skip</td><td></td><td>4</td></tr>
+        <tr><td>end</td><td></td><td></td><td>return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the run itself: also keep the start of the best run, then emit <code>start</code> to <code>start + best - 1</code>.</li>
+      <li>Values arrive one at a time: union-find over neighbours <code>x - 1</code> and <code>x + 1</code>, tracking component sizes.</li>
+      <li>Memory is tight: sort in place and scan, O(n log n) time and O(1) extra space.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming sorting as the baseline, then explaining why the run-start check makes the nested loop
+    linear overall (each value is counted once). Handling duplicates and the empty array unprompted
+    rounds it off.</p>
   `,
 
   signature: {

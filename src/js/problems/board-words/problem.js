@@ -216,6 +216,38 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Reporting a word each time a path spells it, and forgetting the order: the output lists
     distinct words, sorted in dictionary order.</p>
+    <h4>Brute force first</h4>
+    <p>For each word separately, run the single-word backtracking search from every cell. It is
+    correct, since each word gets an exhaustive search, but the cost is O(W * cells * 4 * 3^(L - 1))
+    for <code>W</code> words. At 3 * 10^4 words on a 12 x 12 board that is 4.3 * 10^6 starts before
+    any walking, and words sharing a 9-letter stem re-walk it once per ending. The trie walks each
+    shared beginning once for all words.</p>
+    <h4>Trace</h4>
+    <p>On <code>board = ["oaan","etae","ihkr","iflv"]</code> and
+    <code>words = ["oath","pea","eat","rain"]</code>, the trie's first letters are o, p, e, r, so
+    only four cells start a search (row, column):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>start</th><th>path followed</th><th>found</th><th>trie first letters after</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0) o</td><td>o, a (0,1), t (1,1), h (2,1)</td><td>oath; its branch is pruned</td><td>p, e, r</td></tr>
+        <tr><td>(1,0) e</td><td>no neighbour is a</td><td>none</td><td>p, e, r</td></tr>
+        <tr><td>(1,3) e</td><td>e, a (1,2), t (1,1)</td><td>eat; its branch is pruned</td><td>p, r</td></tr>
+        <tr><td>(2,3) r</td><td>no neighbour is a</td><td>none</td><td>p, r</td></tr>
+      </tbody>
+    </table>
+    <p>No cell holds p, and "rain" stops at its first step. Sorted result:
+    <code>["eat","oath"]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Only one word: plain backtracking from each cell, no trie needed.</li>
+      <li>Many boards with the same word list: build the trie once and reuse it, restoring pruned branches (or skip pruning) between boards.</li>
+      <li>Diagonal moves allowed: add the four diagonal directions; the bound becomes 8 * 7^(L - 1) per cell.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Moving from "search per word" to "trie-guided search per cell" and saying why: shared
+    prefixes and early stops. Then the details that make it correct and fast: marking the cell in
+    place and restoring it, storing the word at its end node so no string is rebuilt, removing found
+    words, and pruning empty branches.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

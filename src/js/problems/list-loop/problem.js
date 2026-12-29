@@ -111,6 +111,33 @@ export const problem = {
     <p>Compare node identity, not values: two different nodes can hold the same value, so a set of seen
     values reports loops that are not there. Also check both <code>fast</code> and <code>fast.next</code>
     before jumping two nodes, which covers the empty list and lists of odd and even length.</p>
+    <h4>Brute force first</h4>
+    <p>Keep every node visited in a set and stop when a node shows up twice or the walk ends. It is
+    correct and O(n) time, but O(n) extra space, up to 10^5 entries. Without the set, checking each
+    new node against all earlier ones is O(1) space but O(n^2) time, about 5 * 10^9 comparisons at
+    10^5 nodes.</p>
+    <h4>Trace</h4>
+    <p>On <code>head = [[3,2,0,-4],1]</code> (the tail, index 3, links back to index 1), pointers
+    written as node indices:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>step</th><th>slow</th><th>fast</th><th>same node?</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0 (3)</td><td>0 (3)</td><td>start</td></tr>
+        <tr><td>1</td><td>1 (2)</td><td>2 (0)</td><td>no</td></tr>
+        <tr><td>2</td><td>2 (0)</td><td>1 (2), via 3 and the link back</td><td>no</td></tr>
+        <tr><td>3</td><td>3 (-4)</td><td>3 (-4)</td><td>yes: return <code>true</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the node where the loop starts: after the meeting, move one pointer to the head and step both by one; they meet at the entry.</li>
+      <li>Length of the loop: from the meeting node, walk until you return to it and count.</li>
+      <li>Find the duplicate in an array of n + 1 values from 1 to n without changing it: treat <code>i -&gt; nums[i]</code> as next pointers and run the same walk.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you offer the visited-set answer first, then cut the memory with two speeds and explain
+    why the fast pointer cannot skip past the slow one. Comparing nodes rather than values, and the
+    null checks before each double step, show care.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

@@ -269,10 +269,10 @@ export function segmented({ label, options, value, onChange }) {
 
 /**
  * Shared empty, error, or informational state block with one optional recovery action.
- * @param {{ title?: string, body?: string, kind?: 'empty'|'error', headingTag?: 'h1'|'h2', action?: { label: string, href?: string, onClick?: () => void, variant?: string }|null, secondary?: { label: string, href?: string, onClick?: () => void, variant?: string }|null }} opts
+ * @param {{ title?: string, body?: string, kind?: 'empty'|'error', headingTag?: 'h1'|'h2', action?: { label: string, href?: string, onClick?: () => void, variant?: string }|null, secondary?: { label: string, href?: string, onClick?: () => void, variant?: string }|null, className?: string, graphic?: Node|null }} opts
  * @returns {HTMLElement}
  */
-export function stateBlock({ title, body, kind = 'empty', headingTag = 'h2', action = null, secondary = null } = {}) {
+export function stateBlock({ title, body, kind = 'empty', headingTag = 'h2', action = null, secondary = null, className = '', graphic = null } = {}) {
   const button = (a, variant) =>
     !a
       ? null
@@ -281,9 +281,11 @@ export function stateBlock({ title, body, kind = 'empty', headingTag = 'h2', act
         : h(`button.btn.${a.variant ?? variant}`, { type: 'button', onClick: a.onClick }, a.label);
   const actionEl = button(action, 'btn-primary');
   const secondaryEl = button(secondary, 'btn-ghost');
+  const classes = ['state', `state-${kind}`, graphic ? 'has-graphic' : '', ...className.split(/\s+/)].filter(Boolean);
   return h(
-    `div.state.state-${kind}`,
+    `div.${classes.join('.')}`,
     kind === 'error' ? { role: 'alert' } : { role: 'status' },
+    graphic,
     title ? h(`${headingTag}.state-title`, {}, title) : null,
     body ? h('p.state-body', {}, body) : null,
     actionEl || secondaryEl ? h('div.state-action', {}, actionEl, secondaryEl) : null,

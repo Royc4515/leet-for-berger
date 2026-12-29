@@ -125,6 +125,35 @@ export const problem = {
     already read it, and running the bottom and left sweeps as well reads it a second time, backwards.
     The shipped solution runs those two only while <code>top &lt; bottom</code> and <code>left &lt;
     right</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Simulate a walker: keep a direction, step forward, and turn right whenever the next cell is outside
+    the grid or already marked in a <code>visited</code> grid. It is correct and already O(m * n), which
+    is at most 100 cells here, but it spends O(m * n) extra memory on the marks and a bounds check on
+    every step. The four walls replace the visited grid with four numbers.</p>
+    <h4>Trace</h4>
+    <p>On <code>matrix = [[1,2,3,4],[5,6,7,8],[9,10,11,12]]</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>top, bottom, left, right</th><th>sweep</th><th>values read</th></tr></thead>
+      <tbody>
+        <tr><td>0, 2, 0, 3</td><td>top row, rightward</td><td>[1,2,3,4]</td></tr>
+        <tr><td>0, 2, 0, 3</td><td>right column, downward</td><td>[8,12]</td></tr>
+        <tr><td>0, 2, 0, 3</td><td>bottom row, leftward</td><td>[11,10,9]</td></tr>
+        <tr><td>0, 2, 0, 3</td><td>left column, upward</td><td>[5]</td></tr>
+        <tr><td>1, 1, 1, 2</td><td>top row, rightward</td><td>[6,7]</td></tr>
+        <tr><td>1, 1, 1, 2</td><td>right column: empty; one row left, so skip the last two</td><td>[]</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[1,2,3,4,8,12,11,10,9,5,6,7]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Build an n x n grid filled 1 to n^2 in spiral order: the same four walls, writing instead of reading.</li>
+      <li>Counter-clockwise, or starting from the center: change the sweep order, or reverse a clockwise walk.</li>
+      <li>Rotate the grid 90 degrees in place: swap layer by layer with the same walls, O(1) extra space.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Clear names for the four walls and a stated guard for the last single row or column, found by
+    tracing a non-square grid before running the code. Candidates who test 1 x n and m x 1 shapes first
+    rarely ship the double-read bug.</p>
   `,
 
   signature: {

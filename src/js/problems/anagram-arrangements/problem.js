@@ -166,6 +166,37 @@ export const problem = {
     remainder, it is no longer divisible by the denominator, so the result is wrong. Computing the
     factorials exactly is no fix either, as they have hundreds of thousands of digits. Products of
     two residues also need 64-bit integers.</p>
+    <h4>Brute force first</h4>
+    <p>Generate every permutation of each word, drop duplicates with a set, and multiply the set
+    sizes. It is correct, but a word of L letters has L! orderings: <code>"mississippi"</code> already
+    gives about 4 * 10^7, and 26 different letters give about 4 * 10^26. Computing the factorials
+    exactly instead is O(n^2) digit work on numbers like 10^5!, which has 456 574 digits. Modular
+    arithmetic keeps every value below p.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "aa"</code>, following the one-pass version from the Idea (k is the copy number
+    of the letter within its word):</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>step</th><th>i</th><th>k</th><th>numerator</th><th>denominator</th></tr></thead>
+      <tbody>
+        <tr><td>letter a</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        <tr><td>letter a</td><td>2</td><td>2</td><td>2</td><td>2</td></tr>
+        <tr><td>end</td><td>-</td><td>-</td><td>2 * 500000004 mod p = 1</td><td>inverse 2^(p-2) = 500000004</td></tr>
+      </tbody>
+    </table>
+    <p>The two equal letters cancel the 2! orderings, so the answer is <code>1</code>. On
+    <code>"too hot"</code> the same pass ends with numerator 36 and denominator 2, giving 18.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Many queries on different sentences: precompute factorials and inverse factorials up to
+      10^5 once, then each word costs O(L + 26).</li>
+      <li>The modulus is not prime: inverses may not exist, so cancel prime factors (Legendre's
+      formula) or use the extended Euclidean algorithm where the gcd is 1.</li>
+      <li>Count arrangements where the words may also be reordered: multiply by the multinomial over
+      equal words.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you spot word independence and the multinomial quickly, explain why integer division
+    after reduction fails and reach the Fermat inverse, and keep every product within 64 bits.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

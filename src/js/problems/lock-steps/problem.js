@@ -156,6 +156,38 @@ export const problem = {
     <p>The start. If <code>target</code> is <code>"0000"</code> the answer is 0, and if
     <code>"0000"</code> is a dead end nothing can move, so the answer is -1. Also handle the wrap:
     turning 0 down gives 9, so use <code>(d + 9) % 10</code> rather than <code>d - 1</code>.</p>
+    <h4>Brute force first</h4>
+    <p>The first BFS most people write is already the right shape; the slow part is the lookup. Checking
+    each new code with a scan of <code>deadends</code> costs up to 5000 comparisons, and with
+    10^4 * 8 = 8 * 10^4 candidates that is about 4 * 10^8 comparisons, O(10^4 * 8 * D). A search
+    without BFS levels, trying every move sequence of length k, is worse still: 8^k sequences, over
+    10^7 already at k = 8. A set (or a 10^4 array) makes each check O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>deadends = ["8888"]</code>, <code>target = "0009"</code>, the first level of BFS from
+    <code>"0000"</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>wheel</th><th>turn</th><th>candidate</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>up</td><td>1000</td><td>new, queue for level 2</td></tr>
+        <tr><td>0</td><td>down</td><td>9000</td><td>new, queue</td></tr>
+        <tr><td>1</td><td>up</td><td>0100</td><td>new, queue</td></tr>
+        <tr><td>1</td><td>down</td><td>0900</td><td>new, queue</td></tr>
+        <tr><td>2</td><td>up</td><td>0010</td><td>new, queue</td></tr>
+        <tr><td>2</td><td>down</td><td>0090</td><td>new, queue</td></tr>
+        <tr><td>3</td><td>up</td><td>0001</td><td>new, queue</td></tr>
+        <tr><td>3</td><td>down</td><td>0009</td><td>the target (0 wraps to 9): return <code>1</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Make it faster in practice: bidirectional BFS from both <code>"0000"</code> and the target, always growing the smaller frontier.</li>
+      <li>Return the actual sequence of codes: store each code's parent when it is first seen and walk back from the target.</li>
+      <li>k wheels instead of 4: 10^k nodes with 2k neighbours each, O(10^k * k) time, so it only scales to small k.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the codes as a graph without being told, choose BFS because every move costs the
+    same, put the dead ends in a set, and handle the two edge cases (start is a dead end, start is the
+    target) before the loop rather than after a failed test.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

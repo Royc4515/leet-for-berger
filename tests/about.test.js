@@ -17,7 +17,7 @@ const COUNTS = Object.freeze({ problems: 230, topics: 26, companies: 193, path: 
 const KNOWN_PLACEHOLDERS = new Set(['problems', 'topics', 'companies', 'path', 'solved']);
 // The verdict reads as it does in the exam room, which stays English on the Hebrew site (docs/I18N.md),
 // and product names (a code theme, the site itself) are the same in both languages.
-const SAME_IN_BOTH = new Set(['hero.widget.verdict', 'history.eggs.cards.0.title', 'principles.comparison.oursLabel']);
+const SAME_IN_BOTH = new Set(['hero.widget.verdict', 'history.eggs.cards.0.title', 'history.eggs.cards.1.title', 'principles.comparison.oursLabel']);
 
 /** Every `{ en, he }` leaf of the copy tree, with its dotted path. */
 function leaves(node, path = '') {
@@ -114,7 +114,7 @@ test('each list holds the number of items the design has room for', () => {
   assert.equal(c.backing.investors.tiles.length, 6);
   assert.equal(c.backing.hood.rows.length, 4);
   assert.equal(c.history.timeline.stops.length, 5);
-  assert.equal(c.history.eggs.cards.length, 3);
+  assert.equal(c.history.eggs.cards.length, 4);
   assert.equal(c.builder.closing.length, 4);
   assert.ok(c.principles.toggleLabel, 'the satire toggle needs an accessible name');
   assert.ok(c.builder.newTab, 'the external closing link says it opens a new tab');

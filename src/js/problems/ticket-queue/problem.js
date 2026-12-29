@@ -112,6 +112,34 @@ export const problem = {
     <p>Overflow. With 10^5 people and up to 10^9 tickets each, the total reaches about 10^14, so
     the sum must be a 64-bit integer. Using <code>tickets[k]</code> for everyone instead of
     <code>tickets[k] - 1</code> for the people behind is the other common slip.</p>
+    <h4>Brute force first</h4>
+    <p>Simulate the line with a queue: pop the front, sell one ticket, push them back if they still
+    need more, and stop when person <code>k</code> buys their last. It is correct because it follows
+    the rules literally, but it costs one step per ticket sold, O(sum of tickets). With 10^5 people
+    holding up to 10^9 tickets each, that is up to about 10^14 steps, hopeless in two seconds.</p>
+    <h4>Trace</h4>
+    <p>On <code>tickets = [5,1,1,1]</code>, <code>k = 0</code>, so person <code>k</code> needs 5 and
+    everyone behind is capped at 4:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>i</th><th>tickets[i]</th><th>cap</th><th>bought = min</th><th>total</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>5</td><td>5 (i &lt;= k)</td><td>5</td><td>5</td></tr>
+        <tr><td>1</td><td>1</td><td>4 (behind k)</td><td>1</td><td>6</td></tr>
+        <tr><td>2</td><td>1</td><td>4 (behind k)</td><td>1</td><td>7</td></tr>
+        <tr><td>3</td><td>1</td><td>4 (behind k)</td><td>1</td><td>8</td></tr>
+        <tr><td>end</td><td></td><td></td><td></td><td>return <code>8</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Answer the finishing time for every person: sort people by tickets and sweep, or binary search the round count, O(n log n).</li>
+      <li>Each turn buys up to <code>c</code> tickets: replace counts by <code>ceil(tickets[i] / c)</code> turns, then the same sum.</li>
+      <li>Return the order in which people leave: sort by (tickets, position), since fewer tickets leave in an earlier round.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Starting from the simulation, then asking what it actually counts, and landing on the
+    <code>tickets[k]</code> versus <code>tickets[k] - 1</code> split with a clear reason. Spotting the
+    64-bit total without a hint separates a strong answer.</p>
   `,
 
   signature: {

@@ -3,7 +3,7 @@
 // (auth/sync-controller.js), and a local save schedules a sync while the sync's own writes do not.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyQuizProgress, mergeQuizProgress, saveQuizProgress, QUIZ_SAVED_EVENT } from '../src/js/state/quiz-progress.js';
+import { emptyQuizProgress, mergeQuizProgress, saveQuizProgress, QUIZ_SAVED_EVENT, setGhost, ghostOn, normalizeQuizProgress, recordSession } from '../src/js/state/quiz-progress.js';
 import { createSyncController } from '../src/js/auth/sync-controller.js';
 import { emptyState, recordSubmission } from '../src/js/state/progress.js';
 
@@ -36,6 +36,23 @@ test('merge: idempotent, no account copy keeps local, and junk from the server i
   assert.deepEqual(mergeQuizProgress(local, null), local);
   const m = mergeQuizProgress(local, { questions: { x: 'nope', y: { seen: 'a' } }, daily: { 'not-a-day': { correct: 1, total: 1 } }, best: { sprint: 'fast' } });
   assert.deepEqual(m, local);
+});
+
+test('Livia Ghost follows the account: the switch flipped last wins, on either side', () => {
+  const t1 = new Date('2026-12-01T08:00:00Z');
+  const t2 = new Date('2026-12-01T09:00:00Z');
+  const phone = setGhost(q(), true, t2);
+  const laptop = setGhost(q(), false, t1);
+  assert.equal(ghostOn(mergeQuizProgress(laptop, phone)), true, 'the account turned it on later');
+  assert.equal(ghostOn(mergeQuizProgress(phone, laptop)), true, 'this device turned it on later');
+  assert.equal(ghostOn(mergeQuizProgress(q(), phone)), true, 'a new device takes the account\'s');
+  assert.equal(ghostOn(mergeQuizProgress(phone, null)), true, 'no account copy keeps local');
+  assert.equal(ghostOn(q()), false, 'off by default');
+  assert.deepEqual(mergeQuizProgress(phone, phone), phone, 'idempotent');
+  // A play keeps the switch; junk is dropped.
+  assert.equal(ghostOn(recordSession(phone, { mode: 'practice', daily: null, answers: [] })), true);
+  assert.equal(normalizeQuizProgress({ ghost: { on: 'yes', at: 1 } }).ghost, undefined);
+  assert.deepEqual(normalizeQuizProgress({ ghost: { on: true, at: t2.toISOString() } }).ghost, { on: true, at: t2.toISOString() });
 });
 
 test('saving tells the page, and says whether it was a play or the sync writing a merge', () => {

@@ -125,6 +125,35 @@ export const problem = {
     <p>Converting each list to a built-in integer, adding, and splitting back fails here: the numbers have
     up to 100,000 digits, which overflows fixed-width types and is slow even with big integers. Also do not
     drop the final carry: <code>999 + 1</code> needs one more node than either input.</p>
+    <h4>Brute force first</h4>
+    <p>Read each list into an integer, add, and write the sum back out as digits. It is correct with
+    arbitrary precision, but a 10^5-digit number overflows any 64-bit type (about 19 digits), and building
+    a big integer one digit at a time with <code>x * 10 + d</code> is O(n^2) digit work, around
+    5 * 10^9 at n = 10^5. Adding column by column never builds the number at all.</p>
+    <h4>Trace</h4>
+    <p>On <code>l1 = [9,9,9]</code>, <code>l2 = [1]</code>, that is 999 + 1:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>i</th><th>l1 digit</th><th>l2 digit</th><th>carry in</th><th>sum</th><th>write</th><th>carry out</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>9</td><td>1</td><td>0</td><td>10</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>9</td><td>0 (ended)</td><td>1</td><td>10</td><td>0</td><td>1</td></tr>
+        <tr><td>2</td><td>9</td><td>0 (ended)</td><td>1</td><td>10</td><td>0</td><td>1</td></tr>
+        <tr><td>3</td><td>0 (ended)</td><td>0 (ended)</td><td>1</td><td>1</td><td>1</td><td>0</td></tr>
+      </tbody>
+    </table>
+    <p>Both lists and the carry are spent, so the loop stops with <code>[0,0,0,1]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Digits stored most significant first: push both lists onto stacks (or reverse them), add from the
+      top, and prepend each new node; still O(m + n).</li>
+      <li>No new nodes allowed: write the sums into the longer list and append one node only for a final
+      carry.</li>
+      <li>Subtract instead: borrow instead of carry, then drop the zero nodes left at the tail.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A single loop whose condition includes the carry, so unequal lengths and <code>999 + 1</code> need no
+    extra code, a placeholder head, and a clear reason, from the 10^5-digit constraint, for not converting to
+    integers.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

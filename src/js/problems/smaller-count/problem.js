@@ -107,6 +107,35 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Including <code>freq[v]</code> in the total for <code>v</code>, which counts the element itself
     and its equal copies. When every value is the same, every answer must be <code>0</code>.</p>
+    <h4>Brute force first</h4>
+    <p>For each <code>i</code>, scan the whole array and count the <code>j</code> with
+    <code>nums[j] &lt; nums[i]</code>. It follows the statement word for word, but it is O(n^2): at
+    n = 10^5 that is 10^10 comparisons. Sorting a copy and binary searching each value's first
+    position gives O(n log n), fine at this size, but the 101-value range allows O(n + 101).</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [8,1,2,2,3]</code>, only values <code>0..8</code> matter:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>v</th><th>freq[v]</th><th>smaller[v]</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>0</td></tr>
+        <tr><td>1</td><td>1</td><td>0</td></tr>
+        <tr><td>2</td><td>2</td><td>0 + 1 = 1</td></tr>
+        <tr><td>3</td><td>1</td><td>1 + 2 = 3</td></tr>
+        <tr><td>4 to 7</td><td>0</td><td>3 + 1 = 4</td></tr>
+        <tr><td>8</td><td>1</td><td>4</td></tr>
+      </tbody>
+    </table>
+    <p>Looking up <code>smaller[8]</code>, <code>smaller[1]</code>, <code>smaller[2]</code> twice and
+    <code>smaller[3]</code> gives <code>[4,0,1,1,3]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Values go up to 10^9: sort a copy and record each value's first index, O(n log n).</li>
+      <li>Count only the smaller elements to the right of each index: a Fenwick tree over values, or merge sort counting, O(n log n).</li>
+      <li>Return the rank of each element (1 for the smallest, ties share a rank): the same prefix idea over distinct values.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you notice the small value range in the constraints and use it, explain why the running
+    total stops at <code>v - 1</code>, and check the all-equal case out loud.</p>
   `,
 
   signature: {

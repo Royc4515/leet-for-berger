@@ -1,0 +1,167 @@
+{
+ "topic": "dp-1d",
+ "code": {
+  "linear-recurrence": {
+   "js": "// cost[i] is paid on step i; each move climbs 1 or 2 steps; start on step 0 or 1.\n// best(i) = cost[i] + min(best(i - 1), best(i - 2)): only the last two values are needed.\nfunction minCostClimb(cost) {\n  let prev2 = 0;\n  let prev1 = 0;\n  for (const c of cost) [prev2, prev1] = [prev1, c + Math.min(prev1, prev2)];\n  return Math.min(prev1, prev2); // the top is one step past the last stair\n}\n\nminCostClimb([10, 15, 20]); // 15",
+   "py": "# cost[i] is paid on step i; each move climbs 1 or 2 steps; start on step 0 or 1.\n# best(i) = cost[i] + min(best(i - 1), best(i - 2)): only the last two values are needed.\ndef min_cost_climb(cost):\n    prev2 = prev1 = 0\n    for c in cost:\n        prev2, prev1 = prev1, c + min(prev1, prev2)\n    return min(prev1, prev2)  # the top is one step past the last stair\n\nmin_cost_climb([10, 15, 20])  # 15"
+  },
+  "take-or-skip": {
+   "js": "// Houses in a row, no two neighbours: for each house, either skip it (keep the best so far)\n// or take it (its value plus the best up to two houses back).\nfunction rob(values) {\n  let skip = 0; // best total up to the previous house\n  let take = 0; // best total up to the current house\n  for (const v of values) [skip, take] = [take, Math.max(take, skip + v)];\n  return take;\n}\n\nrob([2, 7, 9, 3, 1]); // 12: 2 + 9 + 1",
+   "py": "# Houses in a row, no two neighbours: for each house, either skip it (keep the best so far)\n# or take it (its value plus the best up to two houses back).\ndef rob(values):\n    skip = take = 0\n    for v in values:\n        skip, take = take, max(take, skip + v)\n    return take\n\nrob([2, 7, 9, 3, 1])  # 12: 2 + 9 + 1"
+  },
+  "subarray-dp": {
+   "js": "// Kadane: the best subarray ending here either extends the one ending at the previous\n// index or starts fresh at this one. The answer is the best of those over all indices.\nfunction maxSubarray(nums) {\n  let endingHere = nums[0];\n  let best = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    endingHere = Math.max(nums[i], endingHere + nums[i]);\n    best = Math.max(best, endingHere);\n  }\n  return best;\n}\n\nmaxSubarray([-2, 1, -3, 4, -1, 2, 1, -5, 4]); // 6: [4, -1, 2, 1]",
+   "py": "# Kadane: the best subarray ending here either extends the one ending at the previous\n# index or starts fresh at this one. The answer is the best of those over all indices.\ndef max_subarray(nums):\n    ending_here = best = nums[0]\n    for x in nums[1:]:\n        ending_here = max(x, ending_here + x)\n        best = max(best, ending_here)\n    return best\n\nmax_subarray([-2, 1, -3, 4, -1, 2, 1, -5, 4])  # 6: [4, -1, 2, 1]"
+  },
+  "longest-increasing": {
+   "js": "// Longest strictly increasing subsequence in O(n log n). tails[k] is the smallest\n// possible last value of an increasing subsequence of length k + 1. Each value\n// replaces the first tail >= it (binary search), or extends the list.\nfunction lisLength(nums) {\n  const tails = [];\n  for (const x of nums) {\n    let lo = 0;\n    let hi = tails.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (tails[mid] < x) lo = mid + 1;\n      else hi = mid;\n    }\n    tails[lo] = x;\n  }\n  return tails.length;\n}\n\nlisLength([10, 9, 2, 5, 3, 7, 101, 18]); // 4: [2, 3, 7, 18]",
+   "py": "# Longest strictly increasing subsequence in O(n log n). tails[k] is the smallest\n# possible last value of an increasing subsequence of length k + 1. Each value\n# replaces the first tail >= it (binary search), or extends the list.\nfrom bisect import bisect_left\n\ndef lis_length(nums):\n    tails = []\n    for x in nums:\n        i = bisect_left(tails, x)\n        if i == len(tails):\n            tails.append(x)\n        else:\n            tails[i] = x\n    return len(tails)\n\nlis_length([10, 9, 2, 5, 3, 7, 101, 18])  # 4: [2, 3, 7, 18]"
+  },
+  "knapsack-1d": {
+   "js": "// 0/1 knapsack: best[c] is the best value with capacity c. Go through capacities from\n// high to low, so best[c - w] still means \"without this item\" and each item is used once.\nfunction bestValue(weights, values, capacity) {\n  const best = new Array(capacity + 1).fill(0);\n  for (let i = 0; i < weights.length; i++) {\n    for (let cap = capacity; cap >= weights[i]; cap--) {\n      best[cap] = Math.max(best[cap], best[cap - weights[i]] + values[i]);\n    }\n  }\n  return best[capacity];\n}\n\nbestValue([1, 3, 4], [15, 20, 30], 4); // 35: weights 1 + 3",
+   "py": "# 0/1 knapsack: best[c] is the best value with capacity c. Go through capacities from\n# high to low, so best[c - w] still means \"without this item\" and each item is used once.\ndef best_value(weights, values, capacity):\n    best = [0] * (capacity + 1)\n    for w, v in zip(weights, values):\n        for cap in range(capacity, w - 1, -1):\n            best[cap] = max(best[cap], best[cap - w] + v)\n    return best[capacity]\n\nbest_value([1, 3, 4], [15, 20, 30], 4)  # 35: weights 1 + 3"
+  },
+  "counting-dp": {
+   "js": "// Ways to decode a digit string where \"1\" is A and \"26\" is Z. The ways to read the first\n// i digits add up from two cases: the last digit alone (1 to 9) or the last two (10 to 26).\nfunction decodeWays(s) {\n  let prev2 = 1; // ways for the first i - 2 digits (the empty prefix has one)\n  let prev1 = 1; // ways for the first i - 1 digits\n  for (let i = 0; i < s.length; i++) {\n    let ways = s[i] !== '0' ? prev1 : 0;\n    const two = Number(s.slice(i - 1, i + 1));\n    if (i > 0 && two >= 10 && two <= 26) ways += prev2;\n    [prev2, prev1] = [prev1, ways];\n  }\n  return prev1;\n}\n\ndecodeWays('226'); // 3: 2 2 6, 22 6, 2 26",
+   "py": "# Ways to decode a digit string where \"1\" is A and \"26\" is Z. The ways to read the first\n# i digits add up from two cases: the last digit alone (1 to 9) or the last two (10 to 26).\ndef decode_ways(s):\n    prev2 = prev1 = 1  # the empty prefix has one way\n    for i, ch in enumerate(s):\n        ways = prev1 if ch != '0' else 0\n        if i > 0 and 10 <= int(s[i - 1:i + 1]) <= 26:\n            ways += prev2\n        prev2, prev1 = prev1, ways\n    return prev1\n\ndecode_ways('226')  # 3: 2 2 6, 22 6, 2 26"
+  }
+ },
+ "en": {
+  "summary": "Dynamic programming solves a problem from the answers to its smaller versions, computing each smaller answer once. In one dimension, the state is a single index or amount, and the answer for it depends on a few earlier ones.",
+  "why": [
+   "Dynamic programming is the standard answer when a brute force tries every choice and keeps meeting the same subproblems: the best way to climb stairs, rob houses, split a string or fill a bag. It turns exponential searches into O(n) or O(n * W).",
+   "It is also the topic people fear most, because the code is short and the hard part is the definition. A clear definition of the state makes the recurrence almost write itself."
+  ],
+  "idea": [
+   "Write the state in words before any code: \"dp[i] is the best total using the first i houses\". Then the recurrence: how dp[i] follows from earlier entries, by looking at the last decision (take house i or not). Then the base cases and the order of computation.",
+   "Top-down (recursion with memoization) and bottom-up (a loop filling a table) are the same idea. When dp[i] depends only on the last one or two entries, keep two variables instead of a table: O(1) space."
+  ],
+  "patterns": {
+   "linear-recurrence": {
+    "title": "Linear recurrence",
+    "body": [
+     "The answer at i comes from a fixed number of earlier answers, as in Fibonacci: ways to climb stairs, the cheapest way up, tilings of a strip.",
+     "Fill from small to large and keep only what the recurrence reads, often the last two values."
+    ]
+   },
+   "take-or-skip": {
+    "title": "Take or skip",
+    "body": [
+     "For each item, decide whether to take it, which constrains what comes next (no two neighbours, a cooldown day), or to skip it.",
+     "The state is the best total up to item i, sometimes with a flag (holding a stock or not, the last item taken or not)."
+    ]
+   },
+   "subarray-dp": {
+    "title": "Subarray DP",
+    "body": [
+     "For the best contiguous subarray, define the state as the best subarray that ends exactly at i. Then it either extends the previous one or starts at i.",
+     "The answer is the best over all end positions, not the last entry. For a maximum product, keep both the largest and the smallest product ending at i, since a negative number swaps them."
+    ]
+   },
+   "longest-increasing": {
+    "title": "Longest increasing subsequence",
+    "body": [
+     "The direct DP is O(n^2): dp[i] is the longest increasing subsequence ending at i, from every earlier j with a smaller value.",
+     "The O(n log n) version keeps, for each length, the smallest tail seen so far, and places each value with a binary search. The tails list is not itself a subsequence, only its length is the answer."
+    ]
+   },
+   "knapsack-1d": {
+    "title": "Knapsack",
+    "body": [
+     "Items with weights and values and a capacity: dp[c] is the best value within capacity c. Subset sum, partition into equal halves and \"can these numbers make target\" are the same table with booleans.",
+     "Loop capacity downwards when each item may be used once (0/1), and upwards when it may be used again and again (unbounded, as in coin change)."
+    ]
+   },
+   "counting-dp": {
+    "title": "Counting DP",
+    "body": [
+     "When the question is \"how many ways\", add the counts of the cases instead of taking a maximum: decode a string, climb with given steps, make an amount with coins.",
+     "Make sure the cases do not overlap, or the same way is counted twice. Counts grow fast, so problems often ask for them modulo 10^9 + 7."
+    ]
+   }
+  },
+  "recognise": [
+   "\"Minimum\", \"maximum\" or \"number of ways\" over a sequence of choices.",
+   "A brute force recursion that calls itself with the same arguments again and again.",
+   "The choice at each step depends only on a small amount of history (the previous one or two items).",
+   "A target sum or capacity, with items to choose from.",
+   "A subsequence (not necessarily contiguous) with the longest or best property."
+  ],
+  "mistakes": [
+   "Starting to code before writing down what dp[i] means. A vague state leads to an off-by-one recurrence.",
+   "Wrong base cases: dp[0] for the empty prefix is often 1 for counting and 0 for sums.",
+   "Iterating the knapsack capacity in the wrong direction, so each item is used more often than allowed (or less).",
+   "Returning dp[n - 1] when the answer is the best over all i, as in the maximum subarray.",
+   "Forgetting the modulo on intermediate sums in counting problems, or applying it to a minimum."
+  ]
+ },
+ "he": {
+  "summary": "dynamic programming פותר בעיה מתוך התשובות לגרסאות הקטנות שלה, וכל תשובה קטנה מחושבת פעם אחת. בממד אחד, המצב הוא אינדקס או כמות אחת, והתשובה עבורו תלויה בכמה תשובות קודמות.",
+  "why": [
+   "dynamic programming הוא הפתרון הסטנדרטי כש-brute force מנסה כל בחירה ונתקל שוב ושוב באותן תתי-בעיות: הדרך הטובה ביותר לעלות במדרגות, לשדוד בתים, לפצל מחרוזת או למלא תיק. הוא הופך חיפושים אקספוננציאליים ל-O(n) או ל-O(n * W).",
+   "זה גם הנושא שהכי מפחידים ממנו, כי הקוד קצר והחלק הקשה הוא ההגדרה. הגדרה ברורה של המצב גורמת ל-recurrence כמעט לכתוב את עצמו."
+  ],
+  "idea": [
+   "כותבים את המצב במילים לפני כל קוד: \"dp[i] הוא הסכום הטוב ביותר מ-i הבתים הראשונים\". אחר כך את ה-recurrence: איך dp[i] נובע מערכים קודמים, לפי ההחלטה האחרונה (לקחת את בית i או לא). אחר כך את ה-base cases ואת סדר החישוב.",
+   "top-down (רקורסיה עם memoization) ו-bottom-up (לולאה שממלאת טבלה) הם אותו רעיון. כש-dp[i] תלוי רק בערך אחד או שניים אחרונים, מחזיקים שני משתנים במקום טבלה: O(1) זיכרון."
+  ],
+  "patterns": {
+   "linear-recurrence": {
+    "title": "Linear recurrence",
+    "body": [
+     "התשובה ב-i מגיעה ממספר קבוע של תשובות קודמות, כמו ב-Fibonacci: דרכים לעלות במדרגות, הדרך הזולה ביותר למעלה, ריצוף של רצועה.",
+     "ממלאים מהקטן לגדול ושומרים רק את מה שה-recurrence קורא, הרבה פעמים שני הערכים האחרונים."
+    ]
+   },
+   "take-or-skip": {
+    "title": "Take or skip",
+    "body": [
+     "לכל פריט מחליטים אם לקחת אותו, מה שמגביל את מה שבא אחריו (לא שני שכנים, יום הפסקה), או לדלג עליו.",
+     "המצב הוא הסכום הטוב ביותר עד פריט i, לפעמים עם דגל (מחזיקים מניה או לא, הפריט האחרון נלקח או לא)."
+    ]
+   },
+   "subarray-dp": {
+    "title": "Subarray DP",
+    "body": [
+     "לתת-המערך הרציף הטוב ביותר, מגדירים את המצב כתת-המערך הטוב ביותר שמסתיים בדיוק ב-i. אז הוא או מאריך את הקודם או מתחיל ב-i.",
+     "התשובה היא הטובה ביותר מכל נקודות הסיום, לא הערך האחרון. למכפלה מקסימלית מחזיקים גם את המכפלה הגדולה וגם את הקטנה שמסתיימות ב-i, כי מספר שלילי מחליף ביניהן."
+    ]
+   },
+   "longest-increasing": {
+    "title": "Longest increasing subsequence",
+    "body": [
+     "ה-DP הישיר הוא O(n^2): dp[i] הוא תת-הסדרה העולה הארוכה ביותר שמסתיימת ב-i, מכל j קודם עם ערך קטן יותר.",
+     "גרסת ה-O(n log n) שומרת, לכל אורך, את הזנב הקטן ביותר שנראה עד כה, וממקמת כל ערך בעזרת binary search. רשימת ה-tails היא לא תת-סדרה בעצמה, רק האורך שלה הוא התשובה."
+    ]
+   },
+   "knapsack-1d": {
+    "title": "Knapsack",
+    "body": [
+     "פריטים עם משקלים וערכים וקיבולת: dp[c] הוא הערך הטוב ביותר בקיבולת c. subset sum, חלוקה לשני חצאים שווים ו\"האם המספרים האלה יכולים להגיע ליעד\" הם אותה טבלה עם ערכים בוליאניים.",
+     "עוברים על הקיבולת מלמעלה למטה כשכל פריט מותר פעם אחת (0/1), ומלמטה למעלה כשמותר להשתמש בו שוב ושוב (unbounded, כמו ב-coin change)."
+    ]
+   },
+   "counting-dp": {
+    "title": "Counting DP",
+    "body": [
+     "כשהשאלה היא \"כמה דרכים\", מחברים את הספירות של המקרים במקום לקחת מקסימום: לפענח מחרוזת, לעלות בצעדים נתונים, להרכיב סכום ממטבעות.",
+     "מוודאים שהמקרים לא חופפים, אחרת אותה דרך נספרת פעמיים. הספירות גדלות מהר, ולכן בעיות מבקשות אותן הרבה פעמים מודולו 10^9 + 7."
+    ]
+   }
+  },
+  "recognise": [
+   "\"מינימום\", \"מקסימום\" או \"מספר דרכים\" על סדרה של בחירות.",
+   "רקורסיית brute force שקוראת לעצמה עם אותם ארגומנטים שוב ושוב.",
+   "הבחירה בכל צעד תלויה רק בכמות קטנה של היסטוריה (הפריט הקודם או שניים).",
+   "סכום יעד או קיבולת, עם פריטים לבחירה.",
+   "תת-סדרה (לא בהכרח רציפה) עם התכונה הארוכה או הטובה ביותר."
+  ],
+  "mistakes": [
+   "להתחיל לכתוב קוד לפני שכותבים מה dp[i] אומר. מצב מעורפל מוביל ל-recurrence עם טעות של אחד.",
+   "base cases שגויים: dp[0] של הרישא הריקה הוא הרבה פעמים 1 בספירה ו-0 בסכומים.",
+   "לעבור על הקיבולת ב-knapsack בכיוון הלא נכון, כך שכל פריט מנוצל יותר פעמים מהמותר (או פחות).",
+   "להחזיר את dp[n - 1] כשהתשובה היא הטובה ביותר מכל i, כמו ב-maximum subarray.",
+   "לשכוח את המודולו בסכומי ביניים בבעיות ספירה, או להחיל אותו על מינימום."
+  ]
+ }
+}

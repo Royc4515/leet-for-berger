@@ -91,6 +91,12 @@
   .frame .bar i { width: 11px; height: 11px; border-radius: 50%; background: var(--border-control); }
   .frame .bar span { margin-left: 14px; font-family: var(--mono); font-size: 13px; color: var(--muted); background: var(--panel-2); padding: 3px 12px; border-radius: 6px; }
   .frame img { display: block; width: 900px; }
+  /* Hebrew cards: the copy reads right to left; Hebrew takes no tracking and no capitals, and the
+     brand and the address stay Latin, left to right. */
+  .card[dir='rtl'] .eyebrow { font-family: var(--font); letter-spacing: 0; font-size: 24px; font-weight: 600; }
+  .card[dir='rtl'] h1 { letter-spacing: -0.01em; line-height: 1.08; }
+  .card[dir='rtl'] .brand, .card[dir='rtl'] .foot { direction: ltr; justify-content: flex-end; text-align: right; }
+  .card[dir='rtl'] .comb .row:nth-child(even) { margin-left: 0; margin-right: 34px; }
 </style>
 </head>
 <body>
@@ -137,12 +143,16 @@
       shot.alt = '';
       return el('div', 'frame', el('div', 'bar', el('i'), el('i'), el('i'), el('span', '', 'leet-for-berger / about')), shot);
     },
+    // The site's home: the map, a district of problems with a few solved.
+    home: () => comb(hexes(20, (i) => ([0, 1, 6].includes(i) ? 'lit' : i === 7 ? 'open' : '')), 5),
     battle: () => el('div', 'race', el('div', '', el('div', 'who', 'You'), el('div', 'bar', Object.assign(el('i'), { style: 'width: 80%' }))), el('div', '', el('div', 'who', 'Bot'), el('div', 'bar them', Object.assign(el('i'), { style: 'width: 55%' })))),
   };
   /** Draws one card; resolves when its images have loaded. */
   window.render = async (c) => {
     const card = document.getElementById('card');
     card.className = `card k-${c.kind}${c.difficulty ? ` d-${c.difficulty.toLowerCase()}` : ''}`;
+    card.dir = c.dir || 'ltr';
+    card.lang = c.dir === 'rtl' ? 'he' : 'en';
     card.style.setProperty('--glow', c.color || 'var(--accent)');
     document.getElementById('eyebrow').textContent = c.eyebrow;
     const title = document.getElementById('title');

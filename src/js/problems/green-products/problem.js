@@ -128,6 +128,35 @@ export const problem = {
     <p>Writing <code>OR</code> instead of <code>AND</code>, which returns products that pass only one of
     the two checks. Selecting <code>*</code> instead of the single <code>product_id</code> column is the
     other way to fail, because the result must have exactly that one column.</p>
+    <h4>Brute force first</h4>
+    <p>The query is already optimal: every row must be looked at once, so O(n). The naive shapes waste
+    work around it. Intersecting two filters (<code>SELECT product_id ... WHERE low_fats = 'Y'
+    INTERSECT SELECT product_id ... WHERE recyclable = 'Y'</code>) scans the table twice and then
+    sorts or hashes both lists, O(n log n). Pulling all 10^4 rows into application code and filtering
+    there is O(n) too, but ships every row and every column over the wire to keep a few ids.</p>
+    <h4>Trace</h4>
+    <p>The <code>WHERE</code> clause tests each row of visible test 1 on its own:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>product_id</th><th>low_fats</th><th>recyclable</th><th>kept?</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>Y</td><td>N</td><td>no: not recyclable</td></tr>
+        <tr><td>1</td><td>Y</td><td>Y</td><td>yes</td></tr>
+        <tr><td>2</td><td>N</td><td>Y</td><td>no: not low fat</td></tr>
+        <tr><td>3</td><td>Y</td><td>Y</td><td>yes</td></tr>
+        <tr><td>4</td><td>N</td><td>N</td><td>no</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[1],[3]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The table has millions of rows and few qualify: a composite index on
+      <code>(low_fats, recyclable)</code>, or a partial index on rows where both are <code>'Y'</code>, turns the scan into a lookup.</li>
+      <li>The flags may be <code>NULL</code>: <code>NULL = 'Y'</code> is unknown, so <code>WHERE</code> already drops those rows; say so rather than adding <code>IS NOT NULL</code> checks.</li>
+      <li>Return products that meet exactly one condition: <code>(low_fats = 'Y') &lt;&gt; (recyclable = 'Y')</code>, an exclusive or.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you select only the asked-for column with its exact name, use <code>AND</code> without
+    hesitation, and can say why no <code>DISTINCT</code> is needed (the primary key makes ids unique).</p>
   `,
 
   signature,

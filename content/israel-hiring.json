@@ -260,6 +260,11 @@
    "source": "https://www.ynetnews.com/business/article/sy70id00bxl",
    "rankIL": 6
   },
+  "Chubb": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Cisco": {
    "israel": "major",
    "tier": 2,
@@ -291,6 +296,16 @@
    "tier": 2,
    "source": "https://builtin.com/job/senior-sales-manager-israel/8543027"
   },
+  "CME Group": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
+  "Cockroach Labs": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
   "Cognizant": {
    "israel": "none",
    "tier": 3
@@ -299,6 +314,11 @@
    "israel": "present",
    "tier": 2,
    "source": "https://en.globes.co.il/en/article-1001392736"
+  },
+  "Commvault": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Compass": {
    "israel": "none",
@@ -321,6 +341,11 @@
   "Coursera": {
    "israel": "none",
    "tier": 3
+  },
+  "CRED": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Criteo": {
    "israel": "none",
@@ -580,6 +605,11 @@
    "israel": "none",
    "tier": 3
   },
+  "HPE": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
   "Htc": {
    "israel": "none",
    "tier": 3
@@ -673,6 +703,16 @@
   "josh technology": {
    "israel": "none",
    "tier": 3
+  },
+  "Jump Trading": {
+   "israel": "none",
+   "tier": 1,
+   "unverified": true
+  },
+  "Juniper Networks": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
   },
   "Juspay": {
    "israel": "none",
@@ -912,6 +952,11 @@
    "tier": 3,
    "unverified": true
   },
+  "Optum": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Oracle": {
    "israel": "present",
    "tier": 2,
@@ -969,6 +1014,11 @@
    "tier": 2,
    "unverified": true
   },
+  "PayU": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "PhonePe": {
    "israel": "none",
    "tier": 2,
@@ -1004,6 +1054,11 @@
   "Publicis Sapient": {
    "israel": "none",
    "tier": 3
+  },
+  "Pure": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Pure Storage": {
    "israel": "none",
@@ -1057,6 +1112,11 @@
    "tier": 2
   },
   "Riot Games": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
+  },
+  "Ripple": {
    "israel": "none",
    "tier": 2,
    "unverified": true
@@ -1116,6 +1176,11 @@
    "tier": 2,
    "source": "https://www.calcalistech.com/ctechnews/article/rklvysfdzl",
    "rankIL": 20
+  },
+  "Scaler": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Sentry": {
    "israel": "none",
@@ -1281,9 +1346,19 @@
    "israel": "none",
    "tier": 3
   },
+  "Toyota": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
+  },
   "Tracxn": {
    "israel": "none",
    "tier": 3
+  },
+  "Trilogy": {
+   "israel": "none",
+   "tier": 3,
+   "unverified": true
   },
   "Tripactions": {
    "israel": "present",
@@ -1364,6 +1439,11 @@
   "Verkada": {
    "israel": "none",
    "tier": 2,
+   "unverified": true
+  },
+  "Viasat": {
+   "israel": "none",
+   "tier": 3,
    "unverified": true
   },
   "Virtu Financial": {
@@ -1463,6 +1543,11 @@
   "Works Applications": {
    "israel": "none",
    "tier": 3
+  },
+  "WorldQuant": {
+   "israel": "none",
+   "tier": 2,
+   "unverified": true
   },
   "X": {
    "israel": "none",

@@ -1,0 +1,167 @@
+{
+ "topic": "advanced-graphs",
+ "code": {
+  "dijkstra": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Shortest time from `src` to every node, edges [from, to, time] with no negative times.\n// Dijkstra: always settle the closest unsettled node; a stale heap entry is skipped.\nfunction shortestTimes(n, edges, src) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [u, v, w] of edges) adj[u].push([v, w]);\n  const dist = new Array(n).fill(Infinity);\n  dist[src] = 0;\n  const heap = new Heap((x, y) => x[0] < y[0]); // [distance, node]\n  heap.push([0, src]);\n  while (heap.size) {\n    const [d, u] = heap.pop();\n    if (d > dist[u]) continue; // a shorter way to u was already found\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) { dist[v] = d + w; heap.push([dist[v], v]); }\n    }\n  }\n  return dist; // Infinity where a node cannot be reached\n}\n\nshortestTimes(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]], 0); // [0, 3, 1, 4]",
+   "py": "import heapq\n\n# Shortest time from `src` to every node, edges [from, to, time] with no negative times.\n# Dijkstra: always settle the closest unsettled node; a stale heap entry is skipped.\ndef shortest_times(n, edges, src):\n    adj = [[] for _ in range(n)]\n    for u, v, w in edges:\n        adj[u].append((v, w))\n    dist = [float('inf')] * n\n    dist[src] = 0\n    heap = [(0, src)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if d > dist[u]:\n            continue  # a shorter way to u was already found\n        for v, w in adj[u]:\n            if d + w < dist[v]:\n                dist[v] = d + w\n                heapq.heappush(heap, (dist[v], v))\n    return dist  # inf where a node cannot be reached\n\nshortest_times(4, [[0, 1, 4], [0, 2, 1], [2, 1, 2], [1, 3, 1]], 0)  # [0, 3, 1, 4]"
+  },
+  "bounded-hops-shortest-path": {
+   "js": "// Cheapest price from src to dst with at most k stops (k + 1 flights).\n// Bellman-Ford limited to k + 1 rounds: round i allows paths of up to i edges.\n// Each round reads the previous round's prices, so one round adds one edge at most.\nfunction cheapestWithin(n, flights, src, dst, k) {\n  let price = new Array(n).fill(Infinity);\n  price[src] = 0;\n  for (let round = 0; round <= k; round++) {\n    const next = [...price];\n    for (const [u, v, cost] of flights) {\n      if (price[u] + cost < next[v]) next[v] = price[u] + cost;\n    }\n    price = next;\n  }\n  return price[dst] === Infinity ? -1 : price[dst];\n}\n\nconst flights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]];\ncheapestWithin(3, flights, 0, 2, 1); // 200\ncheapestWithin(3, flights, 0, 2, 0); // 500",
+   "py": "# Cheapest price from src to dst with at most k stops (k + 1 flights).\n# Bellman-Ford limited to k + 1 rounds: round i allows paths of up to i edges.\n# Each round reads the previous round's prices, so one round adds one edge at most.\ndef cheapest_within(n, flights, src, dst, k):\n    price = [float('inf')] * n\n    price[src] = 0\n    for _ in range(k + 1):\n        nxt = price[:]\n        for u, v, cost in flights:\n            if price[u] + cost < nxt[v]:\n                nxt[v] = price[u] + cost\n        price = nxt\n    return -1 if price[dst] == float('inf') else price[dst]\n\nflights = [[0, 1, 100], [1, 2, 100], [0, 2, 500]]\ncheapest_within(3, flights, 0, 2, 1)  # 200"
+  },
+  "minimum-spanning-tree": {
+   "js": "// Cheapest way to connect every point, where joining two points costs their Manhattan distance.\n// Kruskal: take edges from cheapest up, skipping any that joins two points already connected.\nfunction connectCost(points) {\n  const n = points.length;\n  const edges = [];\n  for (let i = 0; i < n; i++) {\n    for (let j = i + 1; j < n; j++) {\n      const d = Math.abs(points[i][0] - points[j][0]) + Math.abs(points[i][1] - points[j][1]);\n      edges.push([d, i, j]);\n    }\n  }\n  edges.sort((x, y) => x[0] - y[0]);\n  const parent = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => (parent[x] === x ? x : (parent[x] = find(parent[x])));\n  let total = 0, used = 0;\n  for (const [d, i, j] of edges) {\n    if (used === n - 1) break; // a tree on n points has n - 1 edges\n    const a = find(i), b = find(j);\n    if (a === b) continue; // would close a cycle\n    parent[a] = b;\n    total += d;\n    used++;\n  }\n  return total;\n}\n\nconnectCost([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]]); // 20",
+   "py": "# Cheapest way to connect every point, where joining two points costs their Manhattan distance.\n# Kruskal: take edges from cheapest up, skipping any that joins two points already connected.\ndef connect_cost(points):\n    n = len(points)\n    edges = sorted(\n        (abs(points[i][0] - points[j][0]) + abs(points[i][1] - points[j][1]), i, j)\n        for i in range(n) for j in range(i + 1, n)\n    )\n    parent = list(range(n))\n\n    def find(x):\n        while parent[x] != x:\n            parent[x] = parent[parent[x]]\n            x = parent[x]\n        return x\n\n    total = used = 0\n    for d, i, j in edges:\n        if used == n - 1:\n            break  # a tree on n points has n - 1 edges\n        a, b = find(i), find(j)\n        if a == b:\n            continue  # would close a cycle\n        parent[a] = b\n        total += d\n        used += 1\n    return total\n\nconnect_cost([[0, 0], [2, 2], [3, 10], [5, 2], [7, 0]])  # 20"
+  },
+  "dag-dp": {
+   "js": "// Courses with durations and prerequisites [before, after]; any number run at once.\n// The earliest finish of a course = its duration + the latest finish among its prerequisites.\n// Process in topological order, so every prerequisite is final before it is read.\nfunction finishTime(n, prereqs, duration) {\n  const adj = Array.from({ length: n }, () => []);\n  const indegree = new Array(n).fill(0);\n  for (const [a, b] of prereqs) { adj[a].push(b); indegree[b]++; }\n  const start = new Array(n).fill(0); // the latest finish of any prerequisite\n  const queue = [];\n  for (let u = 0; u < n; u++) if (indegree[u] === 0) queue.push(u);\n  let best = 0;\n  for (let head = 0; head < queue.length; head++) {\n    const u = queue[head];\n    const end = start[u] + duration[u];\n    best = Math.max(best, end);\n    for (const v of adj[u]) {\n      start[v] = Math.max(start[v], end);\n      if (--indegree[v] === 0) queue.push(v);\n    }\n  }\n  return best;\n}\n\nfinishTime(3, [[0, 2], [1, 2]], [3, 2, 5]); // 8",
+   "py": "from collections import deque\n\n# Courses with durations and prerequisites [before, after]; any number run at once.\n# The earliest finish of a course = its duration + the latest finish among its prerequisites.\n# Process in topological order, so every prerequisite is final before it is read.\ndef finish_time(n, prereqs, duration):\n    adj = [[] for _ in range(n)]\n    indegree = [0] * n\n    for a, b in prereqs:\n        adj[a].append(b)\n        indegree[b] += 1\n    start = [0] * n  # the latest finish of any prerequisite\n    queue = deque(u for u in range(n) if indegree[u] == 0)\n    best = 0\n    while queue:\n        u = queue.popleft()\n        end = start[u] + duration[u]\n        best = max(best, end)\n        for v in adj[u]:\n            start[v] = max(start[v], end)\n            indegree[v] -= 1\n            if indegree[v] == 0:\n                queue.append(v)\n    return best\n\nfinish_time(3, [[0, 2], [1, 2]], [3, 2, 5])  # 8"
+  },
+  "zero-one-bfs": {
+   "js": "// Fewest obstacles (1s) to remove to walk from the top-left to the bottom-right of a grid.\n// Edges cost 0 (a free cell) or 1 (an obstacle). 0-1 BFS settles cells in order of cost:\n// a 0-cost step stays in the current cost level, a 1-cost step goes to the next one.\n// JavaScript has no deque; one list per cost level does the same job.\nfunction fewestRemovals(grid) {\n  const rows = grid.length, cols = grid[0].length;\n  const cost = grid.map((row) => row.map(() => Infinity));\n  cost[0][0] = 0;\n  let level = [[0, 0]];\n  for (let d = 0; level.length; d++) {\n    const next = [];\n    for (let i = 0; i < level.length; i++) { // `level` grows while it is read\n      const [r, c] = level[i];\n      if (cost[r][c] < d) continue; // reached more cheaply already\n      if (r === rows - 1 && c === cols - 1) return d;\n      for (const [nr, nc] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n        if (nr < 0 || nc < 0 || nr >= rows || nc >= cols) continue;\n        const nd = d + grid[nr][nc];\n        if (nd < cost[nr][nc]) {\n          cost[nr][nc] = nd;\n          (nd === d ? level : next).push([nr, nc]);\n        }\n      }\n    }\n    level = next;\n  }\n  return -1;\n}\n\nfewestRemovals([[0, 1, 1], [1, 1, 0], [1, 1, 0]]); // 2",
+   "py": "from collections import deque\n\n# Fewest obstacles (1s) to remove to walk from the top-left to the bottom-right of a grid.\n# Edges cost 0 (a free cell) or 1 (an obstacle). 0-1 BFS keeps the deque sorted by cost:\n# a 0-cost step goes to the front, a 1-cost step to the back.\ndef fewest_removals(grid):\n    rows, cols = len(grid), len(grid[0])\n    cost = [[float('inf')] * cols for _ in range(rows)]\n    cost[0][0] = 0\n    dq = deque([(0, 0)])\n    while dq:\n        r, c = dq.popleft()\n        for nr, nc in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n            if 0 <= nr < rows and 0 <= nc < cols:\n                w = grid[nr][nc]\n                if cost[r][c] + w < cost[nr][nc]:\n                    cost[nr][nc] = cost[r][c] + w\n                    if w == 0:\n                        dq.appendleft((nr, nc))\n                    else:\n                        dq.append((nr, nc))\n    return cost[-1][-1]\n\nfewest_removals([[0, 1, 1], [1, 1, 0], [1, 1, 0]])  # 2"
+  },
+  "eulerian-path": {
+   "js": "// Use every ticket [from, to] exactly once, starting at 'JFK'; on ties, the smallest airport first.\n// Hierholzer: walk while unused tickets remain; a dead end is added to the route,\n// and the route is built backwards. Each ticket is followed once: O(E log E) with the sort.\nfunction itinerary(tickets) {\n  const out = new Map();\n  for (const [a, b] of tickets) {\n    if (!out.has(a)) out.set(a, []);\n    out.get(a).push(b);\n  }\n  for (const list of out.values()) list.sort().reverse(); // pop() then takes the smallest\n  const route = [];\n  const stack = ['JFK'];\n  while (stack.length) {\n    const top = stack[stack.length - 1];\n    const next = out.get(top);\n    if (next?.length) stack.push(next.pop());\n    else route.push(stack.pop()); // no ticket left from here\n  }\n  return route.reverse();\n}\n\nitinerary([['JFK', 'SFO'], ['JFK', 'ATL'], ['SFO', 'ATL'], ['ATL', 'JFK'], ['ATL', 'SFO']]);\n// ['JFK', 'ATL', 'JFK', 'SFO', 'ATL', 'SFO']",
+   "py": "from collections import defaultdict\n\n# Use every ticket [from, to] exactly once, starting at 'JFK'; on ties, the smallest airport first.\n# Hierholzer: walk while unused tickets remain; a dead end is added to the route,\n# and the route is built backwards. Each ticket is followed once: O(E log E) with the sort.\ndef itinerary(tickets):\n    out = defaultdict(list)\n    for a, b in sorted(tickets, reverse=True):\n        out[a].append(b)  # reverse order, so pop() takes the smallest\n    route, stack = [], ['JFK']\n    while stack:\n        if out[stack[-1]]:\n            stack.append(out[stack[-1]].pop())\n        else:\n            route.append(stack.pop())  # no ticket left from here\n    return route[::-1]\n\nitinerary([['JFK', 'SFO'], ['JFK', 'ATL'], ['SFO', 'ATL'], ['ATL', 'JFK'], ['ATL', 'SFO']])\n# ['JFK', 'ATL', 'JFK', 'SFO', 'ATL', 'SFO']"
+  }
+ },
+ "en": {
+  "summary": "Advanced graph problems add weights, limits or structure to plain traversal: the cheapest path, the cheapest path within k steps, the cheapest way to connect everything, the longest chain of dependencies, a path that uses every edge once. Each has a standard algorithm, and the work is matching the problem to it.",
+  "why": [
+   "BFS finds the fewest edges, which stops being the answer once edges have different costs. Maps, network routing, flight prices and project schedules all need weighted answers.",
+   "Interviews at this level expect the right algorithm by name, its complexity, and the condition it needs: Dijkstra needs non-negative weights, topological DP needs no cycles, an Eulerian path needs the right degrees."
+  ],
+  "idea": [
+   "Most of these algorithms relax edges: if going through u makes v cheaper, record it. They differ in the order of relaxing. Dijkstra uses a heap (closest first), Bellman-Ford repeats rounds over all edges, DAG DP follows a topological order, and 0-1 BFS uses a deque.",
+   "Before coding, check the graph's properties: directed or not, weights positive, zero or negative, cycles or none, a limit on the number of edges. Those choose the algorithm."
+  ],
+  "patterns": {
+   "dijkstra": {
+    "title": "Dijkstra",
+    "body": [
+     "With non-negative weights, the closest unsettled node can never get closer later, so it is final when it leaves the heap. Push (distance, node) on each improvement and skip entries older than the current distance. O((V + E) log V).",
+     "A negative edge breaks the guarantee; use Bellman-Ford then. For the maximum probability or the minimum effort along a path, the same loop works with a different way of combining edges."
+    ]
+   },
+   "bounded-hops-shortest-path": {
+    "title": "Shortest path with at most k edges",
+    "body": [
+     "When the path may use at most k edges, Dijkstra's cheapest-first order is wrong: a cheap long path can block a dearer short one. Bellman-Ford with exactly k rounds answers it in O(k * E).",
+     "Each round must read the previous round's distances (a copy), or one round could chain several edges. Dijkstra on the state (node, edges used) works too."
+    ]
+   },
+   "minimum-spanning-tree": {
+    "title": "Minimum spanning tree",
+    "body": [
+     "A spanning tree connects all V nodes with V - 1 edges; the minimum one has the smallest total weight. Kruskal sorts the edges and adds each one that does not close a cycle, checked by union-find: O(E log E).",
+     "Prim grows one tree from a start node, always adding the cheapest edge leaving it, using a heap; on a dense graph such as all pairs of points, an O(V^2) Prim without a heap is the fastest."
+    ]
+   },
+   "dag-dp": {
+    "title": "DP on a DAG",
+    "body": [
+     "In a directed acyclic graph, a topological order lists every node after everything it depends on. Dynamic programming along that order computes longest paths, earliest finish times or path counts in O(V + E).",
+     "The longest path is hard in a general graph but easy in a DAG. If Kahn's algorithm leaves nodes unprocessed, there is a cycle and the question has no answer."
+    ]
+   },
+   "zero-one-bfs": {
+    "title": "0-1 BFS",
+    "body": [
+     "When every edge costs 0 or 1, a deque replaces Dijkstra's heap: a 0-cost neighbour goes to the front, a 1-cost neighbour to the back, and the deque stays sorted by cost. O(V + E).",
+     "Typical cases: removing the fewest obstacles, changing the fewest arrows on a grid, the fewest edge reversals to reach a node."
+    ]
+   },
+   "eulerian-path": {
+    "title": "Eulerian path",
+    "body": [
+     "An Eulerian path uses every edge exactly once. In a directed graph it exists when every node has equal in- and out-degree, except possibly a start with one extra out-edge and an end with one extra in-edge (and the edges are connected).",
+     "Hierholzer's algorithm walks from the start while unused edges remain and adds a node to the route when it runs out of edges; the reversed route is the answer. Taking the smallest neighbour first gives the lexically smallest path."
+    ]
+   }
+  },
+  "recognise": [
+   "Weighted edges and \"the cheapest\", \"the fastest\" or \"the minimum effort\" path.",
+   "A limit on the number of stops, steps or edges.",
+   "Connect every point or city at the lowest total cost.",
+   "Dependencies with durations: the earliest time everything can finish.",
+   "Use every ticket, domino or edge exactly once."
+  ],
+  "mistakes": [
+   "Running Dijkstra with negative weights, or forgetting to skip stale heap entries.",
+   "Using Dijkstra when the number of edges is limited: the cheapest path may use too many.",
+   "Relaxing in place in Bellman-Ford with a hop limit, so one round uses several edges.",
+   "Running Kruskal without union-find, or not stopping after V - 1 edges.",
+   "In Hierholzer, adding nodes to the route when they are first visited instead of when they run out of edges."
+  ]
+ },
+ "he": {
+  "summary": "בעיות graph מתקדמות מוסיפות ל-traversal רגיל משקלים, מגבלות או מבנה: המסלול הזול ביותר, המסלול הזול ביותר בתוך k צעדים, הדרך הזולה ביותר לחבר הכל, שרשרת התלויות הארוכה ביותר, מסלול שעובר בכל edge פעם אחת. לכל אחת יש אלגוריתם סטנדרטי, והעבודה היא להתאים את הבעיה אליו.",
+  "why": [
+   "BFS מוצא את מספר ה-edges הקטן ביותר, וזו כבר לא התשובה ברגע שלכל edge יש עלות אחרת. מפות, ניתוב ברשת, מחירי טיסות ולוחות זמנים של פרויקטים צריכים תשובות עם משקלים.",
+   "בראיונות ברמה הזו מצפים לאלגוריתם הנכון בשמו, לסיבוכיות שלו ולתנאי שהוא צריך: Dijkstra צריך משקלים לא שליליים, DP טופולוגי צריך שלא יהיו מעגלים, ו-Eulerian path צריך את הדרגות הנכונות."
+  ],
+  "idea": [
+   "רוב האלגוריתמים האלה עושים relaxation ל-edges: אם מעבר דרך u הופך את v לזול יותר, רושמים את זה. ההבדל ביניהם הוא סדר ה-relaxation. Dijkstra משתמש ב-heap (הקרוב ביותר קודם), Bellman-Ford חוזר בסבבים על כל ה-edges, DP על DAG הולך לפי סדר טופולוגי, ו-0-1 BFS משתמש ב-deque.",
+   "לפני שכותבים קוד, בודקים את התכונות של ה-graph: מכוון או לא, משקלים חיוביים, אפס או שליליים, מעגלים או בלי, מגבלה על מספר ה-edges. הן בוחרות את האלגוריתם."
+  ],
+  "patterns": {
+   "dijkstra": {
+    "title": "Dijkstra",
+    "body": [
+     "עם משקלים לא שליליים, ה-node הקרוב ביותר שעוד לא נקבע לא יכול להתקרב אחר כך, ולכן הוא סופי כשהוא יוצא מה-heap. דוחפים (distance, node) על כל שיפור ומדלגים על רשומות ישנות מהמרחק הנוכחי. O((V + E) log V).",
+     "edge שלילי שובר את ההבטחה, ואז משתמשים ב-Bellman-Ford. בשביל ההסתברות המקסימלית או המאמץ המינימלי לאורך מסלול, אותה לולאה עובדת עם דרך אחרת לחבר edges."
+    ]
+   },
+   "bounded-hops-shortest-path": {
+    "title": "Shortest path with at most k edges",
+    "body": [
+     "כשמסלול מוגבל ל-k edges לכל היותר, הסדר של Dijkstra (הזול קודם) שגוי: מסלול ארוך וזול יכול לחסום מסלול קצר ויקר יותר. Bellman-Ford עם בדיוק k סבבים עונה על זה ב-O(k * E).",
+     "כל סבב חייב לקרוא את המרחקים של הסבב הקודם (העתק), אחרת סבב אחד יכול לשרשר כמה edges. Dijkstra על המצב (node, מספר edges שנוצלו) עובד גם הוא."
+    ]
+   },
+   "minimum-spanning-tree": {
+    "title": "Minimum spanning tree",
+    "body": [
+     "spanning tree מחבר את כל V ה-nodes עם V - 1 edges, והמינימלי הוא זה עם סכום המשקלים הקטן ביותר. Kruskal ממיין את ה-edges ומוסיף כל edge שלא סוגר מעגל, בבדיקה של union-find: O(E log E).",
+     "Prim מגדל עץ אחד מ-node התחלה, ותמיד מוסיף את ה-edge הזול ביותר שיוצא ממנו בעזרת heap. ב-graph צפוף, כמו כל הזוגות של נקודות, Prim ב-O(V^2) בלי heap הוא המהיר ביותר."
+    ]
+   },
+   "dag-dp": {
+    "title": "DP on a DAG",
+    "body": [
+     "ב-graph מכוון בלי מעגלים, סדר טופולוגי מסדר כל node אחרי כל מה שהוא תלוי בו. dynamic programming לאורך הסדר הזה מחשב מסלולים ארוכים ביותר, זמני סיום מוקדמים ביותר או ספירת מסלולים ב-O(V + E).",
+     "המסלול הארוך ביותר קשה ב-graph כללי אבל קל ב-DAG. אם האלגוריתם של Kahn משאיר nodes שלא עובדו, יש מעגל ואין לשאלה תשובה."
+    ]
+   },
+   "zero-one-bfs": {
+    "title": "0-1 BFS",
+    "body": [
+     "כשכל edge עולה 0 או 1, deque מחליף את ה-heap של Dijkstra: שכן בעלות 0 נכנס לחזית, שכן בעלות 1 לסוף, וה-deque נשאר ממוין לפי עלות. O(V + E).",
+     "מקרים טיפוסיים: להסיר כמה שפחות מכשולים, לשנות כמה שפחות חיצים ב-grid, להפוך כמה שפחות edges כדי להגיע ל-node."
+    ]
+   },
+   "eulerian-path": {
+    "title": "Eulerian path",
+    "body": [
+     "Eulerian path עובר בכל edge בדיוק פעם אחת. ב-graph מכוון הוא קיים כשלכל node יש in-degree ו-out-degree שווים, חוץ אולי מהתחלה עם edge יוצא אחד נוסף ומסוף עם edge נכנס אחד נוסף (וה-edges מחוברים).",
+     "האלגוריתם של Hierholzer הולך מההתחלה כל עוד נשארו edges שלא נוצלו, ומוסיף node למסלול כשנגמרים לו ה-edges. המסלול ההפוך הוא התשובה. לקיחת השכן הקטן ביותר קודם נותנת את המסלול הקטן ביותר בסדר מילוני."
+    ]
+   }
+  },
+  "recognise": [
+   "edges עם משקלים ומסלול שהוא הזול ביותר, המהיר ביותר או עם המאמץ המינימלי.",
+   "מגבלה על מספר העצירות, הצעדים או ה-edges.",
+   "לחבר כל נקודה או עיר בעלות הכוללת הנמוכה ביותר.",
+   "תלויות עם משכי זמן: הזמן המוקדם ביותר שבו הכל יכול להיגמר.",
+   "להשתמש בכל כרטיס, אבן דומינו או edge בדיוק פעם אחת."
+  ],
+  "mistakes": [
+   "להריץ Dijkstra עם משקלים שליליים, או לשכוח לדלג על רשומות ישנות ב-heap.",
+   "להשתמש ב-Dijkstra כשמספר ה-edges מוגבל: המסלול הזול ביותר יכול להשתמש ביותר מדי.",
+   "לעשות relaxation במקום ב-Bellman-Ford עם מגבלת צעדים, כך שסבב אחד משתמש בכמה edges.",
+   "להריץ Kruskal בלי union-find, או לא לעצור אחרי V - 1 edges.",
+   "ב-Hierholzer, להוסיף nodes למסלול כשמבקרים בהם לראשונה במקום כשנגמרים להם ה-edges."
+  ]
+ }
+}

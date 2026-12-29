@@ -14,10 +14,14 @@ export { QUIZ_STORAGE_KEY, QUIZ_SAVED_EVENT };
 
 /**
  * @typedef {{ seen: number, correct: number, last: boolean }} QuestionStat
- * @typedef {{ correct: number, total: number, results?: boolean[], play?: { answers: { id: string, choice: number }[], ms: number } }} DailyResult
+ * @typedef {{ correct: number, total: number, results?: boolean[], play?: { answers: { id: string, choice: number }[], ms: number }, ghost?: true }} DailyResult
  *   `play` is the first play's choices (authored order) and time, kept so the leaderboard can
- *   still receive it after the player signs in or a send fails.
- * @typedef {{ questions: Record<string, QuestionStat>, daily: Record<string, DailyResult>, best: Record<string, number> }} QuizProgress
+ *   still receive it after the player signs in or a send fails. `ghost`: the first play was in
+ *   Livia Ghost, kept off the leaderboard, so it has no `play` and none is ever sent.
+ * @typedef {{ on: boolean, at: string }} GhostChoice the Livia Ghost switch and when it was set
+ * @typedef {{ questions: Record<string, QuestionStat>, daily: Record<string, DailyResult>, best: Record<string, number>, ghost?: GhostChoice }} QuizProgress
+ *   `ghost`: the Livia Ghost switch (daily quiz off the leaderboard). Kept here so it follows the
+ *   account like the rest of the quiz record (owner's request); the newest choice wins.
  */
 
 /** @returns {QuizProgress} */
@@ -40,13 +44,40 @@ export function normalizeQuizProgress(raw) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !d || !Number.isFinite(d.correct) || !Number.isFinite(d.total)) continue;
     out.daily[day] = { correct: d.correct, total: d.total };
     if (Array.isArray(d.results) && d.results.every((r) => typeof r === 'boolean')) out.daily[day].results = d.results;
+    if (d.ghost === true) {
+      // don't touch / a ghost day never carries a play: one would be sent to the board on the next visit
+      out.daily[day].ghost = true;
+      continue;
+    }
     const play = d.play;
     if (play && Number.isFinite(play.ms) && Array.isArray(play.answers) && play.answers.every((a) => a && typeof a.id === 'string' && Number.isInteger(a.choice))) {
       out.daily[day].play = { answers: play.answers.map((a) => ({ id: a.id, choice: a.choice })), ms: play.ms };
     }
   }
   for (const [mode, v] of Object.entries(raw.best ?? {})) if (Number.isFinite(v)) out.best[mode] = v;
+  const g = raw.ghost;
+  if (g && typeof g.on === 'boolean' && typeof g.at === 'string') out.ghost = { on: g.on, at: g.at };
   return out;
+}
+
+/**
+ * Whether Livia Ghost is on: daily quiz plays stay off the leaderboard.
+ * @param {QuizProgress} p
+ * @returns {boolean}
+ */
+export function ghostOn(p) {
+  return p?.ghost?.on === true;
+}
+
+/**
+ * Records the Livia Ghost switch.
+ * @param {QuizProgress} p
+ * @param {boolean} on
+ * @param {Date} now when it was switched: the newest choice wins across devices
+ * @returns {QuizProgress}
+ */
+export function setGhost(p, on, now) {
+  return { ...p, ghost: { on: Boolean(on), at: now.toISOString() } };
 }
 
 /**
@@ -56,9 +87,10 @@ export function normalizeQuizProgress(raw) {
  * @param {{ mode: string, daily: string|null, answers: { id: string, correct: boolean }[] }} session
  * @param {{ answers: { id: string, choice: number }[], ms: number }|null} [play] the daily play as the
  *   leaderboard takes it; stored with the first play only
+ * @param {{ ghost?: boolean }} [opts] ghost: a Livia Ghost first play, kept off the leaderboard (no play stored)
  * @returns {QuizProgress}
  */
-export function recordSession(p, session, play = null) {
+export function recordSession(p, session, play = null, { ghost = false } = {}) {
   const questions = { ...p.questions };
   for (const a of session.answers) {
     const prev = questions[a.id] ?? { seen: 0, correct: 0, last: false };
@@ -68,12 +100,13 @@ export function recordSession(p, session, play = null) {
   const daily = { ...p.daily };
   // The squares in order, so the share text can be rebuilt when the player comes back later.
   if (session.daily && !daily[session.daily]) {
-    daily[session.daily] = { correct: score, total: session.answers.length, results: session.answers.map((a) => a.correct), ...(play ? { play } : {}) };
+    const base = { correct: score, total: session.answers.length, results: session.answers.map((a) => a.correct) };
+    daily[session.daily] = ghost ? { ...base, ghost: true } : { ...base, ...(play ? { play } : {}) };
   }
   const best = { ...p.best };
   // Daily is not a mode with a leaderboard of one; only free play sets a best.
   if (!session.daily) best[session.mode] = Math.max(best[session.mode] ?? 0, score);
-  return { questions, daily, best };
+  return { questions, daily, best, ...(p.ghost ? { ghost: p.ghost } : {}) };
 }
 
 /**
@@ -146,7 +179,8 @@ export function saveQuizProgress(p, { source = 'local' } = {}) {
  * better best. A day both copies played keeps the account's: it reached the server first, and
  * the leaderboard counts the first play. Remote junk is normalized away.
  *
- * Idempotent (merge(a, a) = a); for days played on both sides the account wins.
+ * Idempotent (merge(a, a) = a); for days played on both sides the account wins; the Livia Ghost
+ * switch set last wins.
  * @param {QuizProgress} local
  * @param {any} remote the account's copy; null when it has none
  * @returns {QuizProgress}
@@ -168,5 +202,7 @@ export function mergeQuizProgress(local, remote) {
   }
   const best = { ...a.best };
   for (const [mode, v] of Object.entries(b.best)) best[mode] = Math.max(best[mode] ?? 0, v);
-  return { questions, daily: { ...a.daily, ...b.daily }, best };
+  // The switch flipped last wins, on whichever device; a tie keeps this device's.
+  const ghost = (b.ghost?.at ?? '') > (a.ghost?.at ?? '') ? b.ghost : (a.ghost ?? b.ghost);
+  return { questions, daily: { ...a.daily, ...b.daily }, best, ...(ghost ? { ghost } : {}) };
 }

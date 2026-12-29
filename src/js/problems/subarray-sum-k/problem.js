@@ -118,6 +118,34 @@ export const problem = {
     <p>Reaching for a sliding window: with negative values, extending the window can lower the sum, so
     the shrink rule breaks. And the count can reach about 5 * 10^9 (many zeros with <code>k = 0</code>),
     so the counter must be a 64-bit integer.</p>
+    <h4>Brute force first</h4>
+    <p>For every start <code>i</code>, extend the end <code>j</code> with a running sum and count each
+    time it equals <code>k</code>. It is correct because it looks at every subarray once, but it is
+    O(n^2) time: at n = 10^5 that is about 5 * 10^9 additions. Recomputing each sum from scratch
+    instead is O(n^3). The prefix map replaces the inner loop with one lookup.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [1,-1,0]</code>, <code>k = 0</code>, the map starts as <code>{0: 1}</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>v</th><th>prefix</th><th>need = prefix - 0</th><th>map before</th><th>add</th><th>count</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>1</td><td>{0: 1}</td><td>0</td><td>0</td></tr>
+        <tr><td>-1</td><td>0</td><td>0</td><td>{0: 1, 1: 1}</td><td>1</td><td>1</td></tr>
+        <tr><td>0</td><td>0</td><td>0</td><td>{0: 2, 1: 1}</td><td>2</td><td>3</td></tr>
+      </tbody>
+    </table>
+    <p>The last step counts <code>[0]</code> and <code>[1,-1,0]</code>; the answer is <code>3</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>All values positive: a sliding window works, O(n) time and O(1) space.</li>
+      <li>The longest subarray with sum <code>k</code>: store the first index of each prefix instead of
+      a count.</li>
+      <li>Sums divisible by <code>k</code>: key the map by <code>prefix mod k</code>, normalized to be
+      non-negative.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why a sliding window fails with negatives, seed the map with <code>{0: 1}</code>
+    and say why, and order lookup before insert so <code>k = 0</code> never counts the empty
+    subarray.</p>
   `,
 
   signature: {

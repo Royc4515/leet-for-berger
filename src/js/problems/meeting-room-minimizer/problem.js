@@ -130,6 +130,33 @@ export const problem = {
     <p>Meetings are half-open. A meeting ending at <code>t</code> frees its room for one starting at
     <code>t</code>, so the test must be a strict <code>s &lt; ends[e]</code>; using <code>&lt;=</code>
     counts back-to-back meetings as overlapping. In JavaScript, also sort numerically, not as strings.</p>
+    <h4>Brute force first</h4>
+    <p>The peak overlap always happens at some meeting's start, so for each meeting count how many
+    meetings contain its start time (<code>start &lt;= s &lt; end</code>) and return the largest count.
+    It is correct, but it is O(n^2): at n = 10^5 that is 10^10 comparisons. Marking every time unit on
+    a timeline is no better, since times reach 10^9. Sorting starts and ends brings it to O(n log n).</p>
+    <h4>Trace</h4>
+    <p>On <code>intervals = [[0,30],[5,10],[15,20]]</code>: <code>starts = [0,5,15]</code>,
+    <code>ends = [10,20,30]</code>.</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>s</th><th>ends[e]</th><th>step</th><th>rooms</th><th>e after</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>10</td><td>0 &lt; 10: open a room</td><td>1</td><td>0</td></tr>
+        <tr><td>5</td><td>10</td><td>5 &lt; 10: open a room</td><td>2</td><td>0</td></tr>
+        <tr><td>15</td><td>10</td><td>a meeting ended at 10: reuse its room</td><td>2</td><td>1</td></tr>
+        <tr><td colspan="4">end of starts, return <code>2</code></td><td></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Say which room each meeting gets: sort by start and keep a min-heap of (end, room id), reusing the room that frees first.</li>
+      <li>Can one person attend every meeting? Sort by start and check that no meeting starts before the previous one ends, O(n log n).</li>
+      <li>Meetings arrive one at a time and you must report the peak so far: keep a sorted map of time to +1/-1 deltas, or a heap of active end times.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reframe rooms as peak overlap, decide out loud how an end and a start at the same time
+    are ordered (half-open, so the end goes first), and can explain why sorting starts and ends apart
+    loses nothing. Knowing the heap version as an alternative is a plus.</p>
   `,
 
   signature: {
