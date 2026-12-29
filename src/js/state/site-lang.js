@@ -79,14 +79,15 @@ export function writeSiteLang(value, storage) {
 /**
  * Whether the page should reload to show a language that came from the account. Only on the first
  * sync of a page (a sign-in, or opening the site): a choice made on another device while you work
- * waits for the next page, never reloads you mid-problem, and never inside a timed session.
- * @param {{ value: SiteLangChoice|null, shown: string, firstSync: boolean, inSession: boolean, stored: SiteLangChoice|null }} p
- *   shown: the language the page is in now; stored: what this device holds after the write
+ * waits for the next page, never reloads you mid-problem, and never while the page is busy.
+ * @param {{ value: SiteLangChoice|null, shown: string, firstSync: boolean, busy: boolean, stored: SiteLangChoice|null }} p
+ *   shown: the language the page is in now; busy: a timed session, a quiz in play or an open dialog,
+ *   which a reload would lose; stored: what this device holds after the write
  * @returns {boolean}
  */
-export function reloadForLang({ value, shown, firstSync, inSession, stored }) {
+export function reloadForLang({ value, shown, firstSync, busy, stored }) {
   const v = normalizeSiteLang(value);
   // don't touch / with storage blocked the write does not stick, and a reload would come back to the old language and reload again, forever
   const saved = Boolean(v) && stored?.lang === v.lang;
-  return saved && v.lang !== shown && firstSync && !inSession;
+  return saved && v.lang !== shown && firstSync && !busy;
 }

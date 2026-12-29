@@ -21,6 +21,11 @@ const QUIZ_EXTRA = {
 // from the account reloads the page into it only on the page's first sync (state/site-lang.js).
 const langModule = () => import('../state/site-lang.js');
 let langFirstSync = true;
+/**
+ * Something a reload would lose: a timed session, a quiz in play, or an open dialog (the feedback form
+ * that opens on the return from its own sign-in, just when the first sync runs). As ui/nudges.js.
+ */
+const pageBusy = () => ['lockdown', 'quiz-playing'].some((c) => document.body.classList.contains(c)) || Boolean(document.querySelector('dialog[open]'));
 const LANG_EXTRA = {
   key: 'siteLang',
   read: async () => (await langModule()).readSiteLang(globalThis.localStorage),
@@ -30,7 +35,7 @@ const LANG_EXTRA = {
     const { readSiteLang } = await langModule();
     writeSiteLang(value, globalThis.localStorage);
     const stored = readSiteLang(globalThis.localStorage);
-    const reload = reloadForLang({ value, shown: document.documentElement.lang, firstSync: langFirstSync, inSession: document.body.classList.contains('lockdown'), stored });
+    const reload = reloadForLang({ value, shown: document.documentElement.lang, firstSync: langFirstSync, busy: pageBusy(), stored });
     if (reload) location.reload();
   },
 };

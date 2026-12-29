@@ -48,14 +48,14 @@ test('writeSiteLang stores the pair, and a read gives it back; null writes nothi
   assert.equal(empty.map.size, 0);
 });
 
-test('reloadForLang: only on the first sync, only for another language, never in a session', () => {
+test('reloadForLang: only on the first sync, only for another language, never while busy', () => {
   const v = { lang: 'en', at: T2 };
-  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, inSession: false, stored: v }), true);
-  assert.equal(reloadForLang({ value: v, shown: 'en', firstSync: true, inSession: false, stored: v }), false, 'already shown');
-  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: false, inSession: false, stored: v }), false, 'mid-work: waits for the next page');
-  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, inSession: true, stored: v }), false, 'never in a timed session');
-  assert.equal(reloadForLang({ value: null, shown: 'he', firstSync: true, inSession: false, stored: v }), false);
+  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, busy: false, stored: v }), true);
+  assert.equal(reloadForLang({ value: v, shown: 'en', firstSync: true, busy: false, stored: v }), false, 'already shown');
+  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: false, busy: false, stored: v }), false, 'mid-work: waits for the next page');
+  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, busy: true, stored: v }), false, 'never in a timed session, a quiz in play or an open dialog');
+  assert.equal(reloadForLang({ value: null, shown: 'he', firstSync: true, busy: false, stored: v }), false);
   // Storage blocked: the write did not stick, so a reload would loop.
-  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, inSession: false, stored: null }), false);
-  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, inSession: false, stored: { lang: 'he', at: T1 } }), false);
+  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, busy: false, stored: null }), false);
+  assert.equal(reloadForLang({ value: v, shown: 'he', firstSync: true, busy: false, stored: { lang: 'he', at: T1 } }), false);
 });
