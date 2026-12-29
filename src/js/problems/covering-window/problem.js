@@ -134,6 +134,35 @@ export const problem = {
     replace the best only on a strictly shorter length; using <code>&lt;=</code> returns the rightmost
     one. Return <code>""</code> when <code>t</code> is never covered, including when it is longer than
     <code>s</code>.</p>
+    <h4>Brute force first</h4>
+    <p>For every left edge <code>l</code>, extend the right edge with running counts until the window
+    covers <code>t</code>, and keep the shortest. It is correct, since every covering window is the
+    extension of some left edge, but it restarts the scan at each <code>l</code>: O(m^2) time. At
+    <code>m = 10^5</code> that is up to about 5 * 10^9 steps. The sliding window reuses the counts
+    instead, so the right edge never moves back.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "xbaab"</code>, <code>t = "ab"</code>, <code>missing</code> starts at 2:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>r</th><th>s[r]</th><th>missing after add</th><th>shrink</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>x</td><td>2</td><td>not covered</td><td>none</td></tr>
+        <tr><td>1</td><td>b</td><td>1</td><td>not covered</td><td>none</td></tr>
+        <tr><td>2</td><td>a</td><td>0</td><td><code>"xba"</code> covers, drop x; <code>"ba"</code> covers, drop b, missing 1</td><td><code>"ba"</code></td></tr>
+        <tr><td>3</td><td>a</td><td>1</td><td>not covered (a was surplus)</td><td><code>"ba"</code></td></tr>
+        <tr><td>4</td><td>b</td><td>0</td><td><code>"aab"</code>, then <code>"ab"</code>: length 2 is not shorter, keep</td><td><code>"ba"</code></td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>"ba"</code>, the leftmost of the two windows of length 2.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Characters can be any Unicode: swap the 128-entry tables for a hash map; the scan is unchanged.</li>
+      <li><code>t</code> is tiny and <code>s</code> is huge: first filter <code>s</code> to the positions holding a character of <code>t</code>, then slide over that shorter list.</li>
+      <li>The window must contain <code>t</code> as a subsequence, in order: that is a different problem, solved with a forward match and a backward shrink per start, O(m * n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A single <code>missing</code> counter instead of comparing whole count tables on every step,
+    a clear invariant for when the left edge may move, and attention to the tie rule: strictly
+    shorter replaces the best, so the leftmost window wins.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

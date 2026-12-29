@@ -1,0 +1,167 @@
+{
+ "topic": "design",
+ "code": {
+  "hash-structure-design": {
+   "js": "// A hash map from scratch: an array of buckets, each a short list of [key, value].\n// The hash picks the bucket; collisions share it. Operations are O(1) on average.\nclass IntHashMap {\n  constructor(size = 1009) {\n    this.buckets = Array.from({ length: size }, () => []);\n  }\n\n  bucket(key) {\n    return this.buckets[((key % this.buckets.length) + this.buckets.length) % this.buckets.length];\n  }\n\n  put(key, value) {\n    const b = this.bucket(key);\n    const pair = b.find((p) => p[0] === key);\n    if (pair) pair[1] = value;\n    else b.push([key, value]);\n  }\n\n  get(key) {\n    const pair = this.bucket(key).find((p) => p[0] === key);\n    return pair ? pair[1] : -1;\n  }\n\n  remove(key) {\n    const b = this.bucket(key);\n    const i = b.findIndex((p) => p[0] === key);\n    if (i >= 0) b.splice(i, 1);\n  }\n}",
+   "py": "# A hash map from scratch: a list of buckets, each a short list of [key, value].\n# The hash picks the bucket; collisions share it. Operations are O(1) on average.\nclass IntHashMap:\n    def __init__(self, size=1009):\n        self.buckets = [[] for _ in range(size)]\n\n    def _bucket(self, key):\n        return self.buckets[key % len(self.buckets)]\n\n    def put(self, key, value):\n        b = self._bucket(key)\n        for pair in b:\n            if pair[0] == key:\n                pair[1] = value\n                return\n        b.append([key, value])\n\n    def get(self, key):\n        for k, v in self._bucket(key):\n            if k == key:\n                return v\n        return -1\n\n    def remove(self, key):\n        b = self._bucket(key)\n        b[:] = [p for p in b if p[0] != key]"
+  },
+  "iterator-design": {
+   "js": "// Flatten nested arrays lazily: next() does only the work needed for one value.\n// The stack holds what is left to read, with the next item on top.\nclass FlatIterator {\n  constructor(nested) {\n    this.stack = [...nested].reverse();\n  }\n\n  hasNext() {\n    while (this.stack.length && Array.isArray(this.stack[this.stack.length - 1])) {\n      this.stack.push(...this.stack.pop().reverse());\n    }\n    return this.stack.length > 0;\n  }\n\n  next() {\n    if (!this.hasNext()) throw new Error('no more items');\n    return this.stack.pop();\n  }\n}\n\n// [[1, 1], 2, [1, [3]]] reads as 1, 1, 2, 1, 3",
+   "py": "# Flatten nested lists lazily: next() does only the work needed for one value.\n# The stack holds what is left to read, with the next item on top.\nclass FlatIterator:\n    def __init__(self, nested):\n        self.stack = list(reversed(nested))\n\n    def has_next(self):\n        while self.stack and isinstance(self.stack[-1], list):\n            self.stack.extend(reversed(self.stack.pop()))\n        return bool(self.stack)\n\n    def next(self):\n        if not self.has_next():\n            raise StopIteration\n        return self.stack.pop()\n\n# [[1, 1], 2, [1, [3]]] reads as 1, 1, 2, 1, 3"
+  },
+  "data-stream": {
+   "js": "// The average of the last `size` values of a stream: a queue of the window and its\n// running sum. Each new value adds one and drops at most one, so next() is O(1).\nclass MovingAverage {\n  constructor(size) {\n    this.size = size;\n    this.window = [];\n    this.head = 0; // window[head] is the oldest value still inside\n    this.sum = 0;\n  }\n\n  next(value) {\n    this.window.push(value);\n    this.sum += value;\n    if (this.window.length - this.head > this.size) this.sum -= this.window[this.head++];\n    return this.sum / (this.window.length - this.head);\n  }\n}",
+   "py": "# The average of the last `size` values of a stream: a queue of the window and its\n# running sum. Each new value adds one and drops at most one, so next() is O(1).\nfrom collections import deque\n\nclass MovingAverage:\n    def __init__(self, size):\n        self.size = size\n        self.window = deque()\n        self.total = 0\n\n    def next(self, value):\n        self.window.append(value)\n        self.total += value\n        if len(self.window) > self.size:\n            self.total -= self.window.popleft()\n        return self.total / len(self.window)"
+  },
+  "randomized-set": {
+   "js": "// Insert, remove and a uniform random pick, all O(1). The array allows the random pick;\n// the map gives each value's index. To remove, move the last value into the hole.\nclass RandomizedSet {\n  constructor() {\n    this.items = [];\n    this.index = new Map();\n  }\n\n  insert(v) {\n    if (this.index.has(v)) return false;\n    this.index.set(v, this.items.length);\n    this.items.push(v);\n    return true;\n  }\n\n  remove(v) {\n    if (!this.index.has(v)) return false;\n    const i = this.index.get(v);\n    const last = this.items.pop();\n    if (last !== v) {\n      this.items[i] = last;\n      this.index.set(last, i);\n    }\n    this.index.delete(v);\n    return true;\n  }\n\n  getRandom() {\n    return this.items[Math.floor(Math.random() * this.items.length)];\n  }\n}",
+   "py": "# Insert, remove and a uniform random pick, all O(1). The list allows the random pick;\n# the dict gives each value's index. To remove, move the last value into the hole.\nimport random\n\nclass RandomizedSet:\n    def __init__(self):\n        self.items = []\n        self.index = {}\n\n    def insert(self, v):\n        if v in self.index:\n            return False\n        self.index[v] = len(self.items)\n        self.items.append(v)\n        return True\n\n    def remove(self, v):\n        if v not in self.index:\n            return False\n        i = self.index.pop(v)\n        last = self.items.pop()\n        if last != v:\n            self.items[i] = last\n            self.index[last] = i\n        return True\n\n    def get_random(self):\n        return random.choice(self.items)"
+  },
+  "time-keyed-store": {
+   "js": "// set(key, value, time) with times that only grow; get(key, time) returns the value\n// set at the latest time <= time. Each key keeps a sorted list, so get is a binary search.\nclass TimeMap {\n  constructor() {\n    this.store = new Map();\n  }\n\n  set(key, value, time) {\n    if (!this.store.has(key)) this.store.set(key, []);\n    this.store.get(key).push([time, value]);\n  }\n\n  get(key, time) {\n    const list = this.store.get(key) ?? [];\n    let lo = 0;\n    let hi = list.length; // find the first entry with a time > time\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (list[mid][0] <= time) lo = mid + 1;\n      else hi = mid;\n    }\n    return lo === 0 ? '' : list[lo - 1][1];\n  }\n}",
+   "py": "# set(key, value, time) with times that only grow; get(key, time) returns the value\n# set at the latest time <= time. Each key keeps a sorted list, so get is a binary search.\nfrom bisect import bisect_right\n\nclass TimeMap:\n    def __init__(self):\n        self.times = {}\n        self.values = {}\n\n    def set(self, key, value, time):\n        self.times.setdefault(key, []).append(time)\n        self.values.setdefault(key, []).append(value)\n\n    def get(self, key, time):\n        i = bisect_right(self.times.get(key, []), time)\n        return self.values[key][i - 1] if i else ''"
+  },
+  "composite-design": {
+   "js": "// A stack whose pop() removes the most frequent value (the latest pushed on a tie).\n// Two structures together: a count per value, and one stack per frequency.\nclass FreqStack {\n  constructor() {\n    this.count = new Map();\n    this.byFreq = []; // byFreq[f] holds values in the order they reached frequency f\n  }\n\n  push(v) {\n    const f = (this.count.get(v) ?? 0) + 1;\n    this.count.set(v, f);\n    (this.byFreq[f] ??= []).push(v);\n  }\n\n  pop() {\n    const top = this.byFreq[this.byFreq.length - 1];\n    const v = top.pop();\n    if (top.length === 0) this.byFreq.pop();\n    this.count.set(v, this.count.get(v) - 1);\n    return v;\n  }\n}\n\n// push 5, 7, 5, 7, 4, 5, then pop four times: 5, 7, 5, 4",
+   "py": "# A stack whose pop() removes the most frequent value (the latest pushed on a tie).\n# Two structures together: a count per value, and one stack per frequency.\nclass FreqStack:\n    def __init__(self):\n        self.count = {}\n        self.by_freq = [[]]  # by_freq[f] holds values in the order they reached frequency f\n\n    def push(self, v):\n        f = self.count.get(v, 0) + 1\n        self.count[v] = f\n        if f == len(self.by_freq):\n            self.by_freq.append([])\n        self.by_freq[f].append(v)\n\n    def pop(self):\n        v = self.by_freq[-1].pop()\n        if not self.by_freq[-1]:\n            self.by_freq.pop()\n        self.count[v] -= 1\n        return v\n\n# push 5, 7, 5, 7, 4, 5, then pop four times: 5, 7, 5, 4"
+  }
+ },
+ "en": {
+  "summary": "Design questions ask for a class with a few operations and a cost for each, often O(1). The work is choosing which structures to combine so that every operation is cheap at once.",
+  "why": [
+   "These questions are close to real engineering: a cache, a rate limiter, an iterator, a leaderboard. They test whether the basic structures (array, hash map, linked list, heap, stack) are known well enough to be combined without hesitation.",
+   "They also test clarity under a spec: method names, return values on missing keys, what happens on duplicates. A correct structure with an unhandled edge case still fails."
+  ],
+  "idea": [
+   "List the operations and their required costs first. For each, ask which structure gives that cost: O(1) lookup is a hash map, O(1) at the ends is a deque or a linked list, O(1) random access is an array, the minimum in O(log n) is a heap, ordered queries are binary search on a sorted list.",
+   "When no single structure covers every operation, keep two that point at each other and update both in every method. Write a small invariant (\"the map holds the index of every value in the array\") and check that each method keeps it true."
+  ],
+  "patterns": {
+   "hash-structure-design": {
+    "title": "Hash structure design",
+    "body": [
+     "Building a hash map or set from scratch: an array of buckets, a hash that picks one, and chaining (a list per bucket) for collisions.",
+     "Mention the trade-offs: the load factor and resizing (doubling the buckets and rehashing), and that the average O(1) depends on a hash that spreads the keys."
+    ]
+   },
+   "iterator-design": {
+    "title": "Iterator design",
+    "body": [
+     "An iterator does the least work per call: keep a pointer or a stack of what is left, and advance only when asked. Flattening, peeking and zigzag iterators all follow this.",
+     "Let hasNext do the preparing (skip empty lists, unpack nesting) so next can assume a value is ready, and make hasNext safe to call twice in a row."
+    ]
+   },
+   "data-stream": {
+    "title": "Data stream",
+    "body": [
+     "Values arrive one by one and queries come between them. Keep a summary that updates in O(1) or O(log n) per value instead of storing and rescanning everything.",
+     "A moving window keeps a queue and a running total; a running median keeps two heaps; counts over a time span keep a queue of timestamps."
+    ]
+   },
+   "randomized-set": {
+    "title": "Randomized set",
+    "body": [
+     "A uniform random pick needs an array; O(1) removal from an array needs to know the index and to avoid shifting. Swap the value to remove with the last one, then pop.",
+     "Update the index of the moved value, and handle the case where the value removed is itself the last one."
+    ]
+   },
+   "time-keyed-store": {
+    "title": "Time-keyed store",
+    "body": [
+     "When every write has a timestamp and reads ask for the state at a time, keep per key a list of (time, value) that stays sorted because times only grow.",
+     "A read is a binary search for the last entry at or before the time. Snapshot arrays and versioned key-value stores are the same pattern."
+    ]
+   },
+   "composite-design": {
+    "title": "Composite design",
+    "body": [
+     "Harder designs combine three structures: an LRU cache is a map plus a doubly linked list, an LFU cache adds a list per frequency, a frequency stack keeps a stack per frequency.",
+     "Draw what each structure holds and which method changes which structure. Most bugs are one structure updated and the other forgotten."
+    ]
+   }
+  },
+  "recognise": [
+   "\"Design a class\" or \"implement\" with named methods.",
+   "Required costs per operation, often O(1) or O(log n).",
+   "A stream of values or events with queries in between.",
+   "Keys with timestamps, versions or snapshots.",
+   "Random access combined with insert and delete."
+  ],
+  "mistakes": [
+   "Choosing structures before listing the operations and their costs.",
+   "Updating one of two linked structures and not the other (the map after a move in the array, the list after a delete in the map).",
+   "Ignoring edge cases the spec defines: a missing key, a duplicate insert, an empty structure on pop.",
+   "Removing from the front of a JavaScript array with shift() or splice(0, 1), which is O(n), in an operation that must be O(1).",
+   "Keeping a running sum or count and forgetting to subtract what leaves the window."
+  ]
+ },
+ "he": {
+  "summary": "שאלות design מבקשות class עם כמה פעולות ועלות לכל אחת, הרבה פעמים O(1). העבודה היא לבחור אילו מבנים לשלב כך שכל הפעולות זולות בבת אחת.",
+  "why": [
+   "השאלות האלה קרובות להנדסה אמיתית: cache, rate limiter, iterator, טבלת מובילים. הן בודקות אם מבני הבסיס (array, hash map, linked list, heap, stack) מוכרים מספיק טוב כדי לשלב אותם בלי היסוס.",
+   "הן בודקות גם בהירות מול מפרט: שמות מתודות, ערכי החזרה למפתח חסר, מה קורה בכפילויות. מבנה נכון עם מקרה קצה שלא טופל עדיין נכשל."
+  ],
+  "idea": [
+   "קודם מפרטים את הפעולות ואת העלות הנדרשת לכל אחת. לכל אחת שואלים איזה מבנה נותן את העלות הזו: חיפוש ב-O(1) הוא hash map, O(1) בקצוות הוא deque או linked list, גישה אקראית ב-O(1) היא array, המינימום ב-O(log n) הוא heap, ושאילתות לפי סדר הן binary search על רשימה ממוינת.",
+   "כשאין מבנה אחד שמכסה את כל הפעולות, מחזיקים שניים שמצביעים זה על זה ומעדכנים את שניהם בכל מתודה. כותבים invariant קטן (\"ה-map מחזיק את האינדקס של כל ערך ב-array\") ובודקים שכל מתודה שומרת עליו."
+  ],
+  "patterns": {
+   "hash-structure-design": {
+    "title": "Hash structure design",
+    "body": [
+     "בנייה של hash map או set מאפס: array של buckets, hash שבוחר אחד מהם, ו-chaining (רשימה לכל bucket) להתנגשויות.",
+     "מזכירים את הפשרות: ה-load factor וה-resizing (הכפלת ה-buckets ו-rehash), ושה-O(1) הממוצע תלוי ב-hash שמפזר את המפתחות."
+    ]
+   },
+   "iterator-design": {
+    "title": "Iterator design",
+    "body": [
+     "iterator עושה את המינימום בכל קריאה: מחזיק מצביע או stack של מה שנשאר, ומתקדם רק כשמבקשים. iterators של שיטוח, peek ו-zigzag כולם בנויים כך.",
+     "נותנים ל-hasNext לעשות את ההכנה (לדלג על רשימות ריקות, לפרק קינון), כך ש-next יכול להניח שערך מוכן, ודואגים ש-hasNext בטוח לקריאה פעמיים ברצף."
+    ]
+   },
+   "data-stream": {
+    "title": "Data stream",
+    "body": [
+     "ערכים מגיעים אחד אחד, ושאילתות מגיעות ביניהם. שומרים סיכום שמתעדכן ב-O(1) או ב-O(log n) לכל ערך, במקום לשמור הכל ולסרוק מחדש.",
+     "חלון נע מחזיק תור וסכום רץ, חציון רץ מחזיק שני heaps, וספירות על פני טווח זמן מחזיקות תור של timestamps."
+    ]
+   },
+   "randomized-set": {
+    "title": "Randomized set",
+    "body": [
+     "בחירה אקראית אחידה צריכה array. מחיקה ב-O(1) מ-array צריכה לדעת את האינדקס ולהימנע מהזזה. מחליפים את הערך שנמחק עם האחרון, ואז מוציאים את האחרון.",
+     "מעדכנים את האינדקס של הערך שהוזז, ומטפלים במקרה שבו הערך שנמחק הוא עצמו האחרון."
+    ]
+   },
+   "time-keyed-store": {
+    "title": "Time-keyed store",
+    "body": [
+     "כשלכל כתיבה יש timestamp והקריאות מבקשות את המצב בזמן מסוים, מחזיקים לכל מפתח רשימה של (time, value) שנשארת ממוינת כי הזמנים רק עולים.",
+     "קריאה היא binary search על הרשומה האחרונה בזמן הנתון או לפניו. snapshot arrays ו-key-value stores עם גרסאות הם אותו דפוס."
+    ]
+   },
+   "composite-design": {
+    "title": "Composite design",
+    "body": [
+     "designs קשים יותר משלבים שלושה מבנים: LRU cache הוא map ועוד doubly linked list, LFU cache מוסיף רשימה לכל תדירות, ו-frequency stack מחזיק stack לכל תדירות.",
+     "מציירים מה כל מבנה מחזיק ואיזו מתודה משנה איזה מבנה. רוב הבאגים הם מבנה אחד שעודכן ומבנה אחר שנשכח."
+    ]
+   }
+  },
+  "recognise": [
+   "\"לתכנן class\" או \"לממש\" עם מתודות בשמות מוגדרים.",
+   "עלויות נדרשות לכל פעולה, הרבה פעמים O(1) או O(log n).",
+   "זרם של ערכים או אירועים עם שאילתות ביניהם.",
+   "מפתחות עם timestamps, גרסאות או snapshots.",
+   "גישה אקראית ביחד עם הכנסה ומחיקה."
+  ],
+  "mistakes": [
+   "לבחור מבנים לפני שמפרטים את הפעולות ואת העלויות שלהן.",
+   "לעדכן מבנה אחד מתוך שניים מקושרים ולא את השני (את ה-map אחרי הזזה ב-array, את הרשימה אחרי מחיקה מה-map).",
+   "להתעלם ממקרי קצה שהמפרט מגדיר: מפתח חסר, הכנסה כפולה, מבנה ריק ב-pop.",
+   "להוציא מתחילת array ב-JavaScript עם shift() או splice(0, 1), שעולים O(n), בפעולה שחייבת להיות O(1).",
+   "להחזיק סכום רץ או ספירה ולשכוח להחסיר את מה שיוצא מהחלון."
+  ]
+ }
+}

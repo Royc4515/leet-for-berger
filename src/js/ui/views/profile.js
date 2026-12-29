@@ -10,6 +10,7 @@ import { services } from '../../auth/services.js';
 import { userInitials } from '../../auth/account.js';
 import { createQuizBoard } from '../../auth/quiz-board.js';
 import { githubSection } from '../account-menu.js';
+import { providerButtons } from '../auth-buttons.js';
 import { profileNumbers, normalizeNickname, NICKNAME_MIN, NICKNAME_MAX } from '../../data/profile.js';
 import { loadQuizProgress } from '../../state/quiz-progress.js';
 import { clearUserData, LAST_SESSIONS_KEY } from '../../state/user-data.js';
@@ -104,8 +105,7 @@ export function renderProfile(root, { store }) {
         h(
           'div.profile-id-actions',
           {},
-          h('button.btn.btn-primary.btn-sm', { type: 'button', onClick: () => account.signIn('google') }, tp('Continue with Google', 'להמשיך עם Google')),
-          h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => account.signIn('github') }, tp('Continue with GitHub', 'להמשיך עם GitHub')),
+          providerButtons({ onPick: (provider) => account.signIn(provider), size: 'md', row: true, labels: { google: tp('Continue with Google', 'להמשיך עם Google'), github: tp('Continue with GitHub', 'להמשיך עם GitHub') } }),
         ),
       );
     }

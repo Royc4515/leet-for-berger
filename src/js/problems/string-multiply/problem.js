@@ -123,6 +123,39 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Leading zeros. The top slot can be <code>0</code> and must be dropped, and when either input is
     <code>"0"</code> the product would be all zeros, so return <code>"0"</code> directly.</p>
+    <h4>Brute force first</h4>
+    <p>Add <code>num1</code> to itself <code>num2</code> times with string addition. It is correct,
+    but <code>num2</code> can be a 1000-digit number, so that is up to 10^1000 additions, which never
+    finishes. Converting either string to a built-in number is not an option either: 64 bits hold
+    only about 19 digits. Long multiplication does one step per pair of digits, O(m * n), at most
+    10^6 steps here.</p>
+    <h4>Trace</h4>
+    <p>On <code>num1 = "123"</code>, <code>num2 = "456"</code> (so <code>m = n = 3</code> and
+    <code>pos</code> has 6 slots):</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>i, j</th><th>digits</th><th>sum at slot i + j + 1</th><th>pos after</th></tr></thead>
+      <tbody>
+        <tr><td>2, 2</td><td>3 * 6 = 18</td><td>18</td><td>[0,0,0,0,1,8]</td></tr>
+        <tr><td>2, 1</td><td>3 * 5 = 15</td><td>16</td><td>[0,0,0,1,6,8]</td></tr>
+        <tr><td>2, 0</td><td>3 * 4 = 12</td><td>13</td><td>[0,0,1,3,6,8]</td></tr>
+        <tr><td>1, 2</td><td>2 * 6 = 12</td><td>18</td><td>[0,0,1,4,8,8]</td></tr>
+        <tr><td>1, 1</td><td>2 * 5 = 10</td><td>14</td><td>[0,0,2,4,8,8]</td></tr>
+        <tr><td>1, 0</td><td>2 * 4 = 8</td><td>10</td><td>[0,1,0,4,8,8]</td></tr>
+        <tr><td>0, 2</td><td>1 * 6 = 6</td><td>10</td><td>[0,1,1,0,8,8]</td></tr>
+        <tr><td>0, 1</td><td>1 * 5 = 5</td><td>6</td><td>[0,1,6,0,8,8]</td></tr>
+        <tr><td>0, 0</td><td>1 * 4 = 4</td><td>5</td><td>[0,5,6,0,8,8]: drop the leading 0, return <code>"56088"</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Faster for huge inputs: Karatsuba splits each number in half and needs three multiplications instead of four, O(n^1.585); FFT-based methods reach about O(n log n).</li>
+      <li>Fewer steps in practice: work in base 10^4 or 10^9 chunks instead of single digits, as long as the slot sums fit the integer type.</li>
+      <li>Negative inputs: multiply the magnitudes and prefix <code>-</code> when exactly one is negative and the product is not zero.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clean index rule (<code>i + j + 1</code>) that you can justify from place values, careful
+    carry handling, and the edge cases handled on purpose: a <code>"0"</code> input and the possible
+    leading zero in the top slot.</p>
   `,
 
   signature: {

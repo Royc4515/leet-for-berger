@@ -166,6 +166,32 @@ export const problem = {
     <p>Taking alternate levels is not the answer: a skipped node does not force its children to be
     taken, and sometimes the best plan skips two levels in a row. Let each child choose freely
     when its parent is skipped.</p>
+    <h4>Brute force first</h4>
+    <p>Try every subset of nodes, keep the ones where no node is taken together with its parent, and
+    return the best sum. It is correct, but there are 2^n subsets: at n = 60 that is already over
+    10^18, and n reaches 10^4 here. The recursion "take me plus my grandchildren, or my children"
+    without a memo is the same blow-up in disguise. Two numbers per node make it O(n).</p>
+    <h4>Trace</h4>
+    <p>On <code>root = [4,1,null,1,null,4]</code>, a chain 4, 1, 1, 4 going left, children first:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>node (from the bottom)</th><th>take = val + child skip</th><th>skip = best of child</th></tr></thead>
+      <tbody>
+        <tr><td>4 (leaf)</td><td>4</td><td>0</td></tr>
+        <tr><td>1</td><td>1 + 0 = 1</td><td>max(4,0) = 4</td></tr>
+        <tr><td>1</td><td>1 + 4 = 5</td><td>max(1,4) = 4</td></tr>
+        <tr><td>4 (root)</td><td>4 + 4 = 8</td><td>max(5,4) = 5</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is max(8,5) = <code>8</code>: the root's skip state let both middle nodes be skipped.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return which houses to take: record the choice per node and replay it from the root.</li>
+      <li>A general tree or graph with no cycles: the same two states, summed over all children.</li>
+      <li>No recursion: process nodes in reverse BFS order so children finish before parents.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Spotting that alternate levels fail (with a small counterexample like 4, 1, 1, 4), defining the
+    two states clearly before coding, and returning both from one call so each node is solved once.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it

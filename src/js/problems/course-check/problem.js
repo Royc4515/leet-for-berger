@@ -179,6 +179,33 @@ export const problem = {
     <p>A recursive DFS cycle check goes as deep as the longest chain, and chains here reach
     10^5 courses, past the stack limit in Python and the browser. Also note that <code>[a, a]</code> is
     allowed: a course that needs itself is a cycle of length one.</p>
+    <h4>Brute force first</h4>
+    <p>Sweep the whole prerequisite list, take every course whose prerequisites are all done, and
+    repeat until a sweep takes nothing new. It is correct for the same reason the queue version is,
+    but a chain of 10^5 courses listed in the worst order frees one course per sweep: up to 10^5 sweeps
+    over 10^5 pairs, about 10^10 steps, O(V * E). Running a fresh search from every course to see if it
+    returns to itself is O(V * (V + E)), just as bad.</p>
+    <h4>Trace</h4>
+    <p>On <code>numCourses = 4</code>, <code>prerequisites = [[1,0],[2,1],[3,2],[1,3]]</code>.
+    In-degrees start at <code>[0,2,1,1]</code>; course 1 needs both 0 and 3.</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>step</th><th>take</th><th>in-degrees after</th><th>queue after</th><th>taken</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td>-</td><td>[0,2,1,1]</td><td>[0]</td><td>0</td></tr>
+        <tr><td>1</td><td>0</td><td>[0,1,1,1]</td><td>[] (course 1 still waits on 3)</td><td>1</td></tr>
+        <tr><td>end</td><td>-</td><td>1, 2, 3 stuck at 1</td><td>[]</td><td>1 != 4: return <code>false</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return an order to take them in: record the queue order; it is a valid topological order when it has all <code>numCourses</code> entries.</li>
+      <li>Name the courses on a cycle: the ones whose in-degree never reaches 0 (cycles plus everything downstream); a DFS with three colours finds an actual cycle.</li>
+      <li>Fewest terms if you can take any number per term: process the queue level by level and count the levels.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reduce the story to "does this directed graph have a cycle", build the adjacency list
+    in the right direction (<code>b</code> to <code>a</code>), and pick Kahn's in-degree queue or an
+    iterative DFS knowing why deep recursion is risky at 10^5 nodes.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

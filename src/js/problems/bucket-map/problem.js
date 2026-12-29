@@ -193,6 +193,45 @@ export const problem = {
     structure, such as multiples of a power of two, into a handful of buckets, and the chains grow
     to thousands. The solution multiplies by <code>2654435761</code> and takes the top 17 bits of
     the 32-bit product, so every bit of the key affects the index.</p>
+    <h4>Brute force first</h4>
+    <p>Two obvious versions, both correct. One flat list of (key, value) pairs that every call scans:
+    O(n) per call, and 2 * 10^5 calls over about 10^5 stored keys is around 10^10 comparisons. Or an
+    array indexed directly by key: O(1) per call, but keys reach 10^9, so it needs 10^9 + 1 slots,
+    about 4 GB of 32-bit values, almost all empty. Hashing keeps the O(1) of the array with
+    O(n + B) memory.</p>
+    <h4>Trace</h4>
+    <p>On <code>["MyHashMap","put","put","get","get","put","get","remove","get"]</code> with
+    arguments <code>[[],[1,1],[2,2],[1],[3],[2,1],[2],[2],[2]]</code>, using the solution's
+    hash (key 1 goes to bucket 81006, key 2 to 30941, key 3 to 111948):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>operation</th><th>bucket</th><th>chain after</th><th>returns</th></tr></thead>
+      <tbody>
+        <tr><td>MyHashMap()</td><td>none</td><td>all 2^17 empty</td><td>null</td></tr>
+        <tr><td>put(1, 1)</td><td>81006</td><td>(1, 1)</td><td>null</td></tr>
+        <tr><td>put(2, 2)</td><td>30941</td><td>(2, 2)</td><td>null</td></tr>
+        <tr><td>get(1)</td><td>81006</td><td>unchanged, key found</td><td>1</td></tr>
+        <tr><td>get(3)</td><td>111948</td><td>empty, not found</td><td>-1</td></tr>
+        <tr><td>put(2, 1)</td><td>30941</td><td>(2, 1), overwritten in place</td><td>null</td></tr>
+        <tr><td>get(2)</td><td>30941</td><td>unchanged</td><td>1</td></tr>
+        <tr><td>remove(2)</td><td>30941</td><td>empty (last pair moved into the gap, then popped)</td><td>null</td></tr>
+        <tr><td>get(2)</td><td>30941</td><td>empty, not found</td><td>-1</td></tr>
+      </tbody>
+    </table>
+    <p>Output: <code>[null,null,null,1,-1,null,1,null,-1]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The number of keys is unknown: double the bucket array and rehash when keys per bucket pass
+      a load factor such as 0.75, amortized O(1) per call.</li>
+      <li>Open addressing instead of chains: probe the next slots on a collision, and mark removed
+      slots with a tombstone so later lookups do not stop early.</li>
+      <li>An attacker picks the keys: a random seed in the hash, or a balanced tree per bucket once a
+      chain grows long, which caps the worst case at O(log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you ask about the key range and the number of calls before choosing a bucket count, say
+    how collisions are handled, make <code>put</code> update instead of append, keep key
+    <code>0</code> and value <code>0</code> apart from "missing", and know what load factor and
+    resizing are for.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

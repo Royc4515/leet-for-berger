@@ -141,6 +141,33 @@ export const problem = {
     <p>Clearing a row and column the moment a zero is found. The scan then meets those new zeros and
     clears even more rows and columns. In the marker version, the same cascade happens if row 0 or
     column 0 is cleared before the inner cells have read their markers.</p>
+    <h4>Brute force first</h4>
+    <p>Copy the grid, and for every zero in the copy clear its whole row and column in the original.
+    Reading zeros from the copy stops the cascade, so it is correct. But each zero costs
+    <code>m + n</code> writes: O(m * n * (m + n)) time, about 40,000 * 400 = 1.6 * 10^7 writes for a
+    200 x 200 grid of zeros, plus O(m * n) extra space for the copy. Remembering only which rows and
+    columns to clear cuts it to O(m * n) time and O(m + n) space; the markers bring the space to O(1).</p>
+    <h4>Trace</h4>
+    <p>On <code>matrix = [[3,0,8,6],[2,7,1,0],[4,9,5,3]]</code>, row 0 holds a zero, column 0 does not:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>step</th><th>action</th><th>grid after</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>flags: firstRowZero = <code>true</code>, firstColZero = <code>false</code></td><td>[[3,0,8,6],[2,7,1,0],[4,9,5,3]]</td></tr>
+        <tr><td>2</td><td>inner zero at (1,3): mark <code>matrix[1][0]</code> and <code>matrix[0][3]</code></td><td>[[3,0,8,0],[0,7,1,0],[4,9,5,3]]</td></tr>
+        <tr><td>3</td><td>row 1: its marker is 0, clear columns 1 to 3</td><td>[[3,0,8,0],[0,0,0,0],[4,9,5,3]]</td></tr>
+        <tr><td>4</td><td>row 2: clear columns 1 and 3, whose markers are 0</td><td>[[3,0,8,0],[0,0,0,0],[4,0,5,0]]</td></tr>
+        <tr><td>5</td><td>firstRowZero: clear row 0; return <code>[[0,0,0,0],[0,0,0,0],[4,0,5,0]]</code></td><td>[[0,0,0,0],[0,0,0,0],[4,0,5,0]]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Why two flags and not one: <code>matrix[0][0]</code> is shared by the first row and the first column, so one value cannot say which of them held the zero.</li>
+      <li>The grid is too large for memory and arrives as a stream of rows: one pass collects zero columns and rows, a second pass writes the output.</li>
+      <li>Clear only the row, not the column: a single flag per row, no markers needed.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name the cascade bug unprompted, offer the O(m + n) sets version first, then move the
+    sets into the grid and explain why the marker row and column are cleared last.</p>
   `,
 
   signature: {

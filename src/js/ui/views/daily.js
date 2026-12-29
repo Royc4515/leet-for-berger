@@ -122,7 +122,7 @@ export function renderDaily(root, { store }) {
           sub: dailySub({ streak, solvedToday: state.activeDays.includes(dayKey(now)), restToday: rest !== null && now.getDay() === rest, lang: pageLang() }),
           actions: dailyFor(today)
             ? shareButton({
-                name: tp("Share today's daily challenge", 'לשתף את האתגר של היום'),
+                name: tp("Share today's daily challenge", 'שיתוף האתגר של היום'),
                 get: (lang) => dailyShare({ number: dailyNumber(today), title: catalogEntry(dailyFor(today))?.title ?? dailyFor(today), solved: isSolved(dailyFor(today)), streak, lang }),
               })
             : null,

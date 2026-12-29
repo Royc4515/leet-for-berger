@@ -1,0 +1,149 @@
+{
+ "topic": "heap",
+ "code": {
+  "top-k": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// The k largest items: keep a min-heap of size k. Its top is the smallest of the k kept,\n// so a new item enters only if it beats that top. O(n log k) time, O(k) memory.\nfunction kthLargest(nums, k) {\n  const heap = new Heap();\n  for (const x of nums) {\n    heap.push(x);\n    if (heap.size > k) heap.pop(); // drop the smallest: it cannot be in the top k\n  }\n  return heap.peek();\n}\n\nkthLargest([3, 2, 1, 5, 6, 4], 2); // 5",
+   "py": "import heapq\n\n# The k largest items: keep a min-heap of size k. Its top is the smallest of the k kept,\n# so a new item enters only if it beats that top. O(n log k) time, O(k) memory.\ndef kth_largest(nums, k):\n    heap = []\n    for x in nums:\n        heapq.heappush(heap, x)\n        if len(heap) > k:\n            heapq.heappop(heap)  # drop the smallest: it cannot be in the top k\n    return heap[0]\n\nkth_largest([3, 2, 1, 5, 6, 4], 2)  # 5"
+  },
+  "k-way-merge": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Merge k sorted arrays. The heap holds one candidate per array: [value, array, index].\n// The smallest candidate is the next output; its array then offers its next item.\nfunction mergeSorted(arrays) {\n  const heap = new Heap((x, y) => x[0] < y[0]);\n  arrays.forEach((arr, i) => { if (arr.length) heap.push([arr[0], i, 0]); });\n  const out = [];\n  while (heap.size) {\n    const [value, i, j] = heap.pop();\n    out.push(value);\n    if (j + 1 < arrays[i].length) heap.push([arrays[i][j + 1], i, j + 1]);\n  }\n  return out;\n}\n\nmergeSorted([[1, 4, 7], [2, 5], [], [0, 9]]); // [0, 1, 2, 4, 5, 7, 9]",
+   "py": "import heapq\n\n# Merge k sorted lists. The heap holds one candidate per list: (value, list, index).\n# The smallest candidate is the next output; its list then offers its next item.\ndef merge_sorted(lists):\n    heap = [(lst[0], i, 0) for i, lst in enumerate(lists) if lst]\n    heapq.heapify(heap)\n    out = []\n    while heap:\n        value, i, j = heapq.heappop(heap)\n        out.append(value)\n        if j + 1 < len(lists[i]):\n            heapq.heappush(heap, (lists[i][j + 1], i, j + 1))\n    return out\n\nmerge_sorted([[1, 4, 7], [2, 5], [], [0, 9]])  # [0, 1, 2, 4, 5, 7, 9]"
+  },
+  "greedy-with-heap": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Rearrange letters so no two neighbours are equal. Greedy: always place the most frequent\n// letter left, unless it was just placed; then the second one. The heap finds both fast.\nfunction rearrange(s) {\n  const count = new Map();\n  for (const ch of s) count.set(ch, (count.get(ch) ?? 0) + 1);\n  // More left first; ties by letter, so the answer is the same every run.\n  const heap = new Heap((x, y) => x[0] > y[0] || (x[0] === y[0] && x[1] < y[1]));\n  for (const [ch, n] of count) heap.push([n, ch]);\n  let out = '';\n  let held = null; // the letter just placed waits one turn\n  while (heap.size) {\n    const [n, ch] = heap.pop();\n    out += ch;\n    if (held) heap.push(held);\n    held = n > 1 ? [n - 1, ch] : null;\n  }\n  return held ? '' : out; // a letter still waiting means it had no partner left\n}\n\nrearrange('aab'); // 'aba'\nrearrange('aaab'); // '' (impossible)",
+   "py": "import heapq\nfrom collections import Counter\n\n# Rearrange letters so no two neighbours are equal. Greedy: always place the most frequent\n# letter left, unless it was just placed; then the second one. The heap finds both fast.\ndef rearrange(s):\n    heap = [(-n, ch) for ch, n in Counter(s).items()]  # negated: heapq is a min-heap\n    heapq.heapify(heap)\n    out = []\n    held = None  # the letter just placed waits one turn\n    while heap:\n        n, ch = heapq.heappop(heap)\n        out.append(ch)\n        if held:\n            heapq.heappush(heap, held)\n        held = (n + 1, ch) if n < -1 else None\n    return '' if held else ''.join(out)  # a letter still waiting had no partner left\n\nrearrange('aab')   # 'aba'\nrearrange('aaab')  # '' (impossible)"
+  },
+  "two-heaps": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Median of a stream. `low` is a max-heap of the smaller half, `high` a min-heap of the\n// larger half, with low holding the extra item when the count is odd.\nclass MedianFinder {\n  constructor() {\n    this.low = new Heap((x, y) => x > y);\n    this.high = new Heap();\n  }\n  add(x) {\n    this.low.push(x);\n    this.high.push(this.low.pop()); // the largest of the low half moves up\n    if (this.high.size > this.low.size) this.low.push(this.high.pop());\n  }\n  median() {\n    if (this.low.size > this.high.size) return this.low.peek();\n    return (this.low.peek() + this.high.peek()) / 2;\n  }\n}\n\nconst m = new MedianFinder();\nm.add(5); m.add(1); m.median(); // 3\nm.add(9); m.median(); // 5",
+   "py": "import heapq\n\n# Median of a stream. `low` is a max-heap of the smaller half (stored negated), `high` a\n# min-heap of the larger half, with low holding the extra item when the count is odd.\nclass MedianFinder:\n    def __init__(self):\n        self.low, self.high = [], []\n\n    def add(self, x):\n        heapq.heappush(self.low, -x)\n        heapq.heappush(self.high, -heapq.heappop(self.low))  # the largest of the low half moves up\n        if len(self.high) > len(self.low):\n            heapq.heappush(self.low, -heapq.heappop(self.high))\n\n    def median(self):\n        if len(self.low) > len(self.high):\n            return -self.low[0]\n        return (-self.low[0] + self.high[0]) / 2\n\nm = MedianFinder()\nm.add(5); m.add(1); m.median()  # 3.0\nm.add(9); m.median()            # 5"
+  },
+  "scheduling": {
+   "js": "// A binary heap: the smallest item (by `less`) is always at a[0].\nclass Heap {\n  constructor(less = (x, y) => x < y) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a;\n    a.push(x);\n    for (let i = a.length - 1; i > 0; ) {\n      const p = (i - 1) >> 1;\n      if (!this.less(a[i], a[p])) break;\n      [a[i], a[p]] = [a[p], a[i]];\n      i = p;\n    }\n  }\n  pop() {\n    const a = this.a;\n    const top = a[0];\n    const last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]];\n        i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Tasks with a cooldown: the same task must wait n turns before it runs again.\n// Each turn runs the ready task with the most copies left; the rest wait in a queue.\nfunction leastTime(tasks, n) {\n  const count = new Map();\n  for (const t of tasks) count.set(t, (count.get(t) ?? 0) + 1);\n  const ready = new Heap((x, y) => x > y); // copies left, most first\n  for (const k of count.values()) ready.push(k);\n  const cooling = []; // [copies left, turn it is ready again], in turn order\n  let time = 0;\n  while (ready.size || cooling.length) {\n    time++;\n    if (ready.size) {\n      const left = ready.pop() - 1;\n      if (left) cooling.push([left, time + n]);\n    } // else this turn is idle\n    if (cooling.length && cooling[0][1] === time) ready.push(cooling.shift()[0]);\n  }\n  return time;\n}\n\nleastTime(['A', 'A', 'A', 'B', 'B', 'B'], 2); // 8: A B idle A B idle A B",
+   "py": "import heapq\nfrom collections import Counter, deque\n\n# Tasks with a cooldown: the same task must wait n turns before it runs again.\n# Each turn runs the ready task with the most copies left; the rest wait in a queue.\ndef least_time(tasks, n):\n    ready = [-k for k in Counter(tasks).values()]  # copies left, negated for a max-heap\n    heapq.heapify(ready)\n    cooling = deque()  # (copies left, turn it is ready again), in turn order\n    time = 0\n    while ready or cooling:\n        time += 1\n        if ready:\n            left = heapq.heappop(ready) + 1\n            if left:\n                cooling.append((left, time + n))\n        # else this turn is idle\n        if cooling and cooling[0][1] == time:\n            heapq.heappush(ready, cooling.popleft()[0])\n    return time\n\nleast_time(['A', 'A', 'A', 'B', 'B', 'B'], 2)  # 8: A B idle A B idle A B"
+  }
+ },
+ "en": {
+  "summary": "A heap keeps the smallest (or largest) item of a changing collection at hand: reading it is O(1), adding or removing an item is O(log n). It is the tool when a problem needs the best item again and again while items keep arriving.",
+  "why": [
+   "Sorting finds the best item once, at O(n log n). When items keep arriving or the best one keeps being removed, sorting again each time is too slow; a heap answers each question in O(log n).",
+   "Priority queues run schedulers, event simulations, Dijkstra's shortest paths and streaming statistics. In interviews they turn many O(n log n) or O(n^2) answers into O(n log k)."
+  ],
+  "idea": [
+   "A binary heap is a complete binary tree stored in an array: the children of index i are 2i + 1 and 2i + 2, and every parent is no larger than its children. Push adds at the end and swaps up; pop moves the last item to the root and swaps down.",
+   "Python's `heapq` is a min-heap on a list; for a max-heap, push negated values or tuples. JavaScript has no heap, so interviews expect a short class like the one in these snippets (or a sorted array when n is small)."
+  ],
+  "patterns": {
+   "top-k": {
+    "title": "Top k",
+    "body": [
+     "For the k largest items, keep a min-heap of size k: its top is the weakest of the current top k, and anything smaller than it is thrown away.",
+     "This costs O(n log k), better than sorting when k is small, and works on a stream that never ends. For the k smallest, use a max-heap the same way."
+    ]
+   },
+   "k-way-merge": {
+    "title": "K-way merge",
+    "body": [
+     "To merge k sorted sequences, put the head of each in a heap. The smallest head is the next output, and its sequence then offers its next item.",
+     "The heap never holds more than k items, so merging n items costs O(n log k). The same frame finds the k smallest pairs, or the smallest range that covers every list."
+    ]
+   },
+   "greedy-with-heap": {
+    "title": "Greedy with a heap",
+    "body": [
+     "Many greedy rules say \"take the largest remaining\": the most frequent letter, the cheapest edge, the furthest reach. A heap gives that item in O(log n) after each change.",
+     "When the chosen item cannot be used twice in a row, hold it aside for one turn and push it back after the next pick, as the snippet does."
+    ]
+   },
+   "two-heaps": {
+    "title": "Two heaps",
+    "body": [
+     "Split the items into a lower half (a max-heap) and an upper half (a min-heap) of equal size, the lower one taking the extra item. The median is at their tops.",
+     "Each insert moves at most one item between the heaps, so it stays O(log n). A sliding window median adds lazy deletion: remove an item only when it reaches a top."
+    ]
+   },
+   "scheduling": {
+    "title": "Scheduling",
+    "body": [
+     "Scheduling problems pick the next job by a priority: the earliest deadline, the most copies left, the meeting that ends first. A heap holds the jobs that are ready.",
+     "For meeting rooms, sort by start and keep a min-heap of end times: a room is free when the earliest end is not after the next start, and the heap's size is the number of rooms in use."
+    ]
+   }
+  },
+  "recognise": [
+   "\"K largest\", \"k closest\", \"k most frequent\", or \"the k-th\" anything.",
+   "Merge several sorted lists, or pick from the front of several sequences.",
+   "A running median, or the best item of a stream at every step.",
+   "A greedy choice of the largest or smallest item, repeated after each change.",
+   "Tasks, meetings or events ordered by time or priority."
+  ],
+  "mistakes": [
+   "Using a max-heap for the k largest: it needs all n items, while a min-heap of size k needs only k.",
+   "Forgetting that Python's `heapq` is a min-heap and comparing negated values the wrong way.",
+   "Pushing items that cannot be compared (two tuples with equal keys and dicts behind them): add an index as a tie-breaker.",
+   "Sorting again after every insert instead of using a heap: O(n log n) per step instead of O(log n).",
+   "In two heaps, letting the sizes drift more than one apart, so the median is read from the wrong place."
+  ]
+ },
+ "he": {
+  "summary": "heap מחזיק את הפריט הקטן ביותר (או הגדול ביותר) של אוסף שמשתנה תמיד בהישג יד: קריאה שלו ב-O(1), הוספה או הסרה ב-O(log n). זה הכלי כשבעיה צריכה את הפריט הטוב ביותר שוב ושוב, בזמן שפריטים ממשיכים להגיע.",
+  "why": [
+   "מיון מוצא את הפריט הטוב ביותר פעם אחת, ב-O(n log n). כשפריטים ממשיכים להגיע או שהטוב ביותר מוסר כל פעם, מיון מחדש בכל שלב איטי מדי. heap עונה על כל שאלה ב-O(log n).",
+   "priority queue מריץ schedulers, סימולציות של אירועים, את המסלולים הקצרים של Dijkstra וסטטיסטיקות על stream. בראיונות הוא הופך הרבה פתרונות של O(n log n) או O(n^2) ל-O(n log k)."
+  ],
+  "idea": [
+   "binary heap הוא עץ בינארי שלם שנשמר במערך: הילדים של אינדקס i הם 2i + 1 ו-2i + 2, וכל הורה לא גדול מהילדים שלו. push מוסיף בסוף ומחליף כלפי מעלה. pop מעביר את הפריט האחרון לשורש ומחליף כלפי מטה.",
+   "ב-Python, `heapq` הוא min-heap על list. בשביל max-heap דוחפים ערכים שליליים או tuples. ב-JavaScript אין heap, ולכן בראיון מצפים למחלקה קצרה כמו זו שבקוד כאן (או למערך ממוין כש-n קטן)."
+  ],
+  "patterns": {
+   "top-k": {
+    "title": "Top k",
+    "body": [
+     "בשביל k הפריטים הגדולים ביותר, שומרים min-heap בגודל k: בראש שלו נמצא החלש מבין k הטובים כרגע, וכל מה שקטן ממנו נזרק.",
+     "זה עולה O(n log k), יותר טוב ממיון כש-k קטן, ועובד גם על stream שלא נגמר. בשביל k הקטנים ביותר משתמשים באותה דרך ב-max-heap."
+    ]
+   },
+   "k-way-merge": {
+    "title": "K-way merge",
+    "body": [
+     "כדי למזג k רצפים ממוינים, שמים ב-heap את הראש של כל אחד. הראש הקטן ביותר הוא הפלט הבא, והרצף שלו מציע אז את הפריט הבא שלו.",
+     "ב-heap אף פעם אין יותר מ-k פריטים, ולכן מיזוג של n פריטים עולה O(n log k). אותה מסגרת מוצאת את k הזוגות הקטנים ביותר, או את הטווח הקטן ביותר שמכסה כל רשימה."
+    ]
+   },
+   "greedy-with-heap": {
+    "title": "Greedy with a heap",
+    "body": [
+     "הרבה כללי greedy אומרים לקחת את הגדול ביותר שנשאר: האות הנפוצה ביותר, הקשת הזולה ביותר, ההגעה הרחוקה ביותר. heap נותן את הפריט הזה ב-O(log n) אחרי כל שינוי.",
+     "כשאי אפשר להשתמש בפריט שנבחר פעמיים ברצף, מחזיקים אותו בצד תור אחד ודוחפים אותו בחזרה אחרי הבחירה הבאה, כמו בקוד."
+    ]
+   },
+   "two-heaps": {
+    "title": "Two heaps",
+    "body": [
+     "מחלקים את הפריטים לחצי תחתון (max-heap) ולחצי עליון (min-heap) באותו גודל, כשהתחתון לוקח את הפריט העודף. החציון נמצא בראשים שלהם.",
+     "כל הכנסה מעבירה לכל היותר פריט אחד בין שני ה-heaps, ולכן היא נשארת O(log n). חציון של sliding window מוסיף מחיקה עצלה: מסירים פריט רק כשהוא מגיע לראש."
+    ]
+   },
+   "scheduling": {
+    "title": "Scheduling",
+    "body": [
+     "בעיות תזמון בוחרות את המשימה הבאה לפי עדיפות: ה-deadline הקרוב ביותר, הכי הרבה עותקים שנשארו, הפגישה שנגמרת ראשונה. heap מחזיק את המשימות שמוכנות לרוץ.",
+     "בחדרי ישיבות ממיינים לפי התחלה ושומרים min-heap של זמני סיום: חדר פנוי כשהסיום המוקדם ביותר לא אחרי ההתחלה הבאה, והגודל של ה-heap הוא מספר החדרים בשימוש."
+    ]
+   }
+  },
+  "recognise": [
+   "\"K הגדולים ביותר\", \"k הקרובים ביותר\", \"k הנפוצים ביותר\", או \"ה-k-י\" של משהו.",
+   "למזג כמה רשימות ממוינות, או לבחור מהחזית של כמה רצפים.",
+   "חציון רץ, או הפריט הטוב ביותר של stream בכל שלב.",
+   "בחירת greedy של הפריט הגדול או הקטן ביותר, שחוזרת אחרי כל שינוי.",
+   "משימות, פגישות או אירועים שמסודרים לפי זמן או עדיפות."
+  ],
+  "mistakes": [
+   "להשתמש ב-max-heap בשביל k הגדולים ביותר: הוא צריך את כל n הפריטים, בזמן ש-min-heap בגודל k צריך רק k.",
+   "לשכוח ש-`heapq` ב-Python הוא min-heap, ולהשוות ערכים שליליים בכיוון הלא נכון.",
+   "לדחוף פריטים שאי אפשר להשוות (שני tuples עם אותו מפתח ו-dict מאחוריהם): מוסיפים אינדקס כשובר שוויון.",
+   "למיין מחדש אחרי כל הכנסה במקום להשתמש ב-heap: O(n log n) לכל שלב במקום O(log n).",
+   "ב-two heaps, לתת לגדלים להתרחק ביותר מאחד, כך שהחציון נקרא מהמקום הלא נכון."
+  ]
+ }
+}

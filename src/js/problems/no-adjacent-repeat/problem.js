@@ -154,6 +154,41 @@ export const problem = {
     <p>Always taking the most frequent letter (the usual heap approach) produces a valid string but
     not the lexicographically smallest one. And the impossibility test is <code>count &gt; (n + 1) /
     2</code>, not <code>n / 2</code>: <code>"aab"</code> becomes <code>"aba"</code>.</p>
+    <h4>Brute force first</h4>
+    <p>List the distinct permutations of <code>s</code> in sorted order and return the first one with
+    no equal neighbours. It is correct by definition, but the number of permutations grows like
+    <code>n!</code>: <code>"aabbcc"</code> already has 90, and at <code>n = 10^5</code> it is
+    astronomically many. A better first attempt writes letters greedily and, at each position, rescans
+    the remaining string to check that the rest is still arrangeable: O(n^2), about 10^10 steps here.
+    Keeping 26 counts makes that check O(26).</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "aabbcc"</code>, with <code>m</code> letters left before each step:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>m</th><th>counts</th><th>forced (2 * count &gt; m)?</th><th>pick</th><th>built</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>a2 b2 c2</td><td>no</td><td>a (smallest)</td><td>"a"</td></tr>
+        <tr><td>5</td><td>a1 b2 c2</td><td>no</td><td>b (a is previous)</td><td>"ab"</td></tr>
+        <tr><td>4</td><td>a1 b1 c2</td><td>no</td><td>a</td><td>"aba"</td></tr>
+        <tr><td>3</td><td>b1 c2</td><td>yes, c</td><td>c</td><td>"abac"</td></tr>
+        <tr><td>2</td><td>b1 c1</td><td>no</td><td>b</td><td>"abacb"</td></tr>
+        <tr><td>1</td><td>c1</td><td>yes, c</td><td>c</td><td>"abacbc"</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>"abacbc"</code>. At <code>m = 3</code> the smallest choice <code>b</code>
+    would leave <code>"cc"</code> to touch; the force rule prevents it.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Any valid arrangement will do: a max-heap that alternates the two most frequent letters, or
+      filling even indices then odd ones with letters sorted by count, both O(n).</li>
+      <li>Equal letters must be at least <code>d</code> apart: a heap plus a waiting queue that
+      releases each letter <code>d</code> steps after it was used.</li>
+      <li>Only report whether it is possible: the single test
+      <code>max count &lt;= ceil(n / 2)</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>The exact feasibility bound, the insight that one letter can be forced and why the smallest
+    safe letter is otherwise fine, and a counts-only check per position instead of a rescan. Saying
+    why the usual heap answer is valid but not smallest shows you read the output rule.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

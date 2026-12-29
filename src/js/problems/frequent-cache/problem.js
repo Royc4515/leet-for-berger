@@ -244,6 +244,41 @@ export const problem = {
     <p><code>put</code> on a key that is already stored is a use: update the value and raise its
     count. Forgetting that bump, or letting an evicted key keep its old count when it is added
     again, evicts the wrong entry.</p>
+    <h4>Brute force first</h4>
+    <p>Keep each entry with its use count and the time of its last use, in a hash map. <code>get</code>
+    and an update are O(1), but an eviction scans all entries for the smallest count, oldest use
+    first. That is correct and O(capacity) per eviction: a full cache of 10^5 entries hit by 10^5
+    evicting puts is about 10^10 steps. A heap keyed on (count, last use) gets eviction to O(log n),
+    but every use must then update a key inside the heap.</p>
+    <h4>Trace</h4>
+    <p>On <code>operations = ["LfuCache","put","put","put","put","get","get","get"]</code>,
+    <code>arguments = [[2],[1,1],[1,5],[2,2],[3,3],[1],[2],[3]]</code>; the groups column lists
+    <code>count: keys</code>, newest first:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>call</th><th>args</th><th>result</th><th>groups after</th><th>minCount</th><th>note</th></tr></thead>
+      <tbody>
+        <tr><td>LfuCache</td><td>[2]</td><td>null</td><td>empty</td><td>0</td><td>capacity 2</td></tr>
+        <tr><td>put</td><td>[1,1]</td><td>null</td><td>1: [1]</td><td>1</td><td>new key</td></tr>
+        <tr><td>put</td><td>[1,5]</td><td>null</td><td>2: [1]</td><td>2</td><td>existing key: a use; group 1 emptied</td></tr>
+        <tr><td>put</td><td>[2,2]</td><td>null</td><td>1: [2], 2: [1]</td><td>1</td><td>new key resets minCount</td></tr>
+        <tr><td>put</td><td>[3,3]</td><td>null</td><td>1: [3], 2: [1]</td><td>1</td><td>full: evict oldest of group 1, key 2</td></tr>
+        <tr><td>get</td><td>[1]</td><td>5</td><td>1: [3], 3: [1]</td><td>1</td><td>hit, key 1 to group 3</td></tr>
+        <tr><td>get</td><td>[2]</td><td>-1</td><td>1: [3], 3: [1]</td><td>1</td><td>miss, nothing moves</td></tr>
+        <tr><td>get</td><td>[3]</td><td>3</td><td>2: [3], 3: [1]</td><td>2</td><td>group 1 emptied</td></tr>
+      </tbody>
+    </table>
+    <p>The results are <code>[null,null,null,null,null,5,-1,3]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Old popularity should fade: halve every count on a schedule, or count uses only within a
+      recent window, so a key hot last week can be evicted today.</li>
+      <li>Compare with least recently used: one recency list instead of one per count, simpler, but a
+      single scan of cold keys can flush every hot one.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear argument for why <code>minCount</code> only rises by one or resets to 1, so it never
+    needs a search; reading the statement closely enough to count <code>put</code> on an existing key
+    as a use; and tying the tie-break to the order inside one group.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

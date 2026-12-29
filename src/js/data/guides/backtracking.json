@@ -1,0 +1,131 @@
+{
+ "topic": "backtracking",
+ "code": {
+  "subsets": {
+   "js": "// Every call records the current subset, then tries each later item as the next one.\n// Starting from `start` means each subset is built in one order only, so no duplicates.\nfunction subsets(nums) {\n  const out = [];\n  const pick = [];\n  const go = (start) => {\n    out.push([...pick]);\n    for (let i = start; i < nums.length; i++) {\n      pick.push(nums[i]);\n      go(i + 1);\n      pick.pop(); // undo, so the next choice starts from the same state\n    }\n  };\n  go(0);\n  return out;\n}\n\nsubsets([1, 2, 3]); // [], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]",
+   "py": "# Every call records the current subset, then tries each later item as the next one.\n# Starting from `start` means each subset is built in one order only, so no duplicates.\ndef subsets(nums):\n    out, pick = [], []\n\n    def go(start):\n        out.append(pick[:])\n        for i in range(start, len(nums)):\n            pick.append(nums[i])\n            go(i + 1)\n            pick.pop()  # undo, so the next choice starts from the same state\n\n    go(0)\n    return out\n\nsubsets([1, 2, 3])  # [], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]"
+  },
+  "permutations": {
+   "js": "// Order matters, so every position may take any item not used yet.\nfunction permutations(nums) {\n  const out = [];\n  const pick = [];\n  const used = nums.map(() => false);\n  const go = () => {\n    if (pick.length === nums.length) return out.push([...pick]);\n    for (let i = 0; i < nums.length; i++) {\n      if (used[i]) continue;\n      used[i] = true;\n      pick.push(nums[i]);\n      go();\n      pick.pop();\n      used[i] = false;\n    }\n  };\n  go();\n  return out;\n}\n\npermutations([1, 2, 3]); // 6 orders: [1, 2, 3], [1, 3, 2], [2, 1, 3], ...",
+   "py": "# Order matters, so every position may take any item not used yet.\ndef permutations(nums):\n    out, pick = [], []\n    used = [False] * len(nums)\n\n    def go():\n        if len(pick) == len(nums):\n            out.append(pick[:])\n            return\n        for i, x in enumerate(nums):\n            if used[i]:\n                continue\n            used[i] = True\n            pick.append(x)\n            go()\n            pick.pop()\n            used[i] = False\n\n    go()\n    return out\n\npermutations([1, 2, 3])  # 6 orders: [1, 2, 3], [1, 3, 2], [2, 1, 3], ..."
+  },
+  "combinations-with-pruning": {
+   "js": "// Combinations of candidates (each usable many times) that add up to target.\n// Sorting first allows a prune: once a candidate is too big, every later one is too.\nfunction combinationSum(candidates, target) {\n  const nums = [...candidates].sort((a, b) => a - b);\n  const out = [];\n  const pick = [];\n  const go = (start, left) => {\n    if (left === 0) return out.push([...pick]);\n    for (let i = start; i < nums.length; i++) {\n      if (nums[i] > left) break;\n      pick.push(nums[i]);\n      go(i, left - nums[i]); // i, not i + 1: the same candidate may be used again\n      pick.pop();\n    }\n  };\n  go(0, target);\n  return out;\n}\n\ncombinationSum([2, 3, 6, 7], 7); // [[2, 2, 3], [7]]",
+   "py": "# Combinations of candidates (each usable many times) that add up to target.\n# Sorting first allows a prune: once a candidate is too big, every later one is too.\ndef combination_sum(candidates, target):\n    nums = sorted(candidates)\n    out, pick = [], []\n\n    def go(start, left):\n        if left == 0:\n            out.append(pick[:])\n            return\n        for i in range(start, len(nums)):\n            if nums[i] > left:\n                break\n            pick.append(nums[i])\n            go(i, left - nums[i])  # i, not i + 1: the same candidate may be used again\n            pick.pop()\n\n    go(0, target)\n    return out\n\ncombination_sum([2, 3, 6, 7], 7)  # [[2, 2, 3], [7]]"
+  },
+  "constraint-search": {
+   "js": "// N queens: one queen per row, and no two in the same column or diagonal.\n// Sets make each check O(1); a placement that breaks a rule is never extended.\nfunction queens(n) {\n  const cols = new Set();\n  const diag = new Set(); // r - c is the same along a down-right diagonal\n  const anti = new Set(); // r + c is the same along a down-left diagonal\n  let count = 0;\n  const place = (r) => {\n    if (r === n) return count++;\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || diag.has(r - c) || anti.has(r + c)) continue;\n      cols.add(c), diag.add(r - c), anti.add(r + c);\n      place(r + 1);\n      cols.delete(c), diag.delete(r - c), anti.delete(r + c);\n    }\n  };\n  place(0);\n  return count;\n}\n\nqueens(8); // 92",
+   "py": "# N queens: one queen per row, and no two in the same column or diagonal.\n# Sets make each check O(1); a placement that breaks a rule is never extended.\ndef queens(n):\n    cols, diag, anti = set(), set(), set()  # r - c and r + c name the two diagonals\n    count = 0\n\n    def place(r):\n        nonlocal count\n        if r == n:\n            count += 1\n            return\n        for c in range(n):\n            if c in cols or r - c in diag or r + c in anti:\n                continue\n            cols.add(c); diag.add(r - c); anti.add(r + c)\n            place(r + 1)\n            cols.remove(c); diag.remove(r - c); anti.remove(r + c)\n\n    place(0)\n    return count\n\nqueens(8)  # 92"
+  }
+ },
+ "en": {
+  "summary": "Backtracking builds a solution one choice at a time, explores where each choice leads, and undoes it to try the next. It lists or counts every subset, order or placement that satisfies the rules, and pruning skips the branches that cannot succeed.",
+  "why": [
+   "Some problems ask for all the answers, not the best one: all subsets, all permutations, every way to place queens or fill a Sudoku. The output itself can be exponential, so no clever formula avoids exploring.",
+   "Backtracking is also the honest brute force behind dynamic programming and greedy. Writing it first shows the structure of the choices; memoizing it or finding a rule comes after."
+  ],
+  "idea": [
+   "Every backtracking function has the same shape: if the current state is complete, record it; otherwise, for each allowed choice, make it, recurse, and undo it. The undo restores the state exactly, so one shared list serves the whole search.",
+   "Decide what one level of the recursion chooses (the next item, the next position, the next row) and how to avoid producing the same answer twice: a start index for subsets and combinations, a used array for permutations, sorting and skipping equal neighbours when the input has duplicates."
+  ],
+  "patterns": {
+   "subsets": {
+    "title": "Subsets",
+    "body": [
+     "Each item is either in or out, so there are 2^n subsets. Either branch on take and skip for each item, or, as in the snippet, record every state and extend it with later items only.",
+     "With duplicates in the input, sort first and skip an item equal to the previous one at the same level."
+    ]
+   },
+   "permutations": {
+    "title": "Permutations",
+    "body": [
+     "Every position can take any unused item: n! results. A boolean used array (or swapping items in place) tracks what is left.",
+     "With duplicates, sort and skip an item if it equals the previous one and the previous one is not in use, so each distinct order appears once."
+    ]
+   },
+   "combinations-with-pruning": {
+    "title": "Combinations with pruning",
+    "body": [
+     "Combinations are subsets with a condition: a size k, a target sum. Stop a branch as soon as it can no longer meet the condition, not only at the end.",
+     "Sorting makes pruning stronger: once one candidate is too large, the loop can break instead of continuing."
+    ]
+   },
+   "constraint-search": {
+    "title": "Constraint search",
+    "body": [
+     "Placement puzzles (queens, Sudoku, word search on a grid) check the rules before each move and only recurse into legal states.",
+     "Keep the constraints in structures with O(1) checks: sets for used columns and diagonals, counts per row and box, a visited mark on the grid that is removed on the way back."
+    ]
+   }
+  },
+  "recognise": [
+   "\"Return all\" subsets, permutations, combinations or arrangements.",
+   "The input is small (n up to about 10 to 20), a sign that exponential time is expected.",
+   "A puzzle with placement rules: queens, Sudoku, a word on a grid.",
+   "Partition a string or set in every valid way (palindromes, IP addresses).",
+   "Count the arrangements that satisfy constraints, when no formula is apparent."
+  ],
+  "mistakes": [
+   "Forgetting to undo a choice, so the state leaks into the next branch.",
+   "Recording the shared list itself instead of a copy, so every saved answer changes later.",
+   "Producing duplicates: a missing start index, or no skip for equal items after sorting.",
+   "Pruning only at the end: checking the condition at the leaves wastes most of the search.",
+   "Marking a grid cell as visited and not unmarking it on the way back."
+  ]
+ },
+ "he": {
+  "summary": "backtracking בונה פתרון בחירה אחר בחירה, בודק לאן כל בחירה מובילה, ומבטל אותה כדי לנסות את הבאה. הוא מפרט או סופר כל תת-קבוצה, סדר או סידור שעומדים בכללים, ו-pruning מדלג על ענפים שלא יכולים להצליח.",
+  "why": [
+   "יש בעיות שמבקשות את כל התשובות, לא את הטובה ביותר: כל תתי-הקבוצות, כל הפרמוטציות, כל דרך להציב מלכות או למלא סודוקו. הפלט עצמו יכול להיות אקספוננציאלי, ולכן שום נוסחה חכמה לא חוסכת את החיפוש.",
+   "backtracking הוא גם ה-brute force הכן שמאחורי dynamic programming ו-greedy. כשכותבים אותו קודם, רואים את מבנה הבחירות. memoization או כלל greedy מגיעים אחר כך."
+  ],
+  "idea": [
+   "לכל פונקציית backtracking יש אותה צורה: אם המצב הנוכחי שלם, רושמים אותו. אחרת, לכל בחירה מותרת, מבצעים אותה, נכנסים לרקורסיה ומבטלים אותה. הביטול מחזיר את המצב בדיוק, ולכן רשימה משותפת אחת משרתת את כל החיפוש.",
+   "מחליטים מה רמה אחת של הרקורסיה בוחרת (הפריט הבא, המיקום הבא, השורה הבאה) ואיך לא לייצר את אותה תשובה פעמיים: אינדקס התחלה לתתי-קבוצות ולצירופים, מערך used לפרמוטציות, ומיון ודילוג על שכנים שווים כשבקלט יש כפילויות."
+  ],
+  "patterns": {
+   "subsets": {
+    "title": "Subsets",
+    "body": [
+     "כל פריט נמצא בפנים או בחוץ, ולכן יש 2^n תתי-קבוצות. אפשר להתפצל ל-take ו-skip לכל פריט, או, כמו בקוד, לרשום כל מצב ולהרחיב אותו רק בפריטים מאוחרים יותר.",
+     "כשבקלט יש כפילויות, ממיינים קודם ומדלגים על פריט ששווה לקודם באותה רמה."
+    ]
+   },
+   "permutations": {
+    "title": "Permutations",
+    "body": [
+     "כל מיקום יכול לקבל כל פריט שעוד לא נוצל: n! תוצאות. מערך בוליאני used (או החלפת פריטים במקום) עוקב אחרי מה שנשאר.",
+     "כשיש כפילויות, ממיינים ומדלגים על פריט אם הוא שווה לקודם והקודם לא בשימוש, כך שכל סדר שונה מופיע פעם אחת."
+    ]
+   },
+   "combinations-with-pruning": {
+    "title": "Combinations with pruning",
+    "body": [
+     "צירופים הם תתי-קבוצות עם תנאי: גודל k, סכום יעד. עוצרים ענף ברגע שהוא כבר לא יכול לעמוד בתנאי, לא רק בסוף.",
+     "מיון מחזק את ה-pruning: ברגע שמועמד אחד גדול מדי, הלולאה יכולה לעצור במקום להמשיך."
+    ]
+   },
+   "constraint-search": {
+    "title": "Constraint search",
+    "body": [
+     "חידות הצבה (מלכות, סודוקו, חיפוש מילה ב-grid) בודקות את הכללים לפני כל מהלך, ונכנסות לרקורסיה רק במצבים חוקיים.",
+     "שומרים את האילוצים במבנים עם בדיקה ב-O(1): sets לעמודות ולאלכסונים תפוסים, ספירות לכל שורה וריבוע, וסימון visited ב-grid שמוסר בדרך חזרה."
+    ]
+   }
+  },
+  "recognise": [
+   "\"להחזיר את כל\" תתי-הקבוצות, הפרמוטציות, הצירופים או הסידורים.",
+   "הקלט קטן (n עד בערך 10 עד 20), סימן שמצפים לזמן אקספוננציאלי.",
+   "חידה עם כללי הצבה: מלכות, סודוקו, מילה ב-grid.",
+   "לפצל מחרוזת או קבוצה בכל הדרכים החוקיות (פלינדרומים, כתובות IP).",
+   "לספור את הסידורים שעומדים באילוצים, כשלא נראית נוסחה."
+  ],
+  "mistakes": [
+   "לשכוח לבטל בחירה, כך שהמצב דולף לענף הבא.",
+   "לרשום את הרשימה המשותפת עצמה במקום העתק שלה, כך שכל תשובה שנשמרה משתנה אחר כך.",
+   "לייצר כפילויות: אינדקס התחלה חסר, או אין דילוג על פריטים שווים אחרי מיון.",
+   "לעשות pruning רק בסוף: בדיקת התנאי רק בעלים מבזבזת את רוב החיפוש.",
+   "לסמן תא ב-grid כ-visited ולא להסיר את הסימון בדרך חזרה."
+  ]
+ }
+}

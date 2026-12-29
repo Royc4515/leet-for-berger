@@ -106,6 +106,35 @@ export const problem = {
     <p>Mixing 1-based and 0-based numbering: the recurrence works on 0-based seats, and the players are
     numbered from <code>1</code>, so convert only once at the end. Writing the recurrence recursively also
     needs 10^5 nested calls, which exceeds the default recursion limit in some languages.</p>
+    <h4>Brute force first</h4>
+    <p>Simulate: keep the players in a list, step <code>(i + k - 1) % size</code> from the current index,
+    and delete that entry. It follows the rules exactly, so it is correct, but each deletion shifts the
+    rest of the list: O(n^2) in total, about n^2 / 4 = 2.5 * 10^9 moves at <code>n = 10^5</code>.
+    Counting seat by seat over a circle with gaps is worse, O(n * k), up to 10^10 steps when
+    <code>k = n</code>.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 5</code>, <code>k = 2</code>, growing the circle one seat at a time from the lone winner at seat 0:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>size</th><th>pos before</th><th>pos = (pos + 2) % size</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>none</td><td>0</td></tr>
+        <tr><td>2</td><td>0</td><td>0</td></tr>
+        <tr><td>3</td><td>0</td><td>2</td></tr>
+        <tr><td>4</td><td>2</td><td>0</td></tr>
+        <tr><td>5</td><td>0</td><td>2: return 2 + 1 = <code>3</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return the full order of leaving: simulate with a Fenwick tree or order-statistic tree that finds
+      the j-th remaining player, O(n log n).</li>
+      <li><code>k = 2</code> only: write <code>n = 2^m + L</code>; the winner is <code>2L + 1</code>, O(1).</li>
+      <li>Who leaves second to last: run the same recurrence starting from a circle of two.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A working simulation first, with its O(n^2) cost named, then the step that turns the smaller
+    game into the bigger one by relabeling seats. Explaining the <code>+ k</code> shift instead of
+    reciting the formula, and writing it as a loop, is the signal.</p>
   `,
 
   signature: {

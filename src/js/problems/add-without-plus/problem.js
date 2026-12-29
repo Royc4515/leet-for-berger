@@ -123,6 +123,32 @@ export const problem = {
     grows forever unless you mask both values with <code>0xFFFFFFFF</code> each round, and then convert a
     result with bit 31 set back to a negative number. In C and C++ use unsigned types, since signed
     overflow is undefined, and in Go use <code>uint32</code> because <code>int</code> is 64 bits.</p>
+    <h4>Brute force first</h4>
+    <p>Build a ripple-carry adder by hand: walk the 32 columns from bit 0 up, compute each sum bit as
+    <code>ai ^ bi ^ carry</code> and the next carry as a majority of the three, and set the bit in the
+    result. It is correct and O(32), so the big-O is already optimal, but it always visits all 32
+    columns one at a time with more code per step. The XOR and AND version handles every column at once
+    each round and stops as soon as the carry dies out.</p>
+    <h4>Trace</h4>
+    <p>On <code>a = 2</code>, <code>b = 3</code>, the expected answer is <code>5</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>x</th><th>y</th><th>x ^ y</th><th>(x &amp; y) &lt;&lt; 1</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>2 (010)</td><td>3 (011)</td><td>1 (001)</td><td>4 (100)</td><td>bit 1 carries into bit 2</td></tr>
+        <tr><td>1 (001)</td><td>4 (100)</td><td>5 (101)</td><td>0 (000)</td><td>no carry left</td></tr>
+        <tr><td>5 (101)</td><td>0</td><td></td><td></td><td>y is 0, return <code>5</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Subtract without minus: add the two's complement, <code>a + (~b + 1)</code>, using the same routine for both additions.</li>
+      <li>Do it in Python: mask with <code>0xFFFFFFFF</code> every round, and map a result above <code>0x7FFFFFFF</code> back with <code>~(x ^ 0xFFFFFFFF)</code>.</li>
+      <li>What is the worst number of rounds? 32, when a carry ripples through every column, as in <code>-1 + 1</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you derive XOR as the sum bit and AND as the carry from a one-column truth table, argue why
+    the loop terminates, and know how your language treats overflow and negative shifts instead of
+    hoping the tests stay small.</p>
   `,
 
   signature: {

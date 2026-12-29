@@ -112,6 +112,36 @@ export const problem = {
     <p>Positions are 1-based. Halving with <code>k / 2</code> rounded down sends odd positions to the wrong
     parent; the parent of <code>k</code> is <code>(k + 1) / 2</code> rounded down. Mixing a 0-based formula
     with the 1-based <code>k</code> gives the same off-by-one.</p>
+    <h4>Brute force first</h4>
+    <p>Build the rows: start from <code>"0"</code> and rewrite every symbol <code>n - 1</code> times,
+    then read position <code>k</code>. It is correct by construction, but row <code>n</code> has
+    <code>2^(n - 1)</code> symbols, so it is O(2^n) time and space. At <code>n = 30</code> that is
+    2^29, about 5.4 * 10^8 symbols in the last row alone, over 500 MB as bytes, and about 10^9
+    symbols written across all rows.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 4</code>, <code>k = 6</code> (row 4 is <code>01101001</code>):</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>k</th><th>k even?</th><th>flips after</th><th>parent ceil(k / 2)</th></tr></thead>
+      <tbody>
+        <tr><td>6</td><td>yes, flip</td><td>1</td><td>3</td></tr>
+        <tr><td>3</td><td>no</td><td>1</td><td>2</td></tr>
+        <tr><td>2</td><td>yes, flip</td><td>0</td><td>1</td></tr>
+        <tr><td>1</td><td>root</td><td>0</td><td>stop: return <code>0</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>One line: the answer is the parity of the 1 bits in <code>k - 1</code>, for example
+      <code>popcount(k - 1) &amp; 1</code>.</li>
+      <li>Positions 0-based instead: the parent of <code>i</code> is <code>i &gt;&gt; 1</code> and odd
+      <code>i</code> flips, which is again the bit parity of <code>i</code>.</li>
+      <li>Count the 1s in the first <code>k</code> symbols of a row: split on the halves of the row,
+      since the second half is the first half flipped, O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Spotting that row 30 cannot be built, then reasoning about parents instead of rows. A strong
+    answer gets the 1-based parent right, notices that <code>n</code> barely matters, and may link the
+    flips to the bits of <code>k - 1</code>.</p>
   `,
 
   signature: {

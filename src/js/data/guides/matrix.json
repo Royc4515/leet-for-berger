@@ -1,0 +1,131 @@
+{
+ "topic": "matrix",
+ "code": {
+  "traversal-order": {
+   "js": "// A traversal order is a rule for the next (row, col). Here: snake order,\n// left to right on even rows and right to left on odd ones.\nfunction snake(grid) {\n  const out = [];\n  for (let r = 0; r < grid.length; r++) {\n    const row = grid[r];\n    if (r % 2 === 0) for (let c = 0; c < row.length; c++) out.push(row[c]);\n    else for (let c = row.length - 1; c >= 0; c--) out.push(row[c]);\n  }\n  return out;\n}\n\nsnake([[1, 2, 3], [4, 5, 6]]); // [1, 2, 3, 6, 5, 4]",
+   "py": "# A traversal order is a rule for the next (row, col). Here: snake order,\n# left to right on even rows and right to left on odd ones.\ndef snake(grid):\n    out = []\n    for r, row in enumerate(grid):\n        out.extend(row if r % 2 == 0 else reversed(row))\n    return out\n\nsnake([[1, 2, 3], [4, 5, 6]])  # [1, 2, 3, 6, 5, 4]"
+  },
+  "in-place-transform": {
+   "js": "// Transpose a square grid in place: swap each cell above the diagonal with its mirror.\n// Only c > r, or every pair would be swapped twice and end where it started.\nfunction transpose(grid) {\n  const n = grid.length;\n  for (let r = 0; r < n; r++) {\n    for (let c = r + 1; c < n; c++) {\n      [grid[r][c], grid[c][r]] = [grid[c][r], grid[r][c]];\n    }\n  }\n  return grid;\n}\n\ntranspose([[1, 2], [3, 4]]); // [[1, 3], [2, 4]]",
+   "py": "# Transpose a square grid in place: swap each cell above the diagonal with its mirror.\n# Only c > r, or every pair would be swapped twice and end where it started.\ndef transpose(grid):\n    n = len(grid)\n    for r in range(n):\n        for c in range(r + 1, n):\n            grid[r][c], grid[c][r] = grid[c][r], grid[r][c]\n    return grid"
+  },
+  "in-place-marker": {
+   "js": "// The grid can store its own notes. Values are 1..R*C; value v owns cell v - 1\n// (row-major). Flipping that cell's sign records \"v was seen\" with no extra memory.\nfunction repeatedValues(grid) {\n  const cols = grid[0].length;\n  const cell = (k) => [Math.floor(k / cols), k % cols];\n  const repeats = [];\n  for (const row of grid) {\n    for (const x of row) {\n      const v = Math.abs(x);\n      const [r, c] = cell(v - 1);\n      if (grid[r][c] < 0) repeats.push(v);\n      else grid[r][c] = -grid[r][c];\n    }\n  }\n  return repeats;\n}\n\nrepeatedValues([[2, 1], [2, 4]]); // [2]",
+   "py": "# The grid can store its own notes. Values are 1..R*C; value v owns cell v - 1\n# (row-major). Flipping that cell's sign records \"v was seen\" with no extra memory.\ndef repeated_values(grid):\n    cols = len(grid[0])\n    repeats = []\n    for row in grid:\n        for x in row:\n            v = abs(x)\n            r, c = divmod(v - 1, cols)\n            if grid[r][c] < 0:\n                repeats.append(v)\n            else:\n                grid[r][c] = -grid[r][c]\n    return repeats"
+  },
+  "grid-simulation": {
+   "js": "// One step of a grid rule: every cell next to a 1 (up, down, left, right) becomes 1.\n// Read the old grid, write a new one, or cells changed this step would spread again.\nconst DIRS = [[-1, 0], [1, 0], [0, -1], [0, 1]];\n\nfunction spreadOnce(grid) {\n  const rows = grid.length;\n  const cols = grid[0].length;\n  const next = grid.map((row) => [...row]);\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] !== 1) continue;\n      for (const [dr, dc] of DIRS) {\n        const nr = r + dr;\n        const nc = c + dc;\n        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) next[nr][nc] = 1;\n      }\n    }\n  }\n  return next;\n}\n\nspreadOnce([[0, 0, 0], [0, 1, 0], [0, 0, 0]]); // [[0, 1, 0], [1, 1, 1], [0, 1, 0]]",
+   "py": "# One step of a grid rule: every cell next to a 1 (up, down, left, right) becomes 1.\n# Read the old grid, write a new one, or cells changed this step would spread again.\nDIRS = [(-1, 0), (1, 0), (0, -1), (0, 1)]\n\ndef spread_once(grid):\n    rows, cols = len(grid), len(grid[0])\n    nxt = [row[:] for row in grid]\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] != 1:\n                continue\n            for dr, dc in DIRS:\n                nr, nc = r + dr, c + dc\n                if 0 <= nr < rows and 0 <= nc < cols:\n                    nxt[nr][nc] = 1\n    return nxt"
+  }
+ },
+ "en": {
+  "summary": "A matrix is an array of rows. Most matrix problems are about walking it in a given order, changing it in place, or applying a rule to every cell and its neighbours.",
+  "why": [
+   "Grids show up everywhere in interviews: images, game boards, maps, seat plans. The algorithms are rarely new; what trips people up is the bookkeeping: rows against columns, bounds at the edges, and changing cells while still reading them.",
+   "A grid with R rows and C columns has R*C cells, so a single pass is O(R*C). Most problems here expect exactly that, sometimes with O(1) extra space on top."
+  ],
+  "idea": [
+   "Address a cell as `grid[r][c]`: row first, then column. Height is `grid.length`, width is `grid[0].length`. Write the bounds check once, as a helper or a condition, and use it for every neighbour.",
+   "Before changing anything, ask whether a cell you write will be read again in the same pass. If so, either write to a copy or encode the old value next to the new one."
+  ],
+  "patterns": {
+   "traversal-order": {
+    "title": "Traversal order",
+    "body": [
+     "Some problems are only about the order of visiting: row by row, column by column, diagonals, snake, or a spiral from the outside in.",
+     "For a spiral, keep four bounds (top, bottom, left, right) and shrink one after each side; stop as soon as two bounds cross, or the last row or column is read twice."
+    ]
+   },
+   "in-place-transform": {
+    "title": "In-place transform",
+    "body": [
+     "Rotations and reflections can be built from simpler moves. A 90 degree clockwise turn is a transpose followed by reversing each row.",
+     "Each swap must touch a pair once: loop over one triangle or one half, not the whole grid."
+    ]
+   },
+   "in-place-marker": {
+    "title": "In-place marker",
+    "body": [
+     "When extra memory is not allowed, store flags in the grid itself: the first row and column, the sign of a value, or a value outside the allowed range.",
+     "Read the marker area's own original state before overwriting it, and apply the markers in an order that does not erase them early."
+    ]
+   },
+   "grid-simulation": {
+    "title": "Grid simulation",
+    "body": [
+     "A step that updates every cell from its neighbours (a game of life, spreading, falling sand) must read the state before the step.",
+     "Keep a list of the 4 or 8 directions as offsets, so a neighbour loop is two lines and the bounds check is written once."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is a 2D array, a board, an image or a map.",
+   "The statement names an order: spiral, diagonal, zigzag, layer by layer.",
+   "Rotate, flip or transpose, often \"in place\".",
+   "Each cell changes according to its neighbours, for one step or many.",
+   "A follow-up asks for O(1) extra space on a grid."
+  ],
+  "mistakes": [
+   "Swapping rows and columns: `grid[c][r]` where `grid[r][c]` was meant, which only shows on a non-square grid.",
+   "Updating cells during the same pass that still reads them, so changes spread too far in one step.",
+   "Creating rows with `Array(n).fill([])` in JavaScript or `[[0] * c] * r` in Python: every row is the same object, so writing one writes all.",
+   "Missing a bounds check on one of the four sides, or checking `r < cols`.",
+   "Testing only on square grids, and forgetting a single row, a single column and an empty grid."
+  ]
+ },
+ "he": {
+  "summary": "matrix הוא array של שורות. רוב הבעיות על matrix הן על מעבר עליו בסדר מסוים, שינוי שלו במקום, או החלה של כלל על כל תא והשכנים שלו.",
+  "why": [
+   "grids מופיעים בראיונות בכל מקום: תמונות, לוחות משחק, מפות, סידורי ישיבה. האלגוריתמים כמעט אף פעם לא חדשים. מה שמכשיל זה הניהול: שורות מול עמודות, גבולות בקצוות, ושינוי של תאים בזמן שעוד קוראים אותם.",
+   "ל-grid עם R שורות ו-C עמודות יש R*C תאים, ולכן מעבר אחד הוא O(R*C). רוב הבעיות כאן מצפות בדיוק לזה, לפעמים גם עם O(1) זיכרון נוסף."
+  ],
+  "idea": [
+   "ניגשים לתא כ-`grid[r][c]`: קודם שורה, אחר כך עמודה. הגובה הוא `grid.length`, הרוחב הוא `grid[0].length`. כותבים את בדיקת הגבולות פעם אחת, כפונקציה או כתנאי, ומשתמשים בה לכל שכן.",
+   "לפני שמשנים משהו, שואלים אם תא שנכתב ייקרא שוב באותו מעבר. אם כן, כותבים להעתק, או מקודדים את הערך הישן ליד החדש."
+  ],
+  "patterns": {
+   "traversal-order": {
+    "title": "Traversal order",
+    "body": [
+     "יש בעיות שעוסקות רק בסדר הביקור: שורה אחרי שורה, עמודה אחרי עמודה, אלכסונים, נחש, או ספירלה מבחוץ פנימה.",
+     "בספירלה מחזיקים ארבעה גבולות (top, bottom, left, right) ומצמצמים אחד אחרי כל צלע. עוצרים ברגע ששני גבולות חוצים זה את זה, אחרת השורה או העמודה האחרונה נקראת פעמיים."
+    ]
+   },
+   "in-place-transform": {
+    "title": "In-place transform",
+    "body": [
+     "סיבובים ושיקופים אפשר לבנות מתנועות פשוטות יותר. סיבוב של 90 מעלות עם כיוון השעון הוא transpose ואחריו היפוך של כל שורה.",
+     "כל החלפה צריכה לגעת בזוג פעם אחת: לולאה על משולש אחד או על חצי אחד, לא על כל ה-grid."
+    ]
+   },
+   "in-place-marker": {
+    "title": "In-place marker",
+    "body": [
+     "כשאסור להשתמש בזיכרון נוסף, שומרים דגלים בתוך ה-grid עצמו: בשורה ובעמודה הראשונות, בסימן של ערך, או בערך שמחוץ לטווח המותר.",
+     "קוראים את המצב המקורי של אזור הסימון לפני שדורסים אותו, ומחילים את הסימונים בסדר שלא מוחק אותם מוקדם מדי."
+    ]
+   },
+   "grid-simulation": {
+    "title": "Grid simulation",
+    "body": [
+     "צעד שמעדכן כל תא לפי השכנים שלו (game of life, התפשטות, חול נופל) צריך לקרוא את המצב שלפני הצעד.",
+     "מחזיקים רשימה של 4 או 8 כיוונים כ-offsets, כך שלולאת שכנים היא שתי שורות ובדיקת הגבולות כתובה פעם אחת."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט הוא array דו-ממדי, לוח, תמונה או מפה.",
+   "הניסוח מציין סדר: ספירלה, אלכסון, zigzag, שכבה אחרי שכבה.",
+   "לסובב, לשקף או לעשות transpose, הרבה פעמים \"in place\".",
+   "כל תא משתנה לפי השכנים שלו, לצעד אחד או להרבה.",
+   "שאלת המשך מבקשת O(1) זיכרון נוסף על grid."
+  ],
+  "mistakes": [
+   "להחליף בין שורות לעמודות: `grid[c][r]` במקום `grid[r][c]`, מה שמתגלה רק ב-grid שאינו ריבועי.",
+   "לעדכן תאים באותו מעבר שעוד קורא אותם, כך שהשינוי מתפשט רחוק מדי בצעד אחד.",
+   "ליצור שורות עם `Array(n).fill([])` ב-JavaScript או עם `[[0] * c] * r` ב-Python: כל השורות הן אותו אובייקט, וכתיבה לאחת כותבת לכולן.",
+   "לשכוח בדיקת גבול באחד מארבעת הצדדים, או לבדוק `r < cols`.",
+   "לבדוק רק grids ריבועיים, ולשכוח שורה אחת, עמודה אחת ו-grid ריק."
+  ]
+ }
+}

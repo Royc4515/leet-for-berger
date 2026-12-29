@@ -42,6 +42,8 @@ export function siteFooter({ note = '' } = {}) {
       services.account?.config?.enabled
         ? h('button.site-links-feedback', { type: 'button', 'aria-haspopup': 'dialog', onClick: openFeedback }, tp('Send feedback', 'לשלוח פידבק'))
         : null,
+      // Static pages: before the privacy link, which the credit's tab order starts from (e2e).
+      h('a', { href: 'accessibility.html' }, tp('Accessibility', 'נגישות')),
       h('a', { href: 'privacy.html' }, tp('Privacy Policy', 'מדיניות הפרטיות')),
     ),
     siteCredit(),

@@ -115,6 +115,40 @@ export const problem = {
     <p>The counts grow like Fibonacci numbers, so reduce modulo 10^9 + 7 at every table entry and at
     every addition to the running sum, not once at the end. Lengths below <code>low</code> still
     have to be computed; they are just not added to the answer.</p>
+    <h4>Brute force first</h4>
+    <p>Recurse over choices: from the current length, try appending the <code>'0'</code> block and
+    the <code>'1'</code> block, count the call if its length is in range, and stop past
+    <code>high</code>. It is correct, because every string comes from exactly one sequence of
+    choices, but it visits every good string one by one. With <code>zero = one = 1</code> and
+    <code>high = 10^5</code> that is about 2^(10^5 + 1) calls, O(2^(high / min(zero, one))) in
+    general. The recursion asks "how many ways to finish from length i" again and again for the same
+    <code>i</code>; storing one count per length turns it into the O(high) table.</p>
+    <h4>Trace</h4>
+    <p>On <code>low = 2</code>, <code>high = 3</code>, <code>zero = 1</code>, <code>one = 2</code>,
+    with <code>f[0] = 1</code>:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>len</th><th>f[len - 1]</th><th>f[len - 2]</th><th>f[len]</th><th>in [2, 3]?</th><th>total</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>1</td><td>none</td><td>1</td><td>no</td><td>0</td></tr>
+        <tr><td>2</td><td>1</td><td>1</td><td>2</td><td>yes</td><td>2</td></tr>
+        <tr><td>3</td><td>2</td><td>1</td><td>3</td><td>yes</td><td>5</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>5</code>: <code>"00"</code>, <code>"11"</code>, <code>"000"</code>,
+    <code>"011"</code>, <code>"110"</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Allow k different blocks instead of two: the same table, <code>f[i]</code> sums
+      <code>f[i - len]</code> over every block length, O(high * k).</li>
+      <li>Use less memory: <code>f[i]</code> only looks back <code>max(zero, one)</code> entries, so a
+      ring of that size is enough.</li>
+      <li>Count only strings of exactly length L with L near 10^18: a linear recurrence, so matrix
+      power in O(m^3 log L) for <code>m = max(zero, one)</code>.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you argue first why different step sequences give different strings (and that equal
+    block sizes still give two strings), then name the recurrence by the last step, and reduce
+    modulo 10^9 + 7 on every addition instead of once at the end.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

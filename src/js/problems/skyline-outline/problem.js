@@ -160,6 +160,37 @@ export const problem = {
     <p>When one building ends exactly where another of equal height starts, the outline does not change,
     so no point is added and there is no dip to <code>0</code>. Likewise, push every building that starts
     at <code>x</code> before reading the height, or one <code>x</code> gets two points.</p>
+    <h4>Brute force first</h4>
+    <p>The height only changes at an edge, so for each distinct edge <code>x</code> scan every building
+    and take the tallest with <code>left &lt;= x &lt; right</code>, then keep the points where the height
+    changes. That is correct, but it is O(n^2): up to 2 * 10^5 edges times 10^5 buildings, about
+    2 * 10^10 checks. A per-unit height array is worse, since coordinates reach 2^31 - 1. The heap
+    makes it O(n log n).</p>
+    <h4>Trace</h4>
+    <p>On <code>buildings = [[1,6,4],[3,9,7],[10,12,2]]</code>, heap entries are
+    <code>[height, right]</code>, tallest first:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>x</th><th>pushed</th><th>dropped from top</th><th>heap after</th><th>height</th><th>point</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td><code>[4,6]</code></td><td>none</td><td><code>[[4,6]]</code></td><td>4</td><td><code>[1,4]</code></td></tr>
+        <tr><td>3</td><td><code>[7,9]</code></td><td>none</td><td><code>[[7,9],[4,6]]</code></td><td>7</td><td><code>[3,7]</code></td></tr>
+        <tr><td>6</td><td>none</td><td>none (<code>[4,6]</code> is buried)</td><td><code>[[7,9],[4,6]]</code></td><td>7</td><td>no change</td></tr>
+        <tr><td>9</td><td>none</td><td><code>[7,9]</code>, then <code>[4,6]</code></td><td><code>[]</code></td><td>0</td><td><code>[9,0]</code></td></tr>
+        <tr><td>10</td><td><code>[2,12]</code></td><td>none</td><td><code>[[2,12]]</code></td><td>2</td><td><code>[10,2]</code></td></tr>
+        <tr><td>12</td><td>none</td><td><code>[2,12]</code></td><td><code>[]</code></td><td>0</td><td><code>[12,0]</code></td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[1,4],[3,7],[9,0],[10,2],[12,0]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The buildings are not sorted: sort them by <code>left</code> first; the bound stays O(n log n).</li>
+      <li>Remove finished buildings eagerly: use a sorted multiset of heights (a tree map of counts), O(log n) per removal.</li>
+      <li>Solve it by divide and conquer: build the skylines of each half and merge them like sorted lists, O(n log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you reduce the problem to the edge coordinates, justify lazy deletion (only the top
+    matters), and handle the edge cases out loud: touching buildings of equal height, several
+    buildings at one <code>x</code>, and the drop to <code>0</code> at the end.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

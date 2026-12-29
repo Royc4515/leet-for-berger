@@ -5,6 +5,8 @@ export const DAILY_QUIZ_SIZE = 5;
 export const DAILY_LANG_CAP_SINCE = "2026-11-26";
 export const DAILY_LANG_CAP = 1;
 export const DAILY_CAPPED_TOPICS = new Set(["c-cpp","java","javascript","python"]);
+export const DAILY_NO_REPEAT_SINCE = "2026-12-07";
+export const DAILY_REPEAT_GAP = 30;
 export const QUIZ_ROWS = [
   ["oop-overridable-call-in-constructor", "oop", 2, 4, "2026-11-23", null],
   ["oop-python-super-init", "oop", 2, 4, "2026-11-23", null],

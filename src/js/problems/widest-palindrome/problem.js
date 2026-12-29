@@ -145,6 +145,42 @@ export const problem = {
     <p>Ties go to the leftmost start. Odd and even palindromes are found in separate passes, so
     keeping the first one found is not enough: on equal length compare the start positions too. And
     forgetting even centers misses answers such as <code>"abba"</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Check every substring, longest first or keeping the best, by comparing it with its reverse. It
+    is correct, but there are about n^2 / 2 substrings and each check is O(n), so O(n^3): at n = 5000
+    that is up to about 2 * 10^10 character comparisons on the palindrome-rich hidden tests.
+    Expanding around each of the 2n - 1 centers drops to O(n^2), about 1.25 * 10^7 steps here, which
+    fits; that is the version traced below.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "cbbd"</code>, center <code>c</code> starts at <code>lo = floor(c / 2)</code>,
+    <code>hi = lo + c % 2</code>, and grows while the ends match:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>c</th><th>start lo, hi</th><th>palindrome found</th><th>length</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0, 0</td><td>"c"</td><td>1</td><td>"c" (new)</td></tr>
+        <tr><td>1</td><td>0, 1</td><td>none (c != b)</td><td>0</td><td>"c"</td></tr>
+        <tr><td>2</td><td>1, 1</td><td>"b"</td><td>1</td><td>"c" (not longer)</td></tr>
+        <tr><td>3</td><td>1, 2</td><td>"bb", then c != d stops</td><td>2</td><td>"bb" (new)</td></tr>
+        <tr><td>4</td><td>2, 2</td><td>"b"</td><td>1</td><td>"bb"</td></tr>
+        <tr><td>5</td><td>2, 3</td><td>none (b != d)</td><td>0</td><td>"bb"</td></tr>
+        <tr><td>6</td><td>3, 3</td><td>"d"</td><td>1</td><td>"bb"</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>"bb"</code>, found only at an even center (c = 3). Replacing the best only
+    when strictly longer keeps the leftmost start, since centers go left to right.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count all palindromic substrings instead: the same expansion adds one per successful step,
+      O(n^2), or sum the Manacher radii in O(n).</li>
+      <li>Longest palindromic <em>subsequence</em> (not contiguous): a different problem, interval DP
+      on <code>s</code> and its reverse, O(n^2).</li>
+      <li>Fewest cuts so every piece is a palindrome: precompute which substrings are palindromes,
+      then a 1D DP over cut positions, O(n^2).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Moving from O(n^3) to expanding around centers on your own, handling even centers without a
+    second copy of the loop, and getting the tie rule right. Knowing Manacher exists and why it is
+    linear is a bonus; few expect it written from memory.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

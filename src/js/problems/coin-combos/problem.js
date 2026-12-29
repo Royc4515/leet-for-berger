@@ -106,7 +106,7 @@ export const problem = {
     'If you decide coin by coin how many of each to use, can the same combination be counted twice?',
     'Process one denomination at a time: how does adding a new coin change the number of ways to reach each amount?',
     'Which loop goes outside, coins or amounts, and what does each order count?',
-    'Two counts below 10^9 + 7 are added. Does their sum fit in a 32-bit integer before you reduce it?',
+    'The exact counts outgrow 64 bits. Why reduce after every addition rather than once at the end?',
   ],
 
   // Walkthrough prose, shown after a solve (docs/PROBLEM_FORMAT.md).
@@ -125,7 +125,37 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Swapping the loops (amounts outside, coins inside) counts ordered sequences instead of
     combinations. Reduce modulo <code>10^9 + 7</code> after every addition: the exact counts exceed 64
-    bits, and in 32-bit arithmetic the sum of two reduced values can already overflow.</p>
+    bits, so reducing once at the end is too late. Two reduced values sum to at most about
+    <code>2 * 10^9</code>, which still fits a signed 32-bit integer, so one reduction per addition is
+    enough.</p>
+    <h4>Brute force first</h4>
+    <p>Recurse over the denominations, choosing how many of each coin to use, and count the choices that
+    land exactly on <code>amount</code>. It is correct because each combination is one such choice, but it
+    visits every combination one at a time, so it is at least O(answer) and exponential in <code>amount</code>, and the count itself is huge: about 7.5 * 10^20 for amount
+    500 with coins 1 to 50. At <code>amount = 5000</code> and 300 coins the DP needs only about
+    5000 * 300 = 1.5 * 10^6 additions.</p>
+    <h4>Trace</h4>
+    <p>On <code>amount = 5</code>, <code>coins = [1,2,5]</code>, the <code>ways</code> array after each
+    coin:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>coin</th><th>ways[0..5]</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>start</td><td>[1,0,0,0,0,0]</td><td>only the empty combination</td></tr>
+        <tr><td>1</td><td>[1,1,1,1,1,1]</td><td>one way each: all 1s</td></tr>
+        <tr><td>2</td><td>[1,1,2,2,3,3]</td><td>ways[4] = 1 + ways[2] (now 2) = 3</td></tr>
+        <tr><td>5</td><td>[1,1,2,2,3,4]</td><td>ways[5] = 3 + ways[0] = 4, return <code>4</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Count ordered sequences instead: put the amount loop outside and the coin loop inside.</li>
+      <li>Each coin may be used at most once: run the amount loop downward, as in 0/1 knapsack.</li>
+      <li>The fewest coins for the amount: same table with <code>min</code> instead of a sum, and a sentinel for unreachable amounts.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why the coin loop goes outside (each combination is built in one coin order) rather
+    than just remembering it, that <code>ways[0] = 1</code> is justified, and that the modulo is applied
+    after every addition.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

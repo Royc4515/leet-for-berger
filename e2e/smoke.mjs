@@ -8,6 +8,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { startServer } from '../scripts/serve.mjs';
 import { startFakeRunner } from './fake-runner.mjs';
 import { loadProblem } from '../src/js/problems/index.js';
@@ -47,7 +48,7 @@ const ALL_TOURS_SEEN = JSON.stringify(Object.fromEntries(Object.keys(TOURS).map(
 const SEEN_TOURS = (seen) => localStorage.setItem('lfb:tours:v1', seen);
 // Sign-in and reminders offers (ui/nudges.js) come after an Accepted solve; contexts that test
 // something else with accounts on start with every offer already spent, so no dialog covers them.
-const NUDGES_SPENT = () => localStorage.setItem('lfb:nudges:v1', JSON.stringify({ signin: { count: 9, at: 1 }, push: { count: 9, at: 1 }, bannerHiddenUntil: { signin: 9e15, push: 9e15 } }));
+const NUDGES_SPENT = () => localStorage.setItem('lfb:nudges:v1', JSON.stringify({ signin: { count: 9, at: 1 }, push: { count: 9, at: 1 }, welcome: { count: 1, at: 9e15 }, problem: { count: 1, at: 9e15 }, bannerHiddenUntil: { signin: 9e15, push: 9e15 } }));
 // Share buttons (ui/share.js): headless Chromium has no share sheet, so they copy; the copy is
 // caught here instead of touching the real clipboard.
 const stubShare = () =>
@@ -224,6 +225,45 @@ try {
     if ((await page.evaluate(() => document.activeElement?.matches('input.dashboard-search'))) !== true) {
       throw new Error('Clear filters did not return focus to search input');
     }
+
+    // Collection (GAP_PLAN part 5): Blind 75 in its classic order, the classic name under ours,
+    // the summary line and the classic problems not here yet by name. Its data loads on the pick.
+    await page.click('.collection-toggle');
+    await page.waitForSelector('#dashboard-collections:not([hidden])');
+    await page.click('#dashboard-collections .chip:has-text("Blind 75")');
+    await expectText('.collection-toggle', /Collection: Blind 75/);
+    await expectText('.collection-summary', /^Blind 75: \d+ of 75 here, \d+ more as a close version$/);
+    await filled();
+    const blind = await page.evaluate(() => ({
+      first: document.querySelector('.dashboard-table tbody tr .problem-link')?.getAttribute('href'),
+      classic: document.querySelector('.dashboard-table tbody tr .classic-name')?.textContent,
+      rows: document.querySelectorAll('.dashboard-table tbody tr').length,
+      missing: document.querySelector('.collection-missing summary')?.textContent,
+      missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
+    }));
+    // Blind 75 is complete (65 here, 10 as a close version), so it shows no "not here yet" list.
+    if (blind.first !== '#/problem/pair-sum-target' || blind.classic !== '1. Two Sum' || !(blind.rows > 40 && blind.rows <= 75) || blind.missing !== undefined || blind.missingLinks) {
+      throw new Error(`Blind 75 collection: ${JSON.stringify(blind)}`);
+    }
+    await shot('01-dashboard-blind75');
+    // Blind 75 and NeetCode 150 are complete. Top Interview 150 still has classic problems not
+    // here yet: they are listed by name, linked out.
+    await page.click('#dashboard-collections .chip:has-text("Top Interview 150")');
+    await expectText('.collection-toggle', /Collection: Top Interview 150/);
+    await expectText('.collection-summary', /^Top Interview 150: \d+ of 150 here, \d+ more as a close version$/);
+    await filled();
+    const top = await page.evaluate(() => ({
+      missing: document.querySelector('.collection-missing summary')?.textContent,
+      missingLinks: document.querySelectorAll('.collection-missing-list a[target="_blank"][rel~="noopener"]').length,
+    }));
+    if (!/^\d+ not here yet$/.test(top.missing ?? '') || !top.missingLinks) throw new Error(`Top Interview 150 collection: ${JSON.stringify(top)}`);
+    await page.click('.collection-missing summary');
+    await shot('01-dashboard-top-interview150');
+    await page.click('.filter-clear');
+    await page.waitForSelector('.collection-info', { state: 'hidden' });
+    if (await page.evaluate(() => document.querySelector('.collection-toggle').classList.contains('is-active'))) throw new Error('Clear filters kept the collection');
+    await filled();
+    if ((await page.locator('.dashboard-table tbody tr').count()) !== totalRows) throw new Error('Clear filters did not restore the full list after a collection');
   });
 
   await check('problem opens via full-row link with Monaco (vs-dark) and starter code, loading exactly its own module', async () => {
@@ -638,6 +678,18 @@ try {
     await page.click('.company-table tbody a.practice-link >> nth=0');
     await page.waitForSelector('.problem-context .company-tag', { state: 'attached', timeout: 15000 });
     await expectText('.problem-context', /Wix/);
+    // From a company's list the topic starts hidden, as it will be in that interview (data/hints.js).
+    if (!/#\/problem\/[\w-]+\/company$/.test(page.url())) throw new Error(`practice link without /company: ${page.url()}`);
+    await page.waitForSelector('.problem-hints:not([hidden])', { state: 'attached' });
+    // A problem solved earlier in this run is a review: its topic shows.
+    const solvedHere = await page.evaluate(() => {
+      const id = location.hash.split('/')[2];
+      return JSON.parse(localStorage.getItem('lfb:progress:v1') ?? '{}').problems?.[id]?.status === 'solved';
+    });
+    if (!solvedHere) {
+      if (await page.locator('.problem-tags .tag').count()) throw new Error('topic tags shown in company practice');
+      await expectText('[data-action="next-hint"]', /^Show the topic$/);
+    }
   });
 
   const growthHeadline = async () => {
@@ -884,6 +936,15 @@ try {
     if ((await page.getAttribute('.problem-switcher button:first-child', 'data-status')) !== 'todo') {
       throw new Error('problem 1 should start as todo in problem switcher');
     }
+    // The topic gives the approach away: hidden, and opening it is the first hint, which the report counts.
+    if (await page.locator('.problem-tags .tag').count()) throw new Error('topic tags shown in an interview');
+    await page.click('.problem-hints > summary');
+    await expectText('[data-action="next-hint"]', /^Show the topic$/);
+    await expectText('.problem-hints .hint-text', /costs 3 points/);
+    await page.click('[data-action="next-hint"]');
+    await page.waitForSelector('.problem-tags .tag');
+    await expectText('.hint-steps li', /^Topic: /);
+    await expectText('.problem-hints > summary', /1 of \d+ open/);
     await page.click('button[data-action="run"]');
     await page.waitForSelector('.result-head', { timeout: 30000 });
     if ((await page.getAttribute('.problem-switcher button:first-child', 'data-status')) !== 'tried') {
@@ -895,6 +956,7 @@ try {
     await page.click('dialog.modal button:has-text("End interview")');
     await page.waitForSelector('.score-ring[data-band]');
     await page.waitForSelector('.score-band');
+    await expectText('.report-stats', /1\s*Hints/);
     if (!(await page.locator('.app-header').isVisible())) throw new Error('nav not restored after interview');
     const reportRows = await page.evaluate(() =>
       [...document.querySelectorAll('.report-problem')].map((row) => ({
@@ -1126,6 +1188,7 @@ try {
       { name: '390-battle', url: '#/battle', wait: '.pick-row', footer: true },
       { name: '390-about', url: '#/about', wait: '#builder', footer: true },
       { name: '390-privacy', url: 'privacy.html', wait: 'article.legal h1', footer: false },
+      { name: '390-accessibility', url: 'accessibility.html', wait: 'article.legal h1:visible', footer: false },
     ];
     for (const r of mobileRoutes) {
       await page.goto(`${BASE}${r.url}`);
@@ -1138,8 +1201,9 @@ try {
       }
       // The author credit rides on the footer: on every browse page (and the privacy page), never in
       // the workspace; on a phone its links stay inside the viewport.
-      const credit = await page.evaluate(() => [...document.querySelectorAll('.site-links-credit a')].map((a) => { const b = a.getBoundingClientRect(); return { left: b.left, right: b.right }; }));
-      const wantCredit = r.footer || r.name === '390-privacy';
+      // Only what shows: accessibility.html carries a hidden footer for its other language.
+      const credit = await page.evaluate(() => [...document.querySelectorAll('.site-links-credit a')].filter((a) => a.getClientRects().length > 0).map((a) => { const b = a.getBoundingClientRect(); return { left: b.left, right: b.right }; }));
+      const wantCredit = r.footer || r.name === '390-privacy' || r.name === '390-accessibility';
       if (credit.length !== (wantCredit ? 3 : 0)) throw new Error(`${r.url}: ${credit.length} author credit links at 390px`);
       if (credit.some((b) => b.left < 0 || b.right > innerWidth)) throw new Error(`${r.url}: author credit links leave the 390px viewport ${JSON.stringify(credit)}`);
       await shot(r.name);
@@ -1399,6 +1463,7 @@ try {
       r.fulfill({ contentType: 'text/javascript', body: 'export function createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({}) } }; }' }),
     );
     await touch.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await touch.addInitScript(NUDGES_SPENT);
     await touch.addInitScript(() => {
       window.LFB_REMOTE_RUNNER_URL = '';
       window.LFB_SUPABASE_URL = 'https://example.supabase.co';
@@ -1430,10 +1495,11 @@ try {
       { url: '#/interview', wait: '.company-option[data-slug="google"]', name: '390-touch-interview', startButton: 'Start interview' },
       { url: '#/battle', wait: '.pick-row', name: '390-touch-battle', startButton: 'Start race' },
       { url: 'privacy.html', wait: 'article.legal h1', name: '390-touch-privacy' },
+      { url: 'accessibility.html', wait: 'article.legal h1:visible', name: '390-touch-accessibility' },
       { url: '#/map', wait: '.map-svg .district', name: '390-touch-map' },
       { url: '#/daily', wait: '.cal-day', name: '390-touch-daily' },
       { url: '#/quiz', wait: '.quiz-topic', name: '390-touch-quiz' },
-      { url: '#/quiz/daily', wait: '.quiz-gate', name: '390-touch-quiz-gate' },
+      { url: '#/quiz/daily', wait: '.quiz-option', name: '390-touch-quiz-daily' },
       { url: '#/me', wait: '.profile-page', name: '390-touch-profile' },
     ];
     for (const sc of screens) {
@@ -1536,6 +1602,7 @@ try {
       r.fulfill({ contentType: 'text/javascript', body: 'export function createClient() { return { auth: { getSession: async () => ({ data: { session: null } }), onAuthStateChange: () => ({}) } }; }' }),
     );
     await ip.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await ip.addInitScript(NUDGES_SPENT);
     await ip.addInitScript(() => {
       window.LFB_REMOTE_RUNNER_URL = '';
       window.LFB_SUPABASE_URL = 'https://example.supabase.co';
@@ -1784,22 +1851,57 @@ try {
       throw new Error('backdrop click did not restore focus to Sign in toggle');
     }
     await acct.setViewportSize({ width: 1440, height: 900 });
-    // Sign-in comes back to the page it started from: the provider returns to the site root with ?code=.
+    // A guest plays today's daily quiz first; the results ask to sign in to put the score on the
+    // board. Sign-in comes back to the page it started from (the provider returns to the site root
+    // with ?code=), and there the play kept on the device is sent once, as choices.
+    const guestSubmits = [];
+    const guestBoard = async (r) => {
+      const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const url = new URL(r.request().url());
+      const signed = /Bearer jwt/.test(r.request().headers().authorization ?? '');
+      const day = url.searchParams.get('day') ?? JSON.parse(r.request().postData() ?? '{}').day ?? '';
+      const board = (played) => ({ day, week: { start: day, end: day }, players: played ? 1 : 0, daily: played ? [{ rank: 1, name: 'Ada', correct: 3, total: 5, ms: 30000, you: true }] : [], weekly: [], ...(signed ? { me: { name: 'Ada', played, streak: played ? 1 : 0 } } : {}) });
+      if (url.pathname.endsWith('/submit')) {
+        guestSubmits.push(JSON.parse(r.request().postData() ?? '{}'));
+        return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ recorded: true, board: board(true) }) });
+      }
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(board(guestSubmits.length > 0)) });
+    };
+    await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', guestBoard);
+    await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
     await acct.goto(`${BASE}#/quiz/daily`);
-    await acct.click('.quiz-gate button.btn-primary');
+    await acct.waitForSelector('.quiz-option:not(:disabled)');
+    for (let i = 0; i < 5; i++) {
+      await acct.click('.quiz-option:not(:disabled) >> nth=0');
+      await acct.click('.quiz-next');
+    }
+    await acct.waitForSelector('.quiz-results .quiz-board-join:has-text("Your score is saved on this device")');
+    if (guestSubmits.length) throw new Error('a guest play was sent before signing in');
+    await acct.click('.quiz-board-join button.btn-auth-google');
     await acct.waitForFunction(() => sessionStorage.getItem('lfb:return-to') === '#/quiz/daily');
     // The route also rides in redirectTo, so a return in another tab lands there too.
     const redirectTo = await acct.evaluate(() => window.__oauth?.options?.redirectTo);
     if (redirectTo !== `${BASE}#/quiz/daily`) throw new Error(`sign-in redirectTo should carry the route: ${redirectTo}`);
+    signedIn = true;
+    await acct.evaluate(() => localStorage.setItem('sb-example-auth-token', '{}'));
     await acct.goto(`${BASE}?code=e2e`);
-    await acct.waitForSelector('.quiz-gate');
+    await acct.waitForSelector('.quiz-result-card h1:has-text("Done for today")');
     const back = await acct.evaluate(() => ({ hash: location.hash, saved: sessionStorage.getItem('lfb:return-to') }));
     if (back.hash !== '#/quiz/daily' || back.saved !== null) throw new Error(`sign-in did not return to the daily quiz: ${JSON.stringify(back)}`);
+    await acct.waitForSelector('.quiz-board-row.is-you');
+    if (guestSubmits.length !== 1 || guestSubmits[0].answers?.length !== 5 || !(guestSubmits[0].ms >= 0)) throw new Error(`the stored guest play should reach the board once, after sign-in: ${JSON.stringify(guestSubmits)}`);
+    // Back to a guest for the steps below.
+    signedIn = false;
+    await acct.unroute('https://example.supabase.co/functions/v1/daily-quiz/**', guestBoard);
+    await acct.evaluate(() => { localStorage.removeItem('sb-example-auth-token'); localStorage.removeItem('lfb:quiz:v1'); });
     await acct.goto(`${BASE}#/`);
-    await acct.waitForSelector('.today-quiz .quiz-signin-note');
+    await acct.reload();
+    await acct.waitForSelector('.today-quiz');
+    if (await acct.locator('.quiz-signin-note').count()) throw new Error('the daily quiz card still says sign in to play');
 
-    // Livia Ghost: signed out, the gate offers the daily quiz off the board; it plays at once, the
-    // HUD and results say so, and nothing is ever sent to /submit (now or on a later visit).
+    // Livia Ghost: switched on from the hub, the daily quiz plays off the board; the HUD and
+    // results say so, and nothing is ever sent to /submit (now or on a later visit).
     const ghostSubmits = [];
     const ghostBoard = async (r) => {
       const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
@@ -1814,8 +1916,10 @@ try {
     const boardState = () => acct.evaluate(() => ({ rows: document.querySelectorAll('.quiz-board-row').length, ghost: Boolean(document.querySelector('.quiz-board-ghost')), leak: /Player [4-6]/.test(document.querySelector('.quiz-board')?.textContent ?? '') }));
     await acct.route('https://example.supabase.co/functions/v1/daily-quiz/**', ghostBoard);
     await acct.evaluate(() => { localStorage.setItem('lfb:quiz-lang', 'en'); localStorage.removeItem('lfb:quiz:v1'); });
+    await acct.goto(`${BASE}#/quiz`);
+    await acct.click('label.quiz-ghost-switch');
+    await acct.waitForSelector('#quiz-ghost:checked');
     await acct.goto(`${BASE}#/quiz/daily`);
-    await acct.click('.quiz-gate .quiz-ghost-play');
     await acct.waitForSelector('.quiz-hud .eyebrow:has-text("Livia Ghost")');
     for (let i = 0; i < 5; i++) {
       await acct.click('.quiz-option:not(:disabled) >> nth=0');
@@ -2252,6 +2356,162 @@ try {
     }
     await shot('20-privacy');
     await page.goto(`${BASE}#/`);
+  });
+
+  await check('accessibility statement: linked from the footer, the shared shell, one language at a time with the switch, Hebrew right to left', async () => {
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-tier');
+    await page.click('footer.site-links a:has-text("Accessibility")');
+    await page.waitForSelector('article.legal h1:visible');
+    const look = (p) =>
+      p.evaluate(() => {
+        const shown = (el) => el.getClientRects().length > 0;
+        return {
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          toggle: Boolean(document.getElementById('lang-toggle')),
+          h1: [...document.querySelectorAll('article.legal h1')].filter(shown).map((e) => e.textContent),
+          nav: [...document.querySelectorAll('.app-header .nav a')].map((a) => a.innerText.trim()),
+          footers: [...document.querySelectorAll('footer.site-links')].filter(shown).length,
+          credit: [...document.querySelectorAll('.site-links-credit a')].filter(shown).length,
+          skip: document.querySelector('a.skip-link')?.textContent.trim(),
+          tabLinks: document.querySelectorAll('.tab-bar a').length,
+        };
+      });
+    const en = await look(page);
+    if (en.lang !== 'en' || en.dir !== 'ltr' || !en.toggle || en.h1.join() !== 'Accessibility' || en.nav[0] !== 'Problems' || en.footers !== 1 || en.credit !== 3 || !en.skip.startsWith('Skip to content') || en.tabLinks !== 5) {
+      throw new Error(`accessibility.html in English: ${JSON.stringify(en)}`);
+    }
+    await expectText('article.legal', /Known limits/);
+    await shot('20-accessibility');
+    // The switch reloads the page in Hebrew: only the Hebrew copy shows, right to left.
+    await page.click('#lang-toggle');
+    await page.waitForFunction(() => document.documentElement.lang === 'he');
+    await page.waitForSelector('article.legal h1:visible');
+    const he = await look(page);
+    if (he.dir !== 'rtl' || he.h1.join() !== 'נגישות' || he.nav[0] !== 'בעיות' || he.footers !== 1 || he.credit !== 3) {
+      throw new Error(`accessibility.html in Hebrew: ${JSON.stringify(he)}`);
+    }
+    await shot('20-accessibility-he');
+    await page.evaluate(() => localStorage.setItem('lfb:site-lang', 'en'));
+    // The palette finds the statement, though it is not a hash route.
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-tier');
+    await page.keyboard.press('Control+k');
+    await page.waitForSelector('dialog.palette[open] .palette-input');
+    await page.keyboard.type('accessibility statement');
+    await page.waitForTimeout(100);
+    await page.keyboard.press('Enter');
+    await page.waitForURL(/accessibility\.html$/);
+    await page.waitForSelector('article.legal h1:visible');
+    await page.goto(`${BASE}#/`);
+  });
+
+  // Topic guides (docs/GAP_PLAN.md part 3): reached from the path, the map and a problem, they teach
+  // the patterns with code in one chosen language and list the topic's path problems.
+  await check('topic guide: opens from the path, switches code language, lists the path problems, and is linked from a problem', async () => {
+    await page.goto(`${BASE}#/path`);
+    await page.waitForSelector('.path-guide a');
+    await page.click('.path-guide a[href="#/learn/arrays-hashing"]');
+    await page.waitForSelector('.guide-pattern');
+    await settled();
+    const g = await page.evaluate(() => ({
+      h1: document.querySelector('#view h1')?.textContent,
+      patterns: document.querySelectorAll('.guide-pattern').length,
+      shown: [...document.querySelectorAll('.guide-code:not([hidden])')].map((e) => e.dataset.lang),
+      problems: document.querySelectorAll('.guide-problems .path-row').length,
+      // Next up is the first row not solved (earlier steps solve some of these problems).
+      next: [...document.querySelectorAll('.guide-problems li')].findIndex((li) => li.classList.contains('is-next')),
+      firstOpen: [...document.querySelectorAll('.guide-problems .path-row')].findIndex((a) => !a.querySelector('.s-solved, .s-assisted')),
+    }));
+    if (g.h1 !== 'Arrays & Hashing' || g.patterns !== 9 || g.shown.length !== 9 || g.shown.some((l) => l !== 'js') || g.problems < 5 || g.next < 0 || g.next !== g.firstOpen) throw new Error(JSON.stringify(g));
+    await shot('21-guide');
+    // One switch sets every pattern's code, and the choice survives a reload.
+    await page.click('.guide-patterns .segmented-btn[data-value="py"]');
+    await page.reload();
+    await page.waitForSelector('.guide-pattern');
+    const shown = await page.$$eval('.guide-code:not([hidden])', (els) => els.map((e) => e.dataset.lang));
+    if (shown.length !== 9 || shown.some((l) => l !== 'py')) throw new Error(`after reload: ${JSON.stringify(shown)}`);
+    if ((await page.getAttribute('.guide-patterns .segmented-btn[data-value="py"]', 'aria-pressed')) !== 'true') throw new Error('the Python button is not pressed');
+    await page.evaluate(() => localStorage.setItem('lfb:guide-code', 'js'));
+    // SQL has one language: no switch, every snippet shown.
+    await page.goto(`${BASE}#/learn/sql`);
+    await expectText('#view h1', /^SQL$/);
+    await settled();
+    if (await page.$('.guide-patterns .segmented')) throw new Error('SQL guide shows a language switch');
+    if ((await page.$$('.guide-code:not([hidden])')).length !== 5) throw new Error('SQL snippets hidden');
+    // Every topic has a guide now; an unknown topic says so and points at the map.
+    await page.goto(`${BASE}#/learn/no-such-topic`);
+    await expectText('#view h1', /Not found/);
+    if ((await page.getAttribute('#view .state-action a', 'href')) !== '#/map') throw new Error('no map link');
+    // A practice problem links its topic's guide; the map's topic panel does too.
+    await page.goto(`${BASE}#/problem/pair-sum-target`);
+    // On the day it is the daily challenge its topic, crumb included, waits behind the first hint.
+    await page.waitForSelector('.problem-hints:not([hidden])', { state: 'attached' });
+    if (await page.locator('.problem-hints [data-action="next-hint"]:text-is("Show the topic")').count()) {
+      await page.click('.problem-hints > summary');
+      await page.click('[data-action="next-hint"]');
+    }
+    await page.waitForSelector('.problem-crumb a.crumb-guide[href="#/learn/arrays-hashing"]');
+    await page.goto(`${BASE}#/map/arrays-hashing`);
+    await page.waitForSelector('.brief-guide[href="#/learn/arrays-hashing"]');
+    await page.goto(`${BASE}#/`);
+  });
+
+  // axe-core on the main pages, both languages and both themes: no serious or critical WCAG 2.2 A/AA
+  // finding (docs/GAP_PLAN.md part 1). Contrast is also held token by token in design-tokens.test.js;
+  // this catches what tokens cannot (names, labels, roles, a colour pair nobody listed).
+  await check('accessibility: axe finds no serious or critical WCAG A/AA issue on the main pages, in English and Hebrew, Dark, Light and Shuvat', async () => {
+    const AXE = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
+    const routes = [
+      ['#/', '.problem-table tbody tr a.problem-link'],
+      ['#/path', '.path-tier'],
+      ['#/companies', '.company-card'],
+      ['#/companies/google', '.problem-table tbody tr'],
+      ['#/map', '.map-canvas .district'],
+      ['#/modes', '.mode-card'],
+      ['#/quiz', '.quiz-topic'],
+      ['#/me', '.profile-page'],
+      ['#/about', '#builder'],
+      ['#/learn/arrays-hashing', '.guide-pattern'],
+      ['#/learn/sql', '.guide-pattern'],
+      ['#/problem/pair-sum-target', '.monaco-editor'],
+      ['privacy.html', 'article.legal h1:visible'],
+      ['accessibility.html', 'article.legal h1:visible'],
+    ];
+    const found = [];
+    for (const lang of ['en', 'he']) {
+      for (const theme of ['dark', 'light', 'shuvat']) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+        const ap = await ctx.newPage();
+        ap.on('console', (m) => m.type() === 'error' && errors.push(`console (axe ${lang} ${theme}): ${m.text()}`));
+        ap.on('pageerror', (e) => errors.push(`pageerror (axe ${lang} ${theme}): ${e.message}`));
+        await ap.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+        await ap.addInitScript(NUDGES_SPENT);
+        await ap.addInitScript(([l, t]) => {
+          window.LFB_REMOTE_RUNNER_URL = '';
+          window.LFB_SUPABASE_URL = '';
+          localStorage.setItem('lfb:site-lang', l);
+          localStorage.setItem('lfb:theme', t);
+        }, [lang, theme]);
+        for (const [route, wait] of routes) {
+          await ap.goto(`${BASE}${route}`);
+          await ap.waitForSelector(wait, { timeout: 30000 });
+          // Entrances and the route cross-fade finish first: axe reads colours mid-fade as low contrast.
+          await settled(ap);
+          await ap.waitForTimeout(700);
+          await ap.addScriptTag({ content: AXE });
+          const violations = await ap.evaluate(async () => {
+            const r = await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] });
+            return r.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 2).map((n) => n.target.join(' ')).join(', ')}`);
+          });
+          for (const v of violations) found.push(`${lang}/${theme} ${route} ${v}`);
+        }
+        await ctx.close();
+      }
+    }
+    // One line: check() prints only the first line of a failure, and CI is where this runs.
+    if (found.length) throw new Error(`axe: ${found.length} issues: ${found.join(' | ')}`);
   });
 
   await check('author credit: the footer names who built the site with three safe external links, on browse pages and the privacy page, never in the workspace; the palette opens them in a new tab; both themes at laptop and phone width', async () => {
@@ -2780,7 +3040,7 @@ try {
     await expectText('.quiz-result-card', /Done for today/);
   });
 
-  await check('daily quiz with accounts on: signed out it asks to sign in; the board is read-only, today and this week, no submit, its own page', async () => {
+  await check('daily quiz with accounts on: signed out it plays at once and keeps the play for a sign-in; the board is read-only, today and this week, no submit, its own page', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const bp = await ctx.newPage();
     bp.on('console', (m) => m.type() === 'error' && errors.push(`console (board page): ${m.text()}`));
@@ -2814,14 +3074,22 @@ try {
       boardRequests.push(`${route.request().method()} ${url.pathname}`);
       route.fulfill({ status: 200, contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify(FAKE_BOARD(url.searchParams.get('day') ?? '')) });
     });
+    // No wall in front of the first play (2026-12-13): the quiz starts at once for a guest.
     await bp.goto(`${BASE}#/quiz/daily`);
-    await bp.waitForSelector('.quiz-gate button:has-text("Continue with Google")');
-    await bp.waitForSelector('.quiz-gate a[href="#/quiz/board"]');
-    if (await bp.locator('.quiz-option').count()) throw new Error('a signed-out player got the daily quiz');
-    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-gate.png` });
-    // Every Play button of the daily quiz says it needs sign-in first.
+    await bp.waitForSelector('.quiz-option:not(:disabled)');
+    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-daily-guest.png` });
+    for (let i = 0; i < 5; i++) {
+      await bp.click('.quiz-option:not(:disabled) >> nth=0');
+      await bp.click('.quiz-next');
+    }
+    // The results keep the play on this device and say what signing in does with it.
+    await bp.waitForSelector('.quiz-results .quiz-board-join:has-text("Your score is saved on this device")');
+    if (shotsDir) await bp.screenshot({ path: `${shotsDir}/30-quiz-guest-results.png`, fullPage: true });
+    const kept = await bp.evaluate(() => Object.values(JSON.parse(localStorage.getItem('lfb:quiz:v1')).daily)[0]);
+    if (!kept?.play || kept.play.answers.length !== 5 || kept.ghost) throw new Error(`a guest's first play should be kept to send after sign-in: ${JSON.stringify(kept)}`);
     await bp.goto(`${BASE}#/quiz`);
-    await bp.waitForSelector('.quiz-daily .quiz-signin-note');
+    await bp.waitForSelector('.quiz-daily');
+    if (await bp.locator('.quiz-signin-note').count()) throw new Error('the quiz hub still says sign in to play');
     await bp.goto(`${BASE}#/quiz/board`);
     await bp.waitForSelector('.quiz-board-row');
     const res = await bp.evaluate(() => ({ rows: document.querySelectorAll('.quiz-board-row').length, join: Boolean(document.querySelector('.quiz-board-join')), players: document.querySelector('.quiz-board-head')?.textContent }));
@@ -3106,12 +3374,93 @@ try {
     await tp.click('#theme-toggle');
     await tp.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
     await editorShows('dark-berger');
+    // Shuvat (owner's request): the whole site pink, and Match site wears the pink editor on vs.
+    await tp.click('#palette-trigger');
+    await tp.waitForSelector('dialog.palette[open] .palette-input');
+    await tp.keyboard.type('Theme: Shuvat');
+    await tp.waitForFunction(() => document.querySelector('.palette-item[aria-selected="true"] .palette-label')?.textContent === 'Theme: Shuvat');
+    await tp.keyboard.press('Enter');
+    await tp.waitForFunction(() => document.documentElement.dataset.theme === 'shuvat');
+    await editorShows('shuvat-light-pink');
+    const shuvat = { ...(await look()), ...(await editor()) };
+    if (!shuvat.bright || !shuvat.barIsGround || shuvat.saved !== 'shuvat' || shuvat.base !== 'vs' || shuvat.select !== 'site') throw new Error(`Shuvat site theme: ${JSON.stringify(shuvat)}`);
+    // Paper, so the switch offers dark, and one click goes there.
+    if ((await tp.getAttribute('#theme-toggle', 'aria-label')) !== 'Switch to dark theme') throw new Error('on Shuvat the header switch must offer dark');
+    await tp.click('#theme-toggle');
+    await tp.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
+    await editorShows('dark-berger');
     const after = { ...(await look()), ...(await editor()) };
     if (after.saved !== 'dark' || after.bright || after.base !== 'vs-dark' || after.select !== 'site') throw new Error(`palette to Dark with Match site: ${JSON.stringify(after)}`);
     await ctx.close();
   });
 
-  await check('offers: after an Accepted solve a guest is asked to sign in in the middle of the screen; back signed in, reminders are offered and turn on in one tap; the Problems page banner offers them until they are on', async () => {
+  await check('AI mentor (ADR 0013): signed in, the panel sends the code and statement (no prompt) and shows the reply and what is left; at the daily limit it says so once and the hint ladder takes over', async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const mp = await ctx.newPage();
+    // The 429 below is the server's real answer at the daily limit; Chromium logs any 4xx response.
+    mp.on('console', (m) => m.type() === 'error' && !/status of 429/.test(m.text()) && errors.push(`console (AI mentor): ${m.text()}`));
+    mp.on('pageerror', (e) => errors.push(`pageerror (AI mentor): ${e.message}`));
+    await mp.route('**/@supabase/supabase-js@*/+esm', (r) =>
+      r.fulfill({
+        contentType: 'text/javascript',
+        body: `export function createClient() {
+          const user = { id: 'u3', email: 'ada@example.com', user_metadata: { full_name: 'Ada' } };
+          const chain = { select: () => chain, eq: () => chain, maybeSingle: async () => ({ data: null, error: null }), upsert: async () => ({ error: null }) };
+          return { auth: { getSession: async () => ({ data: { session: { user, access_token: 'jwt' } } }), onAuthStateChange: () => ({}) }, from: () => chain };
+        }`,
+      }),
+    );
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+    await mp.route('https://example.supabase.co/functions/v1/github-sync/**', (r) =>
+      r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ contentType: 'application/json', headers: cors, body: '{"linked":false,"githubUser":false}' }),
+    );
+    await mp.route('https://example.supabase.co/functions/v1/push/**', (r) =>
+      r.request().method() === 'OPTIONS' ? r.fulfill({ status: 204, headers: cors }) : r.fulfill({ contentType: 'application/json', headers: cors, body: '{"hours":[16,20],"off":[],"timeZone":"UTC","devices":0}' }),
+    );
+    const asked = [];
+    await mp.route('https://example.supabase.co/functions/v1/mentor/**', (r) => {
+      const req = r.request();
+      if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      asked.push({ body: req.postDataJSON(), auth: req.headers().authorization });
+      return asked.length === 1
+        ? r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify({ reply: 'What does your function return when the pair is at the end?', remaining: 14 }) })
+        : r.fulfill({ status: 429, contentType: 'application/json', headers: cors, body: '{"error":"used up","remaining":0}' });
+    });
+    await mp.addInitScript(SEEN_TOURS, ALL_TOURS_SEEN);
+    await mp.addInitScript(() => {
+      window.LFB_REMOTE_RUNNER_URL = '';
+      window.LFB_SUPABASE_URL = 'https://example.supabase.co';
+      window.LFB_SUPABASE_ANON_KEY = 'public-anon-key';
+      localStorage.setItem('sb-example-auth-token', '{}'); // a stored session: the account starts at once
+    });
+    const see = (sel, re) => mp.waitForFunction(([q, src]) => new RegExp(src).test(document.querySelector(q)?.textContent ?? ''), [sel, re.source], { timeout: 15000 });
+    await mp.goto(`${BASE}#/problem/pair-sum-target`);
+    await mp.waitForSelector('.monaco-editor', { timeout: 30000 });
+    await mp.click('button[data-action="mentor"]');
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'AI');
+    await mp.fill('.mentor-input', 'why does test 2 fail?');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /pair is at the end/);
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'AI · 14 left today');
+    const sent = asked[0];
+    if (sent.auth !== 'Bearer jwt' || 'system' in sent.body || sent.body.problem.id !== 'pair-sum-target' || !/pair of different positions/.test(sent.body.problem.statement) || /<[a-z]/i.test(sent.body.problem.statement) || sent.body.message !== 'why does test 2 fail?' || typeof sent.body.code !== 'string' || !sent.body.code.length) {
+      throw new Error(`mentor request: ${JSON.stringify(sent).slice(0, 400)}`);
+    }
+    if (shotsDir) await mp.screenshot({ path: `${shotsDir}/04-mentor-ai.png` });
+    await mp.fill('.mentor-input', 'and now?');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /today's last AI reply/);
+    await see('.mentor-log', /Hint 1\//);
+    await mp.waitForFunction(() => document.querySelector('.mentor-mode')?.textContent === 'Socratic · offline');
+    await mp.fill('.mentor-input', 'more');
+    await mp.press('.mentor-input', 'Enter');
+    await see('.mentor-log', /Hint 2\//);
+    const notes = await mp.locator('.msg-note').count();
+    if (notes !== 1 || asked.length !== 2) throw new Error(`after the limit: ${notes} notes, ${asked.length} requests (want 1 and 2)`);
+    await ctx.close();
+  });
+
+  await check('offers: a guest gets a sign-in card on arrival and a sign-in dialog when a problem opens and after an Accepted solve (Google and GitHub buttons); back signed in, reminders are offered and turn on in one tap; the Problems page banner offers them until they are on', async () => {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const np = await ctx.newPage();
     np.on('console', (m) => m.type() === 'error' && errors.push(`console (offers): ${m.text()}`));
@@ -3158,12 +3507,76 @@ try {
       PushManager.prototype.subscribe = async () => (localStorage.setItem(KEY, '1'), make());
     });
 
-    // A first visit asks nothing: no dialog, no banner.
+    // A first visit: a small sign-in card in the corner, beside the page (not modal, no focus taken), no banner.
     await np.goto(`${BASE}#/`);
     await np.waitForSelector('.problem-table tbody tr a.problem-link');
-    await np.waitForTimeout(1500);
-    if (await np.locator('dialog.nudge').count()) throw new Error('an offer on arrival');
+    await np.waitForSelector('.auth-card[data-nudge="welcome"]', { timeout: 5000 });
+    const card = await np.evaluate(() => {
+      const el = document.querySelector('.auth-card');
+      const r = el.getBoundingClientRect();
+      return {
+        title: document.getElementById('auth-card-title').textContent,
+        buttons: [...el.querySelectorAll('.auth-providers button')].map((b) => b.textContent),
+        marks: el.querySelectorAll('.btn-auth svg.btn-auth-mark').length,
+        googleColours: el.querySelectorAll('.btn-auth-google svg path').length,
+        focusInside: el.contains(document.activeElement),
+        corner: innerWidth - r.right < 60 && innerHeight - r.bottom < 60,
+      };
+    });
+    if (card.title !== 'Keep every solve' || card.buttons.join() !== 'Google,GitHub' || card.marks !== 2 || card.googleColours !== 4 || card.focusInside || !card.corner) throw new Error(`arrival card: ${JSON.stringify(card)}`);
+    if (await np.locator('dialog.nudge').count()) throw new Error('arrival must not open a modal offer');
     if (await np.locator('.nudge-banner').count()) throw new Error('a banner before anything was done');
+    if (shotsDir) await np.waitForTimeout(500), await np.screenshot({ path: `${shotsDir}/42-offer-welcome.png` });
+    // Its X closes it; it does not come back on the next page of the same visit.
+    await np.click('.auth-card-close');
+    await np.waitForSelector('.auth-card', { state: 'detached' });
+    await np.click('.nav a[href="#/path"]');
+    await np.waitForTimeout(1800);
+    if (await np.locator('.auth-card').count()) throw new Error('the arrival card came back in the same visit');
+
+    // A quiz started before the card arrives: the card never covers the options (on a phone it sat
+    // over the last answers), and the quiz's end hands over to the dialog without the card under it.
+    const nudgesBefore = await np.evaluate(() => localStorage.getItem('lfb:nudges:v1'));
+    await np.evaluate(() => localStorage.removeItem('lfb:nudges:v1'));
+    await np.goto(`${BASE}#/quiz`);
+    await np.reload();
+    await np.waitForSelector('.quiz-start-btn');
+    await np.click('.quiz-start-btn');
+    await np.waitForSelector('.quiz-option:not(:disabled)');
+    await np.waitForTimeout(2600);
+    if (await np.locator('.auth-card:visible').count()) throw new Error('the arrival card showed over a quiz in play');
+    for (let i = 0; i < 10 && !(await np.locator('.quiz-results').count()); i++) {
+      await np.click('.quiz-option:not(:disabled) >> nth=0');
+      await np.click('.quiz-next');
+      await np.waitForSelector('.quiz-option:not(:disabled), .quiz-results');
+    }
+    await np.waitForSelector('dialog.nudge[data-nudge="signin"][open]', { timeout: 8000 });
+    if (await np.locator('.auth-card').count()) throw new Error('the arrival card stayed under the after-quiz offer');
+    await np.click('dialog.nudge button:has-text("Not now")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
+    // The steps below count their own offers from where the visit was before this detour.
+    await np.evaluate((v) => localStorage.setItem('lfb:nudges:v1', v), nudgesBefore);
+    await np.reload();
+
+    // Opening a problem: the sign-in dialog, in the middle of the screen, with what an account gives.
+    await np.goto(`${BASE}#/problem/pair-sum-target`);
+    await np.waitForSelector('dialog.nudge[data-nudge="problem"][open]', { timeout: 8000 });
+    const start = await np.evaluate(() => {
+      const c = document.querySelector('dialog.nudge .modal-card').getBoundingClientRect();
+      return {
+        title: document.getElementById('nudge-title').textContent,
+        buttons: [...document.querySelectorAll('dialog.nudge button')].map((b) => b.textContent),
+        perks: document.querySelectorAll('dialog.nudge .auth-perks li').length,
+        privacy: Boolean(document.querySelector('dialog.nudge .auth-trust a[href="privacy.html"]')),
+        focused: document.activeElement?.textContent,
+        centre: [Math.round(c.left + c.width / 2), Math.round(c.top + c.height / 2)],
+      };
+    });
+    if (start.title !== 'Sign in before you start' || start.buttons.join() !== 'Continue with Google,Continue with GitHub,Continue as a guest' || start.perks !== 4 || !start.privacy || start.focused !== 'Continue with Google') throw new Error(`problem offer: ${JSON.stringify(start)}`);
+    if (Math.abs(start.centre[0] - 720) > 40 || Math.abs(start.centre[1] - 450) > 160) throw new Error(`the problem offer must sit in the middle of the screen: ${start.centre}`);
+    if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/42-offer-problem.png` });
+    await np.click('dialog.nudge button:has-text("Continue as a guest")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
 
     // An Accepted solve: the sign-in offer opens in the middle of the screen, after the burst.
     const solve = async (id) => {
@@ -3185,12 +3598,12 @@ try {
         centre: [Math.round(card.left + card.width / 2), Math.round(card.top + card.height / 2)],
       };
     });
-    if (dlg.title !== 'Save your progress' || dlg.buttons.join() !== 'Not now,Continue with GitHub,Continue with Google' || dlg.focused !== 'Continue with Google' || !dlg.modal) throw new Error(`sign-in offer: ${JSON.stringify(dlg)}`);
+    if (dlg.title !== 'Save your progress' || dlg.buttons.join() !== 'Continue with Google,Continue with GitHub,Not now' || dlg.focused !== 'Continue with Google' || !dlg.modal) throw new Error(`sign-in offer: ${JSON.stringify(dlg)}`);
     const order = await np.evaluate(() => [...document.querySelectorAll('dialog.nudge button')].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((b) => b.textContent));
     if (order.join() !== 'Continue with Google,Continue with GitHub,Not now') throw new Error(`the main action comes first, stacked: ${order}`);
-    if (Math.abs(dlg.centre[0] - 720) > 40 || Math.abs(dlg.centre[1] - 450) > 120) throw new Error(`the offer must sit in the middle of the screen: ${dlg.centre}`);
+    if (Math.abs(dlg.centre[0] - 720) > 40 || Math.abs(dlg.centre[1] - 450) > 160) throw new Error(`the offer must sit in the middle of the screen: ${dlg.centre}`);
     if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/42-offer-signin.png` });
-    // Escape says not now; a second solve the same day asks nothing (3 days apart).
+    // Escape says not now; a second solve the same day asks nothing (a day apart), nor does its problem (4 hours apart).
     await np.keyboard.press('Escape');
     await np.waitForSelector('dialog.nudge', { state: 'detached' });
     await solve('two-wall-tank');
@@ -3256,6 +3669,39 @@ try {
     const stacked = await np.evaluate(() => [...document.querySelectorAll('dialog.nudge button')].map((b) => Math.round(b.getBoundingClientRect().top)));
     if (!(stacked[1] < stacked[0])) throw new Error(`on a phone the main action comes first: ${stacked}`);
     if (shotsDir) await np.waitForTimeout(400), await np.screenshot({ path: `${shotsDir}/390-offer-push.png` });
+    await np.click('dialog.nudge button:has-text("Not now")');
+    await np.waitForSelector('dialog.nudge', { state: 'detached' });
+
+    // The daily quiz results bring a player back: when the next quiz opens, and for a signed-in
+    // player without reminders a one-tap "Remind me tomorrow" in place of the push dialog.
+    const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type' };
+    await np.route('https://example.supabase.co/functions/v1/daily-quiz/**', (r) => {
+      if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: cors });
+      const day = new URL(r.request().url()).searchParams.get('day') ?? JSON.parse(r.request().postData() ?? '{}').day ?? '';
+      const board = { day, week: { start: day, end: day }, players: 1, daily: [{ rank: 1, name: 'Grace', correct: 3, total: 5, ms: 30000, you: true }], weekly: [], me: { name: 'Grace', played: true, streak: 1 } };
+      return r.fulfill({ contentType: 'application/json', headers: cors, body: JSON.stringify(r.request().url().includes('/submit') ? { recorded: true, board } : board) });
+    });
+    await np.evaluate(() => (localStorage.removeItem('__e2eSubscription'), localStorage.removeItem('lfb:nudges:v1'), localStorage.removeItem('lfb:quiz:v1'), localStorage.setItem('lfb:quiz-lang', 'en')));
+    const subscribesBefore = pushCalls.filter((c) => c === '/subscribe').length;
+    await np.goto(`${BASE}#/quiz/daily`);
+    await np.waitForSelector('.quiz-option:not(:disabled)');
+    for (let i = 0; i < 5; i++) {
+      await np.click('.quiz-option:not(:disabled) >> nth=0');
+      await np.click('.quiz-next');
+    }
+    await np.waitForSelector('.quiz-results .quiz-next-in:has-text("Next quiz in")');
+    await np.waitForSelector('.quiz-results .quiz-remind-btn:has-text("Remind me tomorrow")');
+    await np.waitForTimeout(2200);
+    if (await np.locator('dialog.nudge').count()) throw new Error('the push dialog opened over the daily quiz results, which offer reminders in place');
+    const remind = await np.evaluate(() => ({ over: document.documentElement.scrollWidth - innerWidth, inCard: Boolean(document.querySelector('.quiz-result-card .quiz-remind-btn')) }));
+    if (remind.over > 0 || !remind.inCard) throw new Error(`reminder on the results at 390: ${JSON.stringify(remind)}`);
+    if (shotsDir) await np.screenshot({ path: `${shotsDir}/390-quiz-remind.png` });
+    await np.click('.quiz-remind-btn');
+    await np.waitForSelector('.quiz-remind-on:has-text("Reminders are on. See you tomorrow.")');
+    if (pushCalls.filter((c) => c === '/subscribe').length !== subscribesBefore + 1) throw new Error(`Remind me tomorrow must subscribe this device once: ${pushCalls}`);
+    // Back on the page with today done, the same card says reminders are on.
+    await np.reload();
+    await np.waitForSelector('.quiz-result-card .quiz-remind-on');
     await ctx.close();
   });
 
@@ -3367,9 +3813,17 @@ try {
       ['#/battle', '.pick-row', null, '44-he-battle-setup'],
       ['#/quiz', '.quiz-topic', null, '44-he-quiz'],
       ['#/me', '.profile-section-title', null, '44-he-profile'],
+      ['#/learn/arrays-hashing', '.guide-pattern', 'Arrays & Hashing', '44-he-guide'],
+      ['#/learn/bit-manipulation', '.guide-pattern', 'Bit Manipulation', '44-he-guide-bits'],
+      ['#/learn/trees', '.guide-pattern', 'Trees', '44-he-guide-trees'],
+      ['#/learn/graphs', '.guide-pattern', 'Graphs', '44-he-guide-graphs'],
+      ['#/learn/range-queries', '.guide-pattern', 'Range Queries', '44-he-guide-ranges'],
     ]) {
       await hp.goto(`${BASE}${hash}`);
       await hp.waitForSelector(wait, { timeout: 30000 });
+      // Two guides in a row share the wait selector, so the old page can still be on screen: wait
+      // for the heading too (a miss falls through to the error below, with what was there).
+      if (h1) await hp.waitForFunction((t) => document.querySelector('#view h1')?.textContent.trim() === t, h1, { timeout: 15000 }).catch(() => {});
       const page = await look();
       // A company page's heading is the company's name, in English; the page around it is Hebrew.
       const hebrew = await hp.evaluate(() => /[\u0590-\u05FF]/.test(document.querySelector('#view .page-head, #view header, #view')?.textContent ?? ''));

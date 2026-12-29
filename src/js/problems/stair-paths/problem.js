@@ -86,6 +86,39 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Reduce inside the loop, not at the end. The counts grow exponentially, so they overflow 64-bit
     integers (and lose precision in JavaScript past 2^53) within about 90 steps.</p>
+    <h4>Brute force first</h4>
+    <p>Recurse straight from the recurrence: <code>ways(n) = ways(n - 1) + ways(n - 2)</code> with
+    <code>ways(0) = ways(1) = 1</code>. It is correct, but it recomputes the same staircases over and
+    over and makes <code>2 * ways(n) - 1</code> calls, O(1.618^n) time: already about 3.7 * 10^9 calls
+    at <code>n = 45</code>, and hopeless at 10^6. Memoizing cuts it to O(n) time, but the recursion
+    is still 10^6 frames deep and the memo holds O(n) values when two are enough.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 10</code>, with <code>a = ways(i - 2)</code> and <code>b = ways(i - 1)</code>
+    before each step (no reduction happens yet, every count is below the modulus):</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>i</th><th>a</th><th>b</th><th>ways(i) = a + b</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>3</td><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>4</td><td>2</td><td>3</td><td>5</td></tr>
+        <tr><td>5</td><td>3</td><td>5</td><td>8</td></tr>
+        <tr><td>6</td><td>5</td><td>8</td><td>13</td></tr>
+        <tr><td>7</td><td>8</td><td>13</td><td>21</td></tr>
+        <tr><td>8</td><td>13</td><td>21</td><td>34</td></tr>
+        <tr><td>9</td><td>21</td><td>34</td><td>55</td></tr>
+        <tr><td>10</td><td>34</td><td>55</td><td>89: return <code>89</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Moves of 1 to <code>k</code> steps: sum the last <code>k</code> counts, kept as a sliding window sum for O(n) time and O(k) space.</li>
+      <li>Some steps are broken: set their count to 0 and run the same loop.</li>
+      <li><code>n</code> up to 10^18: raise the matrix <code>[[1,1],[1,0]]</code> to the n-th power by repeated squaring, O(log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you find the recurrence from the last move instead of listing small cases, name the
+    exponential recursion and why memoization fixes it, then drop to two variables. Here, also that
+    you reduce on every step and know why a 32-bit sum of two values near 10^9 can overflow.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

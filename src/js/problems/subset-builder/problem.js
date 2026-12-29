@@ -138,6 +138,36 @@ export const problem = {
     <p>Store a copy of the current subset, not the working list itself, or every entry ends up as
     the same emptied list. And sort numerically first: the input is unsorted, and a string sort
     would put <code>-1</code> and <code>10</code> in the wrong places.</p>
+    <h4>Brute force first</h4>
+    <p>Count a bitmask from 0 to 2^n - 1, take the values whose bits are set, then sort the list of
+    subsets. Every subset is one mask, so it is correct, and producing them is already O(2^n * n).
+    The waste is the final sort: about 2^n * log(2^n) comparisons of up to n values, O(2^n * n^2),
+    some 3.2 * 10^6 value comparisons at n = 14. The depth-first search emits the subsets already in
+    order, so no sort is needed.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [3,1]</code>, sorted to <code>[1,3]</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>call</th><th>current subset</th><th>record</th><th>then try</th></tr></thead>
+      <tbody>
+        <tr><td>dfs(0)</td><td>[]</td><td>[]</td><td>add 1, then add 3</td></tr>
+        <tr><td>dfs(1)</td><td>[1]</td><td>[1]</td><td>add 3</td></tr>
+        <tr><td>dfs(2)</td><td>[1,3]</td><td>[1,3]</td><td>nothing left; remove 3, then 1</td></tr>
+        <tr><td>dfs(2)</td><td>[3]</td><td>[3]</td><td>nothing left; remove 3</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[[],[1],[1,3],[3]]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The values may repeat: sort, and skip a value equal to the one before it at the same depth.</li>
+      <li>Only subsets of size <code>k</code>: record only at depth <code>k</code>, and stop early when
+      too few values remain.</li>
+      <li>Iterative version: start from <code>[[]]</code> and, for each value, append a copy of every
+      subset with that value added (a different order, then sorted).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you state the output size, 2^n subsets, as the lower bound, record a copy rather than the
+    working list, and can explain why recording on entry gives the required order. Knowing both the
+    recursion and the bitmask version is a plus.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

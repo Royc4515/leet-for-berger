@@ -138,6 +138,34 @@ export const problem = {
     <p>Ignoring the tie rule. A heap or bucket approach that returns tied values in arbitrary order
     gives the right set but the wrong list, and can even pick the wrong value at the cut-off. The
     smaller value must win every tie.</p>
+    <h4>Brute force first</h4>
+    <p>For each distinct value, scan the whole array to count it, then pick the best value
+    <code>k</code> times. It is correct, but counting alone is O(n * d): with n = 10^5 and up to
+    d = 20001 distinct values, that is about 2 * 10^9 comparisons. One counting pass with a hash map
+    replaces all of those scans.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [4,4,6,6,5]</code>, <code>k = 2</code>, where 4 and 6 tie:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>step</th><th>x</th><th>count after</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>4</td><td>{4: 1}</td></tr>
+        <tr><td>2</td><td>4</td><td>{4: 2}</td></tr>
+        <tr><td>3</td><td>6</td><td>{4: 2, 6: 1}</td></tr>
+        <tr><td>4</td><td>6</td><td>{4: 2, 6: 2}</td></tr>
+        <tr><td>5</td><td>5</td><td>{4: 2, 6: 2, 5: 1}</td></tr>
+        <tr><td>sort</td><td></td><td>by (count desc, value asc): 4, 6, 5</td></tr>
+        <tr><td>cut</td><td></td><td>first 2: return <code>[4,6]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Linear time: bucket values by count (counts run 1 to n), walk buckets from high to low, sort each small bucket by value.</li>
+      <li>k much smaller than d: a min-heap of size <code>k</code> keyed by (count, -value) gives O(n + d log k).</li>
+      <li>A stream too large to hold: approximate with a Count-Min sketch or Misra-Gries counters plus a small heap.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Separating the counting pass from the ranking step, stating the tie rule in the comparator,
+    and knowing at least two ranking options (sort, heap or buckets) with their costs.</p>
   `,
 
   signature: {

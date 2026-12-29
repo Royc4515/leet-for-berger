@@ -15,6 +15,7 @@ import { catalogEntry } from '../../problems/index.js';
 import { pathProgress, conceptLabel, topicStartsOpen, TIER_SUMMARIES, TIER_TITLES_HE } from '../../data/learning-path.js';
 import { TOPICS } from '../../data/taxonomy.js';
 import { loadPath } from '../../data/path-loader.js';
+import { hasGuide, guideHash } from '../../data/guides.js';
 
 const topicTitle = (id) => TOPICS.find((t) => t.id === id)?.title ?? id;
 const STATUS_LABEL = { solved: 'Solved', assisted: 'Assisted', attempted: 'Attempted' };
@@ -76,6 +77,7 @@ export function renderPath(root, { store }) {
     const body = h(
       'div.path-topic-body',
       { id: bodyId, hidden: !open },
+      hasGuide(topic.id) ? h('p.path-guide', {}, h('a', { href: guideHash(topic.id) }, tp(`Read the ${topic.title} guide`, `למדריך של ${topic.title}`))) : null,
       topic.prereqs.length ? h('p.hint-text.path-prereqs', {}, tp('Builds on ', 'נשען על '), topic.prereqs.map((id, i) => [i ? ', ' : '', h('a', { href: `#/map/${id}` }, topicTitle(id))])) : null,
       h(
         'ol.path-problems',
@@ -169,7 +171,7 @@ export function renderPath(root, { store }) {
           }),
           actions: [
             h('a.btn.btn-ghost.btn-sm', { href: nextTopic ? `#/map/${nextTopic.id}` : '#/map' }, tp('See it on the map', 'לראות במפה')),
-            shareButton({ name: tp('Share your learning path progress', 'לשתף את ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
+            shareButton({ name: tp('Share your learning path progress', 'שיתוף ההתקדמות במסלול הלמידה'), get: (lang) => pathShare({ ...overall, lang }) }),
           ],
         }),
         h(

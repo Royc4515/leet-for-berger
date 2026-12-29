@@ -169,6 +169,40 @@ export const problem = {
     <p>Using a plain <code>JOIN</code>: it is an inner join and silently drops every person without an
     address. Joining on <code>addressId</code> instead of <code>personId</code> is the other common slip,
     since both tables have an id column that looks plausible.</p>
+    <h4>Brute force first</h4>
+    <p>Build the two halves separately: an inner join for people with addresses, plus a
+    <code>UNION ALL</code> of people where <code>NOT EXISTS</code> a matching address. It is correct,
+    but without an index on <code>Address.personId</code> each correlated <code>NOT EXISTS</code> scans
+    the whole <code>Address</code> table, O(n * m): about 10^4 * 10^4 = 10^8 row comparisons at the
+    limits. Correlated scalar subqueries for <code>city</code> and <code>state</code> are worse: the same
+    cost, and they can return only one address per person.</p>
+    <h4>Trace</h4>
+    <p>Visible test 4: one person, two addresses, both his. The left join walks <code>Person</code>:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>personId</th><th>lastName</th><th>firstName</th><th>matching addresses</th></tr></thead>
+      <tbody>
+        <tr><td>5</td><td>Dahan</td><td>Gil</td><td>1 and 2: two output rows</td></tr>
+      </tbody>
+    </table>
+    <table class="trace">
+      <thead><tr><th>addressId</th><th>personId</th><th>city</th><th>state</th><th>joins to</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>5</td><td>Haifa</td><td>North</td><td>Gil</td></tr>
+        <tr><td>2</td><td>5</td><td>Austin</td><td>TX</td><td>Gil</td></tr>
+      </tbody>
+    </table>
+    <p>Result: <code>[["Gil","Dahan","Haifa","North"],["Gil","Dahan","Austin","TX"]]</code>. A person
+    with no address (visible test 2) would instead give one row ending in <code>null, null</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Show each person once, even with several addresses: <code>GROUP BY</code> the person and pick one address, or aggregate them with <code>GROUP_CONCAT(city)</code>.</li>
+      <li>List only people with no address: the same left join with <code>WHERE a.addressId IS NULL</code> (an anti-join).</li>
+      <li>Filter addresses to one state without losing people: put <code>a.state = 'TX'</code> in the <code>ON</code> clause, not in <code>WHERE</code>, which would turn the left join back into an inner one.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you pick <code>LEFT JOIN</code> from the word "every", put <code>Person</code> on the left,
+    join on <code>personId</code>, and know the difference between a condition in <code>ON</code> and the
+    same condition in <code>WHERE</code>.</p>
   `,
 
   signature,

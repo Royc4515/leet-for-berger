@@ -6,6 +6,7 @@
 //
 // VERIFY_LANGUAGES=java,go (or "sql", or "none") limits which solutions run, so CI can run one
 // language per parallel job; unset runs all. tests/ci.test.js checks the CI matrix covers them all.
+// VERIFY_PROBLEMS=same-tree,grid-min-path limits which problems run, for authoring one locally.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -21,6 +22,7 @@ import { sqlEngineAvailable, loadSqlEngine, runSqlCases } from '../scripts/verif
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const REQUIRE_ALL = process.env.REQUIRE_ALL_LANGUAGES === '1';
+const ONLY_PROBLEMS = process.env.VERIFY_PROBLEMS ? new Set(process.env.VERIFY_PROBLEMS.split(',').map((p) => p.trim())) : null;
 const ONLY = process.env.VERIFY_LANGUAGES ? new Set(process.env.VERIFY_LANGUAGES.split(',').map((l) => l.trim())) : null;
 const selected = (lang) => !ONLY || ONLY.has(lang);
 const works = (cmd, args) => {
@@ -111,13 +113,15 @@ function verifySql(problem, suite) {
   });
 }
 
-const problems = await loadAllProblems();
+const allProblems = await loadAllProblems();
 const problemDirs = readdirSync(join(ROOT, 'src/js/problems'), { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(join(ROOT, 'src/js/problems', d.name, 'problem.js')));
 
 // The loop below verifies what the catalog lists; a problem missing from it would skip silently.
 test('every problem directory is verified (none missing from the catalog)', () => {
-  assert.equal(problems.length, problemDirs.length, 'run: node scripts/content/build-catalog.mjs');
+  assert.equal(allProblems.length, problemDirs.length, 'run: node scripts/content/build-catalog.mjs');
 });
+
+const problems = ONLY_PROBLEMS ? allProblems.filter((p) => ONLY_PROBLEMS.has(p.id)) : allProblems;
 
 for (const problem of problems) {
   const suite = buildSuite(problem);

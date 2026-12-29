@@ -1,0 +1,257 @@
+{
+ "topic": "math-basics",
+ "code": {
+  "digit-manipulation": {
+   "js": "// Peel digits off the end with % 10, drop them with Math.trunc(n / 10).\nfunction reverseDigits(n) {\n  let rev = 0;\n  while (n > 0) {\n    rev = rev * 10 + (n % 10);\n    n = Math.trunc(n / 10);\n  }\n  return rev;\n}\n\nreverseDigits(1234); // 4321",
+   "py": "# Peel digits off the end with % 10, drop them with // 10.\ndef reverse_digits(n):\n    rev = 0\n    while n > 0:\n        rev = rev * 10 + n % 10\n        n //= 10\n    return rev\n\nreverse_digits(1234)  # 4321"
+  },
+  "number-conversion": {
+   "js": "// Any base works the same way: take the remainder, then divide.\nfunction toBase(n, base) {\n  if (n === 0) return '0';\n  const digits = '0123456789abcdef';\n  let out = '';\n  while (n > 0) {\n    out = digits[n % base] + out;\n    n = Math.floor(n / base);\n  }\n  return out;\n}\n\ntoBase(10, 2); // '1010'",
+   "py": "# Any base works the same way: take the remainder, then divide.\ndef to_base(n, base):\n    if n == 0:\n        return '0'\n    digits = '0123456789abcdef'\n    out = []\n    while n > 0:\n        out.append(digits[n % base])\n        n //= base\n    return ''.join(reversed(out))\n\nto_base(10, 2)  # '1010'"
+  },
+  "big-number-arithmetic": {
+   "js": "// Add two numbers given as digit strings, right to left, with a carry,\n// so the size of the number never overflows anything.\nfunction addStrings(a, b) {\n  let i = a.length - 1, j = b.length - 1, carry = 0;\n  const out = [];\n  while (i >= 0 || j >= 0 || carry) {\n    const sum = (i >= 0 ? +a[i--] : 0) + (j >= 0 ? +b[j--] : 0) + carry;\n    out.push(sum % 10);\n    carry = Math.floor(sum / 10);\n  }\n  return out.reverse().join('');\n}",
+   "py": "# Add two numbers given as digit strings, right to left, with a carry.\n# (Python ints never overflow, but the interviewer wants the method.)\ndef add_strings(a, b):\n    i, j, carry = len(a) - 1, len(b) - 1, 0\n    out = []\n    while i >= 0 or j >= 0 or carry:\n        total = carry\n        if i >= 0:\n            total += int(a[i])\n            i -= 1\n        if j >= 0:\n            total += int(b[j])\n            j -= 1\n        out.append(str(total % 10))\n        carry = total // 10\n    return ''.join(reversed(out))"
+  },
+  "closed-form": {
+   "js": "// A formula instead of a loop: 1 + 2 + ... + n = n(n + 1) / 2, O(1).\nfunction missingFromRange(nums) {\n  const n = nums.length;\n  const expected = (n * (n + 1)) / 2;\n  return expected - nums.reduce((a, b) => a + b, 0);\n}\n\nmissingFromRange([3, 0, 1]); // 2",
+   "py": "# A formula instead of a loop: 1 + 2 + ... + n = n(n + 1) / 2, O(1).\ndef missing_from_range(nums):\n    n = len(nums)\n    return n * (n + 1) // 2 - sum(nums)\n\nmissing_from_range([3, 0, 1])  # 2"
+  },
+  "modular-arithmetic": {
+   "js": "// Keep numbers small by taking % MOD after every step:\n// (a + b) % m and (a * b) % m can be applied as you go.\n// In JavaScript, a product above 2^53 loses precision: use BigInt for it.\nconst MOD = 1_000_000_007n;\nfunction productMod(nums) {\n  let result = 1n;\n  for (const x of nums) result = (result * BigInt(x)) % MOD;\n  return Number(result);\n}",
+   "py": "# Keep numbers small by taking % MOD after every step:\n# (a + b) % m and (a * b) % m can be applied as you go.\nMOD = 1_000_000_007\n\ndef product_mod(nums):\n    result = 1\n    for x in nums:\n        result = result * x % MOD\n    return result"
+  },
+  "gcd-lcm": {
+   "js": "// Euclid: gcd(a, b) = gcd(b, a % b), O(log min(a, b)).\nconst gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));\n// Divide before multiplying so the product stays small.\nconst lcm = (a, b) => (a / gcd(a, b)) * b;\n\ngcd(12, 18); // 6\nlcm(4, 6); // 12",
+   "py": "# Euclid: gcd(a, b) = gcd(b, a % b), O(log min(a, b)).\ndef gcd(a, b):\n    while b:\n        a, b = b, a % b\n    return a\n\ndef lcm(a, b):\n    return a // gcd(a, b) * b\n\n# The standard library has both: math.gcd, math.lcm"
+  },
+  "prime-sieve": {
+   "js": "// Sieve of Eratosthenes: every prime below n in O(n log log n).\n// Start crossing out at p * p: smaller multiples were crossed out already.\nfunction primesBelow(n) {\n  const composite = new Uint8Array(n);\n  const primes = [];\n  for (let p = 2; p < n; p++) {\n    if (composite[p]) continue;\n    primes.push(p);\n    for (let m = p * p; m < n; m += p) composite[m] = 1;\n  }\n  return primes;\n}",
+   "py": "# Sieve of Eratosthenes: every prime below n in O(n log log n).\n# Start crossing out at p * p: smaller multiples were crossed out already.\ndef primes_below(n):\n    composite = [False] * n\n    primes = []\n    for p in range(2, n):\n        if composite[p]:\n            continue\n        primes.append(p)\n        for m in range(p * p, n, p):\n            composite[m] = True\n    return primes"
+  },
+  "fast-power": {
+   "js": "// Exponentiation by squaring: O(log e) multiplications instead of e.\n// BigInt keeps the products exact before the modulo.\nfunction powMod(base, exp, mod) {\n  let result = 1n, b = BigInt(base) % BigInt(mod), e = BigInt(exp);\n  const m = BigInt(mod);\n  while (e > 0n) {\n    if (e & 1n) result = (result * b) % m;\n    b = (b * b) % m;\n    e >>= 1n;\n  }\n  return Number(result);\n}",
+   "py": "# Exponentiation by squaring: O(log e) multiplications instead of e.\ndef pow_mod(base, exp, mod):\n    result, b = 1, base % mod\n    while exp > 0:\n        if exp & 1:\n            result = result * b % mod\n        b = b * b % mod\n        exp >>= 1\n    return result\n\n# Built in: pow(base, exp, mod)"
+  },
+  "combinatorics": {
+   "js": "// n choose k without huge factorials: multiply and divide as you go.\n// Each partial product is itself a binomial, so the division is exact.\nfunction choose(n, k) {\n  k = Math.min(k, n - k);\n  let result = 1;\n  for (let i = 1; i <= k; i++) result = (result * (n - k + i)) / i;\n  return result;\n}\n\nchoose(5, 2); // 10",
+   "py": "# n choose k without huge factorials: multiply and divide as you go.\n# Each partial product is itself a binomial, so the division is exact.\ndef choose(n, k):\n    k = min(k, n - k)\n    result = 1\n    for i in range(1, k + 1):\n        result = result * (n - k + i) // i\n    return result\n\n# Built in: math.comb(n, k)"
+  },
+  "geometry": {
+   "js": "// The cross product tells the turn direction of three points:\n// > 0 counter-clockwise, < 0 clockwise, 0 on one line. Integers only, no angles.\nconst cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);\n\n// Compare squared distances to avoid square roots and floating point.\nconst dist2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;",
+   "py": "# The cross product tells the turn direction of three points:\n# > 0 counter-clockwise, < 0 clockwise, 0 on one line. Integers only, no angles.\ndef cross(o, a, b):\n    return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])\n\n# Compare squared distances to avoid square roots and floating point.\ndef dist2(p, q):\n    return (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2"
+  },
+  "game-theory": {
+   "js": "// Win or lose from a position: a position wins if some move leads to a losing one.\n// Tabulate small cases, spot the pattern, then prove it.\n// Here, taking 1 to 3 stones, the player to move loses exactly when n % 4 === 0.\nfunction firstPlayerWins(n) {\n  const wins = [false];\n  for (let i = 1; i <= n; i++) {\n    wins[i] = [1, 2, 3].some((take) => take <= i && !wins[i - take]);\n  }\n  return wins[n];\n}",
+   "py": "# Win or lose from a position: a position wins if some move leads to a losing one.\n# Tabulate small cases, spot the pattern, then prove it.\n# Here, taking 1 to 3 stones, the player to move loses exactly when n % 4 == 0.\ndef first_player_wins(n):\n    wins = [False] * (n + 1)\n    for i in range(1, n + 1):\n        wins[i] = any(take <= i and not wins[i - take] for take in (1, 2, 3))\n    return wins[n]"
+  }
+ },
+ "en": {
+  "summary": "The arithmetic interviewers expect you to do by hand: digits, bases, remainders, primes and counting. Most of it replaces a slow loop with a short formula.",
+  "why": [
+   "Math problems test whether you can reason about numbers instead of looping over them. Summing 1..n in a loop is O(n); the formula `n(n + 1) / 2` is O(1). Counting primes by trial division is O(n sqrt n); a sieve is O(n log log n).",
+   "They also test the edges of the machine: integers that overflow (`int` in Java and C++, numbers above 2^53 in JavaScript), division that rounds, and negative remainders. Knowing where those bite is half the topic."
+  ],
+  "idea": [
+   "Before writing a loop, work three or four small cases by hand and look for a pattern or a known identity. The code is usually short once the math is clear.",
+   "When numbers grow large, keep them small as you go (take the remainder after each step) or treat them as strings of digits."
+  ],
+  "patterns": {
+   "digit-manipulation": {
+    "title": "Digit manipulation",
+    "body": [
+     "`n % 10` is the last digit and dividing by 10 drops it. Loop until the number is 0 to visit every digit, right to left.",
+     "Converting to a string also works and is fine in an interview, but say why you might avoid it (extra memory, and a follow-up may forbid it)."
+    ]
+   },
+   "number-conversion": {
+    "title": "Base and format conversion",
+    "body": [
+     "To write a number in base b, take `n % b` as the last digit and divide by b, until the number is 0. To read one, go left to right: `value = value * b + digit`.",
+     "Roman numerals and similar formats are the same idea with a table of symbols and a rule for subtraction."
+    ]
+   },
+   "big-number-arithmetic": {
+    "title": "Arithmetic on digit strings",
+    "body": [
+     "When numbers are given as strings because they are too long for any integer type, do school arithmetic: right to left, one digit at a time, with a carry.",
+     "Multiplication works the same way: digit `i` times digit `j` lands at position `i + j` of the result."
+    ]
+   },
+   "closed-form": {
+    "title": "Closed-form formulas",
+    "body": [
+     "A known identity replaces a loop: the sum of 1..n, the sum of a geometric series, the sign of a product (count the negatives instead of multiplying).",
+     "Look for one whenever a loop only accumulates a sum, a count or a sign."
+    ]
+   },
+   "modular-arithmetic": {
+    "title": "Modular arithmetic",
+    "body": [
+     "\"Return the answer modulo 10^9 + 7\" means the true answer is huge. Addition and multiplication can be reduced after every step, so the numbers never grow.",
+     "Subtraction can go negative: add the modulus before taking the remainder, `(a - b + MOD) % MOD`. In JavaScript, a product of two numbers near 10^9 exceeds 2^53, so use `BigInt` or split the multiplication."
+    ]
+   },
+   "gcd-lcm": {
+    "title": "GCD and LCM",
+    "body": [
+     "Euclid's algorithm finds the greatest common divisor in O(log) steps. The least common multiple follows: `a / gcd(a, b) * b`.",
+     "GCD shows up in problems about repeating patterns: two strings built from one repeated block share a block whose length is the gcd of their lengths."
+    ]
+   },
+   "prime-sieve": {
+    "title": "Prime sieve",
+    "body": [
+     "To find every prime below n, cross out the multiples of each prime, starting at its square. What survives is prime.",
+     "To test one number, trial division up to its square root is enough: a factor above it would pair with one below."
+    ]
+   },
+   "fast-power": {
+    "title": "Fast power",
+    "body": [
+     "`x^n` by squaring: if n is even, `x^n = (x^(n/2))^2`; if odd, multiply one more x. That is O(log n) multiplications.",
+     "Combined with a modulus it computes `x^n mod m` for n in the billions. Negative exponents mean `1 / x^(-n)`."
+    ]
+   },
+   "combinatorics": {
+    "title": "Counting",
+    "body": [
+     "Count arrangements instead of listing them: `n!` orders of n items, `n! / (a! b! ...)` when some items repeat, and \"n choose k\" ways to pick k of n.",
+     "With a modulus, division becomes multiplication by a modular inverse; until then, multiply and divide step by step so the numbers stay small."
+    ]
+   },
+   "geometry": {
+    "title": "Integer geometry",
+    "body": [
+     "Stay in integers: compare squared distances instead of distances, and use the cross product to test turn direction or whether points lie on one line.",
+     "Floating point equality (`0.1 + 0.2 === 0.3` is false) breaks geometry code; avoid division and square roots until the last step."
+    ]
+   },
+   "game-theory": {
+    "title": "Two-player games",
+    "body": [
+     "With optimal play, a position is winning if some move leads to a losing position, and losing if every move leads to a winning one.",
+     "Fill a table for small inputs; the winners usually repeat with a period you can then turn into a one-line answer."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is one number, or the output must be given modulo a large prime.",
+   "A loop would run up to n or more times, and n can be 10^9.",
+   "The statement talks about digits, bases, divisors, primes, or the number of ways to do something.",
+   "Two players alternate moves and both play optimally.",
+   "Coordinates on a grid or a plane, with a question about distance, alignment or area."
+  ],
+  "mistakes": [
+   "Overflow: multiplying two values near 10^9 in a 32-bit int, or above 2^53 in JavaScript, before taking the remainder.",
+   "A negative remainder: in JavaScript, Java and C++, `-7 % 3` is `-1`, not `2`.",
+   "Integer division that rounds the wrong way for negatives: use `Math.trunc` in JavaScript when you want to drop the fraction, and note that Python's `//` rounds down.",
+   "Comparing floating point values with `===` or `==`.",
+   "Forgetting 0, 1 and negative input, which break most digit loops and prime checks."
+  ]
+ },
+ "he": {
+  "summary": "החשבון שמראיינים מצפים לראות בלי ספריות: ספרות, בסיסים, שאריות, ראשוניים וספירה. רובו מחליף לולאה איטית בנוסחה קצרה.",
+  "why": [
+   "בעיות מתמטיקה בודקות אם אפשר לחשוב על מספרים במקום לעבור עליהם בלולאה. סכום של 1..n בלולאה הוא O(n); הנוסחה `n(n + 1) / 2` היא O(1). ספירה של ראשוניים בחלוקות ניסיון היא O(n sqrt n); sieve הוא O(n log log n).",
+   "הן בודקות גם את הגבולות של המחשב: מספרים שעושים overflow (`int` ב-Java וב-C++, מספרים מעל 2^53 ב-JavaScript), חילוק שמעגל, ושאריות שליליות. לדעת איפה זה נושך זה חצי מהנושא."
+  ],
+  "idea": [
+   "לפני שכותבים לולאה, פותרים ביד שלושה או ארבעה מקרים קטנים ומחפשים תבנית או זהות מוכרת. כשהמתמטיקה ברורה, הקוד בדרך כלל קצר.",
+   "כשמספרים גדלים, שומרים אותם קטנים לאורך הדרך (לוקחים שארית אחרי כל צעד) או מתייחסים אליהם כמחרוזות של ספרות."
+  ],
+  "patterns": {
+   "digit-manipulation": {
+    "title": "Digit manipulation",
+    "body": [
+     "`n % 10` היא הספרה האחרונה, וחילוק ב-10 מוריד אותה. ממשיכים עד שהמספר הוא 0 כדי לעבור על כל הספרות, מימין לשמאל.",
+     "גם המרה למחרוזת עובדת וזה בסדר בראיון, אבל כדאי להגיד למה אולי להימנע ממנה (זיכרון נוסף, ושאלת המשך עלולה לאסור אותה)."
+    ]
+   },
+   "number-conversion": {
+    "title": "Base and format conversion",
+    "body": [
+     "כדי לכתוב מספר בבסיס b, לוקחים את `n % b` כספרה האחרונה ומחלקים ב-b, עד שהמספר הוא 0. כדי לקרוא מספר, עוברים משמאל לימין: `value = value * b + digit`.",
+     "ספרות רומיות ופורמטים דומים הם אותו רעיון, עם טבלת סימנים וכלל לחיסור."
+    ]
+   },
+   "big-number-arithmetic": {
+    "title": "Arithmetic on digit strings",
+    "body": [
+     "כשמספרים מגיעים כמחרוזות כי הם ארוכים מדי לכל טיפוס של מספר שלם, עושים חשבון כמו בבית הספר: מימין לשמאל, ספרה אחרי ספרה, עם carry.",
+     "כפל עובד באותה דרך: ספרה `i` כפול ספרה `j` נוחתת במקום `i + j` של התוצאה."
+    ]
+   },
+   "closed-form": {
+    "title": "Closed-form formulas",
+    "body": [
+     "זהות מוכרת מחליפה לולאה: סכום של 1..n, סכום של סדרה הנדסית, הסימן של מכפלה (סופרים את השליליים במקום לכפול).",
+     "מחפשים זהות כזאת בכל פעם שלולאה רק צוברת סכום, מונה או סימן."
+    ]
+   },
+   "modular-arithmetic": {
+    "title": "Modular arithmetic",
+    "body": [
+     "\"להחזיר את התשובה modulo 10^9 + 7\" אומר שהתשובה האמיתית ענקית. אפשר לצמצם חיבור וכפל אחרי כל צעד, כך שהמספרים לא גדלים.",
+     "חיסור יכול לצאת שלילי: מוסיפים את המודולו לפני שלוקחים שארית, `(a - b + MOD) % MOD`. ב-JavaScript, מכפלה של שני מספרים קרובים ל-10^9 עוברת את 2^53, אז משתמשים ב-`BigInt` או מפצלים את הכפל."
+    ]
+   },
+   "gcd-lcm": {
+    "title": "GCD and LCM",
+    "body": [
+     "האלגוריתם של אוקלידס מוצא את המחלק המשותף הגדול ביותר ב-O(log) צעדים. הכפולה המשותפת הקטנה ביותר נובעת ממנו: `a / gcd(a, b) * b`.",
+     "GCD מופיע בבעיות על תבניות חוזרות: שתי מחרוזות שבנויות מאותו בלוק חוזר חולקות בלוק שאורכו ה-gcd של האורכים שלהן."
+    ]
+   },
+   "prime-sieve": {
+    "title": "Prime sieve",
+    "body": [
+     "כדי למצוא את כל הראשוניים מתחת ל-n, מוחקים את הכפולות של כל ראשוני, החל מהריבוע שלו. מה שנשאר הוא ראשוני.",
+     "כדי לבדוק מספר אחד, מספיקות חלוקות ניסיון עד השורש שלו: מחלק שגדול מהשורש היה מתחבר למחלק שקטן ממנו."
+    ]
+   },
+   "fast-power": {
+    "title": "Fast power",
+    "body": [
+     "`x^n` בעזרת העלאה בריבוע: אם n זוגי, `x^n = (x^(n/2))^2`; אם אי-זוגי, כופלים ב-x נוסף. זה O(log n) פעולות כפל.",
+     "יחד עם מודולו זה מחשב `x^n mod m` עבור n במיליארדים. מעריך שלילי אומר `1 / x^(-n)`."
+    ]
+   },
+   "combinatorics": {
+    "title": "Counting",
+    "body": [
+     "סופרים סידורים במקום לפרט אותם: `n!` סדרים של n פריטים, `n! / (a! b! ...)` כשחלק מהפריטים חוזרים, ו-\"n choose k\" דרכים לבחור k מתוך n.",
+     "עם מודולו, חילוק הופך לכפל ב-modular inverse; עד אז, כופלים ומחלקים צעד אחרי צעד כדי שהמספרים יישארו קטנים."
+    ]
+   },
+   "geometry": {
+    "title": "Integer geometry",
+    "body": [
+     "נשארים במספרים שלמים: משווים מרחקים בריבוע במקום מרחקים, ומשתמשים ב-cross product כדי לבדוק כיוון פנייה או אם נקודות על קו אחד.",
+     "השוואה של floating point (`0.1 + 0.2 === 0.3` מחזיר false) שוברת קוד של גיאומטריה; נמנעים מחילוק ומשורשים עד הצעד האחרון."
+    ]
+   },
+   "game-theory": {
+    "title": "Two-player games",
+    "body": [
+     "כששני השחקנים משחקים אופטימלית, מצב הוא מנצח אם יש מהלך שמוביל למצב מפסיד, ומפסיד אם כל מהלך מוביל למצב מנצח.",
+     "ממלאים טבלה לקלטים קטנים; המנצחים בדרך כלל חוזרים במחזור, ואותו אפשר להפוך לתשובה בשורה אחת."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט הוא מספר אחד, או שצריך להחזיר את הפלט modulo ראשוני גדול.",
+   "לולאה הייתה רצה n פעמים ויותר, ו-n יכול להיות 10^9.",
+   "הניסוח מדבר על ספרות, בסיסים, מחלקים, ראשוניים, או מספר הדרכים לעשות משהו.",
+   "שני שחקנים עושים מהלכים לסירוגין, ושניהם משחקים אופטימלית.",
+   "קואורדינטות על לוח או במישור, עם שאלה על מרחק, קו ישר או שטח."
+  ],
+  "mistakes": [
+   "overflow: לכפול שני ערכים קרובים ל-10^9 ב-int של 32 ביט, או מעל 2^53 ב-JavaScript, לפני שלוקחים שארית.",
+   "שארית שלילית: ב-JavaScript, Java ו-C++, `-7 % 3` הוא `-1`, לא `2`.",
+   "חילוק שלם שמעגל לכיוון הלא נכון בשליליים: ב-JavaScript משתמשים ב-`Math.trunc` כדי להוריד את השבר, וב-Python צריך לזכור ש-`//` מעגל למטה.",
+   "להשוות ערכי floating point עם `===` או `==`.",
+   "לשכוח את 0, 1 וקלט שלילי, ששוברים את רוב הלולאות על ספרות ואת בדיקות הראשוניות."
+  ]
+ }
+}

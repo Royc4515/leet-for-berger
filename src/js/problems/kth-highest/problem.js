@@ -113,6 +113,37 @@ export const problem = {
     partition that sends every equal value to one side is quadratic on an array of one repeated
     value. The middle element as pivot plus Hoare's scans, which stop on equal values from both
     sides, keep both cases balanced.</p>
+    <h4>Brute force first</h4>
+    <p>The most naive version finds the maximum, removes it, and repeats <code>k</code> times. It is
+    correct because duplicates are removed one at a time, but it is O(n * k): with
+    <code>k = n = 10^5</code> that is about 10^10 steps. Sorting and indexing is O(n log n), about
+    1.7 * 10^6 comparisons here, which passes, but it orders all <code>n</code> values when only one
+    position matters.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [3,2,1,5,6,4]</code>, <code>k = 2</code>, the target index is
+    <code>6 - 2 = 4</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>[l, r]</th><th>pivot x</th><th>after partition</th><th>j</th><th>keep</th></tr></thead>
+      <tbody>
+        <tr><td>[0, 5]</td><td>1</td><td>[1,2,3,5,6,4]</td><td>0</td><td>0 &lt; 4: [1, 5]</td></tr>
+        <tr><td>[1, 5]</td><td>5</td><td>[1,2,3,4,6,5]</td><td>3</td><td>3 &lt; 4: [4, 5]</td></tr>
+        <tr><td>[4, 5]</td><td>6</td><td>[1,2,3,4,5,6]</td><td>4</td><td>4 &gt;= 4: [4, 4]</td></tr>
+        <tr><td>[4, 4]</td><td></td><td></td><td></td><td>return nums[4] = 5</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The values arrive as a stream and you are asked the k-th largest after each one: keep a
+      min-heap of size <code>k</code>; its top is the answer, O(log k) per value.</li>
+      <li>The values lie in <code>[-10^4, 10^4]</code>: count them in an array of 20,001 buckets and walk
+      down from the top, O(n + range) worst case.</li>
+      <li>Guarantee O(n) worst case: median-of-medians pivot selection, rarely worth it in practice.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming the trade-offs between sort, heap and quickselect, mapping "k-th largest" to index
+    <code>n - k</code> without an off-by-one, and knowing why a naive pivot or an equal-value partition
+    turns quickselect quadratic. Checking <code>[-1,-1,-1]</code> out loud shows you thought about
+    duplicates.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

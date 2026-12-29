@@ -73,7 +73,7 @@ test('every persisted lfb: key is user data or a known device preference', () =>
   // language (lang-boot.js), a device choice like the theme. lfb:feedback-after-signin is a per-tab
   // flag for a sign-in the feedback dialog started (ui/feedback.js), so the form opens on return.
   // lfb:site-lang-at is when the site language was chosen: the account keeps the choice made last (state/site-lang.js).
-  const DEVICE_PREFS = ['lfb:site-lang-at', 'lfb:lang', 'lfb:theme', 'lfb:code-theme', 'lfb:split:x', 'lfb:split:y', 'lfb:about-open', 'lfb:map-view', 'lfb:counted:v1', 'lfb:celebrated:v1', 'lfb:tours:v1', 'lfb:quiz-lang', 'lfb:return-to', 'lfb:nudges:v1', 'lfb:nudge-signin', 'lfb:site-lang', 'lfb:feedback-after-signin'];
+  const DEVICE_PREFS = ['lfb:site-lang-at', 'lfb:lang', 'lfb:theme', 'lfb:code-theme', 'lfb:split:x', 'lfb:split:y', 'lfb:about-open', 'lfb:map-view', 'lfb:counted:v1', 'lfb:celebrated:v1', 'lfb:tours:v1', 'lfb:quiz-lang', 'lfb:return-to', 'lfb:nudges:v1', 'lfb:nudge-signin', 'lfb:site-lang', 'lfb:feedback-after-signin', 'lfb:guide-code'];
   const files = [];
   const walk = (dir) => {
     for (const f of readdirSync(dir)) {

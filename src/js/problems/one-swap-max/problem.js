@@ -90,6 +90,39 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Ties. With <code>1993</code> the 1 must swap with the last 9, giving <code>9913</code>;
     picking the first 9 gives <code>9193</code>. Keep the later index when digits are equal.</p>
+    <h4>Brute force first</h4>
+    <p>Try every pair of positions, swap, read the number, and keep the largest, along with the
+    number itself for "no swap". It is plainly correct. With d digits that is d(d - 1) / 2 swaps,
+    each building a d-digit number: O(d^3), at most 36 swaps of 9 digits here, so it is fast
+    enough. What it wastes is work: it tries swaps that move a digit to a less important place,
+    when only one swap can ever be the answer.</p>
+    <h4>Trace</h4>
+    <p>On <code>num = 98368</code>: first the right-to-left pass records where each suffix's
+    largest digit sits (rightmost on ties), then the left-to-right pass finds the first digit
+    smaller than that:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>i</th><th>digit</th><th>largest at or after i (index)</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>9</td><td>9 (0)</td><td>not smaller, move on</td></tr>
+        <tr><td>1</td><td>8</td><td>8 (4)</td><td>equal, move on</td></tr>
+        <tr><td>2</td><td>3</td><td>8 (4)</td><td>smaller: swap indices 2 and 4</td></tr>
+        <tr><td>3</td><td>6</td><td>8 (4)</td><td>not reached</td></tr>
+        <tr><td>4</td><td>8</td><td>8 (4)</td><td>not reached</td></tr>
+      </tbody>
+    </table>
+    <p>Swapping the 3 and the last 8 gives <code>98863</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Make the number as small as possible instead: same scan with the suffix minimum, but a
+      leading zero is not allowed, so the first position needs the smallest non-zero digit.</li>
+      <li>Allow k swaps: ties now matter, since a later swap may need a specific copy of a
+      digit, so search over the tie choices with a memo for small k.</li>
+      <li>Do it in O(1) extra space: record the last index of each digit 0 to 9, then for each
+      position look for a larger digit from 9 down that sits later.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Spotting the tie rule without a hint, by testing <code>1993</code>, and handling the
+    already-descending case such as <code>9973</code> by returning the number unchanged.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

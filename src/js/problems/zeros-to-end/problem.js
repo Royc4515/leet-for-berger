@@ -110,6 +110,33 @@ export const problem = {
     <p>Removing zeros by shifting, or bubbling each zero to the end with neighbour swaps. Both pass the
     small examples and time out on long inputs with many zeros. Also remember that only <code>0</code>
     moves: negative values stay in place.</p>
+    <h4>Brute force first</h4>
+    <p>Scan the array and, at each zero, delete it by shifting everything after it one slot left, then
+    put a zero at the end. It keeps the order, so it is correct, but each deletion costs O(n), giving
+    O(n^2): with 5 * 10^4 zeros in 10^5 values that is about 2.5 * 10^9 moves. Building a second array
+    is O(n) but breaks the in-place rule.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums = [0,4,0,2,9]</code>, swap version (each non-zero value swaps into the write slot):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>read</th><th>value</th><th>step</th><th>write after</th><th>array</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>0</td><td>skip</td><td>0</td><td>[0,4,0,2,9]</td></tr>
+        <tr><td>1</td><td>4</td><td>swap slots 0 and 1</td><td>1</td><td>[4,0,0,2,9]</td></tr>
+        <tr><td>2</td><td>0</td><td>skip</td><td>1</td><td>[4,0,0,2,9]</td></tr>
+        <tr><td>3</td><td>2</td><td>swap slots 1 and 3</td><td>2</td><td>[4,2,0,0,9]</td></tr>
+        <tr><td>4</td><td>9</td><td>swap slots 2 and 4</td><td>3</td><td>[4,2,9,0,0]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Minimise writes: the swap version writes only when a non-zero value moves; the copy-then-fill version writes every slot.</li>
+      <li>Remove every copy of a value <code>val</code> and return the new length: the same read and write pointers.</li>
+      <li>Order of the non-zero values does not matter: swap zeros with the last element, fewer moves.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming the shifting approach as quadratic, then stating the invariant of the write pointer
+    instead of just writing the loop. Testing all zeros, no zeros and negative values out loud shows
+    care.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

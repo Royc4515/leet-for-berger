@@ -118,6 +118,38 @@ export const problem = {
     <p>Handle the empty list before computing <code>k % n</code>, or it divides by zero. The other common
     slip is cutting one node off: the new tail is the node <code>n - k</code> from the start, counting from
     1, and the new head is the one after it.</p>
+    <h4>Brute force first</h4>
+    <p>Rotate one step at a time: walk to the second-to-last node, move the tail to the front, repeat
+    <code>k</code> times. Each step is O(n), so it is O(n * k), up to 2 * 10^14 steps with
+    <code>k = 2 * 10^9</code>. Reducing <code>k</code> to <code>k % n</code> first still leaves O(n^2),
+    about 5 * 10^9 steps when <code>k % n</code> is near n / 2 at n = 10^5. Copying the values to an array
+    and rebuilding is O(n) time but O(n) extra space.</p>
+    <h4>Trace</h4>
+    <p>On <code>head = [1,2,3,4,5]</code>, <code>k = 2</code>, with <code>fast</code> and <code>slow</code>
+    both starting at the head:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>step</th><th>fast</th><th>slow</th><th>note</th></tr></thead>
+      <tbody>
+        <tr><td>count</td><td>-</td><td>-</td><td>n = 5, k = 2 % 5 = 2</td></tr>
+        <tr><td>lead 1</td><td>2</td><td>1</td><td>fast moves alone</td></tr>
+        <tr><td>lead 2</td><td>3</td><td>1</td><td>fast is k nodes ahead</td></tr>
+        <tr><td>walk</td><td>4</td><td>2</td><td>both move</td></tr>
+        <tr><td>walk</td><td>5</td><td>3</td><td>fast is the tail: stop</td></tr>
+        <tr><td>cut</td><td>5</td><td>3</td><td>new head 4, 3.next = null, 5.next = 1: <code>[4,5,1,2,3]</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Rotate left by <code>k</code>: the same cut, with the new head at index <code>k % n</code>.</li>
+      <li>Rotate an array in place: reverse all, then reverse the first <code>k</code> and the rest, O(n)
+      time and O(1) space.</li>
+      <li>Another one-walk shape: link the tail to the head to make a ring, walk <code>n - k</code> steps,
+      and break it there.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Reducing <code>k</code> before any walking, guarding the empty list before the modulo, and naming
+    exactly which node becomes the new tail. Testing <code>k = 0</code>, <code>k = n</code> and
+    <code>k &gt; n</code> out loud shows the edges are covered.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

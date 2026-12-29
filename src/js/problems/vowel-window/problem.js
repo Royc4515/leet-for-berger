@@ -4,7 +4,7 @@
  * The most vowels in any substring of exactly k characters. The entry-level fixed-size sliding
  * window: moving the window one step adds one character and drops one, so the count updates in
  * O(1) instead of being recounted in O(k). With n = 10^5 and k = n / 2, recounting every window
- * is about 5 * 10^9 character checks.
+ * is (n - k + 1) * k, about 2.5 * 10^9 character checks.
  */
 
 import { mulberry32 } from '../../engine/rng.js';
@@ -110,12 +110,42 @@ export const problem = {
     answer.</p>
     <h4>Complexity</h4>
     <p>O(n) time, a constant amount of work per step. O(1) space. Recounting each window costs O(n * k),
-    about 5 * 10^9 checks when <code>n = 10^5</code> and <code>k = n / 2</code>.</p>
+    about 2.5 * 10^9 checks when <code>n = 10^5</code> and <code>k = n / 2</code>.</p>
     <h4>Pitfall</h4>
     <p>Off-by-one at the boundaries: the character that leaves when position <code>i</code> enters is
     <code>s[i - k]</code>, not <code>s[i - k + 1]</code>. Also make sure the best count starts from the
     first window, so the case <code>k = s.length</code>, which has only one window, still returns its
     count.</p>
+    <h4>Brute force first</h4>
+    <p>For every start <code>i</code> from <code>0</code> to <code>n - k</code>, count the vowels in
+    <code>s[i..i + k - 1]</code> from scratch and keep the maximum. It checks every window, so it is
+    correct, but it is O((n - k + 1) * k) time, which peaks at <code>k = n / 2</code>: about
+    50001 * 50000, or 2.5 * 10^9 character checks at <code>n = 10^5</code>. The recount throws away
+    the <code>k - 1</code> characters the two windows share.</p>
+    <h4>Trace</h4>
+    <p>On <code>s = "abciiidef"</code>, <code>k = 3</code>; the first window <code>"abc"</code> holds 1 vowel:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>enters s[i]</th><th>leaves s[i - 3]</th><th>window</th><th>count</th><th>best</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>i</td><td>a</td><td>bci</td><td>1</td><td>1</td></tr>
+        <tr><td>4</td><td>i</td><td>b</td><td>cii</td><td>2</td><td>2</td></tr>
+        <tr><td>5</td><td>i</td><td>c</td><td>iii</td><td>3</td><td>3</td></tr>
+        <tr><td>6</td><td>d</td><td>i</td><td>iid</td><td>2</td><td>3</td></tr>
+        <tr><td>7</td><td>e</td><td>i</td><td>ide</td><td>2</td><td>3</td></tr>
+        <tr><td>8</td><td>f</td><td>i</td><td>def</td><td>1</td><td>3: return <code>3</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Return where the best window starts: record <code>i - k + 1</code> whenever <code>best</code> improves.</li>
+      <li>Any fixed-size window sum or count (average of k numbers, k-length anagram check) uses the same add-one, drop-one update.</li>
+      <li>The window size is free and you want the longest one with at most <code>m</code> consonants:
+      switch to a variable window that shrinks from the left, still O(n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Naming the O(n * k) recount, then the observation that neighboring windows differ by two
+    characters. Clean indexes for the leaving character and a loop that includes the last window are
+    what separate a correct answer from an almost-correct one.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

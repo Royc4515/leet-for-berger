@@ -11,8 +11,9 @@
 const HEBREW = /[֐-׿יִ-ﭏ]/;
 // A run: everything between Hebrew letters, starting at a non-space character.
 const RUN = /[^\s֐-׿יִ-ﭏ][^֐-׿יִ-ﭏ]*/g;
-// Sentence punctuation and spacing after a run belong to the Hebrew sentence, not to the code.
-const TRAIL = /[\s,.;:!?]+$/;
+// Sentence punctuation and spacing after a run belong to the Hebrew sentence, not to the code; so
+// does an opening bracket whose words are Hebrew ("index (איפה זה היה)"), or it lands on the wrong side.
+const TRAIL = /[\s,.;:!?([{]+$/;
 const STRONG_LTR = /[A-Za-z0-9]/;
 
 /**
@@ -33,6 +34,15 @@ export function bidiSegments(text) {
     if (last && last.ltr === ltr && !ltr) last.text += t;
     else out.push({ text: t, ltr });
   };
+  // Part of a run: its code in an isolate, the spaces at its edges left to the sentence.
+  const pushRun = (t) => {
+    // "). post-order": punctuation that ends the Hebrew sentence before the run is the sentence's.
+    const m = t.match(/^((?:\s|[.,;:!?]+(?=\s))*)([\s\S]*?)(\s*)$/);
+    push(m[1], false);
+    if (STRONG_LTR.test(m[2])) push(m[2], true);
+    else push(m[2], false);
+    push(m[3], false);
+  };
   for (const [start0, run0] of runs(s)) {
     let start = start0;
     let run = run0;
@@ -42,10 +52,24 @@ export function bidiSegments(text) {
       start += 1;
       run = run.slice(1);
     }
+    // "הפוך. undo": the full stop ends the Hebrew sentence before it; a "..." glued to a word is code.
+    const lead = run.match(/^[.,;:!?]+(?=\s)/);
+    if (lead) {
+      start += lead[0].length;
+      run = run.slice(lead[0].length);
+    }
     const body = run.replace(TRAIL, '');
     if (!body || !STRONG_LTR.test(body)) continue;
     push(s.slice(at, start), false);
-    push(body, true);
+    // A bracket the run does not close encloses Hebrew words too ("ב-Python) ו-"), so it belongs to
+    // the sentence: drawn inside the isolate it would face the wrong way.
+    let from = 0;
+    for (const cut of unbalanced(body)) {
+      pushRun(body.slice(from, cut));
+      push(body[cut], false);
+      from = cut + 1;
+    }
+    pushRun(body.slice(from));
     at = start + body.length;
   }
   push(s.slice(at), false);
@@ -80,4 +104,31 @@ function runs(s) {
     if (from < r.length) out.push([m.index + from, r.slice(from)]);
   }
   return out;
+}
+
+const OPEN = '([{';
+const CLOSE = ')]}';
+
+/**
+ * Positions of the brackets in `run` that it does not close itself: a closer with no opener before
+ * it, an opener with no closer after it.
+ * @param {string} run
+ * @returns {number[]} ascending
+ */
+function unbalanced(run) {
+  const open = [];
+  const lone = [];
+  for (let i = 0; i < run.length; i++) {
+    if (OPEN.includes(run[i])) open.push(i);
+    else if (CLOSE.includes(run[i])) {
+      const top = open.length ? open[open.length - 1] : -1;
+      if (top >= 0 && OPEN.indexOf(run[top]) === CLOSE.indexOf(run[i])) open.pop();
+      else lone.push(i);
+    }
+  }
+  // An odd quote mark opens or closes a Hebrew quotation ('"dp[i] הוא', 'ב-array"'): the one at
+  // the run's start if there is one there, else the last.
+  const quotes = [...run].flatMap((ch, i) => (ch === '"' ? [i] : []));
+  if (quotes.length % 2 === 1) lone.push(quotes[0] === 0 ? 0 : quotes[quotes.length - 1]);
+  return [...lone, ...open].sort((a, b) => a - b);
 }

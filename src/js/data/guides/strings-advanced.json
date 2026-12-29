@@ -1,0 +1,131 @@
+{
+ "topic": "strings-advanced",
+ "code": {
+  "expand-around-center": {
+   "js": "// Every palindrome has a center: a character (odd length) or a gap between two (even).\n// Grow outwards from each of the 2n - 1 centers while both ends match: O(n^2), O(1) space.\nfunction longestPalindrome(s) {\n  let best = [0, 0];\n  const grow = (lo, hi) => {\n    while (lo >= 0 && hi < s.length && s[lo] === s[hi]) {\n      lo--;\n      hi++;\n    }\n    if (hi - lo - 1 > best[1] - best[0]) best = [lo + 1, hi];\n  };\n  for (let i = 0; i < s.length; i++) {\n    grow(i, i);\n    grow(i, i + 1);\n  }\n  return s.slice(best[0], best[1]);\n}\n\nlongestPalindrome('babad'); // \"bab\"",
+   "py": "# Every palindrome has a center: a character (odd length) or a gap between two (even).\n# Grow outwards from each of the 2n - 1 centers while both ends match: O(n^2), O(1) space.\ndef longest_palindrome(s):\n    best = (0, 0)\n\n    def grow(lo, hi):\n        nonlocal best\n        while lo >= 0 and hi < len(s) and s[lo] == s[hi]:\n            lo -= 1\n            hi += 1\n        if hi - lo - 1 > best[1] - best[0]:\n            best = (lo + 1, hi)\n\n    for i in range(len(s)):\n        grow(i, i)\n        grow(i, i + 1)\n    return s[best[0]:best[1]]\n\nlongest_palindrome('babad')  # \"bab\""
+  },
+  "prefix-function": {
+   "js": "// KMP. pi[i] is the length of the longest proper prefix of the pattern that is also a\n// suffix of pattern[0..i]. On a mismatch, fall back to pi[k - 1] instead of starting over.\nfunction findAll(text, pattern) {\n  const pi = [0];\n  for (let i = 1, k = 0; i < pattern.length; i++) {\n    while (k > 0 && pattern[i] !== pattern[k]) k = pi[k - 1];\n    if (pattern[i] === pattern[k]) k++;\n    pi[i] = k;\n  }\n  const out = [];\n  for (let i = 0, k = 0; i < text.length; i++) {\n    while (k > 0 && text[i] !== pattern[k]) k = pi[k - 1];\n    if (text[i] === pattern[k]) k++;\n    if (k === pattern.length) {\n      out.push(i - k + 1);\n      k = pi[k - 1]; // keep going: matches may overlap\n    }\n  }\n  return out;\n}\n\nfindAll('abababa', 'aba'); // [0, 2, 4]",
+   "py": "# KMP. pi[i] is the length of the longest proper prefix of the pattern that is also a\n# suffix of pattern[0..i]. On a mismatch, fall back to pi[k - 1] instead of starting over.\ndef find_all(text, pattern):\n    pi = [0] * len(pattern)\n    k = 0\n    for i in range(1, len(pattern)):\n        while k and pattern[i] != pattern[k]:\n            k = pi[k - 1]\n        if pattern[i] == pattern[k]:\n            k += 1\n        pi[i] = k\n    out = []\n    k = 0\n    for i, ch in enumerate(text):\n        while k and ch != pattern[k]:\n            k = pi[k - 1]\n        if ch == pattern[k]:\n            k += 1\n        if k == len(pattern):\n            out.append(i - k + 1)\n            k = pi[k - 1]  # keep going: matches may overlap\n    return out\n\nfind_all('abababa', 'aba')  # [0, 2, 4]"
+  },
+  "rolling-hash": {
+   "js": "// Does any substring of length L appear twice? Hash every window in O(1) per step by\n// removing the outgoing character and adding the incoming one. Equal hashes are only\n// candidates: compare the strings, because different strings can share a hash.\nfunction hasRepeat(s, L) {\n  const MOD = 1_000_000_007;\n  const BASE = 131;\n  let power = 1; // BASE^(L - 1) % MOD, the weight of the outgoing character\n  for (let i = 1; i < L; i++) power = (power * BASE) % MOD;\n  const seen = new Map(); // hash -> start indices\n  let h = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (i >= L) h = (h - ((s.charCodeAt(i - L) * power) % MOD) + MOD) % MOD;\n    h = (h * BASE + s.charCodeAt(i)) % MOD;\n    if (i < L - 1) continue;\n    const start = i - L + 1;\n    const twins = seen.get(h) ?? [];\n    if (twins.some((j) => s.slice(j, j + L) === s.slice(start, start + L))) return true;\n    seen.set(h, [...twins, start]);\n  }\n  return false;\n}\n\nhasRepeat('banana', 3); // true: \"ana\"",
+   "py": "# Does any substring of length L appear twice? Hash every window in O(1) per step by\n# removing the outgoing character and adding the incoming one. Equal hashes are only\n# candidates: compare the strings, because different strings can share a hash.\ndef has_repeat(s, L):\n    MOD, BASE = 1_000_000_007, 131\n    power = pow(BASE, L - 1, MOD)  # the weight of the outgoing character\n    seen = {}  # hash -> start indices\n    h = 0\n    for i, ch in enumerate(s):\n        if i >= L:\n            h = (h - ord(s[i - L]) * power) % MOD\n        h = (h * BASE + ord(ch)) % MOD\n        if i < L - 1:\n            continue\n        start = i - L + 1\n        twins = seen.setdefault(h, [])\n        if any(s[j:j + L] == s[start:start + L] for j in twins):\n            return True\n        twins.append(start)\n    return False\n\nhas_repeat('banana', 3)  # True: \"ana\""
+  },
+  "z-function": {
+   "js": "// z[i] is the length of the longest common prefix of s and s.slice(i). The box [l, r)\n// is the rightmost match found so far; inside it, z[i] starts from z[i - l] for free.\nfunction zArray(s) {\n  const z = new Array(s.length).fill(0);\n  for (let i = 1, l = 0, r = 0; i < s.length; i++) {\n    if (i < r) z[i] = Math.min(r - i, z[i - l]);\n    while (i + z[i] < s.length && s[z[i]] === s[i + z[i]]) z[i]++;\n    if (i + z[i] > r) {\n      l = i;\n      r = i + z[i];\n    }\n  }\n  return z;\n}\n\nzArray('aabxaab'); // [0, 1, 0, 0, 3, 1, 0]\n// To find a pattern: zArray(pattern + '\\u0000' + text); every z equal to the pattern's length is a match.",
+   "py": "# z[i] is the length of the longest common prefix of s and s[i:]. The box [l, r)\n# is the rightmost match found so far; inside it, z[i] starts from z[i - l] for free.\ndef z_array(s):\n    z = [0] * len(s)\n    l = r = 0\n    for i in range(1, len(s)):\n        if i < r:\n            z[i] = min(r - i, z[i - l])\n        while i + z[i] < len(s) and s[z[i]] == s[i + z[i]]:\n            z[i] += 1\n        if i + z[i] > r:\n            l, r = i, i + z[i]\n    return z\n\nz_array('aabxaab')  # [0, 1, 0, 0, 3, 1, 0]\n# To find a pattern: z_array(pattern + '\\0' + text); every z equal to the pattern's length is a match."
+  }
+ },
+ "en": {
+  "summary": "Advanced string algorithms answer questions about matches, repeats and palindromes faster than comparing every pair of positions. Four ideas cover most of them: expanding around a center, the KMP prefix function, rolling hashes, and the Z-function.",
+  "why": [
+   "The naive way to find a pattern of length m in a text of length n is O(n * m), and checking every substring for a property is O(n^2) substrings times their length. With 10^5 characters both are too slow.",
+   "These algorithms all reuse work already done: what is known about one position says something about the next. Understanding that reuse is more valuable than memorising the code."
+  ],
+  "idea": [
+   "For palindromes, the reuse is the center: a palindrome stays one when both ends grow by the same character. For matching, it is the pattern's own structure: after a partial match, the part already read tells how far back to restart, without reading the text again.",
+   "Hashing takes a different route: turn every window into a number in O(1) per step and compare numbers instead of strings. It is flexible (any length, many patterns, two-dimensional), but a hash match is only a candidate until checked."
+  ],
+  "patterns": {
+   "expand-around-center": {
+    "title": "Expand around center",
+    "body": [
+     "There are 2n - 1 centers: each character, and each gap between neighbours. From each, grow while the two ends match; the longest growth is the longest palindrome.",
+     "The same loop counts all palindromic substrings: each step of growth is one more palindrome. Manacher's algorithm makes it O(n), but O(n^2) is what most interviews expect."
+    ]
+   },
+   "prefix-function": {
+    "title": "Prefix function (KMP)",
+    "body": [
+     "The prefix function of the pattern says, for each prefix, how long its longest border is (a proper prefix that is also a suffix). On a mismatch, jump to that border instead of starting over.",
+     "Matching is then O(n + m). The prefix function alone also answers \"the shortest period of a string\" and \"the longest prefix that is also a suffix\"."
+    ]
+   },
+   "rolling-hash": {
+    "title": "Rolling hash",
+    "body": [
+     "Treat a string as a number in base B, modulo a large prime. Sliding the window removes the outgoing character times B^(L-1) and adds the incoming one, in O(1).",
+     "Combined with binary search on the length, it finds the longest repeated substring. Use two different moduli, or verify every match by comparing, to avoid collisions."
+    ]
+   },
+   "z-function": {
+    "title": "Z-function",
+    "body": [
+     "z[i] is how many characters starting at i match the start of the string. The rightmost match so far gives a lower bound for free, so the whole array takes O(n).",
+     "For pattern matching, compute it on pattern + separator + text. It answers the same questions as the prefix function, and some people find it easier to reason about."
+    ]
+   }
+  },
+  "recognise": [
+   "The longest or the count of palindromic substrings.",
+   "Find every occurrence of a pattern in a long text, possibly overlapping.",
+   "A repeated substring, a period, or the longest prefix that is also a suffix.",
+   "Compare many substrings for equality quickly.",
+   "The limits make O(n * m) or O(n^2) comparisons too slow."
+  ],
+  "mistakes": [
+   "Expanding only around characters and missing the even-length palindromes.",
+   "Building the KMP prefix function with an off-by-one in the fallback (`pi[k]` instead of `pi[k - 1]`).",
+   "Trusting a hash match without comparing the strings, or letting a JavaScript hash overflow 2^53 (keep every product below it, or use BigInt).",
+   "A negative value after subtracting in modular arithmetic in JavaScript: add the modulus before taking the remainder.",
+   "Using a separator that can occur in the text when concatenating for the Z-function."
+  ]
+ },
+ "he": {
+  "summary": "אלגוריתמי מחרוזות מתקדמים עונים על שאלות של התאמות, חזרות ופלינדרומים מהר יותר מהשוואה של כל זוג מיקומים. ארבעה רעיונות מכסים את רובן: הרחבה סביב מרכז, ה-prefix function של KMP, rolling hash, ו-Z-function.",
+  "why": [
+   "הדרך הנאיבית למצוא pattern באורך m בטקסט באורך n היא O(n * m), ובדיקה של תכונה בכל תת-מחרוזת היא O(n^2) תתי-מחרוזות כפול האורך שלהן. עם 10^5 תווים שתיהן איטיות מדי.",
+   "כל האלגוריתמים האלה משתמשים מחדש בעבודה שכבר נעשתה: מה שידוע על מיקום אחד אומר משהו על הבא. הבנה של השימוש החוזר הזה שווה יותר משינון הקוד."
+  ],
+  "idea": [
+   "בפלינדרומים השימוש החוזר הוא המרכז: פלינדרום נשאר פלינדרום כששני הקצוות גדלים באותו תו. בהתאמה, הוא המבנה של ה-pattern עצמו: אחרי התאמה חלקית, החלק שכבר נקרא מראה כמה אחורה לחזור, בלי לקרוא שוב את הטקסט.",
+   "hashing הולך בדרך אחרת: הופך כל חלון למספר ב-O(1) לכל צעד ומשווה מספרים במקום מחרוזות. הוא גמיש (כל אורך, הרבה patterns, גם דו-ממדי), אבל התאמת hash היא רק מועמדת עד שבודקים אותה."
+  ],
+  "patterns": {
+   "expand-around-center": {
+    "title": "Expand around center",
+    "body": [
+     "יש 2n - 1 מרכזים: כל תו, וכל רווח בין שכנים. מכל אחד מרחיבים כל עוד שני הקצוות שווים. ההרחבה הארוכה ביותר היא הפלינדרום הארוך ביותר.",
+     "אותה לולאה סופרת את כל תתי-המחרוזות הפלינדרומיות: כל צעד הרחבה הוא עוד פלינדרום. האלגוריתם של Manacher הופך את זה ל-O(n), אבל ברוב הראיונות מצפים ל-O(n^2)."
+    ]
+   },
+   "prefix-function": {
+    "title": "Prefix function (KMP)",
+    "body": [
+     "ה-prefix function של ה-pattern אומר, לכל רישא, כמה ארוך ה-border הארוך ביותר שלה (רישא אמיתית שהיא גם סיפא). באי-התאמה קופצים ל-border הזה במקום להתחיל מחדש.",
+     "ההתאמה היא אז O(n + m). ה-prefix function לבדו עונה גם על \"המחזור הקצר ביותר של מחרוזת\" ועל \"הרישא הארוכה ביותר שהיא גם סיפא\"."
+    ]
+   },
+   "rolling-hash": {
+    "title": "Rolling hash",
+    "body": [
+     "מתייחסים למחרוזת כמספר בבסיס B, מודולו מספר ראשוני גדול. הזזת החלון מורידה את התו היוצא כפול B^(L-1) ומוסיפה את הנכנס, ב-O(1).",
+     "יחד עם binary search על האורך, הוא מוצא את תת-המחרוזת החוזרת הארוכה ביותר. כדי להימנע מהתנגשויות, משתמשים בשני מודולים שונים, או מאמתים כל התאמה בהשוואה."
+    ]
+   },
+   "z-function": {
+    "title": "Z-function",
+    "body": [
+     "z[i] הוא כמה תווים שמתחילים ב-i תואמים את תחילת המחרוזת. ההתאמה הימנית ביותר עד כה נותנת חסם תחתון בחינם, ולכן כל המערך עולה O(n).",
+     "להתאמת pattern מחשבים אותו על pattern ועוד מפריד ועוד הטקסט. הוא עונה על אותן שאלות כמו ה-prefix function, ויש מי שקל לו יותר לחשוב איתו."
+    ]
+   }
+  },
+  "recognise": [
+   "תת-המחרוזת הפלינדרומית הארוכה ביותר, או ספירה של כולן.",
+   "למצוא כל מופע של pattern בטקסט ארוך, אולי בחפיפה.",
+   "תת-מחרוזת חוזרת, מחזור, או הרישא הארוכה ביותר שהיא גם סיפא.",
+   "להשוות הרבה תתי-מחרוזות לשוויון במהירות.",
+   "המגבלות הופכות השוואות של O(n * m) או O(n^2) לאיטיות מדי."
+  ],
+  "mistakes": [
+   "להרחיב רק סביב תווים ולפספס פלינדרומים באורך זוגי.",
+   "לבנות את ה-prefix function של KMP עם טעות של אחד בחזרה (`pi[k]` במקום `pi[k - 1]`).",
+   "לסמוך על התאמת hash בלי להשוות את המחרוזות, או לתת ל-hash ב-JavaScript לעבור את 2^53 (שומרים כל מכפלה מתחת לזה, או משתמשים ב-BigInt).",
+   "ערך שלילי אחרי חיסור בחשבון מודולרי ב-JavaScript: מוסיפים את המודולו לפני לקיחת השארית.",
+   "להשתמש במפריד שיכול להופיע בטקסט כשמשרשרים בשביל ה-Z-function."
+  ]
+ }
+}

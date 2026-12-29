@@ -153,6 +153,40 @@ export const problem = {
     <p>Use Manhattan distance <code>|x1 - x2| + |y1 - y2|</code>, not Euclidean. Chaining each point to its
     nearest unvisited neighbor builds a path, not a minimum tree. A single point needs no wire, so the
     answer is <code>0</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Grow the tree like Prim, but pick each new point by checking every pair (tree point, outside
+    point) for the cheapest wire. It is correct by the cut property, but each step costs
+    <code>k * (n - k)</code> checks, O(n^3) in total: about 1.7 * 10^8 distance checks at n = 1000, per
+    input. Kruskal is the other obvious route: list all about 5 * 10^5 wires, sort them, join with
+    union-find, O(n^2 log n) time and O(n^2) memory. Remembering one <code>best</code> value per outside
+    point removes both costs.</p>
+    <h4>Trace</h4>
+    <p>On <code>points = [[1,1],[4,3],[2,8],[6,6],[9,1]]</code>, starting from point 0
+    (<code>-</code> means already in the tree):</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>step</th><th>joins</th><th>wire cost</th><th>total</th><th>best after</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>[1,1]</td><td>0</td><td>0</td><td>[-, 5, 8, 10, 8]</td></tr>
+        <tr><td>2</td><td>[4,3]</td><td>5</td><td>5</td><td>[-, -, 7, 5, 7]</td></tr>
+        <tr><td>3</td><td>[6,6]</td><td>5</td><td>10</td><td>[-, -, 6, -, 7]</td></tr>
+        <tr><td>4</td><td>[2,8]</td><td>6</td><td>16</td><td>[-, -, -, -, 7]</td></tr>
+        <tr><td>5</td><td>[9,1]</td><td>7</td><td>23</td><td>[-, -, -, -, -]</td></tr>
+      </tbody>
+    </table>
+    <p>The answer is <code>23</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Sparse graph with a given edge list: Kruskal with union-find, or Prim with a heap, both
+      O(E log E).</li>
+      <li>Some wires are already built for free: give them cost 0 (or pre-join them in union-find) and
+      run the same algorithm.</li>
+      <li>Far more points: Manhattan MST needs only O(n) candidate edges (nearest point in each of 8
+      octants), giving O(n log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you name the problem as a minimum spanning tree, justify the greedy step with the cut
+    property, and notice that on a complete graph the O(n^2) array Prim beats building and sorting every
+    edge. Mentioning that a single point costs <code>0</code> shows edge-case care.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

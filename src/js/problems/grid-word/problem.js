@@ -190,6 +190,34 @@ export const problem = {
     <h4>Pitfall</h4>
     <p>Restore the cell on every way out of the call, including after a failed search. A cell left
     marked blocks later starting points and gives false negatives.</p>
+    <h4>Brute force first</h4>
+    <p>Plain backtracking from every cell, without the letter count and without reversing the word. It
+    is correct, and its bound is O(rows * cols * 4 * 3^(L - 1)), about 2.3 * 10^8 at a 6 by 6 board and
+    L = 15. The bound is nearly met: on a board of only <code>A</code> with the word
+    <code>"AAAAAAAAAAAAAAB"</code>, it makes about 7.6 * 10^6 calls before giving up. The count check
+    rejects that board at once, since there is no <code>B</code>.</p>
+    <h4>Trace</h4>
+    <p>On <code>board = ["ab","cd"]</code>, <code>word = "abd"</code>. Every letter appears once,
+    so the word is not reversed:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>cell</th><th>letter</th><th>need</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>(0,0)</td><td>a</td><td>a</td><td>match, mark; up is off the board, try right</td></tr>
+        <tr><td>(0,1)</td><td>b</td><td>b</td><td>match, mark; up and right are off the board, try down</td></tr>
+        <tr><td>(1,1)</td><td>d</td><td>d</td><td>match on the last letter: return <code>true</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Many words on one board: put them in a trie and run one backtracking search that follows the
+      trie, removing words once found.</li>
+      <li>Diagonal moves allowed: use eight directions; the bound becomes 7^(L - 1) per start.</li>
+      <li>No mutation of the board: keep a separate visited grid, or a bitmask of 36 bits.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clean recursion with the bounds check, the mark and the unmark in the right places, and an
+    early exit once found. Raising the prunes (letter counts, starting from the rarer end) without
+    being asked, and giving the 3^L reasoning for the bound, separates a strong answer.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

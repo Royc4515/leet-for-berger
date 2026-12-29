@@ -164,6 +164,37 @@ export const problem = {
     <p>A line with a single word has zero gaps, so the division by <code>gaps</code> fails. It must take
     the left-aligned path, just like the last line. Forgetting to pad the last line to full width is
     the other frequent mistake.</p>
+    <h4>Brute force first</h4>
+    <p>The naive packer rebuilds the candidate line with <code>join(' ')</code> every time it tries
+    one more word, and the naive spacer adds one space at a time to the gaps in a round-robin loop.
+    Both are correct, and at these limits (10^3 words, width at most 100) they are fast enough: about
+    O(n * maxWidth), roughly 10^5 steps. What they waste is the rebuilding: a running width and one
+    division per line, <code>spaces / gaps</code> and <code>spaces % gaps</code>, do the same in
+    O(total output characters).</p>
+    <h4>Trace</h4>
+    <p>On <code>words = ["hello"]</code>, <code>maxWidth = 5</code>, the shortest case, through every
+    branch the reference takes:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>step</th><th>state</th><th>decision</th></tr></thead>
+      <tbody>
+        <tr><td>start line at i = 0</td><td>width = 5</td><td>no next word to try, so j = 1</td></tr>
+        <tr><td>line = words[0..1)</td><td>gaps = 0</td><td>j equals the word count: last line, left-aligned</td></tr>
+        <tr><td>pad</td><td>5 - 5 = 0 spaces</td><td>line "hello"</td></tr>
+        <tr><td>i = j = 1</td><td>no words left</td><td>return ["hello"]</td></tr>
+      </tbody>
+    </table>
+    <p>The <code>gaps = 0</code> row is where a one-word line in the middle of the text would also go,
+    which is why it never reaches the division.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Center the last line instead: split its padding into left and right halves, the extra space on the right.</li>
+      <li>Minimize raggedness instead of packing greedily: dynamic programming over break points, O(n^2) or better with a window.</li>
+      <li>A word longer than <code>maxWidth</code>: decide a rule first (hyphenate or put it alone and overflow), then special-case it.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>Clean separation of packing from spacing, the three line kinds named up front (normal, one
+    word, last), and correct arithmetic for the remainder going to the left gaps. Checking a one-word
+    middle line and the full last line before running the code is the signal of care here.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

@@ -1,0 +1,113 @@
+{
+ "topic": "recursion",
+ "code": {
+  "base-and-step": {
+   "js": "// Base case: a value that is not an array is already flat.\n// Step: flatten each element (a smaller problem) and join the results.\nfunction flatten(value) {\n  if (!Array.isArray(value)) return [value];\n  const out = [];\n  for (const item of value) out.push(...flatten(item));\n  return out;\n}\n\nflatten([1, [2, [3, 4]], 5]); // [1, 2, 3, 4, 5]",
+   "py": "# Base case: a value that is not a list is already flat.\n# Step: flatten each element (a smaller problem) and join the results.\ndef flatten(value):\n    if not isinstance(value, list):\n        return [value]\n    out = []\n    for item in value:\n        out.extend(flatten(item))\n    return out\n\nflatten([1, [2, [3, 4]], 5])  # [1, 2, 3, 4, 5]"
+  },
+  "divide-and-conquer": {
+   "js": "// Split in half, solve each half the same way, then combine.\n// Here the combine step merges two sorted halves: O(n log n) in total.\nfunction mergeSort(a) {\n  if (a.length <= 1) return a;\n  const mid = a.length >> 1;\n  const left = mergeSort(a.slice(0, mid));\n  const right = mergeSort(a.slice(mid));\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < left.length && j < right.length) {\n    out.push(left[i] <= right[j] ? left[i++] : right[j++]);\n  }\n  return out.concat(left.slice(i), right.slice(j));\n}\n\nmergeSort([5, 2, 4, 1, 3]); // [1, 2, 3, 4, 5]",
+   "py": "# Split in half, solve each half the same way, then combine.\n# Here the combine step merges two sorted halves: O(n log n) in total.\ndef merge_sort(a):\n    if len(a) <= 1:\n        return a\n    mid = len(a) // 2\n    left, right = merge_sort(a[:mid]), merge_sort(a[mid:])\n    out = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:]\n\nmerge_sort([5, 2, 4, 1, 3])  # [1, 2, 3, 4, 5]"
+  },
+  "memoization-intro": {
+   "js": "// Ways to climb n stairs taking 1 or 2 steps. Plain recursion asks for the same\n// n again and again (exponential); remembering each answer makes it O(n).\nfunction ways(n, memo = new Map()) {\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);\n  const result = ways(n - 1, memo) + ways(n - 2, memo);\n  memo.set(n, result);\n  return result;\n}\n\nways(5); // 8\nways(50); // 20365011074, instantly",
+   "py": "# Ways to climb n stairs taking 1 or 2 steps. Plain recursion asks for the same\n# n again and again (exponential); remembering each answer makes it O(n).\ndef ways(n):\n    memo = {}\n\n    def go(k):\n        if k <= 1:\n            return 1\n        if k not in memo:\n            memo[k] = go(k - 1) + go(k - 2)\n        return memo[k]\n\n    return go(n)\n\nways(5)  # 8\nways(50)  # 20365011074, instantly"
+  }
+ },
+ "en": {
+  "summary": "A recursive function solves a problem by calling itself on a smaller version of it, until the version is small enough to answer directly. It is the natural way to handle anything nested or anything that splits into parts.",
+  "why": [
+   "Trees, nested lists, expressions, folders inside folders: their shape is recursive, so the shortest correct code is too. Later topics (trees, backtracking, graphs, dynamic programming) all assume recursion feels normal.",
+   "It also gives a way to think: assume the function already works on smaller inputs, and only decide how to use those answers. That step of trust is what most people find hard at first."
+  ],
+  "idea": [
+   "Every recursive function has two parts. The base case answers the smallest inputs without recursing. The step reduces the input and calls the function on the smaller piece. If some input never reaches a base case, the calls never end.",
+   "Each call waits on a stack until the calls it made return. So depth costs memory, O(depth), and a very deep recursion (around 10,000 levels in JavaScript, 1,000 by default in Python) overflows the stack."
+  ],
+  "patterns": {
+   "base-and-step": {
+    "title": "Base case and step",
+    "body": [
+     "Write the base case first, then the step, then check that every step moves toward a base case: a shorter list, a smaller number, a child node.",
+     "Give the function one clear contract (\"returns the flat list of value\") and use that contract inside the step, without tracing the whole call tree."
+    ]
+   },
+   "divide-and-conquer": {
+    "title": "Divide and conquer",
+    "body": [
+     "Split the input into parts (usually halves), solve each part recursively, and combine. Merge sort, quick sort, binary search and many tree problems have this shape.",
+     "The cost comes from the split and the combine. Halving with a linear combine gives O(n log n); halving with a constant combine, as in binary search, gives O(log n)."
+    ]
+   },
+   "memoization-intro": {
+    "title": "Memoization",
+    "body": [
+     "When different branches ask for the same smaller input, store each answer the first time and return it after that. The cost becomes the number of distinct inputs times the work per input.",
+     "This is top-down dynamic programming. The same problem can then be turned into a loop that fills a table from the smallest input up."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is nested: a tree, nested lists, an expression with brackets.",
+   "The answer for n is easy to state from the answer for n - 1 or for the two halves.",
+   "The statement defines something in terms of itself (a sequence, a pattern, a fractal).",
+   "A brute force tries choices one after another, and each choice leaves a smaller problem.",
+   "A plain recursive solution times out because it solves the same subproblem many times."
+  ],
+  "mistakes": [
+   "A missing or wrong base case, so the recursion never stops (or stops one step too late on an empty input).",
+   "A step that does not shrink the input, such as calling `f(n)` from `f(n)` on one of the branches.",
+   "Using a mutable default in Python (`def f(n, memo={})`): the dictionary is shared across every call to f, also between test cases.",
+   "Very deep recursion on large input: a linked list of 100,000 nodes overflows the stack. Use a loop or an explicit stack there.",
+   "Copying lists in every call (`a[1:]`, `slice`) without counting it: it can turn O(n) into O(n^2). Pass indices instead when it matters."
+  ]
+ },
+ "he": {
+  "summary": "פונקציה רקורסיבית פותרת בעיה בכך שהיא קוראת לעצמה על גרסה קטנה יותר שלה, עד שהגרסה קטנה מספיק כדי לענות עליה ישירות. זו הדרך הטבעית לטפל בכל דבר מקונן, או בכל דבר שמתפצל לחלקים.",
+  "why": [
+   "עצים, רשימות מקוננות, ביטויים, תיקיות בתוך תיקיות: המבנה שלהם רקורסיבי, ולכן גם הקוד הנכון הקצר ביותר רקורסיבי. נושאים מאוחרים יותר (trees, backtracking, graphs, dynamic programming) מניחים שרקורסיה כבר מרגישה טבעית.",
+   "היא גם נותנת דרך לחשוב: מניחים שהפונקציה כבר עובדת על קלטים קטנים יותר, ומחליטים רק איך להשתמש בתשובות האלה. צעד האמון הזה הוא מה שרוב האנשים מתקשים בו בהתחלה."
+  ],
+  "idea": [
+   "לכל פונקציה רקורסיבית יש שני חלקים. ה-base case עונה על הקלטים הקטנים ביותר בלי רקורסיה. ה-step מקטין את הקלט וקורא לפונקציה על החלק הקטן יותר. אם יש קלט שאף פעם לא מגיע ל-base case, הקריאות לא נגמרות.",
+   "כל קריאה ממתינה על ה-stack עד שהקריאות שהיא יצרה חוזרות. לכן העומק עולה בזיכרון, O(depth), ורקורסיה עמוקה מאוד (בערך 10,000 רמות ב-JavaScript, ו-1,000 כברירת מחדל ב-Python) גורמת ל-stack overflow."
+  ],
+  "patterns": {
+   "base-and-step": {
+    "title": "Base case and step",
+    "body": [
+     "כותבים קודם את ה-base case, אחר כך את ה-step, ואז בודקים שכל step מתקדם לעבר base case: רשימה קצרה יותר, מספר קטן יותר, צומת ילד.",
+     "נותנים לפונקציה חוזה אחד ברור, למשל: מחזירה את הרשימה השטוחה של `value`. משתמשים בחוזה הזה בתוך ה-step, בלי לעקוב בראש אחרי כל עץ הקריאות."
+    ]
+   },
+   "divide-and-conquer": {
+    "title": "Divide and conquer",
+    "body": [
+     "מפצלים את הקלט לחלקים (בדרך כלל חצאים), פותרים כל חלק ברקורסיה, ומחברים. merge sort, quick sort, binary search והרבה בעיות על עצים בנויים כך.",
+     "העלות מגיעה מהפיצול ומהחיבור. חלוקה לחצאים עם חיבור לינארי נותנת O(n log n). חלוקה לחצאים עם חיבור קבוע, כמו ב-binary search, נותנת O(log n)."
+    ]
+   },
+   "memoization-intro": {
+    "title": "Memoization",
+    "body": [
+     "כשענפים שונים מבקשים את אותו קלט קטן, שומרים כל תשובה בפעם הראשונה ומחזירים אותה מאז. העלות הופכת למספר הקלטים השונים כפול העבודה לכל קלט.",
+     "זה dynamic programming מלמעלה למטה. אחר כך אפשר להפוך את אותה בעיה ללולאה שממלאת טבלה מהקלט הקטן ביותר כלפי מעלה."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט מקונן: עץ, רשימות מקוננות, ביטוי עם סוגריים.",
+   "קל לנסח את התשובה עבור n מתוך התשובה עבור n - 1 או עבור שני החצאים.",
+   "הניסוח מגדיר משהו באמצעות עצמו (סדרה, תבנית, פרקטל).",
+   "פתרון brute force מנסה בחירות אחת אחרי השנייה, וכל בחירה משאירה בעיה קטנה יותר.",
+   "פתרון רקורסיבי פשוט חורג מהזמן כי הוא פותר את אותה תת-בעיה הרבה פעמים."
+  ],
+  "mistakes": [
+   "base case חסר או שגוי, כך שהרקורסיה לא עוצרת (או עוצרת צעד אחד מאוחר מדי על קלט ריק).",
+   "step שלא מקטין את הקלט, למשל קריאה ל-`f(n)` מתוך `f(n)` באחד הענפים.",
+   "שימוש בערך ברירת מחדל שניתן לשינוי ב-Python (`def f(n, memo={})`): המילון משותף לכל הקריאות ל-f, גם בין מקרי בדיקה.",
+   "רקורסיה עמוקה מאוד על קלט גדול: רשימה מקושרת של 100,000 צמתים גורמת ל-stack overflow. שם משתמשים בלולאה או ב-stack מפורש.",
+   "העתקת רשימות בכל קריאה (`a[1:]`, `slice`) בלי לספור את זה: זה יכול להפוך O(n) ל-O(n^2). כשזה חשוב, מעבירים אינדקסים במקום."
+  ]
+ }
+}

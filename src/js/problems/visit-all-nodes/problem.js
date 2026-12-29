@@ -159,6 +159,34 @@ export const problem = {
     <p>Marking nodes, rather than (node, mask) pairs, as visited forbids the revisits a walk often needs,
     so the search misses valid answers. Also do not assume the answer is <code>n - 1</code>: that only
     holds when a path through every node exists, and a star graph already needs more.</p>
+    <h4>Brute force first</h4>
+    <p>Fix the order in which nodes are first visited: the best walk follows some order of all
+    <code>n</code> nodes, moving between consecutive ones by a shortest path. So precompute all-pairs
+    distances with a BFS from every node, try every order, and sum the distances. It is correct, but
+    there are 12! orders, about 4.8 * 10^8, each summed over 11 hops: O(n! * n), around 5 * 10^9
+    steps. The (node, mask) BFS needs only 12 * 2^12 = 49152 states.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 4</code>, <code>edges = [[3,1],[1,0],[0,2]]</code> (the path 3-1-0-2). Each state is
+    <code>(node, mask)</code>, the mask written with node 3 on the left:</p>
+    <table class="trace" data-case="5">
+      <thead><tr><th>steps</th><th>frontier</th><th>full mask?</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>(0,0001) (1,0010) (2,0100) (3,1000)</td><td>no</td></tr>
+        <tr><td>1</td><td>(1,0011) (2,0101) (3,1010) (0,0011) (0,0101) (1,1010)</td><td>no</td></tr>
+        <tr><td>2</td><td>(3,1011) (2,0111) (1,0111) (0,1011)</td><td>no</td></tr>
+        <tr><td>3</td><td>(1,1011) (0,0111) (3,1111) (2,1111)</td><td>yes: return <code>3</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Edges have weights: run Dijkstra on the same (node, mask) states, or a DP over masks with all-pairs shortest distances.</li>
+      <li>The walk must return to its start: that is the travelling salesman tour; Held-Karp DP over (mask, last node) is O(2^n * n^2).</li>
+      <li>Return the walk, not its length: store each state's parent and rebuild the path back from the first full state.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see why a plain visited set on nodes fails, pick the (node, mask) state and size it
+    (<code>n * 2^n</code>) against the constraint <code>n &lt;= 12</code>, and seed the BFS with every
+    start at once instead of running <code>n</code> separate searches.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

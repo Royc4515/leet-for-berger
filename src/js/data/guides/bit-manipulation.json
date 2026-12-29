@@ -1,0 +1,129 @@
+{
+ "topic": "bit-manipulation",
+ "code": {
+  "xor-tricks": {
+   "js": "// x ^ x is 0 and x ^ 0 is x, and order does not matter. XOR everything:\n// every value that appears twice cancels out, and the single one is left.\nfunction singleNumber(nums) {\n  let acc = 0;\n  for (const x of nums) acc ^= x;\n  return acc;\n}\n\nsingleNumber([4, 1, 2, 1, 2]); // 4",
+   "py": "# x ^ x is 0 and x ^ 0 is x, and order does not matter. XOR everything:\n# every value that appears twice cancels out, and the single one is left.\ndef single_number(nums):\n    acc = 0\n    for x in nums:\n        acc ^= x\n    return acc\n\nsingle_number([4, 1, 2, 1, 2])  # 4"
+  },
+  "masks-and-shifts": {
+   "js": "// 1 << i is a mask with only bit i set. AND reads a bit, OR sets it,\n// AND with the inverted mask clears it, XOR flips it.\nconst hasBit = (n, i) => ((n >> i) & 1) === 1;\nconst setBit = (n, i) => n | (1 << i);\nconst clearBit = (n, i) => n & ~(1 << i);\nconst toggleBit = (n, i) => n ^ (1 << i);\n\n// 5 is 101 in binary\n[hasBit(5, 2), setBit(5, 1), clearBit(5, 0), toggleBit(5, 2)]; // [true, 7, 4, 1]",
+   "py": "# 1 << i is a mask with only bit i set. AND reads a bit, OR sets it,\n# AND with the inverted mask clears it, XOR flips it.\ndef has_bit(n, i):\n    return ((n >> i) & 1) == 1\n\ndef set_bit(n, i):\n    return n | (1 << i)\n\ndef clear_bit(n, i):\n    return n & ~(1 << i)\n\ndef toggle_bit(n, i):\n    return n ^ (1 << i)\n\n# 5 is 101 in binary\n[has_bit(5, 2), set_bit(5, 1), clear_bit(5, 0), toggle_bit(5, 2)]  # [True, 7, 4, 1]"
+  },
+  "counting-bits": {
+   "js": "// n & (n - 1) clears the lowest set bit, so the loop runs once per 1 bit.\nfunction ones(n) {\n  let count = 0;\n  while (n !== 0) {\n    n &= n - 1;\n    count++;\n  }\n  return count;\n}\n\n// For every number up to n at once: i has the bits of i >> 1, plus its last bit.\nfunction countBits(n) {\n  const bits = [0];\n  for (let i = 1; i <= n; i++) bits.push(bits[i >> 1] + (i & 1));\n  return bits;\n}\n\nones(11); // 3 (1011)\ncountBits(5); // [0, 1, 1, 2, 1, 2]",
+   "py": "# n & (n - 1) clears the lowest set bit, so the loop runs once per 1 bit.\ndef ones(n):\n    count = 0\n    while n:\n        n &= n - 1\n        count += 1\n    return count\n\n# For every number up to n at once: i has the bits of i >> 1, plus its last bit.\ndef count_bits(n):\n    bits = [0]\n    for i in range(1, n + 1):\n        bits.append(bits[i >> 1] + (i & 1))\n    return bits\n\nones(11)  # 3 (1011)\ncount_bits(5)  # [0, 1, 1, 2, 1, 2]"
+  },
+  "bitmask-subsets": {
+   "js": "// Each number from 0 to 2^n - 1 is one subset: bit i says whether item i is in it.\nfunction subsets(items) {\n  const n = items.length;\n  const out = [];\n  for (let mask = 0; mask < 1 << n; mask++) {\n    const pick = [];\n    for (let i = 0; i < n; i++) if (mask & (1 << i)) pick.push(items[i]);\n    out.push(pick);\n  }\n  return out;\n}\n\nsubsets(['a', 'b', 'c']); // [], [a], [b], [a, b], [c], [a, c], [b, c], [a, b, c]",
+   "py": "# Each number from 0 to 2^n - 1 is one subset: bit i says whether item i is in it.\ndef subsets(items):\n    n = len(items)\n    out = []\n    for mask in range(1 << n):\n        out.append([items[i] for i in range(n) if mask & (1 << i)])\n    return out\n\nsubsets(['a', 'b', 'c'])  # [], [a], [b], [a, b], [c], [a, c], [b, c], [a, b, c]"
+  }
+ },
+ "en": {
+  "summary": "An integer is a row of bits, and a few operators read and change them all at once. Bit manipulation turns some counting and set problems into one pass with O(1) extra space.",
+  "why": [
+   "Interviewers like these problems because the naive answer is easy and the bit answer is short and surprising: find the one number without a pair, count the 1 bits, list every subset. A handful of identities covers almost all of them.",
+   "Bits are also a compact set. An integer with n bits stores which of n items are chosen, and two sets combine with one AND or OR instead of a loop."
+  ],
+  "idea": [
+   "Learn the operators by what they do to one bit: AND keeps a bit only where both have it, OR where either has it, XOR where exactly one has it, NOT flips every bit, and shifts move bits left or right. Then a mask `1 << i` points at bit i.",
+   "Most tricks are one identity: `x ^ x == 0`, `x ^ 0 == x`, and `n & (n - 1)` drops the lowest set bit. When a problem says \"every element appears twice except one\" or asks for O(1) space on a counting task, try them first."
+  ],
+  "patterns": {
+   "xor-tricks": {
+    "title": "XOR tricks",
+    "body": [
+     "XOR cancels pairs, so XOR over a list leaves what has no pair. The same idea finds a missing number: XOR the indices 0..n with the values.",
+     "Two unknowns at once: XOR them into one value, pick any set bit of it (`x & -x`), and split the list into two groups by that bit; each group holds one of them."
+    ]
+   },
+   "masks-and-shifts": {
+    "title": "Masks and shifts",
+    "body": [
+     "Read, set, clear and flip one bit with a mask: `n & (1 << i)`, `n | (1 << i)`, `n & ~(1 << i)`, `n ^ (1 << i)`.",
+     "`n >> 1` halves a non-negative number and `n << 1` doubles it. `n & 1` is the last bit, so it tells odd from even."
+    ]
+   },
+   "counting-bits": {
+    "title": "Counting bits",
+    "body": [
+     "`n & (n - 1)` removes the lowest 1 bit, so a loop on it runs once per set bit. `n > 0 && (n & (n - 1)) == 0` is the test for a power of two.",
+     "For every number up to n, reuse the answers already computed: `bits[i] = bits[i >> 1] + (i & 1)`. That is a first taste of dynamic programming."
+    ]
+   },
+   "bitmask-subsets": {
+    "title": "Bitmask subsets",
+    "body": [
+     "For n items, the numbers 0 to `2^n - 1` are all the subsets. That is practical up to about n = 20 (about a million subsets).",
+     "A mask can also be the state of a search: which cities are visited, which tasks are done. Later topics (backtracking, 2D dynamic programming) build on this."
+    ]
+   }
+  },
+  "recognise": [
+   "Every element appears twice (or three times) except one.",
+   "The task asks for O(1) extra space on what looks like a counting or set problem.",
+   "The input is small (n up to about 20) and the answer is over all subsets or choices.",
+   "The statement talks about binary, powers of two, or flipping bits.",
+   "Two numbers differ: count the bits where they differ, or find the one that changed."
+  ],
+  "mistakes": [
+   "Forgetting precedence: `x & 1 == 0` means `x & (1 == 0)` in both JavaScript and Python. Write `(x & 1) == 0`.",
+   "Assuming JavaScript bit operators work on large numbers: they work on 32-bit signed integers, so `1 << 31` is negative and values above 2^31 lose their high bits. Use `>>>` for an unsigned shift, or BigInt.",
+   "Assuming Python has fixed-width integers: `~5` is -6 and negative numbers have endless leading 1 bits, so a loop on `n & (n - 1)` with a negative n never ends. Mask with `& 0xFFFFFFFF` first when the problem means 32 bits.",
+   "Enumerating subsets for n = 40 or more: 2^40 is about a trillion."
+  ]
+ },
+ "he": {
+  "summary": "מספר שלם הוא שורה של ביטים, וכמה אופרטורים קוראים ומשנים את כולם בבת אחת. bit manipulation הופך חלק מבעיות הספירה והקבוצות למעבר אחד עם O(1) זיכרון נוסף.",
+  "why": [
+   "מראיינים אוהבים את הבעיות האלה כי התשובה הנאיבית קלה, ותשובת הביטים קצרה ומפתיעה: למצוא את המספר היחיד בלי זוג, לספור ביטים דולקים, לפרט את כל תתי-הקבוצות. קומץ זהויות מכסה כמעט את כולן.",
+   "ביטים הם גם קבוצה קומפקטית. מספר עם n ביטים שומר אילו מתוך n פריטים נבחרו, ושתי קבוצות מתחברות ב-AND או OR אחד במקום בלולאה."
+  ],
+  "idea": [
+   "לומדים את האופרטורים לפי מה שהם עושים לביט אחד: AND משאיר ביט רק איפה ששניהם דולקים, OR איפה שאחד מהם דולק, XOR איפה שבדיוק אחד מהם דולק, NOT הופך כל ביט, ו-shift מזיז ביטים שמאלה או ימינה. אחרי זה mask כמו `1 << i` מצביע על ביט i.",
+   "רוב הטריקים הם זהות אחת: `x ^ x == 0`, `x ^ 0 == x`, ו-`n & (n - 1)` מוריד את הביט הדולק הנמוך ביותר. כשבעיה אומרת \"כל איבר מופיע פעמיים חוץ מאחד\" או מבקשת O(1) זיכרון במשימת ספירה, מנסים אותן קודם."
+  ],
+  "patterns": {
+   "xor-tricks": {
+    "title": "XOR tricks",
+    "body": [
+     "XOR מבטל זוגות, ולכן XOR על רשימה משאיר את מה שאין לו זוג. אותו רעיון מוצא מספר חסר: XOR על האינדקסים 0..n ועל הערכים.",
+     "שני נעלמים בבת אחת: עושים XOR לשניהם לערך אחד, בוחרים בו ביט דולק כלשהו (`x & -x`), ומפצלים את הרשימה לשתי קבוצות לפי הביט הזה. בכל קבוצה נמצא אחד מהם."
+    ]
+   },
+   "masks-and-shifts": {
+    "title": "Masks and shifts",
+    "body": [
+     "קוראים, מדליקים, מכבים והופכים ביט אחד בעזרת mask: `n & (1 << i)`, `n | (1 << i)`, `n & ~(1 << i)`, `n ^ (1 << i)`.",
+     "`n >> 1` מחלק מספר אי-שלילי בשתיים, ו-`n << 1` מכפיל אותו. `n & 1` הוא הביט האחרון, ולכן הוא מבחין בין זוגי לאי-זוגי."
+    ]
+   },
+   "counting-bits": {
+    "title": "Counting bits",
+    "body": [
+     "`n & (n - 1)` מוריד את הביט הדולק הנמוך ביותר, ולכן לולאה עליו רצה פעם אחת לכל ביט דולק. `n > 0 && (n & (n - 1)) == 0` היא הבדיקה לחזקה של 2.",
+     "לכל המספרים עד n משתמשים בתשובות שכבר חושבו: `bits[i] = bits[i >> 1] + (i & 1)`. זו טעימה ראשונה מ-dynamic programming."
+    ]
+   },
+   "bitmask-subsets": {
+    "title": "Bitmask subsets",
+    "body": [
+     "עבור n פריטים, המספרים מ-0 עד `2^n - 1` הם כל תתי-הקבוצות. זה מעשי עד בערך n = 20 (בערך מיליון תתי-קבוצות).",
+     "mask יכול להיות גם מצב של חיפוש: אילו ערים בוקרו, אילו משימות הושלמו. נושאים מאוחרים יותר (backtracking, dynamic programming דו-ממדי) נבנים על זה."
+    ]
+   }
+  },
+  "recognise": [
+   "כל איבר מופיע פעמיים (או שלוש) חוץ מאחד.",
+   "המשימה מבקשת O(1) זיכרון נוסף במה שנראה כמו בעיית ספירה או קבוצות.",
+   "הקלט קטן (n עד בערך 20) והתשובה היא על כל תתי-הקבוצות או הבחירות.",
+   "הניסוח מדבר על בינארי, חזקות של 2 או היפוך ביטים.",
+   "שני מספרים שונים זה מזה: סופרים את הביטים שבהם הם נבדלים, או מוצאים את זה שהשתנה."
+  ],
+  "mistakes": [
+   "לשכוח קדימות: `x & 1 == 0` פירושו `x & (1 == 0)` גם ב-JavaScript וגם ב-Python. כותבים `(x & 1) == 0`.",
+   "להניח שאופרטורי הביטים של JavaScript עובדים על מספרים גדולים: הם עובדים על מספרים שלמים של 32 ביט עם סימן, ולכן `1 << 31` שלילי, וערכים מעל 2^31 מאבדים את הביטים העליונים. משתמשים ב-`>>>` ל-shift בלי סימן, או ב-BigInt.",
+   "להניח של-Python יש מספרים ברוחב קבוע: `~5` הוא `-6`, ולמספרים שליליים יש אינסוף ביטים דולקים משמאל, כך שלולאה על `n & (n - 1)` עם n שלילי לא נגמרת. כשהבעיה מתכוונת ל-32 ביט, עושים קודם `& 0xFFFFFFFF`.",
+   "לפרט תתי-קבוצות עבור n = 40 ומעלה: 2^40 זה בערך טריליון."
+  ]
+ }
+}

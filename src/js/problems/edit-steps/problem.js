@@ -3,7 +3,7 @@
  *
  * The fewest single-character insertions, deletions and replacements that turn one word into
  * another (Levenshtein distance). 2D DP over prefixes: dp[i][j] is the distance between the first
- * i letters of word1 and the first j of word2, from three neighbours, with one row kept at a time.
+ * i letters of word1 and the first j of word2, from three neighbours, with two rows kept at a time.
  *
  * Classic wrong answers: counting mismatched positions (fails on shifts like "abc" vs "bc"),
  * using length difference plus mismatches, forgetting the empty-prefix row and column, and plain
@@ -136,11 +136,41 @@ export const problem = {
     and <code>dp[0][j] = j</code>.</p>
     <h4>Complexity</h4>
     <p>O(m * n) time, one cell per prefix pair. The table only reads the previous row, so the solution
-    keeps one row: O(n) space. Plain recursion over the three choices is exponential.</p>
+    keeps two rows, the previous and the current: O(n) space. Plain recursion over the three choices is exponential.</p>
     <h4>Pitfall</h4>
     <p>Counting mismatched positions ignores shifts: <code>"abc"</code> to <code>"bc"</code> is one
     deletion, not three changes. Also remember the empty-prefix row and column, and that either word
     may be empty.</p>
+    <h4>Brute force first</h4>
+    <p>Recurse on the last letters: equal letters drop both, otherwise try replace, delete and insert and
+    take the cheapest. It is correct because it tries every edit, but it branches three ways at each step,
+    about O(3^(m + n)) calls. At 500 letters each that never finishes, although there are only
+    501 * 501, about 2.5 * 10^5, different prefix pairs. Memoizing those pairs is the DP.</p>
+    <h4>Trace</h4>
+    <p>On <code>word1 = "horse"</code>, <code>word2 = "ros"</code>, one row per prefix of
+    <code>word1</code>; the columns are the prefixes <code>""</code>, <code>"r"</code>,
+    <code>"ro"</code>, <code>"ros"</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>i</th><th>letter</th><th>row [j = 0..3]</th><th>step</th></tr></thead>
+      <tbody>
+        <tr><td>0</td><td>none</td><td>[0,1,2,3]</td><td>empty prefix: insert j letters</td></tr>
+        <tr><td>1</td><td>h</td><td>[1,1,2,3]</td><td>h matches nothing: replace h with r costs 1</td></tr>
+        <tr><td>2</td><td>o</td><td>[2,2,1,2]</td><td>o = o: dp[2][2] = dp[1][1] = 1</td></tr>
+        <tr><td>3</td><td>r</td><td>[3,2,2,2]</td><td>r = r: dp[3][1] = dp[2][0] = 2</td></tr>
+        <tr><td>4</td><td>s</td><td>[4,3,3,2]</td><td>s = s: dp[4][3] = dp[3][2] = 2</td></tr>
+        <tr><td>5</td><td>e</td><td>[5,4,4,3]</td><td>delete e: 1 + dp[4][3] = 3, return <code>3</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Only insert and delete are allowed: the answer is <code>m + n - 2 * LCS</code>, the same table shape.</li>
+      <li>Return the actual edits: keep the full table and walk back from <code>dp[m][n]</code> choosing the move that produced each cell.</li>
+      <li>Is the distance at most 1? Compare both words in one O(m + n) pass, no table needed.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear state definition over prefixes, the three moves mapped to the three neighbor cells, the
+    empty-prefix row and column written down before the loops, and the step down to two rows once the
+    recurrence is stated. Checking <code>""</code> against a word shows the base cases are right.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

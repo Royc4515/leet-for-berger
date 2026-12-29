@@ -11,7 +11,7 @@ Read this file fully before any task. Then read the docs it points to for the ar
 | `npm run dev` | Static server on http://localhost:5173 (ES modules + workers need HTTP, not file://) |
 | `npm test` | Unit tests (`node --test`), pure logic only, ~1s |
 | `npm run test:affected` | Only the unit tests this branch's changes reach, as CI picks them (`scripts/ci/deps.mjs`) |
-| `npm run test:e2e` | Playwright smoke test in Chromium: Monaco, workers, Pyodide, routing, lockdown. Fails on any console error |
+| `npm run test:e2e` | Playwright smoke test in Chromium: Monaco, workers, Pyodide, routing, lockdown, axe (serious/critical WCAG A/AA). Fails on any console error |
 | `npm run check` | Both. Run before every commit |
 | `npm run check:db` | Schema + git -> database sync against a throwaway PostgreSQL (needs PostgreSQL binaries) |
 | `node scripts/ci/check-selection.mjs` | Proves the affected-test selection: runs every test traced and checks each file a test read is predicted (~3 min; after changing `scripts/ci/deps.mjs`) |
@@ -22,6 +22,7 @@ Local e2e on a machine with Chrome but no Playwright browsers: `PW_CHANNEL=chrom
 
 ```
 index.html                 shell: header, <main id="view">, loads src/js/theme-boot.js (in <head>) and src/js/main.js
+privacy.html, accessibility.html static pages beside the app (the statement is in both languages: data-copy blocks, one shown by <html lang>)
 sw.js                      push-only service worker at the site root (no fetch handler: never caches); manifest.webmanifest = installable app, icons from scripts/design/app-icons.mjs (ADR 0011)
 src/css/app.css            all styles; Atlas design tokens at the top, colours in theme layers: palettes, derived, code themes (docs/DESIGN.md "Themes")
 src/fonts/                 self-hosted Bricolage Grotesque (display), Inter, JetBrains Mono woff2 fonts (README.md, ADR 0009)
@@ -51,7 +52,8 @@ src/js/problems/<id>/      problem.js + solutions/ (8 language files, or solutio
 src/js/state/              progress (pure reducers + localStorage), drafts (with edit times), sync.js (merge across devices), tours.js (which tours this device has seen), notifications.js (settings per kind, dismissed reminders)
 src/js/auth/               account.js (Supabase sign-in, inert unless configured), sync-controller.js (ADR 0006), github-sync.js (ADR 0007), quiz-board.js (daily quiz leaderboard client)
 src/js/modes/              interview.js, battle.js, mock-oa.js (pure session logic and OA problem picking), quiz.js (multiple-choice sessions, daily quiz, validateBank)
-src/js/mentor/             mentor providers (scripted today, remote later)
+src/js/mentor/             mentor.js: ScriptedMentor (hint ladder) and MentorRouter (AI mentor for signed-in users, ladder fallback; ADR 0013); auth/mentor-client.js calls the mentor Edge Function
+src/js/data/guides.js      topic guides (#/learn/<topic>, GAP_PLAN part 3): GUIDED_TOPICS, validateGuide, proseRuns (code spans + Hebrew bidi runs); content in data/guides/<topic>.json (both languages, code once); guide-loader.js fetches one; ui/views/learn.js draws it; scripts/share/guide-pages.mjs writes static learn/*.html on deploy
 src/js/data/quiz-topics.js quiz topics (titles in English and Hebrew); quiz-index.js (generated: id, topic, level) plans sessions; quiz-loader.js fetches quiz/<lang>/<topic>.json on demand; state/quiz-progress.js keeps answers per browser
 src/js/data/taxonomy.js    learning network: 26 topics, 131 subtopics, ladders, validators
 src/js/data/families.js    problem families, pickVersion per company, distinctProblems
@@ -59,6 +61,7 @@ src/js/data/problem-meta.js companies, best known complexity, family per shipped
 src/js/data/company-sets.js practice by company: per-company problem lists, one row per family (-> company-sets.json, same script, which also merges content/israel-hiring.json via scripts/content/israel-companies.mjs: aliases collapsed, Israel fields, display order)
 src/js/data/learning-path.js essential path: 131 problems by tier and topic, easy to hard (-> essential-path.json, same script)
 src/js/data/recommend.js   problem of the day, weak spots from progress
+src/js/data/hints.js       the problem screen's Hints block: topic hidden in sessions, on today's unsolved daily and from a company's list, #/problem/<id>/company (opening it is the first hint), then the problem's hints; an interview counts them (modes/interview.js recordHint)
 src/js/data/celebrate.js   which completions burst (a tier, a topic or a company at 100% since this device last looked); ui/celebrate.js keeps the memory and plays it on screen
 src/js/data/guest-home.js  the Problems page's first-visit welcome (D7 in docs/archive/SITEWIDE_LOOK_PLAN.md): who is new, copy, 15-case preview, entrance budget; ui/guest-home.js draws it
 src/js/data/notifications.js which reminders are due (streak, quiz streak, unfinished, away, restart) and their copy; channel-agnostic (stage F7)
@@ -82,18 +85,18 @@ src/js/data/company-loader.js fetch loaders for company-sets.json, problem-topic
 content/                   problem index, ladders, families, sources, AUDIT.md (see content/README.md); quiz/<topic>.json = quiz source bank, English + Hebrew (scripts/content/build-quiz.mjs builds the site files)
 scripts/content/           fetch sources, build index, audit
 scripts/verify/            verifier helpers (harnesses.mjs re-exports engine/programs; sql, growth)
-scripts/share/             preview pages behind shared links, built on deploy (pages.mjs: what each holds; card.html: the image template; build-share-pages.mjs)
+scripts/share/             preview pages behind shared links, static guide pages and sitemap.xml, built on deploy (pages.mjs: what each holds; card.html: the image template; guide-pages.mjs; sitemap.mjs; build-share-pages.mjs)
 scripts/ci/                affected-test selection for CI (deps.mjs: what each test reaches; affected.mjs: what to run; check-selection.mjs + trace/: proof against a traced run)
 deploy/cloudflare-worker/  Worker in front of the runner: CORS, rate limit, size caps, secret (wrangler.toml)
-deploy/supabase/functions/ Edge Functions: github-sync, feedback (signed-in users; hourly caps; read weekly, docs/DEPLOY_AUTH.md section 9), daily-quiz (scores the daily quiz, leaderboard, streak; bank.js generated by build-quiz.mjs), push (Web Push reminders, hourly by pg_cron; lib/ generated by scripts/content/build-push.mjs, ADR 0011); core.js is unit-tested in Node, index.ts is the Deno entry; migrations/ = SQL to apply on the live project
+deploy/supabase/functions/ Edge Functions: mentor (AI mentor: Workers AI then Groq, 15 replies per user per day reserved atomically in SQL before the model runs, signed history, problems.js generated by scripts/content/build-mentor-problems.mjs, ADR 0013), github-sync, feedback (signed-in users; hourly caps; read weekly, docs/DEPLOY_AUTH.md section 9), daily-quiz (scores the daily quiz, leaderboard, streak; bank.js generated by build-quiz.mjs), push (Web Push reminders, hourly by pg_cron; lib/ generated by scripts/content/build-push.mjs, ADR 0011); core.js is unit-tested in Node, index.ts is the Deno entry; migrations/ = SQL to apply on the live project
 deploy/piston/             VM kit: Piston image, runtime packages, gate, compose, setup.sh, smoke.mjs, dev/
 db/schema.sql              PostgreSQL schema (ADR 0002); scripts/db/ = git -> database sync + checks
 src/js/ui/                 dom helpers, page-head.js (the shared browse-page head, display type, one highlight; data/em-text.js splits `**...**`), footer.js (the shared footer and author credit; not a startup module), editor (Monaco + fallback), ts-compiler (Monaco's TS service), resizer, results console, motion.js (durations, View Transitions, glide, spotlight, burst, shake), palette.js (Ctrl+K), daily-card.js, tour.js (guided tour overlay), notify-bell.js (the reminders bell, loaded after the first page)
-src/js/ui/views/           dashboard, map, daily, workspace, path, companies, modes (hub, interview, battle), quiz (hub, play, results, daily quiz), profile (#/me: account, numbers, settings), about (#/about: story, satire toggle, investor wall, hex field)
+src/js/ui/views/           dashboard, map, daily, workspace, path, learn (topic guides), companies, modes (hub, interview, battle), quiz (hub, play, results, daily quiz), profile (#/me: account, numbers, settings), about (#/about: story, satire toggle, investor wall, hex field)
 scripts/design/            capture-screens.mjs (before/after shots), perf-map.mjs (ADR 0010), perf-pages.mjs (browse pages: idle frames, scroll), social-preview.mjs
 tests/                     node --test unit tests + solutions.test.js (8-language verifier)
 e2e/smoke.mjs              Playwright smoke test
-docs/                      ARCHITECTURE, DESIGN, PROBLEM_FORMAT, ROADMAP, PLAN, DEPLOY_RUNNER, DEPLOY_AUTH, DEPLOY_GITHUB_SYNC, REPO_AUDIT, adr/, archive/ (finished plans), research/
+docs/                      ARCHITECTURE, DESIGN, PROBLEM_FORMAT, ROADMAP, PLAN, GAP_PLAN (stage F10, proposal), DEPLOY_RUNNER, DEPLOY_AUTH, DEPLOY_GITHUB_SYNC, REPO_AUDIT, adr/, archive/ (finished plans), research/
 ```
 
 Plan, stages and decision log: `docs/PLAN.md` (tick tasks there in the same PR). Deeper: `docs/ARCHITECTURE.md` and `docs/DESIGN.md` (the Atlas design system: read it before any UI change). Any user-visible text: `docs/I18N.md` (every string in English and Hebrew, `tr()` / `tp()`). Adding a problem: `docs/PROBLEM_FORMAT.md` or `/add-problem`.
@@ -146,4 +149,4 @@ Plan, stages and decision log: `docs/PLAN.md` (tick tasks there in the same PR).
 - The remote runner is a free Oracle VM behind a free Cloudflare Worker: 100,000 requests per day, two jobs at a time, and Oracle may reclaim an idle Always Free VM (ADR 0005). When it is down the page says so; never fake a verdict.
 - "Reveal Solution" is gated by a confirm dialog and marks the problem as assisted, but solutions ship in the client bundle. True secrecy needs the server (Phase 2).
 - Battle is bot-only. Peer battles need server-side judging so clients cannot fake progress (Phase 3).
-- AI Mentor runs on a scripted hint ladder. The LLM provider needs a backend proxy (Phase 3). The system prompt already lives in `src/js/mentor/mentor.js`.
+- The AI mentor (ADR 0013) answers signed-in users only, 15 replies a day each, through the `mentor` Edge Function on free model tiers; it owns the system prompt. Signed out, at the limit or when the providers fail, the scripted hint ladder answers. Never move the prompt or a model key into the client.

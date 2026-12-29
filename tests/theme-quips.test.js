@@ -47,6 +47,14 @@ test('System gets its line; a choice that changes nothing on screen gets none', 
   assert.equal(themeQuip({ kind: 'code', from: 'site', to: 'no-such-theme' }, () => 0), null);
 });
 
+test('the pink site says the pink editor\'s approved lines, in each language; leaving it says the usual', () => {
+  assert.ok(THEME_QUIPS.code['shuvat-light-pink'].includes(themeQuip({ kind: 'site', from: 'dark', to: 'shuvat' }, () => 0).text));
+  assert.ok(THEME_QUIPS_HE.code['shuvat-light-pink'].includes(themeQuip({ kind: 'site', from: 'light', to: 'shuvat' }, () => 0, undefined, 'he').text));
+  assert.equal(themeQuip({ kind: 'site', from: 'dark', to: 'shuvat' }, () => 0).undo, undefined, 'no way back offered: it is not a tease');
+  assert.equal(themeQuip({ kind: 'site', from: 'shuvat', to: 'shuvat' }, () => 0), null);
+  assert.ok(THEME_QUIPS.toDark.includes(themeQuip({ kind: 'site', from: 'shuvat', to: 'dark' }, () => 0).text));
+});
+
 test('code themes answer with their own line', () => {
   const pink = themeQuip({ kind: 'code', from: 'site', to: 'shuvat-light-pink' }, () => 0.5);
   assert.ok(THEME_QUIPS.code['shuvat-light-pink'].includes(pink.text));

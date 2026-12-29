@@ -26,7 +26,6 @@ import { QUIZ_TOPICS } from '../../data/quiz-topics.js';
 import { QUIZ_INDEX } from '../../data/quiz-index.js';
 import { QUIZ_MODES } from '../../modes/quiz.js';
 import { loadQuizProgress } from '../../state/quiz-progress.js';
-import { dailyQuizNeedsSignIn } from '../quiz-card.js';
 import { dayKey } from '../../state/progress.js';
 
 /** Hebrew counts with their plural forms (docs/I18N.md): "בעיה אחת", "3 בעיות". */
@@ -135,7 +134,7 @@ export function renderModesHub(root) {
           clockVisual,
           [
             tp(`${OA_FORMATS.map((f) => `${f.minutes}`).join(', ')} minute formats, optionally from one company`, `פורמטים של ${OA_FORMATS.map((f) => `${f.minutes}`).join(', ')} דקות, אפשר גם מהבעיות של חברה אחת`),
-            tp('Navigation, Reveal and Mentor stay off; tab switches are logged', 'בלי ניווט, בלי חשיפת הפתרון ובלי Mentor; כל מעבר לשונית נרשם'),
+            tp('Navigation, Reveal and Mentor stay off, topics are hidden; hints and tab switches cost points', 'בלי ניווט, בלי חשיפת הפתרון ובלי Mentor, והנושאים מוסתרים; רמזים ומעברי לשונית עולים נקודות'),
             tp('JavaScript, TypeScript and Python run; other languages are editor-only here', 'JavaScript, TypeScript ו-Python רצות; בשפות האחרות יש כאן עורך בלבד'),
           ],
           lastInterview ? h(`p.mode-last.band-${lastInterview.band}`, {}, lastInterview.text) : h('p.mode-last.is-empty', {}, tp('No session yet.', 'עוד לא היה סשן.')),
@@ -175,7 +174,7 @@ export function renderModesHub(root) {
           ],
           quizToday
             ? h('p.mode-last', {}, tp(`Daily quiz done today: ${quizToday.correct} / ${quizToday.total}`, `החידון היומי הושלם היום: ${quizToday.correct} / ${quizToday.total}`))
-            : h('p.mode-last.is-empty', {}, h('a', { href: '#/quiz/daily' }, tp('Today\'s daily quiz is open.', 'החידון של היום פתוח.')), dailyQuizNeedsSignIn() ? tp(' Sign in to play.', ' כדי לשחק צריך להתחבר.') : null),
+            : h('p.mode-last.is-empty', {}, h('a', { href: '#/quiz/daily' }, tp('Today\'s daily quiz is open.', 'החידון של היום פתוח.'))),
           h('a.btn.btn-secondary', { href: '#/quiz' }, tp('Start a quiz', 'להתחיל חידון')),
         ),
       ),
@@ -185,8 +184,8 @@ export function renderModesHub(root) {
         h(
           'div.mentor-note-copy',
           {},
-          h('div.mentor-note-head', {}, h('h2', {}, 'AI Mentor'), h('span.tag.tag-muted', {}, tp('Scripted', 'רמזים מוכנים מראש'))),
-          h('p', {}, tp('A side panel in every practice problem that asks guiding questions instead of handing out the answer. It runs an offline hint ladder for now.', 'חלונית צד בכל בעיה בתרגול, ששואלת שאלות מכוונות במקום לתת את התשובה. בינתיים היא נותנת רמזים מדורגים, בלי AI.')),
+          h('div.mentor-note-head', {}, h('h2', {}, 'AI Mentor'), h('span.tag.tag-muted', {}, tp('AI · signed in', 'AI · למחוברים'))),
+          h('p', {}, tp('A side panel in every practice problem that reads your code and asks guiding questions instead of handing out the answer. Signed in, an AI model answers (15 replies a day); otherwise you get the problem\'s prepared hints.', 'חלונית צד בכל בעיה בתרגול, שקוראת את הקוד שלך ושואלת שאלות מכוונות במקום לתת את התשובה. למחוברים עונה מודל AI (15 תשובות ביום); בלי חשבון מקבלים את הרמזים המוכנים של הבעיה.')),
         ),
         firstProblem ? h('a.btn.btn-secondary.btn-sm', { href: `#/problem/${firstProblem.id}` }, tp('Try it in a problem', 'לנסות בבעיה')) : null,
       ),
@@ -443,7 +442,7 @@ function renderInterviewSetup(root, { store }) {
         h(
           'ul.rules.setup-rules',
           {},
-          h('li', {}, tp('Lockdown mode: navigation, Reveal, Mentor and complexity hints stay off.', 'מצב נעילה: בלי ניווט, בלי חשיפת הפתרון, בלי Mentor ובלי רמזים על סיבוכיות.')),
+          h('li', {}, tp(`Lockdown mode: navigation, Reveal and Mentor stay off, and topics are hidden. Each hint you open costs ${Interview.HINT_COST} points.`, `מצב נעילה: בלי ניווט, בלי חשיפת הפתרון ובלי Mentor, והנושאים מוסתרים. כל רמז שפותחים עולה ${Interview.HINT_COST} נקודות.`)),
           h('li', {}, tp('JavaScript, TypeScript and Python run live; Java, C++, C, C# and Go are editor-only.', 'JavaScript, TypeScript ו-Python רצות בדפדפן; ב-Java, C++, C, C# ו-Go יש עורך בלבד.')),
           h('li', {}, tp('Tab switches cost integrity points; your best run per problem counts when time ends.', 'כל מעבר לשונית מוריד נקודות; כשהזמן נגמר נספרת ההרצה הטובה ביותר בכל בעיה.')),
         ),
@@ -587,6 +586,14 @@ function renderInterviewActive(root, { store }) {
           interview = Interview.recordAttempt(interview, { problemId, passed: result.passed, total: result.total, accepted: result.accepted, kind });
           syncSwitcher();
         },
+        // The topic is hidden; opening it or a hint costs a few points (modes/interview.js).
+        hints: {
+          opened: () => interview.perProblem[interview.activeProblemId]?.hints ?? 0,
+          onOpen: () => {
+            interview = Interview.recordHint(interview, interview.activeProblemId);
+          },
+          note: `Each hint costs ${Interview.HINT_COST} points, ${Interview.HINT_COST_MAX} at most.`,
+        },
       },
     });
   };
@@ -675,6 +682,7 @@ function renderInterviewReport(root) {
         statCell(tp('Solved', 'נפתרו'), `${a.solved} / ${a.problems.length}`),
         statCell(tp('Runs / Submits', 'הרצות / הגשות'), `${a.runs} / ${a.submissions}`),
         statCell(tp('Tab switches', 'מעברי לשונית'), String(a.tabSwitches)),
+        statCell(tp('Hints', 'רמזים'), String(a.hints)),
       ),
       h(
         'div.setup-card.report-card',
@@ -723,7 +731,7 @@ function renderInterviewReport(root) {
           {},
           again,
           h('a.btn.btn-secondary', { href: '#/' }, tp('Back to problems', 'לחזור לבעיות')),
-          shareButton({ name: tp('Share your interview score', 'לשתף את ציון הראיון'), get: (lang) => interviewShare({ score: a.score, band: Interview.bandLabel(a.band.band, lang), solved: a.solved, total: a.problems.length, lang }) }),
+          shareButton({ name: tp('Share your interview score', 'שיתוף ציון הראיון'), get: (lang) => interviewShare({ score: a.score, band: Interview.bandLabel(a.band.band, lang), solved: a.solved, total: a.problems.length, lang }) }),
         ),
       ),
       siteFooter(),

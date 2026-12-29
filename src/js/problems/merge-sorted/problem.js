@@ -123,6 +123,34 @@ export const problem = {
     <p>Forgetting the leftovers after the main loop, which silently drops the tail of the longer array.
     Either input can also be empty from the start. For the in-place follow-up, fill <code>nums1</code>
     from the back: filling from the front overwrites values that have not been read yet.</p>
+    <h4>Brute force first</h4>
+    <p>Concatenate the arrays and sort: correct, and O((m + n) log(m + n)), which still passes here but
+    throws away the fact that both inputs are sorted. The truly naive version inserts each value of
+    <code>nums2</code> into <code>nums1</code> by shifting the tail, O(m * n): at 10^5 + 10^5 values that
+    is up to 10^10 moves, far past the time limit.</p>
+    <h4>Trace</h4>
+    <p>On <code>nums1 = [1,4,7]</code>, <code>nums2 = [2,4,9]</code>:</p>
+    <table class="trace" data-case="1">
+      <thead><tr><th>nums1[i]</th><th>nums2[j]</th><th>take</th><th>out</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>2</td><td>1 from nums1</td><td>[1]</td></tr>
+        <tr><td>4</td><td>2</td><td>2 from nums2</td><td>[1,2]</td></tr>
+        <tr><td>4</td><td>4</td><td>4 from nums1 (tie)</td><td>[1,2,4]</td></tr>
+        <tr><td>7</td><td>4</td><td>4 from nums2</td><td>[1,2,4,4]</td></tr>
+        <tr><td>7</td><td>9</td><td>7 from nums1</td><td>[1,2,4,4,7]</td></tr>
+        <tr><td>done</td><td>9</td><td>copy the leftover 9</td><td>[1,2,4,4,7,9]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Merge in place into <code>nums1</code> with n spare slots at the end: fill from the back with the larger front value, O(1) extra space.</li>
+      <li>Merge k sorted arrays: a min-heap of the k fronts, O(N log k) for N values in total.</li>
+      <li>One array is tiny and the other huge: binary-search each small value into the big one, O(m log n).</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you skip the sort, keep the comparison <code>&lt;=</code> for stability, and do not forget
+    the leftover tail or an empty input. For the in-place version, the signal is explaining why filling
+    from the back never overwrites an unread value.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

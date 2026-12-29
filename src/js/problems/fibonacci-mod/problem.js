@@ -120,6 +120,40 @@ export const problem = {
     reduction until the end fails differently: the values have hundreds of thousands of digits, which
     overflows fixed-width integers and makes big-integer languages very slow. Also handle
     <code>n = 0</code>, which should return <code>0</code>.</p>
+    <h4>Brute force first</h4>
+    <p>Translate the definition directly: <code>fib(n) = fib(n - 1) + fib(n - 2)</code>. It is correct
+    because it is the definition, but it recomputes the same values again and again: computing
+    <code>F(n)</code> makes <code>2 * F(n + 1) - 1</code> calls, so about 1.6^n, O(phi^n). Already at
+    <code>n = 50</code> that is about 4 * 10^10 calls, and <code>n = 10^6</code> is out of reach. A memo
+    table fixes the time to O(n) but keeps O(n) space and n stack frames.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 10</code>, carrying <code>prev = F(i - 2)</code> and <code>cur = F(i - 1)</code> into each step:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>i</th><th>prev</th><th>cur</th><th>next = (prev + cur) % MOD</th></tr></thead>
+      <tbody>
+        <tr><td>2</td><td>0</td><td>1</td><td>1</td></tr>
+        <tr><td>3</td><td>1</td><td>1</td><td>2</td></tr>
+        <tr><td>4</td><td>1</td><td>2</td><td>3</td></tr>
+        <tr><td>5</td><td>2</td><td>3</td><td>5</td></tr>
+        <tr><td>6</td><td>3</td><td>5</td><td>8</td></tr>
+        <tr><td>7</td><td>5</td><td>8</td><td>13</td></tr>
+        <tr><td>8</td><td>8</td><td>13</td><td>21</td></tr>
+        <tr><td>9</td><td>13</td><td>21</td><td>34</td></tr>
+        <tr><td>10</td><td>21</td><td>34</td><td>55: return <code>55</code></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li><code>n</code> up to 10^18: raise the matrix <code>[[1,1],[1,0]]</code> to the n-th power by
+      repeated squaring, or use fast doubling, O(log n) time.</li>
+      <li>Many queries for different <code>n</code>: fill one table up to the largest <code>n</code> once,
+      then answer each in O(1).</li>
+      <li>Climbing stairs with steps of 1 or 2: the number of ways is a shifted Fibonacci number, same loop.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you explain why the plain recursion is exponential (overlapping subproblems), move to
+    memoization, and then notice only two values are ever needed. Reducing modulo at every step, with
+    a word on why that is allowed, and handling <code>n = 0</code> round out a strong answer.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

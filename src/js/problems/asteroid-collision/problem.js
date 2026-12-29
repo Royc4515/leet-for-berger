@@ -125,6 +125,33 @@ export const problem = {
     <p>Equal sizes destroy both asteroids: pop the right-mover and do not push the left-mover. Also
     check the directions exactly. A left-mover on top with a right-mover arriving (<code>top &lt;
     0</code>, <code>a &gt; 0</code>) is a pair moving apart, not a collision.</p>
+    <h4>Brute force first</h4>
+    <p>Scan for the first adjacent pair where a right-mover sits just left of a left-mover, resolve that
+    one collision, and scan again until no such pair is left. It is correct, because the asteroids
+    in such a pair meet each other before anything else. But each collision costs a fresh O(n) scan
+    and there can be about n of them: O(n^2), roughly 10^10 steps at n = 10^5. The stack resolves each
+    collision where it happens, so the whole run is O(n).</p>
+    <h4>Trace</h4>
+    <p>On <code>asteroids = [10,3,-7]</code>:</p>
+    <table class="trace" data-case="3">
+      <thead><tr><th>a</th><th>top</th><th>step</th><th>stack after</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>-</td><td>moves right: push</td><td>[10]</td></tr>
+        <tr><td>3</td><td>10</td><td>moves right: push</td><td>[10,3]</td></tr>
+        <tr><td>-7</td><td>3</td><td>3 &lt; 7: pop the 3, keep going</td><td>[10]</td></tr>
+        <tr><td>-7</td><td>10</td><td>10 &gt; 7: the -7 is destroyed; return <code>[10]</code></td><td>[10]</td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>Asteroids have different speeds: collisions now depend on time, so simulate events in time order with a priority queue.</li>
+      <li>A collision leaves the larger asteroid with its size reduced by the smaller one: the same stack works, updating the top instead of only popping.</li>
+      <li>Return only the count of survivors: the stack is still needed, but you can return its length.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you state which direction pairs can meet before coding, use a stack whose top is the next
+    asteroid to hit, and handle the tie and the "keeps winning" loop correctly. Explaining why the
+    nested loop is still O(n) overall, one pop per asteroid, is the key complexity signal.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

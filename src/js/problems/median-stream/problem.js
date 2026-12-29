@@ -223,6 +223,39 @@ export const problem = {
     <p>Two values near <code>2^31 - 1</code> sum past 32 bits, so compute twice the median in 64
     bits. In Python, <code>heapq</code> only has min-heaps, so the lower half stores negated values;
     forgetting to negate back flips the sign.</p>
+    <h4>Brute force first</h4>
+    <p>Keep every number in a list and sort it on each <code>findMedian</code>, then read the middle.
+    It is correct, but each query costs O(n log n): 5 * 10^4 queries over up to 5 * 10^4 numbers is
+    on the order of 10^10 comparisons. Keeping the list sorted by insertion makes queries O(1) but
+    each <code>addNum</code> O(n), about 1.25 * 10^9 element shifts in total. The heaps make both
+    sides cheap.</p>
+    <h4>Trace</h4>
+    <p>Operations <code>["MedianFinder","addNum","findMedian","addNum","findMedian","addNum","findMedian"]</code>
+    with arguments <code>[[],[5],[],[4],[],[3],[]]</code>; heaps shown sorted, top first:</p>
+    <table class="trace" data-case="4">
+      <thead><tr><th>operation</th><th>step</th><th>low (max-heap)</th><th>high (min-heap)</th><th>result</th></tr></thead>
+      <tbody>
+        <tr><td>MedianFinder</td><td>empty heaps</td><td>[]</td><td>[]</td><td>null</td></tr>
+        <tr><td>addNum 5</td><td>5 into low, top 5 to high, high bigger: 5 back</td><td>[5]</td><td>[]</td><td>null</td></tr>
+        <tr><td>findMedian</td><td>odd count: 2 * 5</td><td>[5]</td><td>[]</td><td>10</td></tr>
+        <tr><td>addNum 4</td><td>4 into low, top 5 to high</td><td>[4]</td><td>[5]</td><td>null</td></tr>
+        <tr><td>findMedian</td><td>even count: 4 + 5</td><td>[4]</td><td>[5]</td><td>9</td></tr>
+        <tr><td>addNum 3</td><td>3 into low, top 4 to high, high bigger: 4 back</td><td>[4,3]</td><td>[5]</td><td>null</td></tr>
+        <tr><td>findMedian</td><td>odd count: 2 * 4</td><td>[4,3]</td><td>[5]</td><td>8</td></tr>
+      </tbody>
+    </table>
+    <p>Results: <code>[null,null,10,null,9,null,8]</code>.</p>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>All numbers are in 0 to 100: keep 101 counters and walk them to the middle, O(1) per add and O(100) per query.</li>
+      <li>Median of a sliding window of size <code>k</code>: the same two heaps plus lazy deletion (a map of values to remove when they reach a top), O(n log k).</li>
+      <li>Any percentile, not the median: size the lower heap to that fraction of the count instead of half.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>A clear size invariant (lower half equal or one larger) and an ordering invariant (every lower
+    value at most every upper value), stated before coding, plus the rebalance step done in a fixed
+    order. Noticing the 64-bit sum and the negation trick for a min-heap-only library are the details
+    that show you have actually run it.</p>
   `,
 
   // Neutral class signature: starter code and harnesses for all 8 languages are generated from it.

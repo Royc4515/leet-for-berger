@@ -1,0 +1,113 @@
+{
+ "topic": "tries",
+ "code": {
+  "insert-search": {
+   "js": "// A trie stores words letter by letter: each node maps a letter to a child, and `end`\n// marks where a word stops. Insert and search both cost O(length of the word).\nclass Trie {\n  constructor() { this.root = { next: new Map(), end: false }; }\n  insert(word) {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), end: false });\n      node = node.next.get(ch);\n    }\n    node.end = true;\n  }\n  walk(s) { // the node s leads to, or null\n    let node = this.root;\n    for (const ch of s) {\n      node = node.next.get(ch);\n      if (!node) return null;\n    }\n    return node;\n  }\n  search(word) { return this.walk(word)?.end === true; }\n  startsWith(prefix) { return this.walk(prefix) !== null; }\n}\n\nconst t = new Trie();\nt.insert('apple');\nt.search('app'); // false: \"app\" is only a prefix\nt.startsWith('app'); // true",
+   "py": "# A trie stores words letter by letter: each node maps a letter to a child, and `end`\n# marks where a word stops. Insert and search both cost O(length of the word).\nclass TrieNode:\n    def __init__(self):\n        self.next = {}\n        self.end = False\n\nclass Trie:\n    def __init__(self):\n        self.root = TrieNode()\n\n    def insert(self, word):\n        node = self.root\n        for ch in word:\n            node = node.next.setdefault(ch, TrieNode())\n        node.end = True\n\n    def walk(self, s):  # the node s leads to, or None\n        node = self.root\n        for ch in s:\n            node = node.next.get(ch)\n            if node is None:\n                return None\n        return node\n\n    def search(self, word):\n        node = self.walk(word)\n        return node is not None and node.end\n\n    def starts_with(self, prefix):\n        return self.walk(prefix) is not None\n\nt = Trie()\nt.insert('apple')\nt.search('app')       # False: \"app\" is only a prefix\nt.starts_with('app')  # True"
+  },
+  "prefix-counting": {
+   "js": "// Each node counts the words that pass through it, so \"how many words start with p\"\n// is one walk down p. The longest prefix shared by all words ends where the count drops.\nclass PrefixCounter {\n  constructor() { this.root = { next: new Map(), count: 0 }; this.words = 0; }\n  insert(word) {\n    this.words++;\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), count: 0 });\n      node = node.next.get(ch);\n      node.count++;\n    }\n  }\n  countPrefix(p) {\n    let node = this.root;\n    for (const ch of p) {\n      node = node.next.get(ch);\n      if (!node) return 0;\n    }\n    return p ? node.count : this.words;\n  }\n  sharedPrefix() {\n    let node = this.root;\n    let out = '';\n    while (node.next.size === 1) {\n      const [ch, child] = [...node.next][0];\n      if (child.count < this.words) break; // some word stopped or went another way\n      out += ch;\n      node = child;\n    }\n    return out;\n  }\n}\n\nconst pc = new PrefixCounter();\n['flower', 'flow', 'flight'].forEach((w) => pc.insert(w));\npc.countPrefix('flo'); // 2\npc.sharedPrefix(); // 'fl'",
+   "py": "# Each node counts the words that pass through it, so \"how many words start with p\"\n# is one walk down p. The longest prefix shared by all words ends where the count drops.\nclass CountNode:\n    def __init__(self):\n        self.next = {}\n        self.count = 0\n\nclass PrefixCounter:\n    def __init__(self):\n        self.root = CountNode()\n        self.words = 0\n\n    def insert(self, word):\n        self.words += 1\n        node = self.root\n        for ch in word:\n            node = node.next.setdefault(ch, CountNode())\n            node.count += 1\n\n    def count_prefix(self, p):\n        node = self.root\n        for ch in p:\n            node = node.next.get(ch)\n            if node is None:\n                return 0\n        return node.count if p else self.words\n\n    def shared_prefix(self):\n        node, out = self.root, []\n        while len(node.next) == 1:\n            ch, child = next(iter(node.next.items()))\n            if child.count < self.words:  # some word stopped or went another way\n                break\n            out.append(ch)\n            node = child\n        return ''.join(out)\n\npc = PrefixCounter()\nfor w in ['flower', 'flow', 'flight']:\n    pc.insert(w)\npc.count_prefix('flo')  # 2\npc.shared_prefix()      # 'fl'"
+  },
+  "trie-guided-search": {
+   "js": "// Find every listed word on a letter grid (moves up, down, left, right; a cell once per word).\n// One DFS from each cell walks the trie at the same time: a path no word starts with stops at once.\nfunction findWords(board, words) {\n  const root = { next: new Map(), word: null };\n  for (const w of words) {\n    let node = root;\n    for (const ch of w) {\n      if (!node.next.has(ch)) node.next.set(ch, { next: new Map(), word: null });\n      node = node.next.get(ch);\n    }\n    node.word = w;\n  }\n  const found = [];\n  const dfs = (r, c, node) => {\n    const ch = board[r]?.[c];\n    const child = ch && node.next.get(ch);\n    if (!child) return; // off the grid, used already ('#'), or no word goes this way\n    if (child.word) { found.push(child.word); child.word = null; } // report each word once\n    board[r][c] = '#';\n    dfs(r + 1, c, child); dfs(r - 1, c, child); dfs(r, c + 1, child); dfs(r, c - 1, child);\n    board[r][c] = ch; // undo the mark on the way back\n  };\n  for (let r = 0; r < board.length; r++) for (let c = 0; c < board[0].length; c++) dfs(r, c, root);\n  return found.sort();\n}\n\nfindWords([['o', 'a', 't'], ['e', 't', 'h'], ['i', 'h', 'k']], ['oath', 'eat', 'hit', 'ate']); // ['eat', 'oath']",
+   "py": "# Find every listed word on a letter grid (moves up, down, left, right; a cell once per word).\n# One DFS from each cell walks the trie at the same time: a path no word starts with stops at once.\ndef find_words(board, words):\n    root = {}\n    for w in words:\n        node = root\n        for ch in w:\n            node = node.setdefault(ch, {})\n        node['$'] = w  # '$' marks a complete word; letters are never '$'\n    rows, cols = len(board), len(board[0])\n    found = []\n\n    def dfs(r, c, node):\n        if not (0 <= r < rows and 0 <= c < cols):\n            return\n        ch = board[r][c]\n        child = node.get(ch)\n        if child is None:  # used already ('#'), or no word goes this way\n            return\n        if '$' in child:\n            found.append(child.pop('$'))  # report each word once\n        board[r][c] = '#'\n        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n            dfs(r + dr, c + dc, child)\n        board[r][c] = ch  # undo the mark on the way back\n\n    for r in range(rows):\n        for c in range(cols):\n            dfs(r, c, root)\n    return sorted(found)\n\nfind_words([['o', 'a', 't'], ['e', 't', 'h'], ['i', 'h', 'k']], ['oath', 'eat', 'hit', 'ate'])  # ['eat', 'oath']"
+  }
+ },
+ "en": {
+  "summary": "A trie (prefix tree) stores strings by their letters: words that share a prefix share the path for it. Looking up a word or a prefix costs its length, however many words are stored, and a search over a grid or a dictionary can stop the moment no word continues.",
+  "why": [
+   "A hash set answers \"is this exact word stored?\" but not \"which words start with this?\" or \"is any word on this path?\". Autocomplete, spell checkers, IP routing tables and word games need the prefix questions.",
+   "In interviews a trie turns a search that tries every word separately into one walk that serves all of them at once."
+  ],
+  "idea": [
+   "Each node is a map from a letter to a child node, plus a mark for \"a word ends here\". Inserting walks down, creating missing children; searching walks down and fails as soon as a letter is missing.",
+   "The node can carry more than the end mark: a count of words through it, the word itself, the best score below it. Choose what to store by the question asked."
+  ],
+  "patterns": {
+   "insert-search": {
+    "title": "Insert and search",
+    "body": [
+     "Insert and search share one walk: follow the letters, creating nodes on insert, stopping on a missing letter on search. A search for a whole word also checks the end mark; a prefix search does not.",
+     "Children in a map handle any alphabet; an array of 26 is faster for lowercase letters. A wildcard such as `.` branches into every child at that position."
+    ]
+   },
+   "prefix-counting": {
+    "title": "Prefix counting",
+    "body": [
+     "Store at every node the number of words that pass through it. Counting the words with a prefix is then a walk down the prefix, and deleting a word is a walk that decreases the counts.",
+     "The longest common prefix of all the words is the path from the root while the node has one child and its count still equals the number of words."
+    ]
+   },
+   "trie-guided-search": {
+    "title": "Trie-guided search",
+    "body": [
+     "When many words are searched in one space (a letter grid, a long text), put the words in a trie and walk it during the search. A path that matches no prefix is cut at once, for all words together.",
+     "Store the word at its end node, clear it once found so it is reported once, and mark grid cells while they are on the path. Removing empty branches as words are found speeds up the rest of the search."
+    ]
+   }
+  },
+  "recognise": [
+   "\"Starts with\", \"prefix\", autocomplete or suggestions.",
+   "Many words searched in the same grid or text.",
+   "The longest common prefix, or words that are prefixes of other words.",
+   "A dictionary with a wildcard letter in the query.",
+   "Bitwise tries: the maximum XOR of two numbers, walking the bits from the top."
+  ],
+  "mistakes": [
+   "Treating a prefix as a word: search must check the end mark, not only that the path exists.",
+   "Searching each word in the grid separately instead of building one trie for all of them.",
+   "Reporting the same word twice when two paths spell it: clear the stored word once found.",
+   "Not restoring the grid cell after the DFS returns, so later paths see it as used.",
+   "Building a trie when a hash set is enough: exact lookups alone do not need one."
+  ]
+ },
+ "he": {
+  "summary": "trie (עץ תחיליות) שומר מחרוזות לפי האותיות שלהן: מילים שחולקות prefix חולקות את המסלול שלו. חיפוש של מילה או prefix עולה כאורך שלהם, לא משנה כמה מילים שמורות, וחיפוש על grid או על מילון יכול לעצור ברגע שאף מילה לא ממשיכה.",
+  "why": [
+   "hash set עונה על השאלה אם המילה המדויקת שמורה, אבל לא על השאלות אילו מילים מתחילות כך, או אם יש מילה כלשהי על המסלול הזה. השלמה אוטומטית, בודקי איות, טבלאות ניתוב IP ומשחקי מילים צריכים את השאלות על prefix.",
+   "בראיונות trie הופך חיפוש שמנסה כל מילה לחוד להליכה אחת שמשרתת את כולן ביחד."
+  ],
+  "idea": [
+   "כל node הוא map מאות לילד, ועוד סימון שמילה נגמרת כאן. הכנסה הולכת למטה ויוצרת ילדים חסרים. חיפוש הולך למטה ונכשל ברגע שאות חסרה.",
+   "ה-node יכול לשאת יותר מהסימון של סוף מילה: ספירה של המילים שעוברות דרכו, את המילה עצמה, את הציון הטוב ביותר מתחתיו. בוחרים מה לשמור לפי השאלה."
+  ],
+  "patterns": {
+   "insert-search": {
+    "title": "Insert and search",
+    "body": [
+     "הכנסה וחיפוש חולקים הליכה אחת: עוקבים אחרי האותיות, יוצרים nodes בהכנסה ועוצרים על אות חסרה בחיפוש. חיפוש של מילה שלמה בודק גם את סימון הסוף. חיפוש prefix לא.",
+     "ילדים ב-map מתאימים לכל אלפבית. מערך של 26 מהיר יותר לאותיות קטנות באנגלית. תו כללי כמו `.` מתפצל לכל הילדים באותו מיקום."
+    ]
+   },
+   "prefix-counting": {
+    "title": "Prefix counting",
+    "body": [
+     "שומרים בכל node את מספר המילים שעוברות דרכו. ספירת המילים עם prefix היא אז הליכה למטה לאורך ה-prefix, ומחיקה של מילה היא הליכה שמקטינה את הספירות.",
+     "ה-prefix המשותף הארוך ביותר של כל המילים הוא המסלול מהשורש כל עוד ל-node יש ילד אחד והספירה שלו עדיין שווה למספר המילים."
+    ]
+   },
+   "trie-guided-search": {
+    "title": "Trie-guided search",
+    "body": [
+     "כשמחפשים הרבה מילים באותו מרחב (grid של אותיות, טקסט ארוך), שמים את המילים ב-trie והולכים בו תוך כדי החיפוש. מסלול שלא מתאים לאף prefix נחתך מיד, לכל המילים ביחד.",
+     "שומרים את המילה ב-node של הסוף שלה, מנקים אותה כשהיא נמצאת כדי לדווח עליה פעם אחת, ומסמנים תאים ב-grid כל עוד הם על המסלול. הסרה של ענפים ריקים כשמילים נמצאות מאיצה את שאר החיפוש."
+    ]
+   }
+  },
+  "recognise": [
+   "\"מתחיל ב\", prefix, השלמה אוטומטית או הצעות.",
+   "הרבה מילים שמחפשים באותו grid או טקסט.",
+   "ה-prefix המשותף הארוך ביותר, או מילים שהן prefix של מילים אחרות.",
+   "מילון עם תו כללי בשאילתה.",
+   "trie של ביטים: ה-XOR המקסימלי של שני מספרים, בהליכה על הביטים מלמעלה."
+  ],
+  "mistakes": [
+   "להתייחס ל-prefix כאל מילה: חיפוש חייב לבדוק את סימון הסוף, לא רק שהמסלול קיים.",
+   "לחפש כל מילה ב-grid לחוד במקום לבנות trie אחד לכולן.",
+   "לדווח על אותה מילה פעמיים כששני מסלולים מאייתים אותה: מנקים את המילה השמורה אחרי שהיא נמצאת.",
+   "לא להחזיר את התא ב-grid אחרי שה-DFS חוזר, כך שמסלולים מאוחרים רואים אותו כתפוס.",
+   "לבנות trie כש-hash set מספיק: חיפושים מדויקים בלבד לא צריכים אותו."
+  ]
+ }
+}

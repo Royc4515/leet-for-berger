@@ -40,6 +40,8 @@ export const SHARE_PAGES = {
   quiz: 's/quiz.html',
   quizDaily: 's/quiz-daily.html',
   quizBoard: 's/quiz-board.html',
+  /** The site's home in Hebrew, for sending to Hebrew speakers: a Hebrew preview, then the site in Hebrew. */
+  homeHe: 'he/index.html',
 };
 
 const HE_LEVEL = { Easy: 'קלה', Medium: 'בינונית', Hard: 'קשה' };

@@ -1,0 +1,131 @@
+{
+ "topic": "two-pointers",
+ "code": {
+  "opposite-ends": {
+   "js": "// Sorted input: start at both ends and move the end that cannot be in the answer.\n// Each step rules out one value for good, so the scan is O(n).\nfunction pairInSorted(nums, target) {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo < hi) {\n    const sum = nums[lo] + nums[hi];\n    if (sum === target) return [lo, hi];\n    if (sum < target) lo++; // nums[lo] is too small for every partner left\n    else hi--; // nums[hi] is too big for every partner left\n  }\n  return null;\n}\n\npairInSorted([1, 3, 4, 6, 9], 10); // [0, 4]: 1 + 9",
+   "py": "# Sorted input: start at both ends and move the end that cannot be in the answer.\n# Each step rules out one value for good, so the scan is O(n).\ndef pair_in_sorted(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        s = nums[lo] + nums[hi]\n        if s == target:\n            return [lo, hi]\n        if s < target:\n            lo += 1  # nums[lo] is too small for every partner left\n        else:\n            hi -= 1  # nums[hi] is too big for every partner left\n    return None"
+  },
+  "same-direction": {
+   "js": "// A slow pointer marks where the next kept value goes; a fast one reads ahead.\n// Removes duplicates from a sorted array in place and returns the new length.\nfunction dedupeSorted(nums) {\n  let write = 0;\n  for (let read = 0; read < nums.length; read++) {\n    if (read === 0 || nums[read] !== nums[read - 1]) nums[write++] = nums[read];\n  }\n  return write; // nums[0..write) holds each value once\n}\n\ndedupeSorted([1, 1, 2, 3, 3]); // 3, the array starts [1, 2, 3, ...]",
+   "py": "# A slow pointer marks where the next kept value goes; a fast one reads ahead.\n# Removes duplicates from a sorted list in place and returns the new length.\ndef dedupe_sorted(nums):\n    write = 0\n    for read in range(len(nums)):\n        if read == 0 or nums[read] != nums[read - 1]:\n            nums[write] = nums[read]\n            write += 1\n    return write  # nums[:write] holds each value once"
+  },
+  "partition-in-place": {
+   "js": "// Everything before `next` satisfies the rule; swap each new match into that spot.\n// Even numbers first, odd after, in one pass with O(1) extra space.\nfunction evensFirst(nums) {\n  let next = 0;\n  for (let i = 0; i < nums.length; i++) {\n    if (nums[i] % 2 === 0) {\n      [nums[next], nums[i]] = [nums[i], nums[next]];\n      next++;\n    }\n  }\n  return nums;\n}\n\nevensFirst([3, 2, 5, 8, 6]); // [2, 8, 6, 3, 5]",
+   "py": "# Everything before `nxt` satisfies the rule; swap each new match into that spot.\n# Even numbers first, odd after, in one pass with O(1) extra space.\ndef evens_first(nums):\n    nxt = 0\n    for i in range(len(nums)):\n        if nums[i] % 2 == 0:\n            nums[nxt], nums[i] = nums[i], nums[nxt]\n            nxt += 1\n    return nums"
+  },
+  "sort-then-scan": {
+   "js": "// Sorting costs O(n log n) once and buys a sweep that counts many pairs at a time.\n// How many pairs i < j have nums[i] + nums[j] < target?\nfunction pairsBelow(nums, target) {\n  const a = [...nums].sort((x, y) => x - y); // numeric sort: the default sorts as text\n  let lo = 0;\n  let hi = a.length - 1;\n  let count = 0;\n  while (lo < hi) {\n    if (a[lo] + a[hi] < target) {\n      count += hi - lo; // a[lo] pairs with every value from lo + 1 to hi\n      lo++;\n    } else {\n      hi--;\n    }\n  }\n  return count;\n}\n\npairsBelow([4, 1, 3, 2], 6); // 4: (1,2) (1,3) (1,4) (2,3)",
+   "py": "# Sorting costs O(n log n) once and buys a sweep that counts many pairs at a time.\n# How many pairs i < j have nums[i] + nums[j] < target?\ndef pairs_below(nums, target):\n    a = sorted(nums)\n    lo, hi = 0, len(a) - 1\n    count = 0\n    while lo < hi:\n        if a[lo] + a[hi] < target:\n            count += hi - lo  # a[lo] pairs with every value from lo + 1 to hi\n            lo += 1\n        else:\n            hi -= 1\n    return count"
+  }
+ },
+ "en": {
+  "summary": "Two indices walk the same array, from both ends or one behind the other, so a question about pairs or a rearrangement takes one O(n) pass instead of two nested loops.",
+  "why": [
+   "Many problems ask about pairs: two values that add up to a target, the widest container, duplicates to drop. Checking every pair is O(n^2). When the array is sorted, or the rule only depends on where values sit, two indices that only ever move forward can skip whole groups of pairs at once.",
+   "The same idea rearranges an array in place: one index reads, the other writes, and nothing new is allocated. Interviewers like it because it turns an O(n) memory answer into O(1)."
+  ],
+  "idea": [
+   "Every move of a pointer must throw away something that can never be part of the answer. With a sorted array and a sum that is too small, the left value is too small for every partner still in range, so the left pointer can move past it.",
+   "Pick the layout by the question: both ends moving inward for pairs in sorted data, a slow writer and a fast reader for filtering in place, and a boundary index for splitting the array into two groups."
+  ],
+  "patterns": {
+   "opposite-ends": {
+    "title": "Opposite ends",
+    "body": [
+     "Start one pointer at each end and move them toward each other until they meet. At each step, compare and move the side that can no longer help.",
+     "It needs a reason to discard a side: usually sorted values, sometimes a property like \"the shorter wall limits the water\"."
+    ]
+   },
+   "same-direction": {
+    "title": "Same direction (read and write)",
+    "body": [
+     "A fast pointer reads every element; a slow pointer marks where the next kept element goes. Elements before the slow pointer are the answer so far.",
+     "Merging two sorted arrays is the same pattern with one reader per array; filling from the back avoids overwriting values not read yet."
+    ]
+   },
+   "partition-in-place": {
+    "title": "Partition in place",
+    "body": [
+     "Keep a boundary: everything before it matches the rule. Each time the scan finds a match, swap it to the boundary and move the boundary forward.",
+     "Swapping does not keep the original order of the second group. When order matters, copy the kept values forward instead and fill the rest afterwards."
+    ]
+   },
+   "sort-then-scan": {
+    "title": "Sort, then scan",
+    "body": [
+     "When the order of the input does not matter, sort it first. O(n log n) once makes two pointers possible, and a triple becomes \"fix one value, then run two pointers on the rest\" in O(n^2).",
+     "Skip equal neighbours when the answer must not repeat the same combination."
+    ]
+   }
+  },
+  "recognise": [
+   "The input is sorted, or sorting it does not change the answer.",
+   "The question is about pairs or triples with a sum, a difference or a limit.",
+   "The task says \"in place\" or \"O(1) extra space\".",
+   "A brute force checks every pair and the input can hold 10^5 values.",
+   "Something is compared at the two ends of an array or a string (a palindrome, a container)."
+  ],
+  "mistakes": [
+   "Moving both pointers when only one side is ruled out, which skips valid answers.",
+   "Using `lo <= hi` where a pair needs two different indices, so an element pairs with itself.",
+   "Sorting numbers with JavaScript's default `sort()`, which compares them as text: `[10, 9].sort()` stays `[10, 9]`.",
+   "Sorting when the answer needs the original indices, without keeping them next to the values.",
+   "Forgetting to skip duplicates when the answer must list each combination once."
+  ]
+ },
+ "he": {
+  "summary": "שני indexים עוברים על אותו array, משני הקצוות או אחד אחרי השני, כך ששאלה על זוגות או סידור מחדש לוקחת מעבר אחד ב-O(n) במקום שתי לולאות מקוננות.",
+  "why": [
+   "הרבה בעיות שואלות על זוגות: שני ערכים שמסתכמים ל-target, ה-container הרחב ביותר, כפילויות שצריך להוריד. בדיקה של כל זוג היא O(n^2). כשה-array ממוין, או כשהכלל תלוי רק במיקום של הערכים, שני indexים שזזים רק קדימה יכולים לדלג על קבוצות שלמות של זוגות בבת אחת.",
+   "אותו רעיון מסדר array מחדש במקום: index אחד קורא, השני כותב, ולא מוקצה שום דבר חדש. מראיינים אוהבים את זה כי זה הופך תשובה עם O(n) זיכרון ל-O(1)."
+  ],
+  "idea": [
+   "כל תזוזה של pointer צריכה לזרוק משהו שלעולם לא יהיה חלק מהתשובה. ב-array ממוין, כשהסכום קטן מדי, הערך השמאלי קטן מדי לכל בן זוג שעוד נשאר בטווח, ולכן אפשר להזיז את ה-pointer השמאלי הלאה.",
+   "את המבנה בוחרים לפי השאלה: שני קצוות שמתקרבים פנימה לזוגות בנתונים ממוינים, כותב איטי וקורא מהיר לסינון במקום, ו-index של גבול לחלוקה של ה-array לשתי קבוצות."
+  ],
+  "patterns": {
+   "opposite-ends": {
+    "title": "Opposite ends",
+    "body": [
+     "מתחילים עם pointer בכל קצה ומקרבים אותם עד שהם נפגשים. בכל צעד משווים ומזיזים את הצד שכבר לא יכול לעזור.",
+     "צריך סיבה לזרוק צד: בדרך כלל ערכים ממוינים, לפעמים תכונה כמו \"הקיר הנמוך מגביל את המים\"."
+    ]
+   },
+   "same-direction": {
+    "title": "Same direction (read and write)",
+    "body": [
+     "pointer מהיר קורא כל איבר, ו-pointer איטי מסמן לאן ייכנס האיבר הבא שנשמר. האיברים שלפני ה-pointer האיטי הם התשובה עד עכשיו.",
+     "מיזוג של שני arrays ממוינים הוא אותו דפוס עם קורא לכל array, ומילוי מהסוף מונע דריסה של ערכים שעוד לא נקראו."
+    ]
+   },
+   "partition-in-place": {
+    "title": "Partition in place",
+    "body": [
+     "מחזיקים גבול: כל מה שלפניו מתאים לכלל. בכל פעם שהסריקה מוצאת התאמה, מחליפים אותה לגבול ומקדמים את הגבול.",
+     "החלפות לא שומרות על הסדר המקורי של הקבוצה השנייה. כשהסדר חשוב, מעתיקים קדימה את הערכים שנשמרים וממלאים את השאר אחר כך."
+    ]
+   },
+   "sort-then-scan": {
+    "title": "Sort, then scan",
+    "body": [
+     "כשסדר הקלט לא משנה, ממיינים קודם. O(n log n) פעם אחת מאפשר שני pointers, ושלישייה הופכת ל\"מקבעים ערך אחד ומריצים שני pointers על השאר\" ב-O(n^2).",
+     "מדלגים על שכנים שווים כשאסור שהתשובה תחזור על אותו צירוף."
+    ]
+   }
+  },
+  "recognise": [
+   "הקלט ממוין, או שמיון שלו לא משנה את התשובה.",
+   "השאלה היא על זוגות או שלישיות עם סכום, הפרש או גבול.",
+   "המשימה אומרת \"in place\" או \"O(1) זיכרון נוסף\".",
+   "brute force בודק כל זוג, והקלט יכול להכיל 10^5 ערכים.",
+   "משווים משהו בשני הקצוות של array או מחרוזת (palindrome, container)."
+  ],
+  "mistakes": [
+   "להזיז את שני ה-pointers כשרק צד אחד נפסל, וכך לדלג על תשובות נכונות.",
+   "לכתוב `lo <= hi` כשזוג צריך שני indexים שונים, וכך איבר מתחבר לעצמו.",
+   "למיין מספרים עם `sort()` של JavaScript בלי פונקציית השוואה, שמשווה אותם כטקסט: `[10, 9].sort()` נשאר `[10, 9]`.",
+   "למיין כשהתשובה צריכה את ה-indexים המקוריים, בלי לשמור אותם ליד הערכים.",
+   "לשכוח לדלג על כפילויות כשהתשובה צריכה לפרט כל צירוף פעם אחת."
+  ]
+ }
+}

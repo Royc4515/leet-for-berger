@@ -127,6 +127,34 @@ export const problem = {
     <p>Integer width. Two residues below the modulus multiply to about 10^18, which overflows 32 bits
     and loses precision in a double, so the products need 64-bit integers (BigInt in JavaScript).
     <code>n</code> itself is also 64-bit, so halving it with 32-bit bit operators truncates it.</p>
+    <h4>Brute force first</h4>
+    <p>Generate all 10^n digit strings and check each one: correct, but O(10^n * n), hopeless past
+    about <code>n = 9</code>. Counting instead and multiplying 5 or 4 once per position is O(n) time,
+    still 10^15 multiplications at the top of the range, days of work. Fast exponentiation brings each
+    power down to about 50 squarings.</p>
+    <h4>Trace</h4>
+    <p>On <code>n = 4</code>: 2 even indices and 2 odd ones, so compute <code>5^2</code> and
+    <code>4^2</code> by binary exponentiation:</p>
+    <table class="trace" data-case="2">
+      <thead><tr><th>power</th><th>exponent k</th><th>low bit</th><th>result after</th><th>base after squaring</th></tr></thead>
+      <tbody>
+        <tr><td>5^2</td><td>2</td><td>0</td><td>1</td><td>25</td></tr>
+        <tr><td>5^2</td><td>1</td><td>1</td><td>1 * 5 = 25</td><td>625</td></tr>
+        <tr><td>4^2</td><td>2</td><td>0</td><td>1</td><td>16</td></tr>
+        <tr><td>4^2</td><td>1</td><td>1</td><td>1 * 4 = 16</td><td>256</td></tr>
+        <tr><td>answer</td><td></td><td></td><td>25 * 16 = <code>400</code></td><td></td></tr>
+      </tbody>
+    </table>
+    <h4>Follow-ups</h4>
+    <ul>
+      <li>The rule for a position depends on its neighbours (no two equal digits in a row): the count becomes a linear recurrence, computed by matrix exponentiation in O(k^3 log n).</li>
+      <li>No 64-bit type available: multiply residues with a shift-and-add loop (mulmod) or split them into 16-bit halves.</li>
+      <li>Count with an extra constraint like the digit sum mod 3: carry a small state vector and exponentiate the transition matrix.</li>
+    </ul>
+    <h4>What interviewers look for</h4>
+    <p>That you see the positions are independent and write the closed form quickly, then spend the
+    care on the arithmetic: the overflow of a residue product, a 64-bit <code>n</code>, and the
+    rounding of <code>ceil(n / 2)</code> for odd lengths.</p>
   `,
 
   // Neutral signature: starter code and harnesses for all 8 languages are generated from it.

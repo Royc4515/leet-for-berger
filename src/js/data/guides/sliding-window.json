@@ -1,0 +1,131 @@
+{
+ "topic": "sliding-window",
+ "code": {
+  "fixed-window": {
+   "js": "// A window of exactly k items: add the one that enters, subtract the one that leaves.\n// Each step is O(1), so all windows cost O(n) instead of O(n * k).\nfunction maxSumOfK(nums, k) {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best;\n}\n\nmaxSumOfK([2, 1, 5, 1, 3, 2], 3); // 9: 5 + 1 + 3",
+   "py": "# A window of exactly k items: add the one that enters, subtract the one that leaves.\n# Each step is O(1), so all windows cost O(n) instead of O(n * k).\ndef max_sum_of_k(nums, k):\n    total = sum(nums[:k])\n    best = total\n    for i in range(k, len(nums)):\n        total += nums[i] - nums[i - k]\n        best = max(best, total)\n    return best\n\nmax_sum_of_k([2, 1, 5, 1, 3, 2], 3)  # 9: 5 + 1 + 3"
+  },
+  "variable-window": {
+   "js": "// Shortest run of positive numbers with sum >= target. Grow the window on the right;\n// while it is valid, record it and shrink from the left. Each index enters and leaves once.\nfunction shortestAtLeast(nums, target) {\n  let best = Infinity;\n  let sum = 0;\n  let left = 0;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}\n\nshortestAtLeast([2, 3, 1, 2, 4, 3], 7); // 2: [4, 3]",
+   "py": "# Shortest run of positive numbers with sum >= target. Grow the window on the right;\n# while it is valid, record it and shrink from the left. Each index enters and leaves once.\ndef shortest_at_least(nums, target):\n    best = float('inf')\n    total = 0\n    left = 0\n    for right, x in enumerate(nums):\n        total += x\n        while total >= target:\n            best = min(best, right - left + 1)\n            total -= nums[left]\n            left += 1\n    return 0 if best == float('inf') else best\n\nshortest_at_least([2, 3, 1, 2, 4, 3], 7)  # 2: [4, 3]"
+  },
+  "window-frequency-map": {
+   "js": "// Longest substring with at most k distinct characters. The map counts what is inside\n// the window; a count that drops to 0 is deleted, so map.size is the distinct count.\nfunction longestKDistinct(s, k) {\n  const count = new Map();\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    count.set(s[right], (count.get(s[right]) ?? 0) + 1);\n    while (count.size > k) {\n      const ch = s[left++];\n      count.set(ch, count.get(ch) - 1);\n      if (count.get(ch) === 0) count.delete(ch);\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n\nlongestKDistinct('eceba', 2); // 3: \"ece\"",
+   "py": "# Longest substring with at most k distinct characters. The dict counts what is inside\n# the window; a count that drops to 0 is deleted, so len(count) is the distinct count.\ndef longest_k_distinct(s, k):\n    count = {}\n    left = 0\n    best = 0\n    for right, ch in enumerate(s):\n        count[ch] = count.get(ch, 0) + 1\n        while len(count) > k:\n            out = s[left]\n            left += 1\n            count[out] -= 1\n            if count[out] == 0:\n                del count[out]\n        best = max(best, right - left + 1)\n    return best\n\nlongest_k_distinct('eceba', 2)  # 3: \"ece\""
+  },
+  "monotonic-deque": {
+   "js": "// Maximum of every window of size k. The deque holds indices whose values decrease;\n// a smaller value behind a newer, bigger one can never be a maximum again.\nfunction windowMax(nums, k) {\n  const dq = [];\n  let head = 0; // dq[head] is the front; shift() would make this O(n * k)\n  const out = [];\n  for (let i = 0; i < nums.length; i++) {\n    while (dq.length > head && nums[dq[dq.length - 1]] <= nums[i]) dq.pop();\n    dq.push(i);\n    if (dq[head] <= i - k) head++;\n    if (i >= k - 1) out.push(nums[dq[head]]);\n  }\n  return out;\n}\n\nwindowMax([1, 3, -1, -3, 5, 3, 6, 7], 3); // [3, 3, 5, 5, 6, 7]",
+   "py": "# Maximum of every window of size k. The deque holds indices whose values decrease;\n# a smaller value behind a newer, bigger one can never be a maximum again.\nfrom collections import deque\n\ndef window_max(nums, k):\n    dq = deque()\n    out = []\n    for i, x in enumerate(nums):\n        while dq and nums[dq[-1]] <= x:\n            dq.pop()\n        dq.append(i)\n        if dq[0] <= i - k:\n            dq.popleft()\n        if i >= k - 1:\n            out.append(nums[dq[0]])\n    return out\n\nwindow_max([1, 3, -1, -3, 5, 3, 6, 7], 3)  # [3, 3, 5, 5, 6, 7]"
+  }
+ },
+ "en": {
+  "summary": "A sliding window is a range [left, right] that moves along an array or string, updating its answer as items enter and leave instead of recomputing it. It turns many O(n^2) scans of every subarray into O(n).",
+  "why": [
+   "Questions about the best contiguous subarray or substring are everywhere: the longest without repeats, the shortest with a given sum, the maximum in every window of size k. Checking every subarray works but is O(n^2) or worse, and the limits are set so that it times out.",
+   "The window works because neighbouring subarrays share almost all their items. Keeping a running state (a sum, a count map, a deque) and changing it by one item at a time makes each step cheap."
+  ],
+  "idea": [
+   "Decide what the window must keep: a sum, how many of each character, the maximum. Then decide when it is valid. A fixed window moves both ends together; a variable window grows on the right and shrinks on the left while a condition holds.",
+   "The variable window needs monotonicity: if a window is too big (too many distinct, sum too large), every bigger window containing it is too. Negative numbers break that for sums, and then prefix sums with a hash map are the tool instead."
+  ],
+  "patterns": {
+   "fixed-window": {
+    "title": "Fixed window",
+    "body": [
+     "The size k is given. Build the first window, then for each step add the entering item and remove the leaving one.",
+     "Compute the answer after each slide, and do not forget the very first window before the loop starts."
+    ]
+   },
+   "variable-window": {
+    "title": "Variable window",
+    "body": [
+     "Grow the right end one step at a time. While the window breaks the rule (or, for shortest, while it satisfies it), shrink the left end.",
+     "The left pointer only moves forward, so the inner while loop is O(n) in total across the whole run, not per step."
+    ]
+   },
+   "window-frequency-map": {
+    "title": "Window frequency map",
+    "body": [
+     "When the rule is about the window's contents (distinct characters, an anagram, at most two of each), keep a count per value for what is inside.",
+     "Delete a key whose count reaches 0, or track how many values currently meet their target, so checking the rule stays O(1)."
+    ]
+   },
+   "monotonic-deque": {
+    "title": "Monotonic deque",
+    "body": [
+     "For the maximum (or minimum) of every window, keep indices in a deque with decreasing values. The front is the current maximum.",
+     "Before adding an index, pop smaller values from the back. Pop the front once it falls out of the window. Every index is pushed and popped at most once: O(n)."
+    ]
+   }
+  },
+  "recognise": [
+   "\"Contiguous subarray\" or \"substring\", with a longest, shortest, or count of.",
+   "A window of size k is given.",
+   "The constraint is about what is inside the range: distinct values, a sum, the counts of characters.",
+   "The input is up to 10^5 or more, so checking every subarray will time out.",
+   "The maximum or minimum of every window."
+  ],
+  "mistakes": [
+   "Using a shrinking window on sums with negative numbers: removing an item may increase the sum, so the rule is not monotonic. Use prefix sums there.",
+   "Off-by-one in the window length: it is `right - left + 1`.",
+   "Recording the answer at the wrong moment: for longest, after shrinking to a valid window; for shortest, inside the shrinking loop, while it is still valid.",
+   "Leaving zero counts in the map, so its size overstates the distinct values.",
+   "Using `shift()` on a JavaScript array as a queue, which is O(n) per call."
+  ]
+ },
+ "he": {
+  "summary": "sliding window הוא טווח [left, right] שזז לאורך array או string ומעדכן את התשובה שלו כשאיברים נכנסים ויוצאים, במקום לחשב אותה מחדש. הוא הופך הרבה סריקות O(n^2) של כל תת-מערך ל-O(n).",
+  "why": [
+   "שאלות על תת-המערך או תת-המחרוזת הרציפים הטובים ביותר נמצאות בכל מקום: הארוך ביותר בלי חזרות, הקצר ביותר עם סכום נתון, המקסימום בכל חלון בגודל k. בדיקה של כל תת-מערך עובדת, אבל היא O(n^2) או יותר, והמגבלות מוגדרות כך שהיא חורגת מהזמן.",
+   "החלון עובד כי תתי-מערכים שכנים חולקים כמעט את כל האיברים. כשמחזיקים מצב רץ (סכום, מפת ספירות, deque) ומשנים אותו באיבר אחד בכל פעם, כל צעד זול."
+  ],
+  "idea": [
+   "מחליטים מה החלון צריך לשמור: סכום, כמה פעמים מופיעה כל אות, את המקסימום. אחר כך מחליטים מתי הוא תקין. חלון קבוע מזיז את שני הקצוות יחד. חלון משתנה גדל מימין ומתכווץ משמאל כל עוד תנאי מתקיים.",
+   "חלון משתנה דורש מונוטוניות: אם חלון גדול מדי (יותר מדי ערכים שונים, סכום גדול מדי), גם כל חלון גדול יותר שמכיל אותו גדול מדי. מספרים שליליים שוברים את זה בסכומים, ואז הכלי הנכון הוא prefix sum עם hash map."
+  ],
+  "patterns": {
+   "fixed-window": {
+    "title": "Fixed window",
+    "body": [
+     "הגודל k נתון. בונים את החלון הראשון, ואז בכל צעד מוסיפים את האיבר שנכנס ומורידים את זה שיוצא.",
+     "מחשבים את התשובה אחרי כל הזזה, ולא שוכחים את החלון הראשון לפני שהלולאה מתחילה."
+    ]
+   },
+   "variable-window": {
+    "title": "Variable window",
+    "body": [
+     "מגדילים את הקצה הימני צעד אחד בכל פעם. כל עוד החלון שובר את הכלל (או, בחיפוש הקצר ביותר, כל עוד הוא מקיים אותו), מכווצים את הקצה השמאלי.",
+     "המצביע השמאלי רק מתקדם, ולכן לולאת ה-while הפנימית היא O(n) בסך הכל לאורך כל הריצה, לא לכל צעד."
+    ]
+   },
+   "window-frequency-map": {
+    "title": "Window frequency map",
+    "body": [
+     "כשהכלל עוסק בתוכן החלון (אותיות שונות, anagram, לכל היותר שניים מכל ערך), מחזיקים ספירה לכל ערך שבתוכו.",
+     "מוחקים מפתח שהספירה שלו הגיעה ל-0, או סופרים כמה ערכים עומדים כרגע ביעד שלהם, כך שבדיקת הכלל נשארת O(1)."
+    ]
+   },
+   "monotonic-deque": {
+    "title": "Monotonic deque",
+    "body": [
+     "למקסימום (או מינימום) של כל חלון, מחזיקים אינדקסים ב-deque עם ערכים יורדים. הראשון בתור הוא המקסימום הנוכחי.",
+     "לפני שמוסיפים אינדקס, מוציאים מהסוף ערכים קטנים ממנו. את הראשון מוציאים כשהוא יוצא מהחלון. כל אינדקס נכנס ויוצא לכל היותר פעם אחת: O(n)."
+    ]
+   }
+  },
+  "recognise": [
+   "\"תת-מערך רציף\" או \"תת-מחרוזת\", עם הארוך ביותר, הקצר ביותר או ספירה.",
+   "נתון חלון בגודל k.",
+   "האילוץ עוסק במה שבתוך הטווח: ערכים שונים, סכום, ספירות של אותיות.",
+   "הקלט מגיע ל-10^5 ומעלה, כך שבדיקה של כל תת-מערך תחרוג מהזמן.",
+   "המקסימום או המינימום של כל חלון."
+  ],
+  "mistakes": [
+   "להשתמש בחלון מתכווץ על סכומים עם מספרים שליליים: הוצאת איבר יכולה להגדיל את הסכום, ולכן הכלל לא מונוטוני. שם משתמשים ב-prefix sum.",
+   "טעות של אחד באורך החלון: הוא `right - left + 1`.",
+   "לרשום את התשובה ברגע הלא נכון: בחיפוש הארוך ביותר, אחרי הכיווץ לחלון תקין. בחיפוש הקצר ביותר, בתוך לולאת הכיווץ, כל עוד הוא עדיין תקין.",
+   "להשאיר ספירות של 0 במפה, כך שהגודל שלה מגזים במספר הערכים השונים.",
+   "להשתמש ב-`shift()` על array ב-JavaScript בתור תור, שעולה O(n) לכל קריאה."
+  ]
+ }
+}

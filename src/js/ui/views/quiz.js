@@ -18,10 +18,10 @@ import { QUIZ_MODES, DAILY_QUIZ_SIZE, dailyQuizNumber, quizMode, pickIds, buildQ
 import { shareText } from '../../data/quiz-share.js';
 import { shareUrl, SHARE_PAGES, quizShare, quizResultShare, quizDailyShare, quizBoardShare } from '../../data/share.js';
 import { shareButton, shareIcon } from '../share.js';
+import { providerButtons } from '../auth-buttons.js';
 import { SITE_URL } from '../../config.js';
 import { services } from '../../auth/services.js';
 import { createQuizBoard } from '../../auth/quiz-board.js';
-import { dailyQuizNeedsSignIn, signInNote } from '../quiz-card.js';
 import { loadQuizProgress, saveQuizProgress, recordSession, masteredIds, topicProgress, dailyQuizStreak } from '../../state/quiz-progress.js';
 import { dayKey, load as loadProgress, restDayOf } from '../../state/progress.js';
 import { msUntilNextDaily, formatCountdown } from '../../data/daily.js';
@@ -99,8 +99,7 @@ const T = {
     boardLoading: 'Loading the leaderboard...',
     boardDown: 'The leaderboard is unavailable right now. Your result is saved on this device.',
     joinBoard: 'Sign in to join the leaderboard and keep your streak on every device.',
-    gateTitle: 'Sign in to play',
-    gateBody: 'The daily quiz counts on the leaderboard, so it is played signed in. Practice quizzes are open to everyone.',
+    joinWithScore: "Your score is saved on this device. Sign in to put it on today's board and keep your streak on every device.",
     gateChecking: 'Checking your sign-in...',
     google: 'Continue with Google',
     github: 'Continue with GitHub',
@@ -146,6 +145,7 @@ const T = {
     doneTitle: 'Done for today',
     squares: (c, of) => `${c} of ${of} correct`,
     newIn: (wait) => `A new quiz in ${wait}. Replaying today's does not change your score.`,
+    nextQuiz: (wait) => `Next quiz in ${wait}`,
     shareBoard: 'Share the leaderboard',
     streakBadge: (n) => `${n}-day streak`,
     shareScore: 'Share your quiz score',
@@ -155,8 +155,6 @@ const T = {
     ghostOnNote: 'Your score stays off the leaderboard and still counts toward your streak.',
     ghostAfter: "Today's score is already on the board. Livia Ghost starts with tomorrow's quiz.",
     ghostKept: "Livia Ghost: the leaderboard didn't see this one.",
-    ghostPlay: 'Play in Livia Ghost, off the board',
-    ghostGate: 'Or go Livia Ghost: no sign-in, no leaderboard, no audience.',
     ghostBoard: 'Livia Ghost works both ways: you stay off the board, and you see only its podium.',
     ghostHidden: (n) => `${n} more ${n === 1 ? 'player' : 'players'} below the podium`,
     ghostOff: 'Turn off Livia Ghost',
@@ -217,8 +215,7 @@ const T = {
     boardLoading: 'טוען את טבלת המובילים…',
     boardDown: 'טבלת המובילים לא זמינה כרגע. התוצאה נשמרה במכשיר.',
     joinBoard: 'אפשר להתחבר כדי להופיע בטבלה ולשמור על הרצף בכל מכשיר.',
-    gateTitle: 'צריך להתחבר כדי לשחק',
-    gateBody: 'החידון היומי נספר בטבלת המובילים, ולכן משחקים בו מחוברים. חידוני התרגול פתוחים לכולם.',
+    joinWithScore: 'התוצאה נשמרה במכשיר הזה. אחרי התחברות היא עולה לטבלה של היום, והרצף נשמר בכל מכשיר.',
     gateChecking: 'בודק את ההתחברות…',
     google: 'להמשיך עם Google',
     github: 'להמשיך עם GitHub',
@@ -240,7 +237,7 @@ const T = {
     howItWorks: 'איך זה עובד',
     eyebrow: 'חמש דקות פנויות',
     title: 'חידון',
-    shareQuiz: 'לשתף את החידון',
+    shareQuiz: 'שיתוף החידון',
     quizNo: (n) => `חידון מס׳ ${n}`,
     daily: 'החידון היומי',
     doneToday: (c, of, wait) => `הושלם היום: ${c} / ${of}. חידון חדש בעוד ${wait}.`,
@@ -248,7 +245,7 @@ const T = {
     quizStreak: (n) => (n === 1 ? 'רצף חידון של יום אחד' : `רצף חידון של ${n} ימים`),
     seeToday: 'לתוצאה של היום',
     playToday: 'לשחק בחידון של היום',
-    shareDaily: 'לשתף את החידון של היום',
+    shareDaily: 'שיתוף החידון של היום',
     language: 'שפת החידון',
     quizLanguage: 'שפת החידון',
     langHint: 'בעברית, המונחים הטכניים נשארים באנגלית, כמו שאומרים אותם בראיון.',
@@ -264,15 +261,14 @@ const T = {
     doneTitle: 'סיימת להיום',
     squares: (c, of) => `${c} מתוך ${of} נכונות`,
     newIn: (wait) => `חידון חדש בעוד ${wait}. משחק חוזר בחידון של היום לא משנה את התוצאה.`,
-    shareBoard: 'לשתף את טבלת המובילים',
+    nextQuiz: (wait) => `החידון הבא בעוד ${wait}`,
+    shareBoard: 'שיתוף טבלת המובילים',
     streakBadge: (n) => (n === 1 ? 'רצף של יום אחד' : `רצף של ${n} ימים`),
-    shareScore: 'לשתף את התוצאה בחידון',
+    shareScore: 'שיתוף התוצאה בחידון',
     ghostAsk: 'רוצה להישאר מחוץ לטבלה?',
     ghostOnNote: 'התוצאה שלך לא מופיעה בטבלה, ועדיין נספרת לרצף.',
     ghostAfter: 'התוצאה של היום כבר בטבלה. Livia Ghost יתחיל מהחידון של מחר.',
     ghostKept: 'Livia Ghost: הטבלה לא ראתה את זה.',
-    ghostPlay: 'לשחק ב-Livia Ghost, מחוץ לטבלה',
-    ghostGate: 'או במצב Livia Ghost: בלי התחברות, בלי טבלה, בלי קהל.',
     ghostBoard: 'Livia Ghost עובד לשני הכיוונים: לא מופיעים בטבלה, ורואים רק את הפודיום.',
     ghostHidden: (n) => (n === 1 ? 'עוד שחקן אחד מתחת לפודיום' : `עוד ${n} שחקנים מתחת לפודיום`),
     ghostOff: 'לכבות את Livia Ghost',
@@ -575,20 +571,38 @@ function boardBlock({ day, submit = null, onBoard = () => {} }) {
         : h(
             'div.quiz-board-join',
             {},
-            h('p.hint-text', {}, t.joinBoard),
-            h('div.quiz-actions', {}, h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => services.account?.signIn('google') }, t.google), h('button.btn.btn-secondary.btn-sm', { type: 'button', onClick: () => services.account?.signIn('github') }, t.github)),
+            // A guest's first play waits on this device: signing in is what puts it on the board.
+            h('p.hint-text', {}, submit ? t.joinWithScore : t.joinBoard),
+            providerButtons({ onPick: (provider) => services.account?.signIn(provider), size: 'md', row: true, labels: { google: t.google, github: t.github } }),
           ),
     );
   };
   const send = () => client.submit({ day, ...submit }, { restDay: restDay() }).then((mine) => [mine.board, mine]);
-  const go = client.board(day, { restDay: restDay() }).then((board) => (submit && signedIn() && board.me && !board.me.played ? send() : [board, null]));
-  go.then(
-    ([board, mine]) => {
-      draw(board, mine);
-      onBoard(board, mine);
-    },
-    () => mount(body, h('p.hint-text', {}, t.boardDown)),
-  );
+  const load = () =>
+    client
+      .board(day, { restDay: restDay() })
+      .then((board) => (submit && signedIn() && board.me && !board.me.played ? send() : [board, null]))
+      .then(
+        ([board, mine]) => {
+          draw(board, mine);
+          onBoard(board, mine);
+        },
+        () => mount(body, h('p.hint-text', {}, t.boardDown)),
+      );
+  load();
+  // Back from a sign-in the page renders before the stored session is confirmed, so the board loads
+  // signed out first; once the account says signed in, it loads again and sends the waiting play.
+  let wasIn = signedIn();
+  let attached = false;
+  let stopWatch = () => {};
+  stopWatch =
+    services.account?.subscribe?.((s) => {
+      if (attached && !section.isConnected) return stopWatch();
+      attached = section.isConnected;
+      const nowIn = s?.status === 'signed-in';
+      if (nowIn && !wasIn) load();
+      wasIn = nowIn;
+    }) ?? stopWatch;
   return section;
 }
 
@@ -679,7 +693,6 @@ export function renderQuizHub(root) {
       },
     });
 
-    const signNote = h('p.quiz-signin-note', { hidden: Boolean(todayResult) || !dailyQuizNeedsSignIn() }, signInNote());
     const dailyCard = h(
       'section.quiz-daily',
       { 'aria-labelledby': 'quiz-daily-title' },
@@ -689,12 +702,7 @@ export function renderQuizHub(root) {
         h('span.eyebrow', {}, t.quizNo(dailyQuizNumber(today))),
         h('h2#quiz-daily-title', {}, t.daily),
         h('p.hint-text', {}, todayResult ? t.doneToday(todayResult.correct, todayResult.total, formatCountdown(msUntilNextDaily(new Date()), pl)) : t.dailyBlurb(DAILY_QUIZ_SIZE)),
-        signNote,
-        ghostSwitch({
-          playedOnBoard: Boolean(todayResult && !todayResult.ghost),
-          // A ghost play needs no sign-in, so the note beside Play follows the switch.
-          onChange: () => (signNote.hidden = Boolean(todayResult) || !dailyQuizNeedsSignIn()),
-        }),
+        ghostSwitch({ playedOnBoard: Boolean(todayResult && !todayResult.ghost) }),
       ),
       h(
         'div.quiz-daily-side',
@@ -819,7 +827,7 @@ export function renderDailyQuiz(root) {
             const first = !before.daily[today];
             const play = { answers: authoredChoices(finished), ms: Math.max(0, (finished.endedAt ?? Date.now()) - finished.startedAt) };
             saveQuizProgress(recordSession(before, finished, play, { ghost }));
-            dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'quiz' } }));
+            dispatchEvent(new CustomEvent('practice:done', { detail: { kind: 'quiz', daily: true } }));
             const results = finished.answers.map((a) => a.correct);
             // Only the first play of the day goes to the server; a replay is practice, but it still
             // delivers the stored first play if the server never got it.
@@ -837,49 +845,28 @@ export function renderDailyQuiz(root) {
   }
 
   /**
-   * Today's first play needs an account where the site has them: plays at once when signed in,
-   * waits while a stored session is checked, otherwise asks to sign in and starts on sign-in.
+   * Today's first play starts at once; only a returning player whose stored session is still being
+   * checked waits a moment, so their play goes straight to the board (modes/quiz.js dailyQuizAccess).
+   * A guest's play is kept on the device and sent once they sign in from the results.
    */
   let unsubscribe = () => {};
   function gate() {
     const account = services.account;
-    const state = account?.get?.();
-    const access = dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: state?.status, ghost: loadLiviaGhost() });
+    const access = dailyQuizAccess({ accounts: Boolean(account?.config?.enabled), status: account?.get?.()?.status, ghost: loadLiviaGhost() });
     if (access === 'play') {
       unsubscribe();
       unsubscribe = () => {};
       begin();
       return;
     }
-    const card =
-      access === 'wait'
-        ? loadingState({ label: t.gateChecking, rows: 2 })
-        : h(
-            'section.quiz-result-card.quiz-gate',
-            { 'aria-labelledby': 'quiz-gate-title', ...textDir(pageLang()) },
-            h('span.eyebrow', {}, t.dailyTitle(number)),
-            h('h1#quiz-gate-title', {}, t.gateTitle),
-            h('p.hint-text', {}, t.gateBody),
-            h('p.hint-text', {}, t.ghostGate),
-            state?.error ? h('p.hint-text', { role: 'alert' }, state.error) : null,
-            h(
-              'div.quiz-actions',
-              {},
-              h('button.btn.btn-primary', { type: 'button', onClick: () => account.signIn('google') }, t.google),
-              h('button.btn.btn-secondary', { type: 'button', onClick: () => account.signIn('github') }, t.github),
-              h('button.btn.btn-secondary.quiz-ghost-play', { type: 'button', onClick: () => { saveLiviaGhost(true); gate(); } }, t.ghostPlay),
-              h('a.btn.btn-ghost', { href: '#/quiz/board' }, t.board),
-              h('a.btn.btn-ghost', { href: '#/quiz' }, t.moreQuizzes),
-            ),
-          );
-    mount(root, h('div.page.page-narrow.quiz-page', {}, card, siteFooter()));
+    mount(root, h('div.page.page-narrow.quiz-page', {}, loadingState({ label: t.gateChecking, rows: 2 }), siteFooter()));
   }
 
   const done = loadQuizProgress().daily[today];
   let boardRank = null;
   let boardStreak = null;
   if (!done) {
-    // Re-checked on every account change: the session check finishing, a sign-in, an error.
+    // Re-checked on every account change until the quiz starts: the session check finishing.
     if (services.account?.subscribe) unsubscribe = services.account.subscribe(() => !disposed && gate());
     gate();
   } else {
@@ -897,6 +884,7 @@ export function renderDailyQuiz(root) {
           done.results ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-label': t.squares(done.correct, done.total) }, done.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
           h('p.hint-text', {}, t.newIn(formatCountdown(msUntilNextDaily(new Date()), pageLang()))),
           done.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
+          comeBack(pageLang(), { next: false }),
           h(
             'div.quiz-actions',
             {},
@@ -1144,6 +1132,24 @@ function renderPlay(root, { session, lang, title = '', onDone, onQuit }) {
 }
 
 /**
+ * What brings a player back after today's daily quiz: when the next one opens, and for a signed-in
+ * player the one-tap reminder (ui/nudges.js quizReminder, loaded on demand; nothing without accounts).
+ * @param {'en'|'he'} pl the page language
+ * @param {{ next?: boolean }} [opts] next: the countdown line (the done page says it with the replay note)
+ * @returns {HTMLElement}
+ */
+function comeBack(pl, { next = true } = {}) {
+  const t = T[pl];
+  const slot = h('div.quiz-remind-slot');
+  if (services.account?.config?.enabled) {
+    import('../nudges.js')
+      .then((m) => slot.replaceWith(m.quizReminder({ account: services.account })))
+      .catch(() => {});
+  }
+  return h('div.quiz-comeback', {}, next ? h('p.quiz-next-in', {}, t.nextQuiz(formatCountdown(msUntilNextDaily(new Date()), pl))) : null, slot);
+}
+
+/**
  * Results: score, a per-topic breakdown, and every missed question with its answer, why it is
  * right, and why the chosen option is wrong.
  * @param {HTMLElement} root
@@ -1189,6 +1195,7 @@ function renderResults(root, { session, lang, prevBest = 0, daily = null, onAgai
         daily ? h('ol.quiz-squares.quiz-squares-lg', { 'aria-hidden': 'true' }, daily.results.map((ok) => h(`li.quiz-square${ok ? '.is-correct' : '.is-wrong'}`))) : null,
         h('ul.quiz-result-facts', {}, lines.map((l) => h('li', {}, l))),
         daily?.ghost ? h('p.quiz-ghost-kept', {}, t.ghostKept) : null,
+        daily ? comeBack(pl) : null,
         h(
           'div.quiz-actions',
           {},

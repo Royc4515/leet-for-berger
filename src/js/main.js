@@ -53,11 +53,13 @@ const headerTitle = document.getElementById('header-title');
  */
 const routes = [
   [/^#?\/?$/, async () => { const m = await import('./ui/views/dashboard.js'); return (root) => m.renderDashboard(root, { store }); }, 'problems', () => tr('Problems', 'בעיות'), true],
-  [/^#\/problem\/([\w-]+)$/, loadProblemRoute, 'problems', ([, id]) => catalogEntry(id)?.title ?? 'Problem'],
+  // /company: opened from a company's list, where the topic starts hidden (data/hints.js).
+  [/^#\/problem\/([\w-]+)(\/company)?$/, loadProblemRoute, 'problems', ([, id]) => catalogEntry(id)?.title ?? 'Problem'],
   // Map levels (#/map/<topic>/<subtopic>/<problem>) zoom inside one mounted view: see `update` in route().
   [/^#\/map(?:\/([\w-]+)(?:\/([\w-]+)(?:\/([\w-]+))?)?)?$/, async (_, [, ...parts]) => { const m = await import('./ui/views/map.js'); return (root) => m.renderMap(root, { store, parts }); }, 'map', () => tr('Map', 'מפה'), true],
   [/^#\/daily$/, async () => { const m = await import('./ui/views/daily.js'); return (root) => m.renderDaily(root, { store }); }, 'problems', () => tr('Daily challenge', 'האתגר היומי'), true],
   [/^#\/path$/, async () => { const m = await import('./ui/views/path.js'); return (root) => m.renderPath(root, { store }); }, 'path', () => tr('Learning Path', 'מסלול הלמידה'), true],
+  [/^#\/learn\/([\w-]+)$/, async (_, [, topic]) => { const m = await import('./ui/views/learn.js'); return (root) => m.renderGuide(root, { store, topic }); }, 'path', () => tr('Guide', 'מדריך'), true],
   [/^#\/companies$/, async () => { const m = await import('./ui/views/companies.js'); return (root) => m.renderCompanies(root, { store }); }, 'companies', () => tr('Companies', 'חברות'), true],
   [/^#\/companies\/([\w-]+)$/, async (_, [, slug]) => { const m = await import('./ui/views/companies.js'); return (root) => m.renderCompany(root, { store, slug }); }, 'companies', () => tr('Companies', 'חברות'), true],
   [/^#\/modes$/, async () => { const m = await import('./ui/views/modes.js'); return (root) => m.renderModesHub(root); }, 'modes', () => tr('Modes', 'אימונים'), true],
@@ -71,11 +73,11 @@ const routes = [
 ];
 
 /** The workspace view and the problem module load in parallel (ADR 0008). */
-async function loadProblemRoute(_, [, id]) {
+async function loadProblemRoute(_, [, id, company]) {
   if (!catalogEntry(id)) return (root) => renderNotFound(root, tp(`Problem "${id}" does not exist or is not published yet.`, `הבעיה "${id}" לא קיימת או שעוד לא פורסמה.`));
   const [m, problem] = await Promise.all([import('./ui/views/workspace.js'), loadProblem(id).catch(() => null)]);
   if (!problem) return (root) => renderNotFound(root, tp(`Problem "${id}" could not be loaded. Check your connection and reload.`, `לא הצלחנו לטעון את הבעיה "${id}". כדאי לבדוק את החיבור ולטעון מחדש.`), tp('Could not load', 'לא הצלחנו לטעון'), 'error');
-  return (root) => m.renderWorkspace(root, { problem, store });
+  return (root) => m.renderWorkspace(root, { problem, store, fromCompany: Boolean(company) });
 }
 
 /** Decorative mini hex grid for the not-found page: one hex drifts out and returns once. */
