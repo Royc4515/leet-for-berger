@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added (About page link preview, owner's request)
+- **`s/about.html`, a preview page for the About page (`scripts/share/pages.mjs`, `scripts/share/card.html`, `scripts/share/build-share-pages.mjs`, `SHARE_PAGES.about` in `src/js/data/share.js`):** link previews (LinkedIn, WhatsApp) cannot read anything after a `#`, so a link to `#/about` showed the site's generic card. The new page carries its own Open Graph card and forwards to `#/about` at once. The copy is the one the owner picked from four copywriter versions ("Stop grinding random problems. Follow 1 map of 26 topics"), with the problem and topic counts read from the data. The image is a new card layout: the copy and the author on the left, the real About page in a browser frame on the right, screenshotted at build time (reduced motion, so the still frame is the same on every build) so it never goes stale. Built on deploy with the other preview pages; held by `tests/share-pages.test.js`.
+
+### Fixed
+- **The About page no longer says the site has no analytics.** Since the anonymous visit counts were added, "nothing here tracks you. No analytics" was wrong; the cookie banner card now says there are no tracking cookies and that visits are counted anonymously, as `privacy.html` does (`src/js/data/about.js`, both languages). The About preview's title says "no tracking cookies" for the same reason. Test in `tests/about.test.js`.
+
 ### Changed (README, owner's request)
 - **The README shows today's site.** The problem count is 262 (was 225) in the numbers row, the banner and its alt text; the six gallery screenshots and the demo GIF are retaken from the current site (the header with the theme and language switches, the Hints block, the daily quiz a guest can play). "And more" lists what shipped since: topic guides and hints, reminders, Hebrew, themes. The architecture diagram names the `mentor`, `push` and `feedback` functions, and the docs table says twelve ADRs.
 

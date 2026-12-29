@@ -27,12 +27,14 @@ export function shareUrl(page, siteUrl) {
 
 /**
  * Preview page paths, one per shareable thing (the deploy builds one file for each).
- * @type {{ problem: (id: string) => string, company: (slug: string) => string, map: (level: { topic: string, concept?: string|null, problem?: string|null }) => string, path: string, daily: string, interview: string, battle: string, quiz: string, quizDaily: string, quizBoard: string }}
+ * @type {{ problem: (id: string) => string, company: (slug: string) => string, map: (level: { topic: string, concept?: string|null, problem?: string|null }) => string, about: string, path: string, daily: string, interview: string, battle: string, quiz: string, quizDaily: string, quizBoard: string }}
  */
 export const SHARE_PAGES = {
   problem: (id) => `s/problem/${id}.html`,
   company: (slug) => `s/company/${slug}.html`,
   map: ({ topic, concept = null, problem = null }) => `s/map/${[topic, concept, problem].filter(Boolean).join('/')}.html`,
+  // The About page's own card: the link the owner posts (LinkedIn previews cannot read #/about)
+  about: 's/about.html',
   path: 's/path.html',
   daily: 's/daily.html',
   interview: 's/interview.html',
