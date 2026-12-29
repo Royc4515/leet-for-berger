@@ -2,12 +2,6 @@
 
 ## [Unreleased]
 
-### Added (the site language follows the account, owner's request)
-- **The language choice syncs (`src/js/state/site-lang.js`, `src/js/auth/account.js`, `src/js/lang-boot.js`):** every choice (the header switch, Profile, the palette, a `?lang=` link) is saved with its time (`lfb:site-lang-at`), and rides in the account record as the `siteLang` extra beside the quiz. The choice made last wins across devices; a device that never chose follows the account; with no choice anywhere the browser's language still decides.
-- **A language from the account reloads the page into it once, on the page's first sync** (sign-in or opening the site). A choice made on another device while you work waits for the next page, never inside a timed session, a quiz in play or an open dialog (the feedback form after its sign-in), and never when storage is blocked (the write would not stick and the reload would loop).
-- The privacy policy lists the synced language choice.
-- Tests: `tests/site-lang.test.js` (merge, read and write, when to reload) and an e2e step (a choice goes up with its time; a later one from the account comes down with exactly one reload, then holds).
-
 ### Changed (README, owner's request)
 - **The README shows today's site.** The problem count is 262 (was 225) in the numbers row, the banner and its alt text; the six gallery screenshots and the demo GIF are retaken from the current site (the header with the theme and language switches, the Hints block, the daily quiz a guest can play). "And more" lists what shipped since: topic guides and hints, reminders, Hebrew, themes. The architecture diagram names the `mentor`, `push` and `feedback` functions, and the docs table says twelve ADRs.
 
@@ -25,6 +19,12 @@
 ### Changed
 - **A guest plays the daily quiz first, then signs in to post the score.** The daily quiz opened on a "Sign in to play" wall for anyone signed out (on the live site, 8 of 16 accounts never played it, and the 9.12 spike of 88 visitors brought one daily quiz). Now it starts at once; the first play is kept on the device as choices, and the results say "Your score is saved on this device. Sign in to put it on today's board". Back from the sign-in, the board loads again once the account is confirmed and sends that play (the server still scores it, first play only). The "Sign in to play" notes on the Problems card, the quiz hub and Modes are gone; Livia Ghost is now only the off-the-board switch. `dailyQuizAccess` returns play or wait (unit-tested); e2e: a guest plays, nothing is sent, signs in, the stored play is sent once.
 - **The AI mentor answers in your language.** Ask in Hebrew and the reply is in Hebrew; ask in English and it stays English (code names and technical terms as written). The panel's own copy stays English, like the rest of the exam room, and mentor messages and the input follow their text's direction, with code names inside Hebrew kept in order (ADR 0013 amendment 3).
+
+### Added (the site language follows the account, owner's request)
+- **The language choice syncs (`src/js/state/site-lang.js`, `src/js/auth/account.js`, `src/js/lang-boot.js`):** every choice (the header switch, Profile, the palette, a `?lang=` link) is saved with its time (`lfb:site-lang-at`), and rides in the account record as the `siteLang` extra beside the quiz. The choice made last wins across devices; a device that never chose follows the account; with no choice anywhere the browser's language still decides.
+- **A language from the account reloads the page into it once, on the page's first sync** (sign-in or opening the site). A choice made on another device while you work waits for the next page, never inside a timed session, a quiz in play or an open dialog (the feedback form after its sign-in), and never when storage is blocked (the write would not stick and the reload would loop).
+- The privacy policy lists the synced language choice.
+- Tests: `tests/site-lang.test.js` (merge, read and write, when to reload) and an e2e step (a choice goes up with its time; a later one from the account comes down with exactly one reload, then holds).
 
 ### Security (AI mentor, red team 2026-12-08)
 - **The daily caps hold under load.** The mentor function reserves a reply and its estimated tokens in the database before any model runs (`mentor_reserve`, one atomic statement per counter, `deploy/supabase/migrations/20261208_mentor_quota.sql`) and settles the real token count after (`mentor_settle`). Before, 400 parallel requests from one account got 400 replies; now 30 parallel calls against a cap of 5 pass exactly 5 (`scripts/db/check-schema.sh`, check 11).
