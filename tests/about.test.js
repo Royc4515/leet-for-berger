@@ -297,3 +297,13 @@ test('the About page is reachable: its route, the shared footer, the privacy foo
   assert.match(read('privacy.html'), /<nav class="site-links-nav"[^>]*>[\s\S]*?<a href="\.\/#\/about">About<\/a>[\s\S]*?<\/nav>/, 'privacy footer link');
   assert.match(read('src/js/ui/palette.js'), /\{ kind: 'page', id: 'about', label: tr\('About', 'אודות'\), href: '#\/about'/, 'palette entry');
 });
+
+test('the page never claims there is no analytics: visits are counted anonymously (privacy.html)', () => {
+  // The visit counter was added after this copy was written, and the claim stayed up, wrong, for weeks.
+  const privacy = readFileSync(fileURLToPath(new URL('../privacy.html', import.meta.url)), 'utf8');
+  assert.match(privacy, /<h2>Visit counts<\/h2>/);
+  for (const lang of ['en', 'he']) {
+    const copy = JSON.stringify(aboutContent(lang, COUNTS));
+    assert.doesNotMatch(copy, /no analytics|nothing here tracks|no tracking(?! cookies)|אין אנליטיקס|לא עוקב/i, lang);
+  }
+});

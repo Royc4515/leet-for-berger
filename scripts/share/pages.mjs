@@ -159,7 +159,8 @@ export function sharePages({ problems, placed, topics, conceptTitle, companies, 
   const about = {
     page: SHARE_PAGES.about,
     hash: '#/about',
-    title: 'Free coding interview prep: no paywall, no ads, no tracking',
+    // "no tracking cookies", not "no tracking": visits are counted anonymously (privacy.html "Visit counts")
+    title: 'Free coding interview prep: no paywall, no ads, no tracking cookies',
     description: `Skip the random grind. ${problems.length} verified problems on 1 map of ${topics.length} topics, in 8 languages, plus a daily challenge and quiz. $0.`,
     image: img(SHARE_PAGES.about),
     card: {

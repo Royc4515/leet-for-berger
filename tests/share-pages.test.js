@@ -51,7 +51,7 @@ test('the About preview (the link posted on LinkedIn) carries the copy the owner
   assert.ok(p, 'no About preview page');
   assert.equal(p.page, 's/about.html');
   assert.equal(p.hash, '#/about');
-  assert.equal(p.title, 'Free coding interview prep: no paywall, no ads, no tracking');
+  assert.equal(p.title, 'Free coding interview prep: no paywall, no ads, no tracking cookies');
   // The counts come from the data, so the preview cannot fall behind the site
   assert.ok(p.description.includes(`${data.problems.length} verified problems`), p.description);
   assert.ok(p.description.includes(`${data.topics.length} topics`), p.description);

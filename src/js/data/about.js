@@ -390,11 +390,11 @@ export const ABOUT_COPY = deepFreeze({
           ),
         },
         {
-          // The one home of "no tracking" besides the corporate Fast Fact; true while the site ships no analytics
+          // don't touch / must match privacy.html: the site does count visits anonymously ("Visit counts"), so never claim "no analytics" or "nothing tracks you" here
           title: t(`0 cookie banners`, `0 באנרים של עוגיות`),
           body: t(
-            `If you are wondering where the giant cookie banner went: there is none, because nothing here tracks you. No analytics, no ad scripts, no "manage your preferences."`,
-            `אם תהיתם לאן נעלם באנר העוגיות הענק: אין כזה, כי שום דבר כאן לא עוקב אחריכם. אין אנליטיקס, אין סקריפטים של פרסום ואין "ניהול העדפות".`,
+            `If you are wondering where the giant cookie banner went: there is none, because there are no tracking cookies. No ad scripts, no "manage your preferences." Just an anonymous visit count.`,
+            `אם תהיתם לאן נעלם באנר העוגיות הענק: אין כזה, כי אין כאן עוגיות מעקב. אין סקריפטים של פרסום ואין "ניהול העדפות". יש רק ספירת כניסות אנונימית.`,
           ),
         },
       ],
